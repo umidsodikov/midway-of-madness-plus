@@ -1,0 +1,36 @@
+# Rust build output
+target/
+**/*.rs.bk
+*.pdb
+
+# Built executables and release zips (published as GitHub Releases instead)
+*.exe
+*.zip
+sym_*
+
+# Runtime data the app creates next to the exe (personal, never commit)
+logs/
+screenshots/
+data/
+app/
+archive/
+Share/
+settings.json
+overlay_pos.txt
+overlay_scale.txt
+overlay_mode.txt
+ui_crash_guard*
+*.jsonl
+advisor_log.txt
+shopreader_log.txt
+dota_console_tail.log
+ocr_selftest.json
+crash.dmp
+*.dmp
+
+# Editor / OS
+.vscode/
+.idea/
+Thumbs.db
+desktop.ini
+.DS_Store

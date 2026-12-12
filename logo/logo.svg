@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#3a1758"/>
+      <stop offset="1" stop-color="#140821"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffe08a"/>
+      <stop offset="1" stop-color="#e0a21c"/>
+    </linearGradient>
+    <clipPath id="roof"><path d="M128 50 L218 128 Q128 112 38 128 Z"/></clipPath>
+    <clipPath id="wall"><path d="M54 124 Q128 110 202 124 L202 206 L54 206 Z"/></clipPath>
+  </defs>
+  <rect x="6" y="6" width="244" height="244" rx="52" fill="url(#bg)"/>
+  <rect x="6" y="6" width="244" height="244" rx="52" fill="none" stroke="#e0a21c" stroke-opacity=".55" stroke-width="5"/>
+  <!-- big-top tent: striped walls -->
+  <g clip-path="url(#wall)">
+    <rect x="40" y="100" width="180" height="120" fill="#f4e7cc"/>
+    <rect x="54" y="100" width="21" height="120" fill="#d42f4f"/>
+    <rect x="96" y="100" width="21" height="120" fill="#d42f4f"/>
+    <rect x="138" y="100" width="21" height="120" fill="#d42f4f"/>
+    <rect x="180" y="100" width="22" height="120" fill="#d42f4f"/>
+  </g>
+  <!-- door -->
+  <path d="M106 206 L106 168 Q128 138 150 168 L150 206 Z" fill="#1d0b2e"/>
+  <!-- striped roof fanning from the peak -->
+  <g clip-path="url(#roof)">
+    <rect x="30" y="40" width="200" height="100" fill="#f4e7cc"/>
+    <path d="M128 50 L20 140 L62 140 Z" fill="#d42f4f"/>
+    <path d="M128 50 L96 140 L128 140 Z" fill="#d42f4f"/>
+    <path d="M128 50 L160 140 L194 140 Z" fill="#d42f4f"/>
+  </g>
+  <path d="M38 128 Q128 112 218 128" fill="none" stroke="#e0a21c" stroke-width="6" stroke-linecap="round"/>
+  <!-- pole and pennant -->
+  <rect x="125" y="22" width="6" height="32" rx="3" fill="#e0a21c"/>
+  <path d="M131 24 L162 32 L131 41 Z" fill="url(#gold)"/>
+  <!-- Plus badge -->
+  <circle cx="190" cy="190" r="46" fill="#140821"/>
+  <circle cx="190" cy="190" r="39" fill="url(#gold)"/>
+  <path d="M190 166 V214 M166 190 H214" stroke="#2a0f40" stroke-width="13" stroke-linecap="round"/>
+</svg>
