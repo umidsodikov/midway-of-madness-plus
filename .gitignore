@@ -34,3 +34,6 @@ crash.dmp
 Thumbs.db
 desktop.ini
 .DS_Store
+
+# Test renders
+/*.png

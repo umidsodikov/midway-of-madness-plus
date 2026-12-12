@@ -27,13 +27,17 @@ const C_GOLD: (u8, u8, u8) = (242, 193, 78);
 const C_PIN: (u8, u8, u8) = (155, 124, 240);
 const C_MAYBE: (u8, u8, u8) = (224, 178, 90);
 const C_BARBG: (u8, u8, u8) = (43, 37, 56);
+const C_TILEBG: (u8, u8, u8) = (28, 24, 36);
+const C_PINBG: (u8, u8, u8) = (38, 31, 62);
 
 #[derive(Clone, Copy, PartialEq)]
 enum Mode { Shop, Always, Off }
 
 // v20: a row with t set ("buy", "pin", "maybe", "skip") is a priority tier: one line per item with price (p), strength bar (v 0-100, -1 none) and reason (w)
-struct Item { n: String, i: String, b: String, d: bool, p: String, v: i32, w: String }
-struct Row { l: String, t: String, items: Vec<Item> }
+struct Item { n: String, i: String, b: String, d: bool, p: String, v: i32, w: String, k: String, o: String }
+// v23: t "map" is the shop map: columns of sections (header h, c "pin"/"pinned"), each card an icon with badge b (kind k), price p, discount o
+struct Sec { h: String, c: String, items: Vec<Item> }
+struct Row { l: String, t: String, items: Vec<Item>, cols: Vec<Vec<Sec>> }
 
 struct State {
     hwnd: HWND,
@@ -106,8 +110,10 @@ fn parse(json: &str) -> (String, Vec<Row>) {
     let mut rows = Vec::new();
     if let Some(rs) = v["rows"].as_array() {
         for r in rs {
-            let items = r["items"].as_array().map(|a| a.iter().map(|it| Item { n: s(&it["n"]), i: s(&it["i"]), b: s(&it["b"]), d: it["d"].as_bool().unwrap_or(false), p: s(&it["p"]), v: it["v"].as_i64().unwrap_or(-1) as i32, w: s(&it["w"]) }).collect()).unwrap_or_default();
-            rows.push(Row { l: s(&r["l"]), t: s(&r["t"]), items });
+            let items_of = |x: &serde_json::Value| -> Vec<Item> { x.as_array().map(|a| a.iter().map(|it| Item { n: s(&it["n"]), i: s(&it["i"]), b: s(&it["b"]), d: it["d"].as_bool().unwrap_or(false), p: s(&it["p"]), v: it["v"].as_i64().unwrap_or(-1) as i32, w: s(&it["w"]), k: s(&it["k"]), o: s(&it["o"]) }).collect()).unwrap_or_default() };
+            let items = items_of(&r["items"]);
+            let cols = r["cols"].as_array().map(|a| a.iter().map(|c| c["secs"].as_array().map(|ss| ss.iter().map(|se| Sec { h: s(&se["h"]), c: s(&se["c"]), items: items_of(&se["items"]) }).collect()).unwrap_or_default()).collect()).unwrap_or_default();
+            rows.push(Row { l: s(&r["l"]), t: s(&r["t"]), items, cols });
         }
     }
     (title, rows)
@@ -124,12 +130,30 @@ fn layout(st: &State) -> (L, i32, i32) {
     let n = st.rows.iter().filter(|r| r.t.is_empty()).map(|r| r.items.len()).max().unwrap_or(0).max(3) as f32;
     let mut w = l.p(8.0 + 70.0 + n * 69.0 + 6.0);
     if st.rows.iter().any(|r| !r.t.is_empty()) { w = w.max(l.p(390.0)); }
+    if let Some(m) = st.rows.iter().find(|r| r.t == "map") { w = w.max(l.p(16.0 + map_cols(m) as f32 * (MCW + MGAP) - MGAP)); }
     let body: f32 = if st.rows.is_empty() { 47.0 + 30.0 + 6.0 } else { st.rows.iter().map(|r| row_h(r)).sum() };
     let h = l.p(8.0 + 24.0 + body + 4.0);
     (l, w, h)
 }
 
-fn row_h(r: &Row) -> f32 { if r.t.is_empty() { 47.0 + 30.0 + 6.0 } else { 18.0 + 30.0 * r.items.len() as f32 + 4.0 } }
+fn row_h(r: &Row) -> f32 {
+    if r.t == "map" { return 18.0 + r.cols.iter().map(|c| col_h(c)).fold(0.0, f32::max) + 6.0; }
+    if r.t.is_empty() { 47.0 + 30.0 + 6.0 } else { 18.0 + 30.0 * r.items.len() as f32 + 4.0 }
+}
+// shop map geometry (unscaled px): a column holds two cards side by side
+const MTW: f32 = 52.0; const MIH: f32 = 38.0; const MNAME: f32 = 13.0; const MCG: f32 = 3.0;
+const MCW: f32 = 6.0 + 2.0 * MTW + MCG; const MGAP: f32 = 5.0; const MHD: f32 = 15.0;
+fn col_h_max(r: &Row) -> f32 { r.cols.iter().map(|c| col_h(c)).fold(0.0, f32::max) }
+fn map_cols(r: &Row) -> usize { r.cols.len().max(1) }
+fn sec_h(s: &Sec) -> f32 { MHD + ((s.items.len().max(1) + 1) / 2) as f32 * (MIH + MNAME + MCG) + 3.0 }
+fn col_h(c: &[Sec]) -> f32 { if c.is_empty() { MHD } else { c.iter().map(sec_h).sum::<f32>() + 3.0 * (c.len() as f32 - 1.0) } }
+fn kind_color(k: &str) -> (u8, u8, u8) { match k { "buy" => C_GOOD, "pin" => C_PIN, "maybe" => C_MAYBE, _ => C_DIM } }
+fn frame(dc: HDC, r: RECT, t: i32, c: (u8, u8, u8)) {
+    fill(dc, RECT { left: r.left, top: r.top, right: r.right, bottom: r.top + t }, c);
+    fill(dc, RECT { left: r.left, top: r.bottom - t, right: r.right, bottom: r.bottom }, c);
+    fill(dc, RECT { left: r.left, top: r.top, right: r.left + t, bottom: r.bottom }, c);
+    fill(dc, RECT { left: r.right - t, top: r.top, right: r.right, bottom: r.bottom }, c);
+}
 
 fn tier_color(t: &str) -> (u8, u8, u8) { match t { "buy" => C_GOOD, "pin" => C_PIN, "maybe" => C_MAYBE, _ => C_DIM } }
 
@@ -238,8 +262,65 @@ fn paint(st: &State, dc: HDC) {
     }
     let f_tname = font(l.p(11.0), true);
     let f_why = font(l.p(10.0), false);
+    let f_hd = font(l.p(9.0), true);
+    let f_mname = font(l.p(9.0), false);
     let mut y = l.p(34.0);
     for row in &st.rows {
+        if row.t == "map" {
+            text(dc, &row.l.to_uppercase(), RECT { left: l.p(8.0), top: y, right: w - l.p(8.0), bottom: y + l.p(16.0) }, f_lab, C_GOOD, DT_LEFT | DT_SINGLELINE | DT_END_ELLIPSIS | DT_VCENTER);
+            let top = y + l.p(18.0);
+            let colh = l.p(col_h_max(row));
+            for (ci, col) in row.cols.iter().enumerate() {
+                let cx = l.p(8.0 + ci as f32 * (MCW + MGAP));
+                let mut sy = top;
+                if col.is_empty() { fill(dc, RECT { left: cx, top, right: cx + l.p(MCW), bottom: top + colh }, C_TILEBG); }
+                for (si, sec) in col.iter().enumerate() {
+                    if si > 0 { sy += l.p(3.0); }
+                    let sh = l.p(sec_h(sec));
+                    let bot = if si + 1 == col.len() && col.len() == 1 { top + colh } else { sy + sh };
+                    let r = RECT { left: cx, top: sy, right: cx + l.p(MCW), bottom: bot };
+                    fill(dc, r, if sec.c == "pin" { C_PINBG } else { C_TILEBG });
+                    if sec.c == "pin" { frame(dc, r, l.p(1.0).max(1), C_PIN); }
+                    if sec.c == "pinned" { frame(dc, r, l.p(1.0).max(1), C_GOLD); }
+                    let chip = match sec.c.as_str() { "pin" => "PIN", "pinned" => "PINNED", _ => "" };
+                    let chw = if chip.is_empty() { 0 } else { l.p(8.0) + l.p(6.0) * chip.len() as i32 };
+                    text(dc, &sec.h.to_uppercase(), RECT { left: cx + l.p(4.0), top: sy + l.p(1.0), right: cx + l.p(MCW) - chw - l.p(4.0), bottom: sy + l.p(MHD) }, f_hd, C_DIM, DT_LEFT | DT_SINGLELINE | DT_END_ELLIPSIS | DT_VCENTER);
+                    if chw > 0 {
+                        let cr = RECT { left: cx + l.p(MCW) - chw - l.p(3.0), top: sy + l.p(2.0), right: cx + l.p(MCW) - l.p(3.0), bottom: sy + l.p(13.0) };
+                        fill(dc, cr, if sec.c == "pin" { C_PIN } else { C_GOLD });
+                        text(dc, chip, cr, f_hd, C_BG, DT_CENTER | DT_SINGLELINE | DT_VCENTER);
+                    }
+                    for (ii, it) in sec.items.iter().enumerate() {
+                        let tx = cx + l.p(3.0 + (ii % 2) as f32 * (MTW + MCG));
+                        let ty = sy + l.p(MHD + (ii / 2) as f32 * (MIH + MNAME + MCG));
+                        let (tw, ih) = (l.p(MTW), l.p(MIH));
+                        fill(dc, RECT { left: tx, top: ty, right: tx + tw, bottom: ty + ih }, C_TILE);
+                        if let Some(ic) = icon(&it.i) { draw_icon(dc, &ic, tx, ty, tw, ih, it.d); }
+                        if it.k == "buy" && it.b == "BUY 1" { frame(dc, RECT { left: tx, top: ty, right: tx + tw, bottom: ty + ih }, l.p(1.0).max(1), C_GOLD); }
+                        if !it.b.is_empty() {
+                            let bw = (l.p(6.0) + l.p(5.5) * it.b.chars().count() as i32).min(tw);
+                            let br = RECT { left: tx, top: ty, right: tx + bw, bottom: ty + l.p(12.0) };
+                            fill(dc, br, if it.k == "skip" { C_BARBG } else { kind_color(&it.k) });
+                            text(dc, &it.b, br, f_hd, if it.k == "skip" { C_DIM } else { C_BG }, DT_CENTER | DT_SINGLELINE | DT_VCENTER);
+                        }
+                        if !it.p.is_empty() {
+                            let pr = RECT { left: tx + tw - l.p(4.0) - l.p(5.5) * it.p.chars().count() as i32, top: ty + ih - l.p(11.0), right: tx + tw, bottom: ty + ih };
+                            fill(dc, pr, C_TILE);
+                            text(dc, &it.p, pr, f_hd, if it.d { C_DIM } else if !it.o.is_empty() { C_GOOD } else { C_GOLD }, DT_CENTER | DT_SINGLELINE | DT_VCENTER);
+                        }
+                        if false && !it.o.is_empty() && !it.d {
+                            let or = RECT { left: tx, top: ty + ih - l.p(11.0), right: tx + l.p(4.0) + l.p(5.5) * it.o.chars().count() as i32, bottom: ty + ih };
+                            fill(dc, or, C_GOOD);
+                            text(dc, &it.o, or, f_hd, C_BG, DT_CENTER | DT_SINGLELINE | DT_VCENTER);
+                        }
+                        text(dc, &it.n, RECT { left: tx - l.p(1.0), top: ty + ih, right: tx + tw + l.p(1.0), bottom: ty + ih + l.p(MNAME) }, f_mname, if it.d { C_DIM } else { C_TEXT }, DT_CENTER | DT_SINGLELINE | DT_END_ELLIPSIS | DT_VCENTER);
+                    }
+                    sy += sh;
+                }
+            }
+            y += l.p(row_h(row));
+            continue;
+        }
         if !row.t.is_empty() {
             let col = tier_color(&row.t);
             text(dc, &row.l.to_uppercase(), RECT { left: l.p(8.0), top: y, right: w - l.p(8.0), bottom: y + l.p(16.0) }, f_lab, col, DT_LEFT | DT_SINGLELINE | DT_END_ELLIPSIS | DT_VCENTER);
@@ -291,7 +372,7 @@ fn paint(st: &State, dc: HDC) {
         }
         y += l.p(47.0 + 30.0 + 6.0);
     }
-    unsafe { for f in [f_title, f_lab, f_name, f_badge, f_tname, f_why] { let _ = DeleteObject(f); } }
+    unsafe { for f in [f_title, f_lab, f_name, f_badge, f_tname, f_why, f_hd, f_mname] { let _ = DeleteObject(f); } }
 }
 
 fn on_monitor(p: POINT) -> bool {
@@ -522,5 +603,33 @@ pub fn run() {
         }
         tray(hwnd, false);
         let _ = UnregisterHotKey(hwnd, 1);
+    }
+}
+
+// v23 test hook: MOM_OVERLAY_DUMP=<json file>;<out.png> draws the overlay off screen to a PNG and exits (no window, no server)
+pub fn dump(spec: &str) {
+    let mut it = spec.splitn(2, ';');
+    let (jf, out) = (it.next().unwrap_or(""), it.next().unwrap_or("overlay_dump.png"));
+    let json = std::fs::read_to_string(jf).unwrap_or_default();
+    let (title, rows) = parse(&json);
+    let st = State { hwnd: HWND::default(), mode: Mode::Shop, scale: 1.0, last_json: json.clone(), title, rows, visible: true, preview_until: None, note: None };
+    for r in &st.rows { for i in &r.items { let _ = icon(&i.i); } for c in &r.cols { for s in c { for i in &s.items { let _ = icon(&i.i); } } } }
+    std::thread::sleep(Duration::from_secs(6));
+    let (_, w, h) = layout(&st);
+    unsafe {
+        let sdc = GetDC(None);
+        let dc = CreateCompatibleDC(sdc);
+        let bmp = CreateCompatibleBitmap(sdc, w, h);
+        let old = SelectObject(dc, HGDIOBJ(bmp.0));
+        paint(&st, dc);
+        let mut bi = BITMAPINFO::default();
+        bi.bmiHeader.biSize = std::mem::size_of::<BITMAPINFOHEADER>() as u32;
+        bi.bmiHeader.biWidth = w; bi.bmiHeader.biHeight = -h; bi.bmiHeader.biPlanes = 1; bi.bmiHeader.biBitCount = 32; bi.bmiHeader.biCompression = BI_RGB.0;
+        let mut px = vec![0u8; (w * h * 4) as usize];
+        SelectObject(dc, old);
+        GetDIBits(dc, bmp, 0, h as u32, Some(px.as_mut_ptr() as *mut _), &mut bi, DIB_RGB_COLORS);
+        for p in px.chunks_exact_mut(4) { p.swap(0, 2); p[3] = 255; }
+        if let Some(img) = image::RgbaImage::from_raw(w as u32, h as u32, px) { let _ = img.save(out); }
+        let _ = DeleteObject(HGDIOBJ(bmp.0)); let _ = DeleteDC(dc); ReleaseDC(None, sdc);
     }
 }

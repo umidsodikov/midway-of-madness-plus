@@ -47,6 +47,7 @@ pub fn log(msg: &str) {
 }
 
 fn main() {
+    if let Ok(spec) = std::env::var("MOM_OVERLAY_DUMP") { overlay::dump(&spec); return; }
     unsafe {
         use windows::Win32::UI::HiDpi::*;
         let _ = SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);

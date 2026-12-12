@@ -37,6 +37,7 @@ fn serve(srv: Server) {
                 Response::from_string(t).with_header(header("Content-Type", "application/json; charset=utf-8")).with_header(header("Cache-Control", "no-store"))
             }
             (_, "/ping") => text("ok"),
+            (_, "/version") => text(crate::diag::BUILD),   // v24: the page header shows the real build
             (Method::Post, "/advice-log") => { append_to("advice_log.jsonl", &body, 30_000_000); text("ok") }
             (Method::Post, "/shop-ocr") => { shared::with(|s| { s.ocr = body; s.ocr_time = Some(Instant::now()); }); text("ok") }
             (Method::Post, _) => {
