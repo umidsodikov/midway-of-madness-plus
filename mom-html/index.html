@@ -413,8 +413,9 @@ async function loadData(){
 function momFilter(fromId){ return `match_id > ${fromId} AND game_mode = 19 AND lobby_type = 12 AND duration >= 180 AND array_length(radiant_team,1) = 4 AND coalesce(array_length(dire_team,1),0) = 0 AND NOT (0 = ANY(radiant_team))`; }
 async function liveOpenDota(){
   try {
-    const q = s => fetch("https://api.opendota.com/api/explorer?sql="+encodeURIComponent(s)).then(r=>r.json()).then(j=>{ if(j.err) throw j.err; return j.rows; });
-    const mx = (await q("SELECT max(match_id) mx FROM public_matches"))[0].mx;
+    // v25: OpenDota can answer with an error page, a rate limit or no rows: treat any of that as "not available", never a TypeError
+    const q = s => fetch("https://api.opendota.com/api/explorer?sql="+encodeURIComponent(s)).then(r=>{ if (!r.ok) throw "busy"; return r.json(); }).then(j=>{ if (!j || j.err || !Array.isArray(j.rows)) throw "bad reply"; return j.rows; });
+    const mx = ((await q("SELECT max(match_id) mx FROM public_matches"))[0] || {}).mx; if (!mx) throw "no data";
     const g = momFilter(mx-1500000);
     const rows = await q(`SELECT h::int hero, count(*)::int games, sum(CASE WHEN radiant_win THEN 1 ELSE 0 END)::int wins, sum(CASE WHEN avg_rank_tier>=60 THEN 1 ELSE 0 END)::int hg, sum(CASE WHEN avg_rank_tier>=60 AND radiant_win THEN 1 ELSE 0 END)::int hw FROM public_matches, unnest(radiant_team) h WHERE ${g} GROUP BY 1`);
     const tot = await q(`SELECT count(*)::int n, sum(CASE WHEN radiant_win THEN 1 ELSE 0 END)::int w FROM public_matches WHERE ${g}`);
@@ -1933,14 +1934,15 @@ async function liveTeam(){
   const me = Object.entries(DOTA_ID).find(([k,v])=>v===short(heroNpc)); if (!me) return;
   const ids = mates.filter(Boolean).map(m=>Object.entries(DOTA_ID).find(([k,v])=>v===m)).filter(Boolean).map(x=>x[0]);
   try {
-    const q = s => fetch("https://api.opendota.com/api/explorer?sql="+encodeURIComponent(s)).then(r=>r.json()).then(j=>{ if(j.err) throw j.err; return j.rows; });
-    const mx = (await q("SELECT max(match_id) mx FROM public_matches"))[0].mx;
+    // v25: OpenDota can answer with an error page, a rate limit or no rows: treat any of that as "not available", never a TypeError
+    const q = s => fetch("https://api.opendota.com/api/explorer?sql="+encodeURIComponent(s)).then(r=>{ if (!r.ok) throw "busy"; return r.json(); }).then(j=>{ if (!j || j.err || !Array.isArray(j.rows)) throw "bad reply"; return j.rows; });
+    const mx = ((await q("SELECT max(match_id) mx FROM public_matches"))[0] || {}).mx; if (!mx) throw "no data";
     const g = momFilter(mx-3000000);
     const duo = await q(`SELECT p::int p, count(*)::int n, sum(CASE WHEN radiant_win THEN 1 ELSE 0 END)::int w FROM public_matches, unnest(radiant_team) p WHERE ${g} AND ${me[0]} = ANY(radiant_team) AND p <> ${me[0]} GROUP BY 1`);
     let comp = null;
-    if (ids.length) { const all = [me[0], ...ids]; comp = (await q(`SELECT count(*)::int n, sum(CASE WHEN radiant_win THEN 1 ELSE 0 END)::int w FROM public_matches WHERE ${g} AND radiant_team @> ARRAY[${all.join(",")}]::int[]`))[0]; }
+    if (ids.length) { const all = [me[0], ...ids]; comp = ((await q(`SELECT count(*)::int n, sum(CASE WHEN radiant_win THEN 1 ELSE 0 END)::int w FROM public_matches WHERE ${g} AND radiant_team @> ARRAY[${all.join(",")}]::int[]`))[0] || null); }
     teamLive = { duo: Object.fromEntries(duo.map(r=>[DOTA_ID[r.p], r])), comp, ids };
-  } catch(e) { teamLive = { err:String(e) }; }
+  } catch(e) { console.warn("live team stats", e); teamLive = { err:true, t:Date.now() }; }
   render();
 }
 function renderTeam(H){
@@ -1952,7 +1954,7 @@ function renderTeam(H){
     if (mine.length) h += `<p><b>With your team</b> (live, last ~2 days): ${mine.map(r=>`${NAMES[r.k]} ${r.wr!=null?pct(r.wr):"?"}`).join(" · ")}</p>`;
     if (teamLive.comp && teamLive.comp.n) h += `<p>This exact ${1+teamLive.ids.length}-hero group: <b>${pct(100*teamLive.comp.w/teamLive.comp.n)}</b> win over ${teamLive.comp.n.toLocaleString()} runs${base?` (average ${pct(base)})`:""}</p>`;
     h += `<p class="small">Best partners for ${H.name} right now: ${rows.slice(0,4).map(r=>`${NAMES[r.k]} ${pct(r.wr)}`).join(" · ")}</p>`;
-  } else if (teamLive && teamLive.err) h += `<p class="small">Live team stats unavailable (${teamLive.err}).</p>`;
+  } else if (teamLive && teamLive.err) h += `<p class="small">Live team stats from OpenDota are not available right now. The team tips below still work.</p>`;
   if (t.picked) {
     const needs = [];
     if (t.noHeal) needs.push("No healer → sustain items boosted");
@@ -2006,7 +2008,7 @@ function renderOverlay(){
   $("ov").innerHTML = `<div class="lab">${esc(o.title)}</div>` + o.rows.map(r=>`<div class="lab">${r.l}</div>` + tiles(r.items.map(x=>tile("",{name:x.n, icon:x.i?ICON_BASE+x.i:"", rank:x.b||null, cls:x.d?"dim":""})))).join("");
 }
 function renderSources(){
-  const od = D.od ? (D.od.err ? `OpenDota live query failed (${D.od.err})` : `OpenDota live: ${D.od.n.toLocaleString()} recent runs, ${pct(D.od.base)} average win`) : "OpenDota live: loading…";
+  const od = D.od ? (D.od.err ? `OpenDota live: not available right now (stored stats are used)` : `OpenDota live: ${D.od.n.toLocaleString()} recent runs, ${pct(D.od.base)} average win`) : "OpenDota live: loading…";
   $("srcBody").innerHTML = `<ul>
    <li>Hero win rates, skill orders, late items, augment and souvenir lifts: dotacounterpick.com (${D.dcp?(D.dcp.runs/1e6).toFixed(1)+"M runs, snapshot "+D.dcp.updated.slice(0,10):"not loaded"}; augment/souvenir lifts from ${D.dcp?D.dcp.parsedRuns:"?"} parsed runs).</li>
    <li>Antique and item win rates per hero, recipes, hero pools, augments, souvenirs: Steam Web API sample via midwaywiki.com (${D.iw?D.iw.sample_matches.toLocaleString()+" runs, refreshed when the advisor starts":"not loaded"}).</li>
