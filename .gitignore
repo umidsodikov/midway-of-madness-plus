@@ -9,12 +9,12 @@ target/
 sym_*
 
 # Runtime data the app creates next to the exe (personal, never commit)
-logs/
-screenshots/
-data/
-app/
-archive/
-Share/
+/logs/
+/screenshots/
+/data/
+/app/
+/archive/
+/Share/
 settings.json
 overlay_pos.txt
 overlay_scale.txt
