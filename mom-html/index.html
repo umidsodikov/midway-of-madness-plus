@@ -126,7 +126,7 @@
 </section>
 <main>
  <div class="col" id="col1">
-  <section class="card"><h2>Target build</h2><div id="buildBody"></div></section>
+  <section class="card"><h2>Target build</h2><div id="buildBody"></div><div id="buildingBody"></div></section>
   <section class="card" id="shopClosed" style="display:none"><div class="small">Item suggestions show while the shop is open. <button id="showAnyway" style="padding:0 8px">Show anyway</button></div></section>
   <section class="card shopOnly"><h2>Shop is offering <button id="offerClear" style="float:right;font-size:11px;padding:1px 8px">New shop (clear)</button></h2>
     <div id="shopPlan"></div>
@@ -837,7 +837,8 @@ function render(){
   const H = heroModel(heroNpc), have = ownedSet();
   autoCollect(); buildMates(); try { renderRun(H, have); } catch(e) { console.error(e); } try { renderBuild(H, have); } catch(e) { console.error(e); } renderHero(H); const so = shopOpen() || showAnyway;
   document.querySelectorAll(".shopOnly").forEach(e=>e.style.display = so ? "" : "none"); $("shopClosed").style.display = so ? "none" : "";
-  if (so) { renderAntiques(H, have); renderOffers(H, have); } renderColl(H); renderSkills(H); renderLate(H); renderOwned(H); renderTeam(H);
+  try { renderAntiques(H, have); } catch(e) { console.error(e); }   // v25: always, so Building shows under Target build with the shop closed
+  if (so) renderOffers(H, have); renderColl(H); renderSkills(H); renderLate(H); renderOwned(H); renderTeam(H);
 }
 
 function renderHero(H){
@@ -871,9 +872,12 @@ function renderAntiques(H, have){
     const tip = `${p.name}: ${p.wr!=null?`${pct(p.wr)} win (${p.games.toLocaleString()} runs)`:"no win data"}${p.generic?", all heroes":""}${p.teamWhy&&p.teamWhy.length?" · "+p.teamWhy.join(", "):""}`;
     return `<div class="recipe">${tile(p.id,{pct:p.pct, badge: p.wr!=null?Math.round(p.wr)+"%":null, bcls:"w", title:tip})}<span class="eq">=</span>${tiles(parts.map(c=>tile(c,{small:true, cls: have.has(c)?"on":"dim", title:`${nm(c)}${IT[c]&&IT[c].cost?" · "+IT[c].cost+" gold":""}${have.has(c)?" (have)":""}`})).concat(recipeCost(p.id)?[recipeTile(recipeCost(p.id), !!recipePrices[p.id])]:[]))}<span class="small" style="margin-top:12px;white-space:nowrap;color:var(--gold)">${p.ready ? (recipeCost(p.id) ? `<b class="pos">ALL PARTS · buy the recipe${recipePrices[p.id]?` (${recipePrices[p.id]} gold in the shop)`:""} (scroll card in its shop column)</b> ` : '<b class="pos">ALL PARTS · buy it when the shop offers it</b> ') : ""}${p.remaining?(p.ready?p.remaining:kGold(p.remaining))+"g":""}${p.kind==="antique"&&collA()&&!p.collected?' <span class="pos">NEW</span>':""}</span></div>`;
   };
-  if (todo.length) h += `<div class="lab">Building</div><div class="recipes">` + todo.slice(0,4).map(recipe).join("") + `</div>` + (todo.length>4 ? `<details ${UIopen.more?"open":""} ontoggle="UIopen.more=this.open"><summary>More options (${Math.min(todo.length,10)-4})</summary><div class="recipes">${todo.slice(4,10).map(recipe).join("")}</div></details>` : "");
-  if (done.length) h += `<div class="lab">Built</div>` + tiles(done.map(p=>tile(p.id,{small:true, cls:"on"})));
-  $("antBody").innerHTML = h || `<p class="small">Waiting for data.</p>`;
+  // v25: Building and Built sit in the Target build card (always visible), Buy next keeps Look for
+  let hb = "";
+  if (todo.length) hb += `<div class="lab">Building</div><div class="recipes">` + todo.slice(0,4).map(recipe).join("") + `</div>` + (todo.length>4 ? `<details ${UIopen.more?"open":""} ontoggle="UIopen.more=this.open"><summary>More options (${Math.min(todo.length,10)-4})</summary><div class="recipes">${todo.slice(4,10).map(recipe).join("")}</div></details>` : "");
+  if (done.length) hb += `<div class="lab">Built</div>` + tiles(done.map(p=>tile(p.id,{small:true, cls:"on"})));
+  $("buildingBody").innerHTML = hb;
+  $("antBody").innerHTML = h || `<p class="small">Nothing to look for right now.</p>`;
 }
 // Antiques that count for the in-game achievement (25 final antiques + Vambrace), per potatogalaxy.com/antique-checklist
 const ANT_IDS = ["item_necronomicon_4","item_dc_devils_will","item_dc_spell_prism","item_dc_timeless_relic","item_dc_telescope","item_wand_of_the_brine","item_dc_force_boots","item_dc_trickster_cloak","item_dc_elven_tunic","item_dc_giants_ring","item_dc_minotaur_horn","item_treads_of_ermacor","item_dc_ballista","item_dc_khanda","item_dc_paladin_sword","item_dc_penta_edged_sword","item_dc_princes_knife","item_slippers_of_the_abyss","item_watchers_gaze","item_dc_havoc_hammer","item_dc_apex","item_dc_arcanists_armor","item_dc_vindicators_axe","item_dc_vermillion_robe","item_dc_trident","item_dc_vambrace"];
