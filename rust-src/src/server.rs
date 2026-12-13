@@ -37,11 +37,24 @@ fn serve(srv: Server) {
                 Response::from_string(t).with_header(header("Content-Type", "application/json; charset=utf-8")).with_header(header("Cache-Control", "no-store"))
             }
             (_, "/ping") => text("ok"),
+            (_, "/my-matches") => json(crate::collect::json()),   // v28: your event matches (ids) for My stats
             (_, "/collected") => json(crate::collect::json()),   // v27: items and souvenirs Dota has shown on your hero
             (_, "/setup") => json(crate::jobs::setup_status()),  // v27: first-run checks
             (Method::Post, "/setup/install") => text(&crate::jobs::install_now()),
             (Method::Post, "/overlay-scale") => { if let Ok(v) = body.trim().parse::<f32>() { crate::overlay::set_scale(v); } text("ok") }
             (_, "/overlay-scale") => text(&format!("{:.2}", crate::overlay::get_scale())),
+            (Method::Post, "/marks") => { shared::with(|s| { s.marks = body; s.marks_time = Some(Instant::now()); }); text("ok") }   // v28: card marks for the real shop
+            (Method::Post, "/app-settings") => { crate::config::set(&body); json(crate::config::json()) }
+            (_, "/app-settings") => json(crate::config::json()),
+            (_, "/update") => json(crate::jobs::update_info()),
+            (Method::Post, "/rescan") => { shared::with(|s| s.rescan += 1); text("ok") }
+            // v28: open the project's release page in the normal browser (only that page; the window itself never leaves the app)
+            (Method::Post, "/open-release") => {
+                let u = body.trim();
+                if u.starts_with("https://github.com/umidsodikov/midway-of-madness-plus/") && u.chars().all(|c| c.is_ascii_alphanumeric() || "/:._-".contains(c)) {
+                    let _ = std::process::Command::new("explorer").arg(u).spawn(); text("ok")
+                } else { text("no") }
+            }
             (_, "/runs") => json(crate::collector::summary()),   // v27: Steam run collector status
             (_, "/version") => text(crate::diag::BUILD),   // v24: the page header shows the real build
             (Method::Post, "/advice-log") => { append_to("advice_log.jsonl", &body, 30_000_000); text("ok") }
@@ -63,7 +76,7 @@ fn serve(srv: Server) {
                 let j = shared::with(|s| {
                     let age = s.gsi_time.map(|t| t.elapsed().as_millis() as i64).unwrap_or(-1);
                     let (oa, oj) = match s.ocr_time { Some(t) if s.ocr.trim_start().starts_with('{') => (t.elapsed().as_millis() as i64, s.ocr.clone()), _ => (-1, "null".into()) };
-                    format!("{{\"ageMs\":{},\"posts\":{},\"ocrAgeMs\":{},\"ocr\":{},\"shopOpen\":{},\"state\":{}}}", age, s.posts, oa, oj, s.shop_until.map(|t| Instant::now() < t).unwrap_or(false), s.gsi)
+                    format!("{{\"rescan\":{},\"ageMs\":{},\"posts\":{},\"ocrAgeMs\":{},\"ocr\":{},\"shopOpen\":{},\"state\":{}}}", s.rescan, age, s.posts, oa, oj, s.shop_until.map(|t| Instant::now() < t).unwrap_or(false), s.gsi)
                 });
                 Response::from_string(j).with_header(header("Content-Type", "application/json; charset=utf-8")).with_header(header("Cache-Control", "no-store"))
             }

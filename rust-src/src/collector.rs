@@ -68,20 +68,34 @@ fn compact(m: &Value) -> Option<Value> {
 pub fn start() {
     std::thread::Builder::new().name("collector".into()).spawn(|| {
         // wait for a key; checked every minute so it starts as soon as the file is saved
-        let k = loop { if let Some(k) = key() { break k; } std::thread::sleep(Duration::from_secs(60)); };
+        let k = loop { if crate::config::on("run_collector") { if let Some(k) = key() { break k; } } std::thread::sleep(Duration::from_secs(60)); };
         with(|s| s.on = true);
         log("run collector: Steam key found, collecting event runs in the background");
         let sp = dir().join("state.json");
         let mut seq = std::fs::read_to_string(&sp).ok().and_then(|t| serde_json::from_str::<Value>(&t).ok()).and_then(|v| v["seq"].as_u64()).unwrap_or(0);
         let mut agg: Map<String, Value> = std::fs::read_to_string(dir().join("agg.json")).ok().and_then(|t| serde_json::from_str::<Value>(&t).ok()).and_then(|v| v.as_object().cloned()).unwrap_or_default();
         let mut since_save = 0u32;
+        let mut mine_at: Option<std::time::Instant> = None;
         loop {
             if crate::shared::with(|s| s.quit) { break; }
+            if !crate::config::on("run_collector") { with(|s| s.on = false); std::thread::sleep(Duration::from_secs(30)); continue; }
+            with(|s| s.on = true);
             if seq == 0 {
                 // start from the newest match
                 match get(&format!("{}/GetMatchHistory/V1/?key={}&matches_requested=1", API, k)) {
                     Ok(v) => { seq = v["result"]["matches"][0]["match_seq_num"].as_u64().unwrap_or(0); if seq == 0 { with(|s| s.err = "Steam gave no start point (is the key right?)".into()); std::thread::sleep(Duration::from_secs(300)); continue; } }
                     Err(e) => { with(|s| s.err = e); std::thread::sleep(Duration::from_secs(120)); continue; }
+                }
+            }
+            // v28: your own event matches from Steam's match history (for My stats), once an hour
+            if mine_at.map(|t| t.elapsed() > Duration::from_secs(3600)).unwrap_or(true) {
+                mine_at = Some(std::time::Instant::now());
+                if let Some(a) = crate::collect::acct() {
+                    if let Ok(v) = get(&format!("{}/GetMatchHistory/V1/?key={}&account_id={}&game_mode=19&matches_requested=100", API, k, a)) {
+                        let ids: Vec<(String, u64)> = v["result"]["matches"].as_array().map(|m| m.iter().filter(|x| x["lobby_type"].as_u64().map(|l| l == 12).unwrap_or(true))
+                            .filter_map(|x| Some((x["match_id"].as_u64()?.to_string(), x["start_time"].as_u64().unwrap_or(0)))).collect()).unwrap_or_default();
+                        crate::collect::add_matches(&ids);
+                    }
                 }
             }
             let v = match get(&format!("{}/GetMatchHistoryBySequenceNum/V1/?key={}&start_at_match_seq_num={}&matches_requested=100", API, k, seq)) {

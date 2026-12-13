@@ -128,24 +128,40 @@
   #tip { position:fixed; z-index:999; display:none; max-width:380px; background:#15111c; border:1px solid #4a3d5c; border-radius:5px; padding:7px 9px; font-size:12px; line-height:1.35; color:#e6dff0; pointer-events:none; box-shadow:0 4px 14px rgba(0,0,0,.6); }
   #tip .tt { font-weight:700; font-size:13px; color:#fff; } #tip .tc { color:var(--gold,#f2c14e); font-weight:700; margin-left:6px; }
   #tip .ts { color:#9fd6a0; } #tip .th { color:#c9b8ff; font-weight:700; margin-top:4px; } #tip .tw { color:var(--gold,#f2c14e); margin-top:5px; border-top:1px solid #33293f; padding-top:4px; } #tip .tb { color:#aaa0b8; margin-top:3px; }
+  /* v28 */
+  .bars .br { display:flex; align-items:center; gap:6px; font-size:12px; margin:2px 0; } .bars .br span { width:92px; color:#cfc4dd; } .bars .br em { width:34px; font-style:normal; color:#9a8fab; text-align:right; }
+  .bars .bt { flex:1; height:8px; background:#2a2236; border-radius:4px; overflow:hidden; } .bars .bt i { display:block; height:100%; background:#5fd38d; } .bars .br.low .bt i { background:#e0b25a; }
+  .setgrid { display:grid; grid-template-columns:repeat(auto-fill,minmax(320px,1fr)); gap:4px 22px; } .setgrid h3 { grid-column:1/-1; margin:12px 0 2px; font-size:13px; color:#c9b8ff; text-transform:uppercase; letter-spacing:.06em; }
+  .setgrid label { display:flex; gap:10px; align-items:flex-start; padding:7px 0; border-bottom:1px solid #2a2236; cursor:pointer; } .setgrid label input { margin-top:3px; } .setgrid label b { display:block; }
+  table.st { border-collapse:collapse; font-size:12px; margin:4px 0 10px; } table.st td, table.st th { padding:3px 10px 3px 0; border-bottom:1px solid #2a2236; text-align:left; vertical-align:middle; } table.st th { color:#9a8fab; font-weight:600; }
+  table.st .tiles { gap:2px; } .win { color:#5fd38d; } .loss { color:#e57373; }
+  .gnote { margin-top:6px; padding:5px 8px; border-left:3px solid var(--gold,#f2c14e); background:#2a2236; font-size:12px; }
+  #updBanner { background:#3a2d12; color:#f2c14e; padding:6px 14px; font-size:13px; } #updBanner button { margin-left:8px; }
+  #compactBar { display:none; align-items:center; gap:14px; padding:6px 10px; font-size:13px; white-space:nowrap; overflow:hidden; } #compactBar b { color:#f2c14e; } #compactBar .tiles { display:inline-flex; gap:3px; }
+  body.compact header, body.compact main, body.compact .view, body.compact #antView { display:none !important; } body.compact #compactBar { display:flex; }
+  body.nowhy #tip .tw { display:none; }
 </style>
 </head>
 <body>
 <div id="ov"></div>
 <header>
   <h1><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNTYgMjU2Ij4KICA8ZGVmcz4KICAgIDxsaW5lYXJHcmFkaWVudCBpZD0iYmciIHgxPSIwIiB5MT0iMCIgeDI9IjAiIHkyPSIxIj4KICAgICAgPHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjM2ExNzU4Ii8+CiAgICAgIDxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzE0MDgyMSIvPgogICAgPC9saW5lYXJHcmFkaWVudD4KICAgIDxsaW5lYXJHcmFkaWVudCBpZD0iZ29sZCIgeDE9IjAiIHkxPSIwIiB4Mj0iMCIgeTI9IjEiPgogICAgICA8c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiNmZmUwOGEiLz4KICAgICAgPHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjZTBhMjFjIi8+CiAgICA8L2xpbmVhckdyYWRpZW50PgogICAgPGNsaXBQYXRoIGlkPSJyb29mIj48cGF0aCBkPSJNMTI4IDUwIEwyMTggMTI4IFExMjggMTEyIDM4IDEyOCBaIi8+PC9jbGlwUGF0aD4KICAgIDxjbGlwUGF0aCBpZD0id2FsbCI+PHBhdGggZD0iTTU0IDEyNCBRMTI4IDExMCAyMDIgMTI0IEwyMDIgMjA2IEw1NCAyMDYgWiIvPjwvY2xpcFBhdGg+CiAgPC9kZWZzPgogIDxyZWN0IHg9IjYiIHk9IjYiIHdpZHRoPSIyNDQiIGhlaWdodD0iMjQ0IiByeD0iNTIiIGZpbGw9InVybCgjYmcpIi8+CiAgPHJlY3QgeD0iNiIgeT0iNiIgd2lkdGg9IjI0NCIgaGVpZ2h0PSIyNDQiIHJ4PSI1MiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZTBhMjFjIiBzdHJva2Utb3BhY2l0eT0iLjU1IiBzdHJva2Utd2lkdGg9IjUiLz4KICAKICA8ZyBjbGlwLXBhdGg9InVybCgjd2FsbCkiPgogICAgPHJlY3QgeD0iNDAiIHk9IjEwMCIgd2lkdGg9IjE4MCIgaGVpZ2h0PSIxMjAiIGZpbGw9IiNmNGU3Y2MiLz4KICAgIDxyZWN0IHg9IjU0IiB5PSIxMDAiIHdpZHRoPSIyMSIgaGVpZ2h0PSIxMjAiIGZpbGw9IiNkNDJmNGYiLz4KICAgIDxyZWN0IHg9Ijk2IiB5PSIxMDAiIHdpZHRoPSIyMSIgaGVpZ2h0PSIxMjAiIGZpbGw9IiNkNDJmNGYiLz4KICAgIDxyZWN0IHg9IjEzOCIgeT0iMTAwIiB3aWR0aD0iMjEiIGhlaWdodD0iMTIwIiBmaWxsPSIjZDQyZjRmIi8+CiAgICA8cmVjdCB4PSIxODAiIHk9IjEwMCIgd2lkdGg9IjIyIiBoZWlnaHQ9IjEyMCIgZmlsbD0iI2Q0MmY0ZiIvPgogIDwvZz4KICAKICA8cGF0aCBkPSJNMTA2IDIwNiBMMTA2IDE2OCBRMTI4IDEzOCAxNTAgMTY4IEwxNTAgMjA2IFoiIGZpbGw9IiMxZDBiMmUiLz4KICAKICA8ZyBjbGlwLXBhdGg9InVybCgjcm9vZikiPgogICAgPHJlY3QgeD0iMzAiIHk9IjQwIiB3aWR0aD0iMjAwIiBoZWlnaHQ9IjEwMCIgZmlsbD0iI2Y0ZTdjYyIvPgogICAgPHBhdGggZD0iTTEyOCA1MCBMMjAgMTQwIEw2MiAxNDAgWiIgZmlsbD0iI2Q0MmY0ZiIvPgogICAgPHBhdGggZD0iTTEyOCA1MCBMOTYgMTQwIEwxMjggMTQwIFoiIGZpbGw9IiNkNDJmNGYiLz4KICAgIDxwYXRoIGQ9Ik0xMjggNTAgTDE2MCAxNDAgTDE5NCAxNDAgWiIgZmlsbD0iI2Q0MmY0ZiIvPgogIDwvZz4KICA8cGF0aCBkPSJNMzggMTI4IFExMjggMTEyIDIxOCAxMjgiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2UwYTIxYyIgc3Ryb2tlLXdpZHRoPSI2IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz4KICAKICA8cmVjdCB4PSIxMjUiIHk9IjIyIiB3aWR0aD0iNiIgaGVpZ2h0PSIzMiIgcng9IjMiIGZpbGw9IiNlMGEyMWMiLz4KICA8cGF0aCBkPSJNMTMxIDI0IEwxNjIgMzIgTDEzMSA0MSBaIiBmaWxsPSJ1cmwoI2dvbGQpIi8+CiAgCiAgPGNpcmNsZSBjeD0iMTkwIiBjeT0iMTkwIiByPSI0NiIgZmlsbD0iIzE0MDgyMSIvPgogIDxjaXJjbGUgY3g9IjE5MCIgY3k9IjE5MCIgcj0iMzkiIGZpbGw9InVybCgjZ29sZCkiLz4KICA8cGF0aCBkPSJNMTkwIDE2NiBWMjE0IE0xNjYgMTkwIEgyMTQiIHN0cm9rZT0iIzJhMGY0MCIgc3Ryb2tlLXdpZHRoPSIxMyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+Cjwvc3ZnPgo=" alt="" style="width:26px;height:26px;vertical-align:-6px;margin-right:6px">Midway of Madness Plus <span class="small" id="appVer"></span></h1>
-  <span id="viewTabs"><button class="tabbtn on" data-v="main">Advisor</button><button class="tabbtn" data-v="ants">Antiques</button></span>
+  <span id="viewTabs"><button class="tabbtn on" data-v="main">Advisor</button><button class="tabbtn" data-v="ants">Antiques</button><button class="tabbtn" data-v="stats">My stats</button><button class="tabbtn" data-v="runs">Runs</button><button class="tabbtn" data-v="settings">Settings</button></span>
   <span id="conn" class="pill no">Waiting for Dota…</span>
   <span id="ocrPill" class="pill" title="Reads the shop's item, augment and souvenir names from the screen while Dota is the active window">Shop reader off</span>
   <label>Hero <select id="heroSel"></select></label>
   <label>Difficulty <select id="diffSel"></select> <span id="diffNote" class="small"></span></label>
   <span class="seg" id="ovSize" title="Overlay size (also in the tray icon menu)">Overlay <button data-s="0.8">S</button><button data-s="1.0">M</button><button data-s="1.3">L</button></span>
   <button id="setupBtn" class="pill" title="Check the Dota setup (launch option, game-data file)">Setup</button>
+  <button id="rescanBtn" class="pill" title="Read the shop again from scratch (hotkey Ctrl+Alt+R)">Rescan</button>
+  <button id="compactBtn" class="pill" title="One-row compact mode (turn it off again here or in Settings)">Compact</button>
   <label>Mode <select id="modeSel"><option value="win">Win</option><option value="collect">Collect antiques</option><option value="csouv">Collect souvenirs</option><option value="cboth">Collect both</option></select></label>
   <span id="gold" class="pill">Gold: ?</span>
   <span id="lvl" class="pill">Lvl ?</span>
-  <span id="dataInfo" class="small">loading match data…</span>
+  <span id="dataInfo" class="small">loading match data…</span> <span id="checkedInfo" class="small"></span>
 </header>
+<div id="updBanner" style="display:none"></div>
+<div id="compactBar"></div>
 <div id="setupWrap" style="display:none"><section class="card" id="setupCard">
   <h2>Welcome to Midway of Madness Plus · setup <button id="setupClose" style="float:right">Close</button></h2>
   <div class="small">A few one-time steps so Dota can send the game to this app. Green means done; this page checks them for you.</div>
@@ -156,8 +172,21 @@
     <span style="float:right"><button class="tabbtn on" data-f="all">All</button><button class="tabbtn" data-f="hero">This hero</button><button class="tabbtn" data-f="todo">Not collected</button></span></h2>
   <div class="ashop"><div id="antViewBody"></div><aside id="antDetail"></aside></div>
 </section>
+<section id="statsView" class="card view" style="display:none;margin:12px">
+  <h2>My stats <span class="small" id="statsSum"></span> <button id="statsRefresh" style="float:right;font-size:11px;padding:1px 8px">Refresh</button></h2>
+  <div id="statsBody"></div>
+</section>
+<section id="runsView" class="card view" style="display:none;margin:12px">
+  <h2>Run history <span class="small" id="runsSum"></span> <button id="runsCopyAll" style="float:right;font-size:11px;padding:1px 8px">Copy all</button></h2>
+  <div id="runsBody"></div>
+</section>
+<section id="settingsView" class="card view" style="display:none;margin:12px">
+  <h2>Settings <span class="small">turn each feature on or off; saved on this PC</span></h2>
+  <div id="settingsBody"></div>
+</section>
 <main>
  <div class="col" id="col1">
+  <section class="card" id="tipsCard" style="display:none"><h2>Hero tips <span class="small" id="tipsSum" style="text-transform:none;letter-spacing:0"></span> <button id="tipsHide" style="float:right;font-size:11px;padding:1px 8px">Hide</button></h2><div id="tipsBody"></div></section>
   <section class="card"><h2>Target build</h2><div id="buildBody"></div></section>
   <section class="card" id="buildingCard"><h2>Building <span class="small" id="buildingSum" style="text-transform:none;letter-spacing:0"></span></h2><div id="buildingBody"></div></section>
   <section class="card" id="shopClosed" style="display:none"><div class="small">Item suggestions show while the shop is open. <button id="showAnyway" style="padding:0 8px">Show anyway</button></div></section>
@@ -185,6 +214,7 @@
   <section class="card"><h2>Hero &amp; team</h2><div id="heroBody"></div>
     <div class="lab">Your team</div><div class="tiles" id="mateSlots"></div>
     <details id="mateDet"><summary id="mateHint">Pick teammates</summary><div class="tiles" id="mateGrid"></div></details>
+    <div id="teamBars" class="bars"></div>
     <div id="teamInfo"></div>
   </section>
   <section class="card"><details id="collDet"><summary id="collSum">Collection</summary><div id="collBody"></div></details>
@@ -206,7 +236,7 @@
 <script>
 // Keep settings and collection in a file next to the advisor, so they survive any browser or window change.
 (function(){
-  const KEYS=["svIcons","runSouvs","pins","coll","diff","heroNpc2","manualHero2","mates","mode","offerCards","offers2","augOffers","owned2","shopTab","souvOffers2","collSeed","runAugs","runLog","history","histSeed","recipePrices","collAuto","setupDone"];
+  const KEYS=["myOD","tipsHide","svIcons","runSouvs","pins","coll","diff","heroNpc2","manualHero2","mates","mode","offerCards","offers2","augOffers","owned2","shopTab","souvOffers2","collSeed","runAugs","runLog","history","histSeed","recipePrices","collAuto","setupDone"];
   let ok=false;   // only the .exe advisor keeps settings (the old script version does not)
   try{
     const x=new XMLHttpRequest(); x.open("GET","/settings",false); x.send();
@@ -819,6 +849,7 @@ function renderBuild(H, have){
       badge: t.pct>=1 ? null : kGold(t.remaining), data: "b:"+t.id,
       title: `${nm(t.id)}: ${t.why.join(" · ")}${sub?` · upgrades your ${nm(sub)}`:""}${t.pct<1?` · ${t.remaining} gold to go`:""} (right-click to drop it from the plan)`}); });
   let h = tiles(tl);
+  h += goldNote(H, have);
   // v17: rounds left vs gold the open items still need
   if (B.budget != null && B.open.length) h += `<div class="small">${B.shopsLeft ? `${B.shopsLeft} more shop${B.shopsLeft===1?"":"s"} after this` : "Last shop"} · about ${kGold(B.budget)} gold to spend · open items need ${kGold(B.open.reduce((s,t)=>s+t.remaining,0))}`
     + (B.dropped.length ? ` · <b>no time for ${B.dropped.map(nm).map(esc).join(", ")}</b>: finish the rest first` : "") + (B.open.some(t=>t.fitIn) ? ` · ${B.open.filter(t=>t.fitIn).map(t=>esc(nm(t.id))).join(", ")} fits the gold left` : "") + `</div>`;
@@ -892,7 +923,8 @@ function render(){
   autoCollect(); buildMates(); try { renderRun(H, have); } catch(e) { console.error(e); } try { renderBuild(H, have); } catch(e) { console.error(e); } renderHero(H); const so = shopOpen() || showAnyway;
   document.querySelectorAll(".shopOnly").forEach(e=>e.style.display = so ? "" : "none"); $("shopClosed").style.display = so ? "none" : "";
   try { renderAntiques(H, have); } catch(e) { console.error(e); }   // v25: always, so Building shows under Target build with the shop closed
-  if (so) renderOffers(H, have); for (const f of [renderColl, renderSkills, renderLate, renderOwned, renderTeam]) { try { f(H); } catch(e) { console.error(e); } }
+  if (so) renderOffers(H, have); for (const f of [renderColl, renderSkills, renderLate, renderOwned, renderTeam, renderTips]) { try { f(H); } catch(e) { console.error(e); } }
+  try { renderCompact(H, have); } catch(e) { console.error(e); }
 }
 
 function renderHero(H){
@@ -1016,8 +1048,11 @@ function heroPics(list, H){
 }
 // ===== Antiques tab: every antique as a recipe (item + item + item = antique) =====
 let view = localStorage.view || "main", antFilter = "all";
-function setView(v){ view = v; localStorage.view = v; document.querySelector("main").style.display = v==="main" ? "" : "none"; $("antView").style.display = v==="ants" ? "" : "none";
-  document.querySelectorAll("#viewTabs button").forEach(b=>b.classList.toggle("on", b.dataset.v===v)); if (v==="ants") renderAntView(); }
+const VIEWS = {ants:"antView", stats:"statsView", runs:"runsView", settings:"settingsView"};
+function setView(v){ if (v !== "main" && !VIEWS[v]) v = "main"; view = v; localStorage.view = v; document.querySelector("main").style.display = v==="main" ? "" : "none";
+  Object.entries(VIEWS).forEach(([k, id])=>{ $(id).style.display = v===k ? "" : "none"; });
+  document.querySelectorAll("#viewTabs button").forEach(b=>b.classList.toggle("on", b.dataset.v===v));
+  try { if (v==="ants") renderAntView(); if (v==="stats") { renderStats(); loadMyMatches(); } if (v==="runs") renderRuns(); if (v==="settings") renderSettings(); } catch(e) { console.error(e); } }
 // v27: laid out like the in-game shop: a grid of antiques, and the one you click shows its recipe on the right
 let antSel = localStorage.antSel || "", antBack = [];
 function renderAntView(){
@@ -2066,6 +2101,7 @@ function renderTeam(H){
     h += needs.length ? `<p class="small" title="Rules based on hero roles (Win mode only)">${needs.join(" · ")}</p>` : `<p class="small">Balanced team</p>`;
   }
   $("teamInfo").innerHTML = h;
+  $("teamBars").innerHTML = teamBars(H);
 }
 // Overlay content (icons + names) for the browser overlay and the native window
 function overlayData(){
@@ -2171,6 +2207,9 @@ function findName(n, map){
 const AUG_PREM = {common:250, uncommon:400, rare:550, legendary:1200};
 const FREEPICK = /chooseyour.*(souvenir|reward)|^(common|uncommon|rare|legendary)souvenir.?augment|augmentforoneof/;
 const isFreePick = ls => ls.some(l=>{ const n = l.n != null ? l.n : norm(l.s); return FREEPICK.test(n) || (/reward!/i.test(l.s) && n.length <= 14); });
+// v28: where each card's name sits on the screen (0..1), for the stars drawn on Dota's own shop
+let cardPos = {};
+function atPos(c, l){ if (l && l.x != null) cardPos[c.k+":"+c.id] = {x:l.x, y:l.y, w:l.w, h:l.h, k: c.free ? "f" : c.k==="a" ? "a" : "i", t: Date.now()}; return c; }
 function readShop(lines, H){
   const L = lines.map(l=>({...l, n:norm(l.s)})).filter(l=>l.n.length>=1);
   const idx = nameIndex(), items = [], augs = [], souvs = [], cards = [];
@@ -2228,13 +2267,13 @@ function readShop(lines, H){
       if (statsBelow || curSouvs().has(s)) {
         const a = (D.aff||[]).find(a=>a.pool==="Souvenir" && a.target_id===s);
         const p = a && priceNear(l, 0.12, 0.08);
-        if (a && p) { add(augs, a.id); cards.push({k:"a", id:a.id, price:p.price, tier:tierNear(l), col:colOf(l)}); }
+        if (a && p) { add(augs, a.id); cards.push(atPos({k:"a", id:a.id, price:p.price, tier:tierNear(l), col:colOf(l)}, l)); }
         return;
       }
       const p = priceNear(l, 0.05, 0.06), price = p && sane(s, p.price);
       if (!price && !free) return;   // a name in the kill feed or a tooltip, not an offer
-      add(souvs, s); cards.push(free ? {k:"s", id:s, price:0, free:true} : {k:"s", id:s, price, lto:isLto(l), col:colOf(l)}); return; }
-    const it = findName(l.n, idx.items); if (!it) return;
+      add(souvs, s); cards.push(atPos(free ? {k:"s", id:s, price:0, free:true} : {k:"s", id:s, price, lto:isLto(l), col:colOf(l)}, l)); return; }
+    const it = findName(l.n, idx.items) || (l.ic && IT[l.ic] ? l.ic : null); if (!it) return;
     // column headers ("DESOLATOR" over "TOTAL: 3,630") are what the parts build into, not something you buy
     if (L.some(s=>/^total/.test(s.n) && s.y > l.y && s.y < l.y + 0.15 && Math.abs(s.x - l.x) < 0.06)) return;
     // an augment card sitting just under this item belongs to it (bundled, usually at a higher price; under an OWNED part it is the augment socketed in it)
@@ -2246,11 +2285,11 @@ function readShop(lines, H){
     if (!price) { if (ag) { ag.owner = "owned"; ag.on = it; ag.row = ownedBelow(l); } return; }
     if (ag) ag.owner = it;
     add(items, it);
-    cards.push({k:"i", id:it, price, base:p0.base && sane(it, p0.base), aug:ag&&ag.id, tier:ag&&ag.tier, pen:ag&&ag.pen||undefined, lto:isLto(l), col:colOf(l)});
+    cards.push(atPos({k:"i", id:it, price, base:p0.base && sane(it, p0.base), aug:ag&&ag.id, tier:ag&&ag.tier, pen:ag&&ag.pen||undefined, lto:isLto(l), col:colOf(l)}, l));
   });
   // a lone augment card needs its price: without one it is the hero's own augment list, not the shop
   const loneAugs = [];
-  augAt.filter(a=>!a.owner).forEach(a=>{ const p = priceNear(a.l, 0.12, 0.08); if (!p) { loneAugs.push({id:a.id, tier:a.tier}); return; } add(augs, a.id); cards.push({k:"a", id:a.id, price:p.price, tier:a.tier, pen:a.pen||undefined, col:colOf(a.l)}); });
+  augAt.filter(a=>!a.owner).forEach(a=>{ const p = priceNear(a.l, 0.12, 0.08); if (!p) { loneAugs.push({id:a.id, tier:a.tier}); return; } add(augs, a.id); cards.push(atPos({k:"a", id:a.id, price:p.price, tier:a.tier, pen:a.pen||undefined, col:colOf(a.l)}, a.l)); });
   // Crumpy also offers "Legendary Souvenir Augment": a random legendary augment for one of your souvenirs
   const lsa = free && L.map(l=>l.n.match(/^(common|uncommon|rare|legendary)souvenir.?augment/)).find(Boolean);
   if (lsa) cards.push({k:"L", id:lsa[1]+"_souvenir_augment", tier:lsa[1], price:0, free:true});
@@ -2338,6 +2377,7 @@ function applyOcr(o, age){
   { const dd = readDiff(o.lines); if (dd != null && inLiveMatch()) { if (runLog && runLog.m === matchId() && runLog.diff !== dd) { runLog.diff = dd; saveRun(); } if (dd !== diff) { diff = dd; diffAuto = true; save(); if ($("diffSel")) $("diffSel").value = diff; setTimeout(render, 0); } if ($("diffNote")) $("diffNote").textContent = "read from screen"; } }
   { const tm = readTimer(o.lines); if (tm && runLog && runLog.m === matchId()) runLog.timer = tm; }
   { const sg = readStage(o.lines); if (sg && runLog && runLog.m === matchId() && !runLog.done) { const ch = !runLog.stage || runLog.stage.r !== sg.r || runLog.stage.up !== sg.up; runLog.stage = sg; if (ch) { runLog.adj = 0; saveRun(); setTimeout(render, 0); } } }
+  if (Array.isArray(o.icons) && feat("icon_match")) o.icons.forEach(c=>{ const l = o.lines[c.i]; if (l && c.id) l.ic = c.id; });   // v28: item-picture matches, by line
   const r = readShop(o.lines, heroModel(heroNpc));
   const tch = trackSouvenirs(r, o.lines) | readSouvRow(o.souvIcons) | trackAugs(r);
   const prevReroll = rerollInfo ? {...rerollInfo} : null;
@@ -2421,7 +2461,8 @@ async function poll(){
     const sig = JSON.stringify([live.hero, live.items, live.abilities, live.player && live.player.gold]);
     const shopChanged = passive() ? false : applyOcr(j.ocr, j.ocrAgeMs);
     { const o = shopOpen(); if (o !== shopWasOpen) { shopWasOpen = o; if (o) showAnyway = false; render(); } }
-    if (!passive()) try { runTick(); setTimeout(pushOverlay, 0); } catch(e) { console.error(e); }   // v18: every second (it only posts when something changed), so the skill pop-up shows outside the shop too
+    if (!passive()) try { runTick(); setTimeout(pushOverlay, 0); setTimeout(pushMarks, 0); } catch(e) { console.error(e); }
+    if (j.rescan != null) { if (lastRescan != null && j.rescan !== lastRescan) doRescan(); lastRescan = j.rescan; }   // v18: every second (it only posts when something changed), so the skill pop-up shows outside the shop too
     $("ocrPill").textContent = ocrStat || "Shop reader off"; $("ocrPill").className = "pill " + (ocrStat==="Shop reader on" ? "ok" : "");
     if (shopChanged) { render(); logAdvice("shop"); }
     if (sig !== lastSig) { lastSig = sig; $("raw").textContent = JSON.stringify(live, null, 1).slice(0, 20000); render(); }
@@ -2458,6 +2499,219 @@ setTimeout(()=>showSetup(false), 800);
 function markOvSize(v){ document.querySelectorAll("#ovSize button").forEach(b=>b.classList.toggle("on", Math.abs(+b.dataset.s - v) < 0.01)); }
 fetch("/overlay-scale").then(r=>r.ok?r.text():"").then(t=>{ if (t) markOvSize(+t); }).catch(()=>{});
 document.querySelectorAll("#ovSize button").forEach(b=>b.onclick=()=>{ fetch("/overlay-scale",{method:"POST", body:b.dataset.s}).catch(()=>{}); markOvSize(+b.dataset.s); });
+// ===== v28: settings (each feature on or off), kept by the exe in data/app_settings.json =====
+const FEAT_DEF = {marks:true, overlay_map:true, skill_popup:true, icon_match:true, auto_collect:true, run_collector:true, auto_exit:true, update_check:true,
+  daily_data:true, team_bars:true, why_tips:true, gold_note:true, hero_tips:true, hotkeys:true, compact:false};
+const FEAT_INFO = [
+  ["In the shop", [
+    ["marks", "Stars on Dota's shop", "Draws BUY / PIN / MAYBE frames and a star right on the shop cards and the free-pick screens. Clicks go through to Dota."],
+    ["overlay_map", "Overlay shop map", "The small overlay window with the shop laid out and what to buy. You can turn it off if the stars are enough."],
+    ["icon_match", "Item picture matching", "When the text reader misses an item name, the item's picture is matched instead."],
+    ["gold_note", "Gold note", "Under Target build: how much gold to keep for the next part at the next shop."],
+    ["why_tips", "Why tooltips", "Hover a tile to see why it is suggested."]]],
+  ["During the run", [
+    ["skill_popup", "Skill point pop-up", "The overlay pops up outside the shop when a skill point can be spent."],
+    ["hero_tips", "Hero tips at run start", "Skill order, souvenirs and augments that win for your hero, shown until level 6."],
+    ["team_bars", "Team strength bars", "Wave clear, boss damage, control and sustain of your team, in Hero & team."],
+    ["hotkeys", "Hotkeys", "Ctrl+Alt+O hides or shows the overlay. Ctrl+Alt+R reads the shop again from scratch."],
+    ["compact", "Compact mode", "One row with the essentials (next buy, next skill, gold to keep) instead of the full page."]]],
+  ["App", [
+    ["auto_collect", "Track my collection", "Marks antiques and souvenirs collected as soon as they show on your hero."],
+    ["run_collector", "Steam run collector", "Collects event runs with your own Steam Web API key (data\\steam_key.txt). Off without a key."],
+    ["auto_exit", "Close with Dota", "The advisor closes itself a little after Dota closes."],
+    ["update_check", "Check for updates", "Looks for a newer release on GitHub when it starts."],
+    ["daily_data", "Daily data refresh", "Downloads the latest event data each start. Off: only fetches files that are missing."]]]];
+let FEAT = {...FEAT_DEF};
+function feat(k){ return FEAT[k] != null ? !!FEAT[k] : !!FEAT_DEF[k]; }
+function applyFeat(){ document.body.classList.toggle("compact", feat("compact") && !OVERLAY); document.body.classList.toggle("nowhy", !feat("why_tips")); }
+async function loadFeat(){ try { const j = await (await fetch("/app-settings", {cache:"no-store"})).json(); if (j && typeof j === "object") FEAT = {...FEAT_DEF, ...j}; } catch(e) {} applyFeat(); if (view === "settings") renderSettings(); render(); }
+function setFeat(k, v){ FEAT[k] = !!v; fetch("/app-settings", {method:"POST", body: JSON.stringify(FEAT)}).catch(()=>{}); applyFeat(); render(); }
+let checkedInfo = null, updInfo = null;
+function renderSettings(){
+  let h = `<div class="setgrid">`;
+  FEAT_INFO.forEach(([g, list])=>{ h += `<h3>${g}</h3>` + list.map(([k, t, d])=>`<label><input type="checkbox" data-k="${k}" ${feat(k)?"checked":""}><span><b>${t}</b><span class="small">${d}</span></span></label>`).join(""); });
+  h += `</div><p class="small" style="margin-top:12px">Defaults: everything on except compact mode. The overlay shop map stays on next to the stars, since the stars are new; turn it off here if you only want the stars.`
+    + ` Overlay size is in the header (S / M / L) and in the tray icon menu.</p>`;
+  h += `<p class="small">Version ${esc((updInfo && updInfo.current) || "?")}${updInfo && updInfo.latest ? ` · latest release ${esc(updInfo.latest)}` : ""}${checkedInfo && checkedInfo.date ? ` · event data checked on ${esc(checkedInfo.date)}` : ""}.</p>`;
+  $("settingsBody").innerHTML = h;
+  $("settingsBody").querySelectorAll("input[data-k]").forEach(c=>c.onchange = ()=>setFeat(c.dataset.k, c.checked));
+}
+$("compactBtn").onclick = ()=>setFeat("compact", true);
+$("rescanBtn").onclick = ()=>{ fetch("/rescan", {method:"POST"}).catch(()=>{}); doRescan(); };
+// v28: "Data checked on <date>" (the project's daily check on GitHub) and a note when a newer release is out
+async function loadChecked(){ try { const r = await fetch("/data/checked.json", {cache:"no-store"}); if (r.ok) { checkedInfo = await r.json(); if (checkedInfo && checkedInfo.date) $("checkedInfo").textContent = `· data checked ${checkedInfo.date}`; } } catch(e) {} }
+async function loadUpdate(){
+  try { updInfo = await (await fetch("/update", {cache:"no-store"})).json(); } catch(e) { return; }
+  if (!updInfo || !updInfo.newer || !feat("update_check") || localStorage.updSkip === updInfo.latest) return;
+  const b = $("updBanner"); b.style.display = "";
+  b.innerHTML = `Midway of Madness Plus ${esc(updInfo.latest)} is out (you have ${esc(updInfo.current)}).<button id="updOpen">Open the download page</button><button id="updSkip">Not now</button>`;
+  $("updOpen").onclick = ()=>fetch("/open-release", {method:"POST", body: updInfo.url || ""}).catch(()=>{});
+  $("updSkip").onclick = ()=>{ localStorage.updSkip = updInfo.latest; b.style.display = "none"; };
+}
+// ===== v28: stars on Dota's own shop: the exe draws a frame + label on each card the plan names (data/app_settings "marks") =====
+let lastMarks = "", lastRescan = null;
+function pushMarks(){
+  if (passive() || OVERLAY) return;
+  const m = [];
+  try {
+    if (feat("marks") && heroNpc && D.items && inLiveMatch() && Date.now() - shopOpenT < 4000) {
+      const H = heroModel(heroNpc), have = ownedSet(), so = shopOffers(H, have), P = shopPlan(H, have), now = Date.now(), done = new Set();
+      const put = (x, v) => { const key = x.k+":"+x.id, p = cardPos[key]; if (!p || now - p.t > 6000 || done.has(key) || !v || v.t === "skip") return; done.add(key);
+        m.push({x:p.x, y:p.y, w:p.w, h:p.h, k:p.k, t:v.t, b:v.b}); };
+      if (P && P.pick) (P.freeOpts||[]).slice(0, 1).forEach(x=>put(x, {t:"buy", b:"PICK"}));
+      so.forEach(x=>put(x, offerVerdict(x, P)));
+    }
+  } catch(e) { console.error(e); }
+  const txt = JSON.stringify({m});
+  if (m.length || txt !== lastMarks) { lastMarks = txt; fetch("/marks", {method:"POST", body: txt}).catch(()=>{}); }   // sent every poll while shown: the exe hides stale marks after 3.5 s
+}
+// v28: Ctrl+Alt+R or the Rescan button: forget this shop's cards and read it again
+function doRescan(){ offers = []; augOffers = []; souvOffers = []; offerCards = []; shopSeen = null; shopMiss = {}; shopPend = {}; cardPos = {}; ocrN = -1; save(); render(); }
+// ===== v28: gold note under Target build =====
+function goldNote(H, have){
+  if (!feat("gold_note")) return "";
+  const g = curGold(); if (g == null) return "";
+  const r = planReserve(H, have, g); if (!r || !r.g || !r.part) return "";
+  return `<div class="gnote">Next shop: keep <b>${r.g}</b> gold for ${esc(nm(r.part))}${r.for && r.part !== r.for.id ? ` (toward ${esc(nm(r.for.id))})` : ""}${g > r.g ? ` · ${g - r.g} free to spend now` : ""}</div>`;
+}
+// ===== v28: team strength bars. Per hero, 0-3: wave clear, boss damage, control (stuns, slows, roots), sustain (heals, lifesteal, saves) =====
+const STRENGTH = { legion_commander:[1,3,2,2], largo:[2,1,2,3], marci:[1,3,2,1], venomancer:[3,2,1,1], shredder:[3,2,1,2], mars:[2,2,3,1], windrunner:[2,3,2,0],
+  hoodwink:[2,2,2,0], dark_seer:[3,1,2,1], oracle:[1,1,1,3], mirana:[2,2,2,0], sniper:[2,3,1,0], kunkka:[3,2,2,1], muerta:[2,3,2,0], axe:[3,1,3,1], gyrocopter:[3,3,1,0],
+  snapfire:[3,2,2,0], lina:[3,2,1,0], void_spirit:[2,2,2,1], keeper_of_the_light:[3,1,1,2], dawnbreaker:[2,2,1,3], bex:[2,1,2,1], troll_warlord:[1,3,1,1],
+  dazzle:[1,1,1,3], arc_warden:[2,3,1,0], techies:[3,2,1,0], crystal_maiden:[3,1,3,1], kez:[1,3,2,0], ursa:[0,3,1,1], invoker:[3,3,2,0], spirit_breaker:[0,2,3,0] };
+const STR_NAMES = ["Wave clear", "Boss damage", "Control", "Sustain"];
+const STR_FIX = ["area-damage items (Radiance, Mjollnir, Battle Fury)", "damage items for the boss rounds", "stun or slow items (Basher, Eul's, Skadi)", "sustain items (Satanic, Vladmir, Guardian Greaves)"];
+function teamBars(H){
+  if (!feat("team_bars") || !H) return "";
+  const team = [H.s, ...mates.filter(Boolean)], sum = [0,0,0,0];
+  team.forEach(k=>(STRENGTH[k] || [1,1,1,1]).forEach((x, i)=>sum[i] += x));
+  const lv = sum.map(x=>x / (team.length * 3));
+  const low = lv.indexOf(Math.min(...lv));
+  let h = `<div class="lab">Team strength${team.length < 4 ? ` <span class="small">(${team.length} of 4 picked)</span>` : ""}</div>`;
+  h += lv.map((v, i)=>`<div class="br ${v < 0.4 ? "low" : ""}"><span>${STR_NAMES[i]}</span><div class="bt"><i style="width:${Math.round(v*100)}%"></i></div><em>${sum[i]}/${team.length*3}</em></div>`).join("");
+  if (lv[low] < 0.45) h += `<div class="small">Weakest: ${STR_NAMES[low].toLowerCase()}. Look for ${STR_FIX[low]}.</div>`;
+  return h;
+}
+// ===== v28: hero tips at run start (until level 6), from event win rates =====
+$("tipsHide").onclick = ()=>{ localStorage.tipsHide = matchId() || "none"; render(); };
+function renderTips(H){
+  const el = $("tipsCard"), lvl = (live && live.hero && live.hero.level) || 0;
+  const show = feat("hero_tips") && H && localStorage.tipsHide !== (matchId() || "none") && (!inLiveMatch() || lvl <= 6);
+  el.style.display = show ? "" : "none"; if (!show) return;
+  const cap = s => s.replace(/\b\w/g, c=>c.toUpperCase());
+  let h = "";
+  const sk = H.skills.list.slice(0, 4);
+  if (sk.length) h += `<div class="lab">Skill order (max first)${H.skills.data ? "" : ' <span class="guess">(guess)</span>'}</div>` + tiles(sk.map((s, i)=>tile(abIdByName(s), {sq:true, small:true, name:cap(s), rank:i+1, title:H.skills.note || s})));
+  const sv = (H.souvs||[]).map(v=>({v, sc:souvScore(v, H)})).sort((a, b)=>b.sc.s - a.sc.s).slice(0, 4);
+  if (sv.length) h += `<div class="lab">Souvenirs to take</div>` + tiles(sv.map(x=>tile(x.v.id, {small:true, name:x.v.name, title:x.sc.why})));
+  const seen = new Set(), ag = (H.augs||[]).filter(a=>/^(Ability|Item)$/.test(a.pool)).map(a=>({a, sc:augScore(a, H)})).filter(x=>x.sc.s > 2)
+    .sort((a, b)=>b.sc.s - a.sc.s).filter(x=>{ const k = augLabel(x.a); if (seen.has(k)) return false; seen.add(k); return true; }).slice(0, 4);
+  if (ag.length) h += `<div class="lab">Augments to look for</div><ul class="small" style="margin:2px 0 0 16px;padding:0">${ag.map(x=>`<li>${esc(augLabel(x.a))}${x.sc.why ? ` <span style="color:#9a8fab">(${esc(String(x.sc.why).replace(/<[^>]+>/g,""))})</span>` : ""}</li>`).join("")}</ul>`;
+  try { const B = coreBuild(H, ownedSet()); if (B.items.length) h += `<div class="lab">Aim for</div>` + tiles(B.items.slice(0, 5).map(t=>tile(t.id, {small:true, title:`${nm(t.id)}: ${t.why.join(" · ")}`}))); } catch(e) {}
+  $("tipsSum").textContent = `· ${H.name}`;
+  $("tipsBody").innerHTML = h || `<div class="small">No tips for this hero yet.</div>`;
+}
+// ===== v28: compact mode: one row with the essentials =====
+function renderCompact(H, have){
+  if (!feat("compact")) return;
+  const g = curGold(), lvl = live && live.hero && live.hero.level, parts = [];
+  parts.push(`<b>${esc(H.name)}</b>${lvl ? ` L${lvl}` : ""}${g != null ? ` · ${g}g` : ""}`);
+  try { const P = shopPlan(H, have); if (P && P.plan && P.plan.length && shopOpen() && inLiveMatch()) parts.push(`Buy: ${P.plan.slice(0, 3).map((x, i)=>`${i+1}. ${esc(x.name || nm(x.id))}`).join(" ")}`); } catch(e) {}
+  try { const B = coreBuild(H, have); if (B.focus) parts.push(`Next: ${esc(nm(B.focus.id))} ${Math.round(B.focus.pct*100)}%`); } catch(e) {}
+  try { const ns = nextSkill(H); if (ns && ns.next && ns.unspent > 0) parts.push(`Skill: ${esc(abName(ns.next).replace(/\b\w/g, c=>c.toUpperCase()))}`); } catch(e) {}
+  if (g != null) try { const r = planReserve(H, have, g); if (r && r.g && r.part && feat("gold_note")) parts.push(`Keep ${r.g}g for ${esc(nm(r.part))}`); } catch(e) {}
+  $("compactBar").innerHTML = parts.map(p=>`<span>${p}</span>`).join("") + `<button id="compactOff" style="margin-left:auto">Full view</button>`;
+  $("compactOff").onclick = ()=>setFeat("compact", false);
+}
+// ===== v28: run history (final build and result), shareable as text =====
+const diffName = d => d != null && DIFFS[d] ? DIFFS[d].n : "?";
+function runText(h){ return `Midway of Madness · ${NAMES[short(h.hero||"")] || short(h.hero||"?")} · ${diffName(h.diff)} · ${h.win ? "Win" : "Loss"}${h.lvl ? ` · level ${h.lvl}` : ""}${h.follow != null ? ` · followed the advisor ${h.follow}%` : ""}\nBuild: ${(h.items||[]).map(nm).join(", ") || "?"}${(h.souvs||[]).length ? `\nSouvenirs: ${h.souvs.map(id=>(SV[id] && SV[id].name_en) || nm(id)).join(", ")}` : ""}${h.m ? `\nMatch ${h.m}` : ""}`; }
+function copyText(t, btn){
+  const done = () => { if (btn) { const o = btn.textContent; btn.textContent = "Copied"; setTimeout(()=>btn.textContent = o, 1500); } };
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(done, ()=>fallback()); else fallback();
+  function fallback(){ const a = document.createElement("textarea"); a.value = t; document.body.appendChild(a); a.select(); try { document.execCommand("copy"); done(); } catch(e) {} a.remove(); }
+}
+function renderRuns(){
+  const rows = history.slice().reverse();
+  $("runsSum").textContent = rows.length ? `· ${rows.filter(h=>h.win).length}W / ${rows.filter(h=>!h.win).length}L` : "";
+  if (!rows.length) { $("runsBody").innerHTML = `<p class="small">No finished runs yet. Each run you finish with the advisor open shows up here.</p>`; return; }
+  $("runsBody").innerHTML = `<table class="st"><tr><th>Date</th><th>Hero</th><th>Difficulty</th><th>Result</th><th>Level</th><th>Followed</th><th>Final build</th><th></th></tr>` +
+    rows.map((h, i)=>`<tr><td>${h.t ? new Date(h.t).toLocaleDateString([], {month:"short", day:"numeric"}) : ""}</td><td>${esc(NAMES[short(h.hero||"")] || "?")}</td><td>${esc(diffName(h.diff))}</td>`
+      + `<td class="${h.win ? "win" : "loss"}">${h.win ? "Win" : "Loss"}</td><td>${h.lvl || ""}</td><td>${h.follow != null ? h.follow + "%" : ""}</td>`
+      + `<td>${tiles((h.items||[]).slice(0, 6).map(id=>tile(id, {small:true})))}</td><td><button data-i="${i}" style="font-size:11px;padding:1px 8px">Copy</button></td></tr>`).join("") + `</table>`;
+  $("runsBody").querySelectorAll("button[data-i]").forEach(b=>b.onclick = ()=>copyText(runText(rows[+b.dataset.i]), b));
+}
+$("runsCopyAll").onclick = ()=>copyText(history.slice().reverse().map(runText).join("\n\n"), $("runsCopyAll"));
+// ===== v28: My stats from public match data. The exe lists your event match ids (from your games and Steam's match history);
+// each match's details come from OpenDota (only the match id is sent), one a second, kept on this PC.
+let myOD = JSON.parse(localStorage.myOD || "{}"), myMatches = {}, myAcct = "", odQueue = [], odBusy = false, odItemIds = null;
+const sleep = ms => new Promise(r=>setTimeout(r, ms));
+async function loadMyMatches(force){
+  let j; try { j = await (await fetch("/my-matches", {cache:"no-store"})).json(); } catch(e) { return; }
+  myMatches = j.matches || {}; myAcct = j.acct || "";
+  const ids = new Set([...Object.keys(myMatches), ...history.map(h=>String(h.m||"")).filter(x=>/^\d+$/.test(x))]);
+  odQueue = [...ids].filter(id=>{ const c = myOD[id]; return !c || (c.err && (force || Date.now() - (c.t0||0) > 6*3600e3)); }).sort((a, b)=>b - a);
+  renderStats(); odRun();
+}
+async function odItems(){
+  if (odItemIds) return odItemIds;
+  try { odItemIds = JSON.parse(localStorage.odItemIds || "null"); } catch(e) {}
+  if (!odItemIds) try { const r = await fetch("https://api.opendota.com/api/constants/item_ids"); if (r.ok) { odItemIds = await r.json(); localStorage.odItemIds = JSON.stringify(odItemIds); } } catch(e) {}
+  return odItemIds || {};
+}
+async function odRun(){
+  if (odBusy) return; odBusy = true;
+  const ids = await odItems();
+  while (odQueue.length) {
+    const id = odQueue.shift();
+    try {
+      const r = await fetch(`https://api.opendota.com/api/matches/${id}`);
+      if (r.status === 429) { odQueue.unshift(id); await sleep(30000); continue; }
+      myOD[id] = r.ok ? odCompact(await r.json(), id, ids) : {err: r.status, t0: Date.now()};
+    } catch(e) { myOD[id] = {err: "net", t0: Date.now()}; }
+    localStorage.myOD = JSON.stringify(myOD);
+    if (view === "stats") renderStats();
+    await sleep(1100);
+  }
+  odBusy = false;
+}
+function odCompact(m, id, ids){
+  if (!m || m.game_mode !== 19) return {err: "not an event match", t0: Date.now()};
+  const hist = history.find(h=>String(h.m) === String(id)), hint = (myMatches[id] && myMatches[id].h) || (hist && hist.hero) || "";
+  let p = (m.players||[]).find(x=>myAcct && x.account_id === +myAcct);
+  if (!p && hint) p = (m.players||[]).find(x=>DOTA_ID[x.hero_id] === short(hint));
+  if (!p) return {err: "you are not in this match", t0: Date.now()};
+  const items = [0,1,2,3,4,5].map(i=>p["item_"+i]).filter(Boolean).map(n=>{ const k = ids[n] ? "item_" + ids[n] : ""; return IT[k] ? k : null; }).filter(Boolean);
+  return {win: (p.player_slot < 128) === !!m.radiant_win, dur: m.duration || 0, hero: DOTA_ID[p.hero_id] || String(p.hero_id), lvl: p.level || 0, items, t: m.start_time || 0};
+}
+function renderStats(){
+  const runs = Object.entries(myOD).filter(([id, r])=>!r.err).map(([id, r])=>{ const h = history.find(x=>String(x.m) === id); return {...r, id, diff: h ? h.diff : null}; }).sort((a, b)=>b.t - a.t);
+  const left = odQueue.length;
+  $("statsSum").textContent = `· ${runs.length} run${runs.length === 1 ? "" : "s"} from public match data (OpenDota)${left ? ` · loading ${left} more…` : ""}`;
+  if (!runs.length) { $("statsBody").innerHTML = `<p class="small">${left ? "Loading your matches…" : "No event matches found yet. Matches are listed as you play with the advisor running; with a Steam key (data\\steam_key.txt) your Steam match history is added too."}</p>`; return; }
+  const wl = a => { const w = a.filter(r=>r.win).length; return {w, l: a.length - w, p: a.length ? Math.round(100*w/a.length) : 0}; };
+  const mins = a => a.length ? Math.round(a.reduce((s, r)=>s + r.dur, 0) / a.length / 60) : 0;
+  const group = (key) => { const g = {}; runs.forEach(r=>{ const k = key(r); if (k == null) return; (g[k] = g[k] || []).push(r); }); return Object.entries(g).sort((a, b)=>b[1].length - a[1].length); };
+  const o = wl(runs), wins = runs.filter(r=>r.win);
+  let h = `<p><b class="win">${o.w}</b> wins, <b class="loss">${o.l}</b> losses (<b>${o.p}%</b>)${wins.length ? ` · a win takes about ${mins(wins)} min` : ""} · average level ${Math.round(runs.reduce((s, r)=>s + r.lvl, 0) / runs.length)}</p>`;
+  const tbl = (title, rows, name) => `<div class="lab">${title}</div><table class="st"><tr><th></th><th>Runs</th><th>W / L</th><th>Win</th><th>Length</th></tr>` +
+    rows.map(([k, a])=>{ const s = wl(a); return `<tr><td>${name(k)}</td><td>${a.length}</td><td>${s.w} / ${s.l}</td><td>${s.p}%</td><td>${mins(a)} min</td></tr>`; }).join("") + `</table>`;
+  h += `<div style="display:flex;gap:30px;flex-wrap:wrap"><div>` + tbl("By hero", group(r=>r.hero), k=>esc(NAMES[k] || k));
+  const byD = group(r=>r.diff);
+  h += byD.length ? tbl("By difficulty", byD.sort((a, b)=>a[0] - b[0]), k=>esc(diffName(+k))) : `<div class="lab">By difficulty</div><p class="small">Difficulty comes from runs played with the advisor open.</p>`;
+  h += `</div><div>`;
+  const it = {}; runs.forEach(r=>(r.items||[]).forEach(id=>{ if ((IT[id] && IT[id].cost || 0) < 1000) return; (it[id] = it[id] || []).push(r); }));
+  const itRows = Object.entries(it).filter(([k, a])=>a.length >= 2).sort((a, b)=>wl(b[1]).p - wl(a[1]).p || b[1].length - a[1].length).slice(0, 14);
+  h += `<div class="lab">Items in your final build (2+ runs)</div>` + (itRows.length ? `<table class="st"><tr><th></th><th>Runs</th><th>Win</th></tr>` + itRows.map(([k, a])=>`<tr><td>${tiles([tile(k, {small:true})])}</td><td>${a.length}</td><td>${wl(a).p}%</td></tr>`).join("") + `</table>` : `<p class="small">Not enough runs yet.</p>`);
+  h += `</div></div><div class="lab">Recent runs</div><table class="st"><tr><th>Date</th><th>Hero</th><th>Difficulty</th><th>Result</th><th>Length</th><th>Level</th><th>Final items</th></tr>` +
+    runs.slice(0, 15).map(r=>`<tr><td>${r.t ? new Date(r.t*1000).toLocaleDateString([], {month:"short", day:"numeric"}) : ""}</td><td>${esc(NAMES[r.hero] || r.hero)}</td><td>${esc(diffName(r.diff))}</td><td class="${r.win ? "win" : "loss"}">${r.win ? "Win" : "Loss"}</td><td>${Math.round(r.dur/60)} min</td><td>${r.lvl}</td><td>${tiles((r.items||[]).map(id=>tile(id, {small:true})))}</td></tr>`).join("") + `</table>`;
+  const bad = Object.values(myOD).filter(r=>r.err).length;
+  h += `<p class="small">From OpenDota's public match pages${bad ? `; ${bad} match${bad === 1 ? "" : "es"} could not be read (tried again later)` : ""}. Difficulty is known only for runs played with the advisor open.</p>`;
+  $("statsBody").innerHTML = h;
+}
+$("statsRefresh").onclick = ()=>loadMyMatches(true);
+setTimeout(loadFeat, 0); setTimeout(loadChecked, 1500); setTimeout(loadUpdate, 12000);
+
 loadData(); poll(); setInterval(poll, 1000); setInterval(syncCollected, 10000);
 </script>
 </body>

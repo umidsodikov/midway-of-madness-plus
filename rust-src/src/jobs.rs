@@ -17,11 +17,37 @@ pub fn start_background() {
         let dota = find_dota();
         match &dota { Some(d) => log(&format!("Dota 2 found at {}", d.display())), None => log("Dota 2 folder not found (GSI config not installed)") }
         if let Some(d) = &dota { install_cfg(d); }
+        let (mut seen, mut gone) = (false, 0);
         loop {
             if let Some(d) = &dota { copy_console_tail(d); }
-            std::thread::sleep(Duration::from_secs(30));
+            // v28: close together with Dota (only after Dota was seen running in this session)
+            if crate::ocr::dota_running() { seen = true; gone = 0; } else if seen { gone += 1; }
+            if seen && gone >= 2 && crate::config::on("auto_exit") { log("Dota closed: closing the advisor too (Settings > Close with Dota)"); shared_quit(); }
+            std::thread::sleep(Duration::from_secs(15));
         }
     });
+    std::thread::spawn(|| { std::thread::sleep(Duration::from_secs(8)); if crate::config::on("update_check") { check_update(); } });
+}
+
+fn shared_quit() { crate::shared::with(|s| s.quit = true); }
+
+// ---- v28: is there a newer release on GitHub? (one small request on start; Settings can turn it off) ----
+static UPDATE: std::sync::Mutex<String> = std::sync::Mutex::new(String::new());
+const REPO: &str = "umidsodikov/midway-of-madness-plus";
+fn ver_num(v: &str) -> u32 { v.trim_start_matches(['v', 'V']).split(|c: char| !c.is_ascii_digit()).next().and_then(|n| n.parse().ok()).unwrap_or(0) }
+fn check_update() {
+    match ureq::get(&format!("https://api.github.com/repos/{}/releases/latest", REPO)).set("User-Agent", "midway-of-madness-plus").timeout(Duration::from_secs(20)).call() {
+        Ok(r) => if let Ok(v) = r.into_string().map(|t| serde_json::from_str::<serde_json::Value>(&t).unwrap_or_default()) {
+            let tag = v["tag_name"].as_str().unwrap_or("").to_string();
+            if !tag.is_empty() { if let Ok(mut g) = UPDATE.lock() { *g = tag.clone(); } if ver_num(&tag) > ver_num(crate::diag::BUILD) { log(&format!("a newer version is out: {}", tag)); } }
+        },
+        Err(e) => log(&format!("update check failed: {}", e)),
+    }
+}
+pub fn update_info() -> String {
+    let latest = UPDATE.lock().map(|g| g.clone()).unwrap_or_default();
+    serde_json::json!({"current": crate::diag::BUILD, "latest": latest, "newer": !latest.is_empty() && ver_num(&latest) > ver_num(crate::diag::BUILD),
+        "url": format!("https://github.com/{}/releases/latest", REPO)}).to_string()
 }
 
 fn fresh(p: &Path, hours: u64) -> bool {
@@ -33,9 +59,12 @@ fn fresh(p: &Path, hours: u64) -> bool {
 pub fn update_data() {
     let dir = crate::data_dir();
     let _ = std::fs::create_dir_all(&dir);
+    // v28: "daily data" on = refresh every few hours; off = only fetch files that are missing
+    let daily = crate::config::on("daily_data");
+    let mut failed = Vec::new();
     for f in FILES {
         let dest = dir.join(f);
-        if fresh(&dest, 3) { continue; }
+        if fresh(&dest, 3) || (!daily && dest.exists()) { continue; }
         match ureq::get(&format!("{}{}", BASE, f)).timeout(Duration::from_secs(60)).call() {
             Ok(r) => {
                 let mut buf = Vec::new();
@@ -44,9 +73,19 @@ pub fn update_data() {
                     if std::fs::write(&tmp, &buf).is_ok() { let _ = std::fs::rename(&tmp, &dest); log(&format!("updated {}", f)); }
                 }
             }
-            Err(e) => log(&format!("could not update {}: {} (using saved copy)", f, e)),
+            Err(e) => { log(&format!("could not update {}: {} (using saved copy)", f, e)); failed.push(f); }
         }
     }
+    // the project's daily check (GitHub Action): when it last checked the data, and a checked copy if the wiki was down
+    if daily { if let Some(b) = fetch(&format!("{}data/checked.json", RAW)) { let _ = std::fs::write(dir.join("checked.json"), &b); } }
+    for f in failed { if !dir.join(f).exists() { if let Some(b) = fetch(&format!("{}data/{}", RAW, f)) { let _ = std::fs::write(dir.join(f), &b); log(&format!("{} taken from the checked copy on GitHub", f)); } } }
+}
+
+const RAW: &str = "https://raw.githubusercontent.com/umidsodikov/midway-of-madness-plus/main/";
+fn fetch(url: &str) -> Option<Vec<u8>> {
+    let r = ureq::get(url).timeout(Duration::from_secs(60)).call().ok()?;
+    let mut b = Vec::new(); std::io::Read::read_to_end(&mut r.into_reader(), &mut b).ok()?;
+    if b.len() > 2 { Some(b) } else { None }
 }
 
 fn find_dota() -> Option<PathBuf> {

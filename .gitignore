@@ -11,7 +11,15 @@ sym_*
 # Runtime data the app creates next to the exe (personal, never commit)
 /logs/
 /screenshots/
-/data/
+/data/*
+# ...except the public event data checked every day by .github/workflows/daily-update.yml
+!/data/items.json
+!/data/souvenirs.json
+!/data/affixes.json
+!/data/item_winrates.json
+!/data/winrates.json
+!/data/icons_manifest.json
+!/data/checked.json
 /app/
 /archive/
 /Share/

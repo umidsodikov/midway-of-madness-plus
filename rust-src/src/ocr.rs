@@ -74,6 +74,25 @@ pub fn dota_foreground() -> Option<HWND> {
     }
 }
 
+/// v28: is dota2.exe running at all (for closing together with Dota)
+pub fn dota_running() -> bool {
+    use windows::Win32::System::ProcessStatus::K32EnumProcesses;
+    unsafe {
+        let mut pids = vec![0u32; 4096];
+        let mut got = 0u32;
+        if !K32EnumProcesses(pids.as_mut_ptr(), (pids.len() * 4) as u32, &mut got).as_bool() { return true; }   // unknown: never close by mistake
+        for &pid in &pids[..(got as usize / 4)] {
+            if pid == 0 { continue; }
+            let Ok(h) = OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, false, pid) else { continue };
+            let mut buf = [0u16; 520]; let mut len = buf.len() as u32;
+            let ok = QueryFullProcessImageNameW(h, PROCESS_NAME_WIN32, windows::core::PWSTR(buf.as_mut_ptr()), &mut len).is_ok();
+            let _ = CloseHandle(h);
+            if ok && String::from_utf16_lossy(&buf[..len as usize]).to_lowercase().ends_with("\\dota2.exe") { return true; }
+        }
+        false
+    }
+}
+
 pub fn monitor_of(hwnd: HWND) -> RECT {
     unsafe {
         let m = MonitorFromWindow(hwnd, MONITOR_DEFAULTTONEAREST);
@@ -157,9 +176,11 @@ pub fn start_reader() {
                             let sv = souv_icons(&shot, &boxes).map(|v| format!(",\"souvIcons\":{}", v)).unwrap_or_default();
                             let pn = if shop { pin_scan(&shot, &boxes).map(|v| format!(",\"pins\":{}", v)).unwrap_or_default() } else { String::new() };
                             if shop { log_shop(&json, &pn); }
-                            let body = format!("{{\"n\":{},\"ms\":{},\"shop\":{},\"lines\":[{}]{}{}}}", n, ms, shop, json, sv, pn);
+                            let ic = if shop { crate::iconmatch::scan(&shot, &boxes).map(|v| format!(",\"icons\":{}", v)).unwrap_or_default() } else { String::new() };
+                            let ar = (r.right - r.left) as f64 / ((r.bottom - r.top).max(1)) as f64;
+                            let body = format!("{{\"n\":{},\"ms\":{},\"shop\":{},\"ar\":{:.4},\"lines\":[{}]{}{}{}}}", n, ms, shop, ar, json, sv, pn, ic);
                             shared::with(|s| {
-                                s.ocr = body; s.ocr_time = Some(Instant::now());
+                                s.ocr = body; s.ocr_time = Some(Instant::now()); s.ocr_mon = (r.left, r.top, r.right, r.bottom);
                                 if shop { s.shop_until = Some(Instant::now() + Duration::from_millis(3000)); }
                             });
                         }
@@ -332,4 +353,32 @@ pub fn souv_scan(s: &Shot, lx: f64, ly: f64, lw: f64, lh: f64) -> String {
         parts.push(format!("{{\"x\":{:.4},\"s\":{},\"v\":[{}]}}", cx / w, sv, feature(s, cx, cy, k)));
     }
     format!("[{}]", parts.join(","))
+}
+
+/// test hook: MOM_ICON_TEST="<screenshot.png>;<out.json>" reads a saved screenshot (Dota on the left 3840 px) the same way as live
+pub fn icon_test(spec: &str) {
+    let p: Vec<&str> = spec.split(';').collect();
+    if p.len() < 2 { return; }
+    let Ok(img) = image::open(p[0]) else { return };
+    let img = img.to_rgba8();
+    let (sw, sh) = (img.width().min(3840) as f64, img.height() as f64);
+    let k = (2000.0 / sw.max(sh)).min(1.0);
+    let (w, h) = ((sw * k).round() as i32, (sh * k).round() as i32);
+    let mut bgra = vec![0u8; (w * h * 4) as usize];
+    for y in 0..h { for x in 0..w {
+        // box average over the source pixels this one covers
+        let (x0, x1) = ((x as f64 / k) as u32, (((x + 1) as f64 / k) as u32).max((x as f64 / k) as u32 + 1));
+        let (y0, y1) = ((y as f64 / k) as u32, (((y + 1) as f64 / k) as u32).max((y as f64 / k) as u32 + 1));
+        let (mut r, mut g, mut b, mut n) = (0u32, 0u32, 0u32, 0u32);
+        for yy in y0..y1.min(img.height()) { for xx in x0..x1.min(sw as u32) { let q = img.get_pixel(xx, yy); r += q[0] as u32; g += q[1] as u32; b += q[2] as u32; n += 1; } }
+        let o = ((y * w + x) * 4) as usize; let n = n.max(1);
+        bgra[o] = (b / n) as u8; bgra[o + 1] = (g / n) as u8; bgra[o + 2] = (r / n) as u8; bgra[o + 3] = 255;
+    } }
+    let shot = Shot { w, h, bgra };
+    unsafe { let _ = windows::Win32::System::WinRT::RoInitialize(windows::Win32::System::WinRT::RO_INIT_MULTITHREADED); }
+    let Ok(engine) = make_engine() else { return };
+    let Ok((json, _texts, boxes)) = recognize(&engine, &shot) else { return };
+    crate::iconmatch::warm_blocking();
+    let ic = crate::iconmatch::scan(&shot, &boxes).unwrap_or_else(|| "[]".into());
+    let _ = std::fs::write(p[1], format!("{{\"lines\":[{}],\"icons\":{}}}", json, ic));
 }

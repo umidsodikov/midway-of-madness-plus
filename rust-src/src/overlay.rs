@@ -413,8 +413,10 @@ fn refresh(force: bool) {
         if st.note.as_ref().map(|(_, t)| t.elapsed() > Duration::from_secs(3)).unwrap_or(false) { st.note = None; changed = true; }
         let preview = st.preview_until.map(|t| Instant::now() < t).unwrap_or(false);
         // v18: the advisor can ask for a pop-up outside the shop ("pop":true, e.g. a skill point to spend)
-        let pop = st.last_json.contains("\"pop\":true");
-        let want = preview || (FORCE_ALWAYS.load(Ordering::Relaxed) && st.mode != Mode::Off) || match st.mode { Mode::Always => true, Mode::Shop => shop || pop, Mode::Off => false };
+        // v28: Settings can turn off the shop map in the overlay (the marks on the real shop replace it) or the skill pop-up
+        let pop = st.last_json.contains("\"pop\":true") && crate::config::on("skill_popup");
+        let map_on = crate::config::on("overlay_map");
+        let want = preview || (!HIDDEN.load(Ordering::Relaxed) && ((FORCE_ALWAYS.load(Ordering::Relaxed) && st.mode != Mode::Off) || match st.mode { Mode::Always => true, Mode::Shop => (shop && map_on) || pop, Mode::Off => false }));
         unsafe {
             if changed || (want && !st.visible) {
                 let (_, w, h) = layout(st);
@@ -435,6 +437,7 @@ fn note(msg: &str) {
 }
 
 static FORCE_ALWAYS: AtomicBool = AtomicBool::new(false);
+static HIDDEN: AtomicBool = AtomicBool::new(false);   // v28: Ctrl+Alt+O hides the overlay until pressed again
 // v27: overlay size presets (Small / Medium / Large), set from the tray menu or the advisor page
 static SCALE_REQ: std::sync::atomic::AtomicU32 = std::sync::atomic::AtomicU32::new(0);
 static SCALE_NOW: std::sync::atomic::AtomicU32 = std::sync::atomic::AtomicU32::new(0x3f800000);
@@ -557,7 +560,14 @@ unsafe extern "system" fn wndproc(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARAM) 
             WM_EXITSIZEMOVE => { save_pos(hwnd); LRESULT(0) }
             WM_NCRBUTTONUP | WM_RBUTTONUP => { menu(hwnd); LRESULT(0) }
             WM_MOUSEACTIVATE => LRESULT(MA_NOACTIVATE as isize),
-            WM_HOTKEY => { screenshot(); note("Screenshot saved"); LRESULT(0) }
+            WM_HOTKEY => {
+                match wp.0 {
+                    2 => if crate::config::on("hotkeys") { let hid = !HIDDEN.load(Ordering::Relaxed); HIDDEN.store(hid, Ordering::Relaxed); if !hid { note("Overlay on (Ctrl+Alt+O)"); } else { refresh(true); } },
+                    3 => if crate::config::on("hotkeys") { shared::with(|s| { s.rescan += 1; s.shop_until = None; }); note("Reading the shop again (Ctrl+Alt+R)"); },
+                    _ => { screenshot(); note("Screenshot saved"); }
+                }
+                LRESULT(0)
+            }
             WM_DPICHANGED => { refresh(true); LRESULT(0) }
             m if m == WM_TRAY => {
                 let ev = (lp.0 & 0xFFFF) as u32;
@@ -609,6 +619,8 @@ pub fn run() {
         ST.with(|c| *c.borrow_mut() = Some(State { hwnd, mode, scale, last_json: String::new(), title: String::new(), rows: Vec::new(), visible: false, preview_until: None, note: None }));
         tray(hwnd, true);
         if RegisterHotKey(hwnd, 1, MOD_CONTROL | MOD_ALT | MOD_NOREPEAT, 'S' as u32).is_err() { log("Ctrl+Alt+S is used by another program"); }
+        if RegisterHotKey(hwnd, 2, MOD_CONTROL | MOD_ALT | MOD_NOREPEAT, 'O' as u32).is_err() { log("Ctrl+Alt+O is used by another program"); }
+        if RegisterHotKey(hwnd, 3, MOD_CONTROL | MOD_ALT | MOD_NOREPEAT, 'R' as u32).is_err() { log("Ctrl+Alt+R is used by another program"); }
         SetTimer(hwnd, 1, 250, None);
         if TEST_CRASH.load(Ordering::Relaxed) { SetTimer(hwnd, 99, 3000, None); }
         log("overlay ready");

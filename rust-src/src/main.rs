@@ -12,6 +12,9 @@ mod ui;
 mod diag;
 mod collect;
 mod collector;
+mod config;
+mod marks;
+mod iconmatch;
 
 use std::path::PathBuf;
 
@@ -50,6 +53,8 @@ pub fn log(msg: &str) {
 
 fn main() {
     if let Ok(spec) = std::env::var("MOM_OVERLAY_DUMP") { overlay::dump(&spec); return; }
+    if let Ok(spec) = std::env::var("MOM_MARKS_DUMP") { marks::dump(&spec); return; }
+    if let Ok(spec) = std::env::var("MOM_ICON_TEST") { ocr::icon_test(&spec); return; }
     unsafe {
         use windows::Win32::UI::HiDpi::*;
         let _ = SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
@@ -90,7 +95,7 @@ fn main() {
     jobs::start_background();
     collector::start();
     collect::backfill();
-    if !has("--no-ocr") { ocr::start_reader(); }
+    if !has("--no-ocr") { iconmatch::warm(); ocr::start_reader(); marks::start(); }
     if !has("--overlay-only") { ui::create(has("--window-only")); }
     if has("--window-only") {
         // no overlay: just wait until the advisor window or /quit asks to stop
