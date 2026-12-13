@@ -1120,7 +1120,19 @@ function itemScore(id, H, have){
     if (!finished && !(sl.adj > 0)) { best.s -= 45; best.why = "last shop: a part you won't get to finish · " + best.why; }
     else if (finished && (IT[id].cost||0) >= 2500) { best.s += 10; best.why = "last shop: finished power for the final fights · " + best.why; }
   }
+  // v34: is the item strong by itself, or because of the augments people put in it? Replays tell the two apart
+  // (the same item with and without ability/item augments in it). When the bare item does clearly worse, part of its
+  // score came from augments it won't have for you unless you socket them.
+  { const r = replayItem(id, H);
+    if (r && best.s > 0) { const gap = r.with - r.bare;
+      if (gap > 4) { best.s -= Math.min(12, gap * 0.6); best.why = `replays: ${r.bareG} runs without augments in it did ${Math.round(gap)} points worse than with, so much of its strength is the augments · ` + best.why; }
+      else if (gap < 1) best.why = `replays: strong on its own, augments in it add little (${r.bareG} bare runs) · ` + best.why; } }
   return best;
+}
+function replayItem(id, H){
+  const h = D.rp && D.rp.heroes && D.rp.heroes[H.npc]; const v = h && h.items && h.items[id];
+  if (!v || v[5] < 15 || v[2] - v[5] < 15 || !v[3] || v[0] - v[3] <= 0) return null;
+  return {bare: 100 * v[4] / v[3], with: 100 * (v[1] - v[4]) / (v[0] - v[3]), bareG: v[5], withG: v[2] - v[5]};
 }
 // small hero portraits (A-Z, your hero first and highlighted) for who can get an item
 function heroPics(list, H){
@@ -1315,6 +1327,35 @@ function replayStat(kind, id, H){
   const v = h[kind] && h[kind][id]; if (!v || v[2] < 15 || !v[0]) return null;
   return {lift: 100*(v[1]/v[0] - h.wy/h.wn), g: v[2]};
 }
+// v34: which item to socket an augment into. Ability, souvenir and event augments work the same in any item,
+// so they go where they don't take a slot an item augment needs. Item augments only work on matching items: base
+// stats on the item with the most stats, active/charge augments on an item with an active ability. Augment Amplifier
+// boosts the other augments in its own item, so it goes with the most augments. Eldritch ones weaken you: into the
+// item you will sell first. Sockets per item come from the item data; used sockets from the augments you own.
+function itemActive(id){ const b = IT[id] && IT[id].behavior || ""; return !!b && !/^DOTA_ABILITY_BEHAVIOR_PASSIVE/.test(b); }
+function itemStats(id){ const l = IT[id] && IT[id].stat_labels_en; return l ? (Array.isArray(l) ? l.length : Object.keys(l).length) : 0; }
+function augTarget(a, H){
+  if (!a || !H) return null;
+  const used = {}; ownAugs().forEach(x=>{ if (x.on) used[x.on] = (used[x.on]||0) + 1; });
+  const own = liveItems().map(i=>i.id).filter(id=>IT[id] && (IT[id].sockets||0) > 0);
+  let plan = []; try { plan = coreBuild(H, ownedSet()).items.map(x=>x.id).filter(id=>IT[id] && (IT[id].sockets||0) > 0 && !own.includes(id)); } catch(e) {}
+  const C = [...new Set(own)].map(id=>({id, owned:true})).concat(plan.map(id=>({id, owned:false})));
+  C.forEach(c=>{ c.free = (IT[c.id].sockets||0) - (used[c.id]||0); c.cost = IT[c.id].cost||0; c.keep = plan.includes(c.id) || c.cost >= 2500;
+    try { c.keep = c.keep || coreBuild(H, ownedSet()).items.some(x=>x.id===c.id); } catch(e) {} });
+  const open = C.filter(c=>c.free > 0); if (!open.length) return null;
+  const id = a.id, lab = augLabel(a).toLowerCase(); let f, why;
+  if (/support_(all|adjacent)$/.test(id)) { f = c=>(used[c.id]||0)*10 + c.free + (c.keep?3:0) + (c.owned?6:0); why = "boosts the other augments in that item"; }
+  else if (a.pool === "Eldritch") { f = c=>-(c.keep?20:0) - c.cost/1000 + (c.owned?2:0); why = "weakens you: put it in the item you'll sell or replace first"; }
+  else if (a.pool === "Item" && /active|charge|cooldown/.test(id + " " + lab)) {
+    const act = open.filter(c=>itemActive(c.id)); if (!act.length) return {none:true, why:"needs an item with an active ability, and you have none with a free socket"};
+    f = c=>(itemActive(c.id)?100:0) + c.cost/1000 + (c.keep?5:0) + (c.owned?3:0); why = "works on the item's active ability"; }
+  else if (a.pool === "Item") { f = c=>itemStats(c.id)*3 + c.cost/1000 + (c.keep?5:0) + (c.owned?9:0); why = "raises that item's own stats, so the item with the most stats gets the most"; }
+  else { // works the same anywhere: a kept item, preferably one with few stats and no active, so item augments keep the good slots
+    f = c=>(c.keep?20:0) + (c.owned?6:0) - itemStats(c.id) - (itemActive(c.id)?3:0) + c.free*0.5; why = "works the same in any item; this keeps your best item slots for item augments"; }
+  const best = open.slice().sort((x,y)=>f(y)-f(x))[0];
+  return {id: best.id, name: nm(best.id), owned: best.owned, free: best.free, why: (best.owned ? "" : "once you have it · ") + why};
+}
+function augTargetTxt(t){ return !t ? "" : t.none ? t.why : `socket into ${t.name}${t.owned ? "" : " (planned)"}: ${t.why}`; }
 function augScore(a, H){
   const dc = a.target_name_en && H.d && H.d.parsed && H.d.parsed.aug.find(x=>norm(x[0])===augDcpKey(a));
   const lab = augLabel(a).toLowerCase();
@@ -1676,7 +1717,8 @@ function shopOffers0(H, have){
   oA.forEach(id=>{ const a = AFF[id]; if (!a) return; const x = augScore(a, H); if (full && x.s > -7.5) { x.s += 2.5; x.why = "no slot needed · " + x.why; }
     const c = cardsOf("a", id)[0] || {};
     if (c.pen) { x.s -= 2.5; x.why = `downside: ${c.pen} · ` + x.why; }
-    r.push({k:"a", id, icon:augIcon(a), name:augLabel(a), s:m(x.s) * (c.tier ? Math.sqrt(TIER[c.tier]||1) : 1), why:`Augment${c.tier?` (${c.tier})`:""}: `+x.why, dc:x.dc, cost:c.price, col:c.col||"aug"}); });
+    const tg = augTarget(a, H);
+    r.push({k:"a", id, icon:augIcon(a), name:augLabel(a), s:m(x.s) * (c.tier ? Math.sqrt(TIER[c.tier]||1) : 1), why:`Augment${c.tier?` (${c.tier})`:""}: ${tg ? augTargetTxt(tg) + " · " : ""}`+x.why, dc:x.dc, cost:c.price, col:c.col||"aug", sock: tg && !tg.none ? tg.name : null}); });
   oS.forEach(id=>{ const v = H.souvs.find(v=>v.id===id) || (SV[id] && {id, name:SV[id].name_en, desc:SV[id].description_en||"", cost:SV[id].cost}); if (!v) return; const x = souvScore(v, H);
     const c = cardsOf("s", id)[0] || {};
     r.push({k:"s", id, icon:id, name:v.name, s:m(x.s), why:(c.free?"Free pick: ":"Souvenir: ")+x.why, cost:c.free ? 0 : (c.price || v.cost), free:!!c.free, dc:x.dc, col:c.col}); });
@@ -1810,7 +1852,7 @@ function renderShopMap(r, P){
   const planPin = new Set([...(P ? P.pins : []), ...(P && P.save ? [P.save.for] : [])].map(x=>x.col).filter(Boolean));
   const recipeFirst = new Set(P ? (P.recipes||[]).map(x=>x.id) : []);
   const card = (x) => { const v = offerVerdict(x, P), gold = curGold(), short = x.cost && gold != null && x.cost > gold;
-    return tile(x.icon, {tip:x.id, name:x.name, sq:x.k!=="i", data:x.k+":"+x.id, rank:v.b, rkc: v.t==="pin" ? "pin" : v.t==="maybe" ? "maybe" : v.t==="skip" ? "skip" : "",
+    return tile(x.icon, {tip:x.id, name: x.sock && v.t !== "skip" ? `${x.name} → ${x.sock}` : x.name, sq:x.k!=="i", data:x.k+":"+x.id, rank:v.b, rkc: v.t==="pin" ? "pin" : v.t==="maybe" ? "maybe" : v.t==="skip" ? "skip" : "",
       cls: (v.t==="buy" && v.n===1 ? "best " : "") + (v.t==="skip" ? "dim " : "") + (x.pinned ? "pinned" : ""), kd: x.off ? `-${x.off}%` : (x.aug ? "+aug" : null), kdc: x.off ? "off" : "",
       badge: x.cost ? kGold(x.cost) : (x.free ? "free" : null), bcls: short ? "n" : (x.off ? "p" : ""),
       title:`${x.name}: ${v.t==="pin" ? `pin this column, you need ${v.need} more gold · ` : v.part ? "part of an item you can finish now · " : ""}${x.s >= WEAK ? x.why : "weak pick: "+x.why}${x.pinned?" · pinned":""} (click to remove, right-click to pin or unpin)`}); };
@@ -1833,7 +1875,7 @@ function overlayMap(so, SP){
   const order = [...colsNow]; so.forEach(x=>{ if (x.col && x.col !== "aug" && x.col !== "col" && !x.lto && !order.includes(x.col)) order.push(x.col); });
   const pinnedCols = new Set(pins.map(p=>p.col).filter(Boolean));
   const planPin = new Set([...(SP ? SP.pins : []), ...(SP && SP.save ? [SP.save.for] : [])].map(x=>x.col).filter(Boolean));
-  const card = x => { const v = offerVerdict(x, SP); return {n:x.name, i:iconPath(x.icon), b:v.b, k:v.t, d: v.t==="skip", p: x.cost ? kGold(x.cost) : (x.free ? "free" : ""), o: x.off ? "-"+x.off+"%" : ""}; };
+  const card = x => { const v = offerVerdict(x, SP); return {n:x.sock && v.t !== "skip" ? `${x.name} → ${x.sock}` : x.name, i:iconPath(x.icon), b:v.b, k:v.t, d: v.t==="skip", p: x.cost ? kGold(x.cost) : (x.free ? "free" : ""), o: x.off ? "-"+x.off+"%" : ""}; };
   const sec = (h, list, c) => ({h, c: c || "", items: list.map(card)});
   const cst = c => pinnedCols.has(c) ? "pinned" : planPin.has(c) ? "pin" : "";
   const cols = order.slice(0, 3).map(c=>({secs:[sec(IT[c] ? nm(c) : "Column", so.filter(x=>x.col === c && !x.lto), cst(c))]}));
@@ -1898,7 +1940,7 @@ function offerRank(x, i){ return x.lto && x.short && x.s >= WEAK ? "LIMITED" : x
 function offerTile(x, i, click){
   const good = x.s >= WEAK, gold = live && live.player && live.player.gold, short = x.cost && gold!=null && x.cost > gold;
   const pinTxt = x.pin ? ` · PIN IT: top pick but you need ${x.short} more gold, and the shop resets next round` : x.pinned ? (x.short ? ` · pinned, save ${x.short} more gold for it` : " · pinned, you can buy it now") : "";
-  return tile(x.icon, {tip:x.id, name:x.name, sq:x.k!=="i", rank: offerRank(x, i), rkc: (x.pin || x.pinned) ? "pin" : "", cls: (good ? (i===0?"best":"") : "dim") + (x.pinned ? " pinned" : ""), data: click ? x.k+":"+x.id : "",
+  return tile(x.icon, {tip:x.id, name: x.sock && good ? `${x.name} → ${x.sock}` : x.name, sq:x.k!=="i", rank: offerRank(x, i), rkc: (x.pin || x.pinned) ? "pin" : "", cls: (good ? (i===0?"best":"") : "dim") + (x.pinned ? " pinned" : ""), data: click ? x.k+":"+x.id : "",
     kd: x.off ? `-${x.off}%` : (x.aug ? "+aug" : null), kdc: x.off ? "off" : "",
     badge: x.cost ? kGold(x.cost) : (x.dc ? sign(x.dc[3])+"%" : null), bcls: short ? "n" : (x.off ? "p" : ""),
     title:`${x.name}: ${good ? x.why : "weak pick: "+x.why}${short?` · you need ${x.cost-gold} more gold`:""}${pinTxt}${click?" (click to remove, right-click to pin or unpin)":""}`});
@@ -2665,6 +2707,7 @@ async function loadUpdate(){
 }
 // ===== v28: stars on Dota's own shop: the exe draws a frame + label on each card the plan names (data/app_settings "marks") =====
 let lastMarks = "", lastRescan = null;
+function sockShort(n){ const w = String(n).replace(/^(The|Aghanim's) /, "").split(" "); return w.length > 1 && w[0].length <= 4 ? (w[0] + " " + w[1]).slice(0, 12) : w[0].replace(/'s$/, "").slice(0, 10); }
 function pushMarks(){
   if (passive() || OVERLAY) return;
   const m = [];
@@ -2673,7 +2716,7 @@ function pushMarks(){
     if (feat("marks") && heroNpc && D.items && inLiveMatch() && Date.now() - shopOpenT < 4000) {
       const H = heroModel(heroNpc), have = ownedSet(), so = shopOffers(H, have), P = shopPlan(H, have), now = Date.now(), done = new Set();
       const put = (x, v) => { const key = x.k+":"+x.id, p = cardPos[key]; if (!p || now - p.t > 6000 || done.has(key) || !v || v.t === "skip") return; done.add(key);
-        m.push({x:p.x, y:p.y, w:p.w, h:p.h, k:p.k, t:v.t, b:v.b}); };
+        m.push({x:p.x, y:p.y, w:p.w, h:p.h, k:p.k, t:v.t, b: x.sock && v.t !== "skip" ? `${v.b} → ${sockShort(x.sock)}` : v.b}); };
       if (P && P.pick) (P.freeOpts||[]).slice(0, 1).forEach(x=>put(x, {t:"buy", b:"PICK"}));
       so.forEach(x=>put(x, offerVerdict(x, P)));
     }

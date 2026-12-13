@@ -104,13 +104,15 @@ fn line(run: &Value, r: &crate::replay::ReplayOut) -> Value {
         let mut augs = Map::new();
         for (n, _) in &p.augs { let k = n.trim_start_matches("item_dark_carnival_affix_"); let e = augs.entry(k.to_string()).or_insert(json!(0)); *e = json!(e.as_u64().unwrap_or(0) + 1); }
         let souvs: Vec<String> = p.souvs.iter().map(|s| s.trim_start_matches("item_dark_carnival_relic_").to_string()).collect();
-        json!({"h": p.hero, "y": (y * 100.0).round() / 100.0, "s": souvs, "a": augs})
+        // v34: each item with the augments socketed in it
+        let items: Map<String, Value> = p.items.iter().map(|(i, a)| (i.clone(), json!(a.iter().map(|x| x.trim_start_matches("item_dark_carnival_affix_").to_string()).collect::<Vec<_>>()))).collect();
+        json!({"h": p.hero, "y": (y * 100.0).round() / 100.0, "s": souvs, "a": augs, "i": items})
     }).collect();
     json!({"id": run["id"], "t": run["t"], "dur": run["dur"], "win": run["win"], "diff": r.diff, "round": r.round, "p": ps})
 }
 
 #[derive(Default)]
-struct Agg { n: u64, diff: HashMap<i64, (u64, u64)>, heroes: HashMap<i64, (f64, f64, u64)>, souv: HashMap<(i64, String), (f64, f64, u64)>, aug: HashMap<(i64, String), (f64, f64, u64)> }
+struct Agg { item: HashMap<(i64, String), [f64; 6]>, n: u64, diff: HashMap<i64, (u64, u64)>, heroes: HashMap<i64, (f64, f64, u64)>, souv: HashMap<(i64, String), (f64, f64, u64)>, aug: HashMap<(i64, String), (f64, f64, u64)> }
 fn agg_add(a: &mut Agg, l: &Value) {
     let d = l["diff"].as_i64().unwrap_or(0); if d <= 0 { return; }
     let win = l["win"].as_bool().unwrap_or(false);
@@ -125,6 +127,12 @@ fn agg_add(a: &mut Agg, l: &Value) {
             if !seen.insert(s) { continue; }
             let e = a.souv.entry((h, s.to_string())).or_default(); e.0 += w; e.1 += w * y; e.2 += 1;
         }
+        // items, and the same items with no ability or item augment in them (eldritch ones don't count), to tell the
+        // item's own strength from what was socketed into it
+        if let Some(m) = p["i"].as_object() { for (k, v) in m {
+            let bare = v.as_array().map(|a| a.iter().filter_map(|x| x.as_str()).all(|x| x.starts_with("eldritch"))).unwrap_or(true);
+            let e = a.item.entry((h, k.clone())).or_default(); e[0] += w; e[1] += w * y; e[2] += 1.0;
+            if bare { e[3] += w; e[4] += w * y; e[5] += 1.0; } } }
         if let Some(m) = p["a"].as_object() { for k in m.keys() { let e = a.aug.entry((h, k.clone())).or_default(); e.0 += w; e.1 += w * y; e.2 += 1; } }
     }
 }
@@ -136,7 +144,9 @@ fn agg_write(a: &Agg) {
         let Some(hn) = ids["heroes"][h.to_string()].as_str() else { continue };
         let pick = |m: &HashMap<(i64, String), (f64, f64, u64)>, pre: &str| -> Map<String, Value> {
             m.iter().filter(|((hh, _), v)| hh == h && v.2 >= 5).map(|((_, k), v)| (format!("{}{}", pre, k), json!([r1(v.0), r1(v.1), v.2]))).collect() };
-        heroes.insert(hn.into(), json!({"wn": r1(*wn), "wy": r1(*wy), "g": g, "souv": pick(&a.souv, "item_dark_carnival_relic_"), "aug": pick(&a.aug, "item_dark_carnival_affix_")}));
+        // items: [weight, weighted result, runs, the same three for the item with no augments in it]
+        let items: Map<String, Value> = a.item.iter().filter(|((hh, _), v)| hh == h && v[2] >= 5.0).map(|((_, k), v)| (k.clone(), json!([r1(v[0]), r1(v[1]), v[2], r1(v[3]), r1(v[4]), v[5]]))).collect();
+        heroes.insert(hn.into(), json!({"wn": r1(*wn), "wy": r1(*wy), "g": g, "souv": pick(&a.souv, "item_dark_carnival_relic_"), "aug": pick(&a.aug, "item_dark_carnival_affix_"), "items": items}));
     }
     let diff: Map<String, Value> = a.diff.iter().map(|(d, (g, w))| (d.to_string(), json!([g, w]))).collect();
     let _ = std::fs::write(crate::data_dir().join("replay_stats.json"), json!({"v": 1, "replays": a.n, "updated": crate::collector::day(), "diff": diff, "heroes": heroes}).to_string());
@@ -167,7 +177,7 @@ pub fn known_diffs() -> HashMap<u64, i64> {
 /// reads one local replay file and prints what it found (for checking): --read-replay <file>
 pub fn cli(path: &str) {
     match std::fs::read(path).map_err(|e| e.to_string()).and_then(|raw| crate::replay::read(&raw)) {
-        Ok(o) => log(&format!("replay {}: difficulty {} round {} players {:?}", path, o.diff, o.round, o.players.iter().map(|p| (p.hero, p.souvs.clone(), p.augs.len())).collect::<Vec<_>>())),
+        Ok(o) => log(&format!("replay {}: difficulty {} round {} players {:?}", path, o.diff, o.round, o.players.iter().map(|p| (p.hero, p.souvs.clone(), p.augs.len(), p.items.clone())).collect::<Vec<_>>())),
         Err(e) => log(&format!("replay {}: {}", path, e)),
     }
 }

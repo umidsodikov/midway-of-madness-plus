@@ -3,7 +3,7 @@
 use source2_demo::prelude::*;
 
 #[derive(Default, Debug, Clone)]
-pub struct PlayerOut { pub hero: i64, pub souvs: Vec<String>, pub augs: Vec<(String, i64)> }
+pub struct PlayerOut { pub hero: i64, pub souvs: Vec<String>, pub augs: Vec<(String, i64)>, pub items: Vec<(String, Vec<String>)> }
 #[derive(Default, Debug, Clone)]
 pub struct ReplayOut { pub diff: i64, pub round: i64, pub players: Vec<PlayerOut> }
 
@@ -18,12 +18,21 @@ fn num(e: &Entity, name: &str) -> Option<i64> {
 }
 
 #[derive(Default)]
-struct Reader { out: Option<ReplayOut> }
+struct Reader { out: Option<ReplayOut>, ever: Vec<(i64, String)> }
 
 #[observer]
 #[uses_entities]
 #[uses_string_tables]
 impl Reader {
+    // every souvenir handed out during the run, with its player (some are used up or swapped before the end)
+    #[on_entity]
+    fn ent(&mut self, ctx: &Context, ev: EntityEvents, e: &Entity) -> ObserverResult {
+        if !matches!(ev, EntityEvents::Created) || !e.class().name().contains("DarkCarnival_Relic") { return Ok(()); }
+        let n = match (num(e, "m_pEntity.m_nameStringTableIndex"), ctx.string_tables().get_by_name("EntityNames").ok()) {
+            (Some(i), Some(t)) if i >= 0 => t.get_row_by_index(i as usize).map(|r| r.key().to_string()).unwrap_or_default(), _ => String::new() };
+        if let Some(pid) = num(e, "m_iPlayerOwnerID") { if !n.is_empty() { self.ever.push((pid, n)); } }
+        Ok(())
+    }
     #[on_stop]
     fn stop(&mut self, ctx: &Context) -> ObserverResult {
         let names = ctx.string_tables().get_by_name("EntityNames").ok();
@@ -51,18 +60,30 @@ impl Reader {
             }
             o.players.push(p);
         }
-        // socketed augments: every affix the affix manager holds in an item socket, credited to the affix's owner
+        // socketed augments, item by item: the affix manager lists each item with sockets and what sits in each socket.
+        // An entity slot can be reused, so an augment counts only when it belongs to the item's own player.
         if let Ok(am) = ents.get_by_class_name("CDOTA_DarkCarnival_AffixManager") {
-            for f in am.fields() {
-                if !f.name.ends_with(".m_hAffix") { continue; }
-                let h = match f.value { Some(FieldValue::Unsigned32(v)) => *v as usize, _ => continue };
-                let Ok(a) = ents.get_by_handle(h) else { continue };
-                let n = name_of(a); if n.is_empty() { continue; }
-                let owner = num(a, "m_iPlayerOwnerID").unwrap_or(-1);
-                let idx = owner / 2; // owner ids are 0, 2, 4, 6 for players 0..3 (checked on three replays against the relics each player held)
-                if idx >= 0 { if let Some(p) = o.players.get_mut(idx as usize) { p.augs.push((n, num(a, "m_iLevel").unwrap_or(1))); } }
+            for n in 0..64usize {
+                let Some(h) = num(am, &format!("m_vecItemState.{:04}.m_hItem", n)) else { continue };
+                let Ok(it) = ents.get_by_handle(h as usize) else { continue };
+                let iname = name_of(it); let ipid = num(it, "m_iPlayerOwnerID").unwrap_or(-1);
+                if iname.is_empty() || ipid < 0 { continue; }
+                let mut socks = Vec::new();
+                for k in 0..8usize {
+                    let Some(ah) = num(am, &format!("m_vecItemState.{:04}.m_vecSocketState.{:04}.m_hAffix", n, k)) else { continue };
+                    let Ok(a) = ents.get_by_handle(ah as usize) else { continue };
+                    if num(a, "m_iPlayerOwnerID") != Some(ipid) { continue; }
+                    let an = name_of(a); if an.is_empty() { continue; }
+                    socks.push((an, num(a, "m_iLevel").unwrap_or(1)));
+                }
+                // owner ids are 0, 2, 4, 6 for players 0..3 (checked on four replays against the souvenirs each player held)
+                if let Some(p) = o.players.get_mut((ipid / 2) as usize) {
+                    p.items.push((iname, socks.iter().map(|x| x.0.clone()).collect()));
+                    p.augs.extend(socks);
+                }
             }
         }
+        for (pid, n) in &self.ever { if let Some(p) = o.players.get_mut((*pid / 2) as usize) { if !p.souvs.contains(n) { p.souvs.push(n.clone()); } } }
         self.out = Some(o);
         Ok(())
     }
