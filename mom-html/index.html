@@ -1554,7 +1554,7 @@ function econBonus(id){
 function souvScore(v, H){
   const dc = H.d && H.d.parsed && H.d.parsed.souv.find(x=>norm(x[0])===norm(v.name));
   let s = v.exclusive ? 3 : v.core ? 1.5 : 0, why = v.exclusive ? "hero-exclusive" : v.core ? "core pool for this hero" : "flex pool";
-  if (dc) { s += dc[3]*0.6; why = `measured ${sign(dc[3])}% win lift (${dc[1]} runs) · ` + why; }
+  if (dc) { s += dc[3]*0.6*Math.min(1, dc[1]/30); why = `measured ${sign(dc[3])}% win lift (${dc[1]} runs${dc[1] < 30 ? ", few" : ""}) · ` + why; }   // v31: a handful of runs counts for little
   if (/can be learned at level 1/i.test(v.desc)) { s += 1.5; why += " · ult at level 1"; }
   { const e = econBonus(v.id); if (e) { s += e.adj; why = e.why + " · " + why; } }
   { const S = myStats(H); let g=0,w=0,gw=0,ww=0; S.all.forEach(h=>{ if ((h.souvs||[]).includes(v.id)) { const k = diffWeight(h); g++; gw += k; if (h.win) { w++; ww += k; } } }); if (g >= 2 && gw >= 1) { const a = Math.max(-3, Math.min(3, (100*ww/gw - S.base)*0.08*gw/(gw+4))); if (Math.abs(a) >= 0.5) { s += a; why = `you won ${w}/${g} runs with it · ` + why; } } }
@@ -2813,8 +2813,56 @@ function npcValue(a, H){
   if (dc && dc[1] >= 20) { s += Math.max(-2, Math.min(2, dc[3] / 6)); why += ` · ${sign(dc[3])}% win lift (${dc[1]} runs)`; }
   return {s, why};
 }
+// v31: the other event screens: Crumpy's free souvenir, Pogo's augment tools, Asmodeal's Flea Market (a life for an item)
+function readChoice2(lines, H){
+  const L = lines.map(l=>({...l, n: norm(l.s)})).filter(l=>l.n.length >= 4 && l.y > 0.15 && l.y < 0.85);
+  const has = re => L.find(l=>re.test(l.n));
+  // the card titles sit on one row, under the NPC's picture row
+  const caps = t => { const u = (t.match(/[A-Z]/g)||[]).length, lo = (t.match(/[a-z]/g)||[]).length; return u >= 3 && lo * 4 <= u; };   // titles are in capitals (the reader drops a few)
+  const near = (k, n) => k.length >= 5 && (k === n || (k.length >= 8 && lev(k, n, k.length >= 12 ? 3 : 2) <= (k.length >= 12 ? 3 : 2)));
+  const titleRow = (l0) => L.filter(l=>Math.abs(l.y - l0.y) < 0.012 && caps(l.s));
+  if (has(/chooseyourfreesouvenir/) || has(/^crumpy$/)) {
+    const opts = [];
+    L.forEach(l=>{ if (!caps(l.s) || l.n.length < 5) return;
+      const v = (H.souvs||[]).find(v=>near(norm(v.name), l.n)) || (()=>{ const id = Object.keys(SV).find(id=>near(norm(SV[id].name_en||""), l.n)); return id && {id, name: SV[id].name_en, desc: SV[id].description_en||"", cost: SV[id].cost}; })();
+      if (!v || opts.some(o=>o.id === v.id)) return;
+      const sc = souvScore(v, H);
+      opts.push({kind:"souv", id:v.id, name:v.name, l, s:sc.s, why: sc.why, icon: iconPath(v.id) || ""}); });
+    if (opts.length < 2) return null;
+    const best = opts.slice().sort((a,b)=>b.s-a.s)[0];
+    return {opts, best, npc:"Crumpy", key: "crumpy|" + opts.map(o=>o.id).join("|")};
+  }
+  const up = has(/^augmentupgrader$/), rnd = has(/^randomaugment$/), cl = has(/^augmentcleanser$/);
+  if ([up, rnd, cl].filter(Boolean).length >= 2) {
+    const mine = (runAugs.m === matchId() ? runAugs.list : []) || [], curse = mine.some(a=>{ const x = (D.aff||[]).find(f=>f.id === (a.id||a)); return x && x.pool === "Eldritch"; });
+    const opts = [];
+    if (rnd) opts.push({kind:"tool", name:"Random Augment", l:rnd, emoji:"🎲", s: mine.length ? 1.5 : 3, why: mine.length ? "a random augment, any rarity" : "you have no augments yet: a new one helps most"});
+    if (up) opts.push({kind:"tool", name:"Augment Upgrader", l:up, icon: iconPath("item_dark_carnival_socket_tool_upgrade") || "", s: mine.length ? 2.5 : 1, why: mine.length ? `raise your best augment one rarity (you have ${mine.length})` : "nothing to upgrade yet"});
+    if (cl) opts.push({kind:"tool", name:"Augment Cleanser", l:cl, icon: iconPath("item_dark_carnival_socket_tool_cleanse") || "", s: curse ? 4 : 0.2, why: curse ? "removes the Eldritch curse you carry" : "only for an Eldritch curse, and you have none"});
+    const best = opts.slice().sort((a,b)=>b.s-a.s)[0];
+    return {opts, best, npc:"Pogo", key: "pogo|" + opts.map(o=>o.name).join("|") + "|" + mine.length + curse};
+  }
+  const life = has(/^lose\d?maxlife|^lose1maxlife|maxlife,?receive|losemaxlife/), leave = has(/^leave$/);
+  if (leave && (life || has(/fleamarket/) || has(/odeal$/))) {
+    const opts = [{kind:"leave", name:"Leave", l:leave, emoji:"🚪", s:0, why:"keep your life"}];
+    titleRow(leave).filter(l=>l !== leave).forEach(l=>{
+      const it = (D.items||[]).find(i=>near(norm(i.name_en||""), l.n));
+      if (!it) return;
+      const w = D.iw && D.iw.items[it.id], th = w && (w.top_heroes||[]).find(h=>h.hero_id === H.npc);
+      const lift = th && th.games >= 500 ? 100*th.wins/th.games - H.base : w ? (w.delta||0) : 0;
+      const hard = diff >= 3 ? 1 : 0;   // lives matter more on Harlequin and up
+      opts.push({kind:"trade", id:it.id, name:it.name_en, l, icon: iconPath(it.id) || "", s: lift - 1.5 - hard,
+        why: `${(it.description_en||"").replace(/\n/g, ", ").replace(/^Passive: [^,]+, /, "")} Costs 1 max life. ${th && th.games >= 500 ? `${sign(+lift.toFixed(1))}% win for ${H.name} with it (${th.games.toLocaleString()} runs)` : "no clear win data"}`}); });
+    if (opts.length < 2) return null;
+    const best = opts.slice().sort((a,b)=>b.s-a.s)[0];
+    if (best.kind === "leave") best.why = "the trade isn't worth a life for " + H.name;
+    return {opts, best, npc:"Asmodeal", key: "asmo|" + opts.map(o=>o.name).join("|")};
+  }
+  return null;
+}
 function readChoice(lines, H){
   if (!H || !lines || !D.aff) return null;
+  { const c2 = readChoice2(lines, H); if (c2) return c2; }
   const L = lines.map(l=>({...l, n: norm(l.s)})).filter(l=>l.n.length >= 4 && l.y > 0.15 && l.y < 0.85);
   const affs = D.aff.filter(a=>a.pool === "EventNPC"), opts = [];
   L.forEach(l=>{
@@ -2834,7 +2882,7 @@ function renderChoice(H){
   const el = $("choiceCard"), on = choiceLive(); el.style.display = on ? "" : "none"; if (!on) return;
   const c = npcChoice;
   $("choiceSum").textContent = c.npc ? `· ${c.npc}` : "";
-  $("choiceBody").innerHTML = c.opts.slice().sort((a, b)=>b.s - a.s).map(x=>`<div class="opt ${x === c.best ? "best" : ""}">${x.icon ? `<img src="${ICON_BASE + x.icon}" alt="">` : `<span style="font-size:28px">🪙</span>`}<div><b>${x === c.best ? "PICK: " : ""}${esc(x.name)}</b><span class="small">${esc(x.why)}</span></div></div>`).join("");
+  $("choiceBody").innerHTML = c.opts.slice().sort((a, b)=>b.s - a.s).map(x=>`<div class="opt ${x === c.best ? "best" : ""}">${x.icon ? `<img src="${ICON_BASE + x.icon}" alt="">` : `<span style="font-size:28px">${x.emoji || "🪙"}</span>`}<div><b>${x === c.best ? "PICK: " : ""}${esc(x.name)}</b><span class="small">${esc(x.why)}</span></div></div>`).join("");
 }
 
 loadData(); (async function pollLoop(){ try { await poll(); } catch(e) {} setTimeout(pollLoop, (srvShop || choiceLive()) ? 200 : 450); })(); setInterval(syncCollected, 10000);
