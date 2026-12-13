@@ -12,6 +12,8 @@ mod ui;
 mod diag;
 mod collect;
 mod collector;
+mod replay;
+mod replays;
 mod config;
 mod marks;
 mod iconmatch;
@@ -59,7 +61,8 @@ fn main() {
         use windows::Win32::UI::HiDpi::*;
         let _ = SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
     }
-    if std::env::args().any(|a| a == "--run-stats") { collector::stats_cli(); return; }   // v32: rebuild data/run_stats.json and quit
+    if std::env::args().any(|a| a == "--run-stats") { replays::stats_cli(); collector::stats_cli(); return; }
+    { let a: Vec<String> = std::env::args().collect(); if let Some(i) = a.iter().position(|x| x == "--read-replay") { for p in &a[i + 1..] { replays::cli(p); } return; } }   // v32: rebuild data/run_stats.json and quit
     // one copy at a time: a second start just opens the advisor window
     let first = unsafe {
         use windows::core::w;
@@ -95,6 +98,7 @@ fn main() {
     if has("--test-crash") { overlay::TEST_CRASH.store(true, std::sync::atomic::Ordering::Relaxed); }
     jobs::start_background();
     collector::start();
+    replays::start();
     collect::backfill();
     if !has("--no-ocr") { iconmatch::warm(); ocr::start_reader(); ocr::start_sign_watch(); marks::start(); }
     if !has("--overlay-only") { ui::create(has("--window-only")); }

@@ -463,7 +463,7 @@ function heroBaseline(H){
 setInterval(async ()=>{ try { const j = await fetch("/data/item_winrates.json", {cache:"no-store"}).then(r=>r.ok?r.json():null); if (j && j.max_timestamp && (!D.iw || j.max_timestamp !== D.iw.max_timestamp)) { D.iw = j; snapIw(j); _cb = null; render(); } } catch(e) {} }, 20*60*1000);
 async function loadData(){
   const get = n => fetch("/data/"+n+".json").then(r=>r.ok?r.json():null).catch(()=>null);
-  [D.items, D.souv, D.aff, D.iw, D.wr, D.dcp, D.man, D.rs] = await Promise.all(["items","souvenirs","affixes","item_winrates","winrates","dcp","icons_manifest","run_stats"].map(get));
+  [D.items, D.souv, D.aff, D.iw, D.wr, D.dcp, D.man, D.rs, D.rp] = await Promise.all(["items","souvenirs","affixes","item_winrates","winrates","dcp","icons_manifest","run_stats","replay_stats"].map(get));
   (D.aff||[]).forEach(a=>{ AFF[a.id] = a; if (a.target_name_en && a.target_id && /Ability|Shard|Scepter/.test(a.pool)) ABID[norm(a.target_name_en)] = a.target_id; });
   (D.souv||[]).forEach(v=>{ SV[v.id] = v; ITN[norm(v.name_en)] = ITN[norm(v.name_en)] || v.id; });
   (D.items||[]).forEach(i=>{ IT[i.id]=i; ITN[norm(i.name_en)]=i.id; (i.search_aliases||[]).forEach(a=>{ if(/^[a-z0-9 '\-]+$/i.test(a)) ITN[norm(a)] = ITN[norm(a)] || i.id; }); });
@@ -472,6 +472,7 @@ async function loadData(){
   if (D.iw) { snapIw(D.iw); const rb = recentBase(); parts.push(`${Math.round(D.iw.sample_matches/1000)}k item runs to ${new Date(D.iw.max_timestamp*1000).toLocaleString([], {weekday:"short", hour:"2-digit", minute:"2-digit"})}${rb ? ` (recent ${Math.round((D.iw.sample_matches - rb.n)/1000)}k weighted ×${1+RECENT_W})` : ""}`); }
   if (D.dcp) parts.push(`${(D.dcp.runs/1e6).toFixed(1)}M hero runs`);
   if (D.rs && D.rs.runs) parts.push(`${Math.round(D.rs.runs/1000)}k full runs judged player by player`);
+  if (D.rp && D.rp.replays) parts.push(`${D.rp.replays} replays read (difficulty, souvenirs, augments)`);
   $("dataInfo").textContent = parts.length ? parts.join(" · ") : "Match data not loaded (restart the advisor)";
   buildHeroSelect(); render(); liveOpenDota(); liveTeam(); setView(view); syncCollected();
 }
@@ -1307,6 +1308,13 @@ function renderOffers(H, have){
 }
 function augLabel(a){ const stats=(a.stats||[]).map(s=>s.stat_label_en.toLowerCase()).join(" & "); return `${a.target_name_en||a.name_en}: ${stats}`; }
 function augDcpKey(a){ let suf = a.id.replace("item_dark_carnival_affix_","").replace(a.target_id+"_",""); suf = suf.replace(/^dc_/,""); suf = suf==="AbilityCooldown_AbilityManaCost" ? "cooldown & mana cost" : suf.replace(/_/g," ").toLowerCase(); return norm(a.target_name_en+suf); }
+// v33: souvenir and augment results from replays the app read (real difficulty, each player's own result):
+// lift = this hero's weighted result with it minus without, in points. Needs 15+ runs with it.
+function replayStat(kind, id, H){
+  const h = D.rp && D.rp.heroes && D.rp.heroes[H.npc]; if (!h || !h.wn) return null;
+  const v = h[kind] && h[kind][id]; if (!v || v[2] < 15 || !v[0]) return null;
+  return {lift: 100*(v[1]/v[0] - h.wy/h.wn), g: v[2]};
+}
 function augScore(a, H){
   const dc = a.target_name_en && H.d && H.d.parsed && H.d.parsed.aug.find(x=>norm(x[0])===augDcpKey(a));
   const lab = augLabel(a).toLowerCase();
@@ -1341,7 +1349,9 @@ function augScore(a, H){
     if (k && s > 0) { const kk = Math.min(3, k); s += kk*1.5; why += ` · stacks with your ${k} ${a.target_name_en} augment${k>1?"s":""}`; }
     if (same) why += " · you have this one already; another copy should add on top (guess)";
   }
-  if (dc) { s += dc[3]*0.8; why = `measured ${sign(dc[3])}% win lift (${dc[1]} runs) · ` + why; }
+  { const r = replayStat("aug", a.id, H);
+    if (r && (!dc || r.g >= dc[1])) { const l = Math.round(r.lift*10)/10; s += l*0.8*Math.min(1, r.g/40); why = `replays: ${sign(l)} points with it (${r.g} runs, harder ones count more) · ` + why; }
+    else if (dc) { s += dc[3]*0.8; why = `measured ${sign(dc[3])}% win lift (${dc[1]} runs) · ` + why; } }
   const bo = augBossBonus(a); if (bo) { s += bo.adj; why = bo.why + " · " + why; }
   return {s, why, dc};
 }
@@ -1580,7 +1590,9 @@ function econBonus(id){
 function souvScore(v, H){
   const dc = H.d && H.d.parsed && H.d.parsed.souv.find(x=>norm(x[0])===norm(v.name));
   let s = v.exclusive ? 3 : v.core ? 1.5 : 0, why = v.exclusive ? "hero-exclusive" : v.core ? "core pool for this hero" : "flex pool";
-  if (dc) { s += dc[3]*0.6*Math.min(1, dc[1]/30); why = `measured ${sign(dc[3])}% win lift (${dc[1]} runs${dc[1] < 30 ? ", few" : ""}) · ` + why; }   // v31: a handful of runs counts for little
+  { const r = replayStat("souv", v.id, H);
+    if (r && (!dc || r.g >= dc[1])) { const l = Math.round(r.lift*10)/10; s += l*0.6*Math.min(1, r.g/40); why = `replays: ${sign(l)} points with it (${r.g} runs, harder ones count more) · ` + why; }
+    else if (dc) { s += dc[3]*0.6*Math.min(1, dc[1]/30); why = `measured ${sign(dc[3])}% win lift (${dc[1]} runs${dc[1] < 30 ? ", few" : ""}) · ` + why; } }   // v31: a handful of runs counts for little
   if (/can be learned at level 1/i.test(v.desc)) { s += 1.5; why += " · ult at level 1"; }
   { const e = econBonus(v.id); if (e) { s += e.adj; why = e.why + " · " + why; } }
   { const S = myStats(H); let g=0,w=0,gw=0,ww=0; S.all.forEach(h=>{ if ((h.souvs||[]).includes(v.id)) { const k = diffWeight(h); g++; gw += k; if (h.win) { w++; ww += k; } } }); if (g >= 2 && gw >= 1) { const a = Math.max(-3, Math.min(3, (100*ww/gw - S.base)*0.08*gw/(gw+4))); if (Math.abs(a) >= 0.5) { s += a; why = `you won ${w}/${g} runs with it · ` + why; } } }
@@ -2596,7 +2608,7 @@ fetch("/overlay-scale").then(r=>r.ok?r.text():"").then(t=>{ if (t) markOvSize(+t
 document.querySelectorAll("#ovSize button").forEach(b=>b.onclick=()=>{ fetch("/overlay-scale",{method:"POST", body:b.dataset.s}).catch(()=>{}); markOvSize(+b.dataset.s); });
 // ===== v28: settings (each feature on or off), kept by the exe in data/app_settings.json =====
 const FEAT_DEF = {marks:true, overlay_map:true, skill_popup:true, icon_match:true, auto_collect:true, run_collector:true, auto_exit:true, update_check:true,
-  daily_data:true, team_bars:true, why_tips:true, gold_note:true, hero_tips:true, hotkeys:true, compact:false};
+  daily_data:true, team_bars:true, why_tips:true, gold_note:true, hero_tips:true, hotkeys:true, compact:false, replay_reader:true};
 const FEAT_INFO = [
   ["In the shop", [
     ["marks", "Stars on Dota's shop", "Draws BUY / PIN / MAYBE frames and a star right on the shop cards and the free-pick screens. Clicks go through to Dota."],
@@ -2613,6 +2625,7 @@ const FEAT_INFO = [
   ["App", [
     ["auto_collect", "Track my collection", "Marks antiques and souvenirs collected as soon as they show on your hero."],
     ["run_collector", "Steam run collector", "Collects event runs with your own Steam Web API key (data\\steam_key.txt). Off without a key."],
+    ["replay_reader", "Replay reader", "Reads up to 200 replays a day of the collected runs (hard, well-played ones first) for real difficulty, souvenirs and augments. About 27 MB download each; pauses while Dota is in front. Needs the run collector."],
     ["auto_exit", "Close with Dota", "The advisor closes itself a little after Dota closes."],
     ["update_check", "Check for updates", "Looks for a newer release on GitHub when it starts."],
     ["daily_data", "Daily data refresh", "Downloads the latest event data each start. Off: only fetches files that are missing."]]]];

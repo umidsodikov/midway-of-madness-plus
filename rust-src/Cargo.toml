@@ -12,6 +12,10 @@ image = { version = "0.25", default-features = false, features = ["png"] }
 wry = "0.47"
 raw-window-handle = "0.6"
 tao = { version = "0.30", default-features = false, features = ["rwh_06"] }
+# v33: replay reader (Source 2 demo parser, and the two compressions Valve serves replays in)
+source2-demo = { version = "0.6.2", features = ["dota"] }
+bzip2 = "0.6.1"
+ruzstd = "0.9.1"
 
 [dependencies.windows]
 version = "0.58"

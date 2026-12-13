@@ -3,7 +3,7 @@
 use serde_json::{Map, Value};
 use std::sync::Mutex;
 
-pub const DEFAULTS: [(&str, bool); 15] = [
+pub const DEFAULTS: [(&str, bool); 16] = [
     ("marks", true),          // stars and labels drawn on Dota's real shop and pick screens
     ("overlay_map", true),    // the small shop map in the overlay window
     ("skill_popup", true),    // overlay pop-up when a skill point is free
@@ -18,7 +18,8 @@ pub const DEFAULTS: [(&str, bool); 15] = [
     ("gold_note", true),      // what to keep gold for at the next shop
     ("hero_tips", true),      // hero tips card when a run starts
     ("hotkeys", true),        // Ctrl+Alt+O overlay on/off, Ctrl+Alt+R rescan the shop
-    ("compact", false),       // one-row compact window
+    ("compact", false),
+    ("replay_reader", true),  // v33: read replays of collected runs for difficulty, souvenirs and augments       // one-row compact window
 ];
 
 static S: Mutex<Option<Map<String, Value>>> = Mutex::new(None);

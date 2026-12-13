@@ -1,0 +1,236 @@
+// v33: replay reader. Steam's match data has no difficulty, souvenirs or augments, but each run's replay does.
+// For runs the Steam collector found, it asks OpenDota (public API, no key) to fetch the replay link from Valve,
+// downloads the replay from Valve's replay servers into memory, reads the last moment of the run (see replay.rs)
+// and keeps only: difficulty, round reached, and per player the hero, souvenirs and socketed augments.
+// Player names and Steam ids in the replay are never read. Nothing is saved but those results:
+//   data/replays/rp_YYYY-MM-DD.jsonl   one line per replay read
+//   data/replays/done.txt              match ids already tried
+//   data/replay_stats.json             per hero: souvenir and augment results, weighted by difficulty and by how
+//                                      each player did; and win rate per difficulty
+// Harder and well-played runs are picked first (long wins with many deaths), with some random runs mixed in so
+// lower difficulties are seen too. At most DAY_CAP replays a day (~27 MB each), and it pauses while Dota is in front.
+use crate::log;
+use serde_json::{json, Map, Value};
+use std::collections::{HashMap, HashSet};
+use std::sync::Mutex;
+use std::time::{Duration, Instant};
+
+const DAY_CAP: u64 = 200;
+const OD: &str = "https://api.opendota.com/api";
+
+#[derive(Default)]
+struct Status { on: bool, today: u64, total: u64, pending: usize, err: String }
+static ST: Mutex<Option<Status>> = Mutex::new(None);
+fn with<R>(f: impl FnOnce(&mut Status) -> R) -> R { let mut g = ST.lock().unwrap_or_else(|e| e.into_inner()); f(g.get_or_insert_with(Status::default)) }
+pub fn summary() -> String { with(|s| json!({"on": s.on, "today": s.today, "total": s.total, "pending": s.pending, "err": s.err}).to_string()) }
+
+fn dir() -> std::path::PathBuf { let d = crate::data_dir().join("replays"); let _ = std::fs::create_dir_all(&d); d }
+
+// OpenDota allows about 2,000 calls a day per address without a key, shared with My stats: leave a reserve
+static OD_LEFT: Mutex<Option<(i64, Instant)>> = Mutex::new(None);
+fn od_note(r: &ureq::Response) {
+    if let Some(n) = r.header("X-Rate-Limit-Remaining-Day").and_then(|v| v.trim().parse::<i64>().ok()) { *OD_LEFT.lock().unwrap_or_else(|e| e.into_inner()) = Some((n, Instant::now())); }
+}
+/// true while OpenDota's daily allowance is nearly used up (checked again an hour after the last answer)
+fn od_low() -> bool {
+    OD_LEFT.lock().unwrap_or_else(|e| e.into_inner()).map(|(n, t)| n < 150 && t.elapsed() < Duration::from_secs(3600)).unwrap_or(false)
+}
+fn get_json(url: &str) -> Result<Value, String> {
+    match ureq::get(url).timeout(Duration::from_secs(40)).call() {
+        Ok(r) => { od_note(&r); let t = r.into_string().map_err(|e| e.to_string())?; serde_json::from_str(&t).map_err(|e| e.to_string()) }
+        Err(ureq::Error::Status(c, _)) => Err(format!("OpenDota said {}", c)),
+        Err(e) => Err(format!("network: {}", e.kind())),
+    }
+}
+fn download(url: &str) -> Result<Vec<u8>, String> {
+    let r = ureq::get(url).timeout(Duration::from_secs(300)).call().map_err(|e| format!("replay download: {}", e))?;
+    let mut v = Vec::new();
+    std::io::Read::read_to_end(&mut std::io::Read::take(r.into_reader(), 150 << 20), &mut v).map_err(|e| e.to_string())?;
+    Ok(v)
+}
+
+/// difficulty weight: Clown 0.9 ... Puppet King 2.5, Insanity and up 2.9-3.3
+pub fn diff_weight(d: i64) -> f64 { 0.5 + 0.4 * (d.clamp(1, 7) as f64) }
+
+struct Cand { id: u64, score: f64, run: Value }
+
+/// runs the collector kept in the last 3 days that were not tried yet, best first
+fn candidates(done: &HashSet<u64>) -> Vec<Cand> {
+    let mut files: Vec<_> = std::fs::read_dir(crate::data_dir().join("runs")).map(|r| r.filter_map(|e| e.ok()).map(|e| e.path())
+        .filter(|p| p.file_name().and_then(|n| n.to_str()).map(|n| n.starts_with("runs_") && n.ends_with(".jsonl")).unwrap_or(false)).collect()).unwrap_or_default();
+    files.sort(); let files: Vec<_> = files.into_iter().rev().take(3).collect();
+    let now = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_secs()).unwrap_or(0);
+    let mut seed = now ^ 0x9e3779b97f4a7c15;
+    let mut rnd = || { seed ^= seed << 13; seed ^= seed >> 7; seed ^= seed << 17; (seed % 10_000) as f64 / 10_000.0 };
+    let mut out = Vec::new();
+    for f in files {
+        let Ok(t) = std::fs::read_to_string(&f) else { continue };
+        for l in t.lines() {
+            let Ok(c) = serde_json::from_str::<Value>(l) else { continue };
+            let (Some(id), Some(st)) = (c["id"].as_u64(), c["t"].as_u64()) else { continue };
+            // replays stay on Valve's servers for about a week; skip runs older than 5 days and very short ones
+            if done.contains(&id) || now.saturating_sub(st) > 5 * 86400 || c["dur"].as_u64().unwrap_or(0) < 1200 { continue; }
+            let (hard, _) = crate::collector::perf(&c);
+            let score = hard + if c["win"].as_bool().unwrap_or(false) { 0.5 } else { 0.0 } + 1.2 * rnd();
+            out.push(Cand { id, score, run: c });
+        }
+    }
+    out.sort_by(|a, b| b.score.partial_cmp(&a.score).unwrap_or(std::cmp::Ordering::Equal));
+    out.truncate(400);
+    out
+}
+
+fn done_load() -> HashSet<u64> {
+    std::fs::read_to_string(dir().join("done.txt")).unwrap_or_default().lines().filter_map(|l| l.trim().parse().ok()).collect()
+}
+fn done_add(id: u64) {
+    use std::io::Write;
+    if let Ok(mut f) = std::fs::OpenOptions::new().create(true).append(true).open(dir().join("done.txt")) { let _ = writeln!(f, "{}", id); }
+}
+
+/// one replay read, joined with its run line (for the result and how each player did)
+fn line(run: &Value, r: &crate::replay::ReplayOut) -> Value {
+    let (_, ys) = crate::collector::perf(run);
+    let ps: Vec<Value> = r.players.iter().filter(|p| p.hero > 0).map(|p| {
+        let y = run["p"].as_array().and_then(|a| a.iter().position(|q| q["h"].as_i64() == Some(p.hero))).and_then(|i| ys.get(i).copied()).unwrap_or(0.0);
+        let mut augs = Map::new();
+        for (n, _) in &p.augs { let k = n.trim_start_matches("item_dark_carnival_affix_"); let e = augs.entry(k.to_string()).or_insert(json!(0)); *e = json!(e.as_u64().unwrap_or(0) + 1); }
+        let souvs: Vec<String> = p.souvs.iter().map(|s| s.trim_start_matches("item_dark_carnival_relic_").to_string()).collect();
+        json!({"h": p.hero, "y": (y * 100.0).round() / 100.0, "s": souvs, "a": augs})
+    }).collect();
+    json!({"id": run["id"], "t": run["t"], "dur": run["dur"], "win": run["win"], "diff": r.diff, "round": r.round, "p": ps})
+}
+
+#[derive(Default)]
+struct Agg { n: u64, diff: HashMap<i64, (u64, u64)>, heroes: HashMap<i64, (f64, f64, u64)>, souv: HashMap<(i64, String), (f64, f64, u64)>, aug: HashMap<(i64, String), (f64, f64, u64)> }
+fn agg_add(a: &mut Agg, l: &Value) {
+    let d = l["diff"].as_i64().unwrap_or(0); if d <= 0 { return; }
+    let win = l["win"].as_bool().unwrap_or(false);
+    a.n += 1; let e = a.diff.entry(d).or_default(); e.0 += 1; if win { e.1 += 1; }
+    if l["dur"].as_u64().unwrap_or(0) < 1200 { return; }
+    let w = diff_weight(d);
+    for p in l["p"].as_array().into_iter().flatten() {
+        let h = p["h"].as_i64().unwrap_or(0); let y = p["y"].as_f64().unwrap_or(0.0);
+        let e = a.heroes.entry(h).or_default(); e.0 += w; e.1 += w * y; e.2 += 1;
+        let mut seen = HashSet::new();
+        for s in p["s"].as_array().into_iter().flatten().filter_map(|s| s.as_str()) {
+            if !seen.insert(s) { continue; }
+            let e = a.souv.entry((h, s.to_string())).or_default(); e.0 += w; e.1 += w * y; e.2 += 1;
+        }
+        if let Some(m) = p["a"].as_object() { for k in m.keys() { let e = a.aug.entry((h, k.clone())).or_default(); e.0 += w; e.1 += w * y; e.2 += 1; } }
+    }
+}
+fn r1(x: f64) -> f64 { (x * 10.0).round() / 10.0 }
+fn agg_write(a: &Agg) {
+    let ids = std::fs::read_to_string(crate::data_dir().join("dota_ids.json")).ok().and_then(|t| serde_json::from_str::<Value>(&t).ok()).unwrap_or(json!({}));
+    let mut heroes = Map::new();
+    for (h, (wn, wy, g)) in &a.heroes {
+        let Some(hn) = ids["heroes"][h.to_string()].as_str() else { continue };
+        let pick = |m: &HashMap<(i64, String), (f64, f64, u64)>, pre: &str| -> Map<String, Value> {
+            m.iter().filter(|((hh, _), v)| hh == h && v.2 >= 5).map(|((_, k), v)| (format!("{}{}", pre, k), json!([r1(v.0), r1(v.1), v.2]))).collect() };
+        heroes.insert(hn.into(), json!({"wn": r1(*wn), "wy": r1(*wy), "g": g, "souv": pick(&a.souv, "item_dark_carnival_relic_"), "aug": pick(&a.aug, "item_dark_carnival_affix_")}));
+    }
+    let diff: Map<String, Value> = a.diff.iter().map(|(d, (g, w))| (d.to_string(), json!([g, w]))).collect();
+    let _ = std::fs::write(crate::data_dir().join("replay_stats.json"), json!({"v": 1, "replays": a.n, "updated": crate::collector::day(), "diff": diff, "heroes": heroes}).to_string());
+}
+fn replay_files() -> Vec<std::path::PathBuf> {
+    let mut f: Vec<_> = std::fs::read_dir(dir()).map(|r| r.filter_map(|e| e.ok()).map(|e| e.path())
+        .filter(|p| p.file_name().and_then(|n| n.to_str()).map(|n| n.starts_with("rp_") && n.ends_with(".jsonl")).unwrap_or(false)).collect()).unwrap_or_default();
+    f.sort();
+    // replays read before this release ship as data/replay_seed.jsonl, so advice works from day one
+    let seed = crate::data_dir().join("replay_seed.jsonl"); if seed.exists() { f.insert(0, seed); }
+    f
+}
+pub fn stats_cli() { let a = agg_rebuild(); agg_write(&a); log(&format!("replay stats written: {} replays", a.n)); }
+fn agg_rebuild() -> Agg {
+    let mut a = Agg::default(); let mut seen = HashSet::new();
+    for f in replay_files() { for l in std::fs::read_to_string(&f).unwrap_or_default().lines() { if let Ok(v) = serde_json::from_str::<Value>(l) {
+        if v["id"].as_u64().map(|id| seen.insert(id)).unwrap_or(true) { agg_add(&mut a, &v); } } } }
+    a
+}
+/// match id -> difficulty for every replay read so far (the run stats use it in place of the guess)
+pub fn known_diffs() -> HashMap<u64, i64> {
+    let mut m = HashMap::new();
+    for f in replay_files() { for l in std::fs::read_to_string(&f).unwrap_or_default().lines() {
+        if let Ok(v) = serde_json::from_str::<Value>(l) { if let (Some(id), Some(d)) = (v["id"].as_u64(), v["diff"].as_i64()) { if d > 0 { m.insert(id, d); } } } } }
+    m
+}
+
+/// reads one local replay file and prints what it found (for checking): --read-replay <file>
+pub fn cli(path: &str) {
+    match std::fs::read(path).map_err(|e| e.to_string()).and_then(|raw| crate::replay::read(&raw)) {
+        Ok(o) => log(&format!("replay {}: difficulty {} round {} players {:?}", path, o.diff, o.round, o.players.iter().map(|p| (p.hero, p.souvs.clone(), p.augs.len())).collect::<Vec<_>>())),
+        Err(e) => log(&format!("replay {}: {}", path, e)),
+    }
+}
+
+pub fn start() {
+    std::thread::Builder::new().name("replays".into()).spawn(|| {
+        std::thread::sleep(Duration::from_secs(90));
+        let mut agg = agg_rebuild(); agg_write(&agg);
+        let mut done = done_load();
+        for f in replay_files() { for l in std::fs::read_to_string(&f).unwrap_or_default().lines() { if let Some(id) = serde_json::from_str::<Value>(l).ok().and_then(|v| v["id"].as_u64()) { done.insert(id); } } }
+        with(|s| s.total = agg.n);
+        let sp = dir().join("state.json");
+        let st: Value = std::fs::read_to_string(&sp).ok().and_then(|t| serde_json::from_str(&t).ok()).unwrap_or(json!({}));
+        let (mut day, mut today) = (st["day"].as_str().unwrap_or("").to_string(), st["n"].as_u64().unwrap_or(0));
+        let mut queue: Vec<Cand> = Vec::new(); let mut queue_at: Option<Instant> = None;
+        let mut pending: Vec<(Cand, Instant, u32)> = Vec::new();
+        loop {
+            if crate::shared::with(|s| s.quit) { break; }
+            let on = crate::config::on("replay_reader") && crate::config::on("run_collector");
+            with(|s| s.on = on);
+            if !on { std::thread::sleep(Duration::from_secs(30)); continue; }
+            // don't take bandwidth while the game is in front
+            if crate::ocr::dota_foreground().is_some() { std::thread::sleep(Duration::from_secs(20)); continue; }
+            let d = crate::collector::day();
+            if d != day { day = d; today = 0; }
+            with(|s| { s.today = today; s.pending = pending.len(); });
+            // a requested replay link is usually ready within a minute or two
+            if let Some(i) = pending.iter().position(|p| p.1.elapsed() > Duration::from_secs(100)) {
+                let (c, _, tries) = pending.remove(i);
+                match get_json(&format!("{}/matches/{}", OD, c.id)) {
+                    Ok(m) => {
+                        if let Some(url) = m["replay_url"].as_str().filter(|u| u.starts_with("http://replay") || u.starts_with("https://replay")) {
+                            // China-region replay hosts often time out from elsewhere; Valve serves the same file on replayNNN.valve.net
+                            let alt = url.replace(".dota2.com.cn/", ".valve.net/");
+                            let got = download(url).or_else(|e| if alt != url { download(&alt) } else { Err(e) });
+                            match got.and_then(|raw| crate::replay::read(&raw)) {
+                                Ok(r) => {
+                                    let l = line(&c.run, &r);
+                                    use std::io::Write;
+                                    if let Ok(mut f) = std::fs::OpenOptions::new().create(true).append(true).open(dir().join(format!("rp_{}.jsonl", day))) { let _ = writeln!(f, "{}", l); }
+                                    agg_add(&mut agg, &l); today += 1;
+                                    if agg.n % 10 == 0 { agg_write(&agg); }
+                                    with(|s| { s.total = agg.n; s.err.clear(); });
+                                }
+                                Err(e) => with(|s| s.err = e),
+                            }
+                            done.insert(c.id); done_add(c.id);
+                        } else if tries < 3 { pending.push((c, Instant::now(), tries + 1)); }
+                        else { done.insert(c.id); done_add(c.id); }
+                    }
+                    Err(e) => { let slow = e.contains("429"); with(|s| s.err = e); pending.push((c, Instant::now(), tries + 1)); if slow { std::thread::sleep(Duration::from_secs(120)); } }
+                }
+                let _ = std::fs::write(&sp, json!({"day": day, "n": today}).to_string());
+                std::thread::sleep(Duration::from_secs(3));
+                continue;
+            }
+            if today + pending.len() as u64 >= DAY_CAP || pending.len() >= 8 { std::thread::sleep(Duration::from_secs(10)); continue; }
+            if queue.is_empty() || queue_at.map(|t| t.elapsed() > Duration::from_secs(1800)).unwrap_or(true) {
+                queue = candidates(&done); queue.reverse(); queue_at = Some(Instant::now());
+                if queue.is_empty() { std::thread::sleep(Duration::from_secs(300)); continue; }
+            }
+            let Some(c) = queue.pop() else { continue };
+            if done.contains(&c.id) || pending.iter().any(|p| p.0.id == c.id) { continue; }
+            if od_low() { with(|s| s.err = "OpenDota's daily allowance is nearly used; waiting".into()); queue.push(c); std::thread::sleep(Duration::from_secs(600)); continue; }
+            match ureq::post(&format!("{}/request/{}", OD, c.id)).timeout(Duration::from_secs(30)).call() {
+                Ok(r) => { od_note(&r); pending.push((c, Instant::now(), 0)) }
+                Err(e) => { with(|s| s.err = format!("OpenDota request: {}", e)); queue.push(c); std::thread::sleep(Duration::from_secs(60)); }
+            }
+            std::thread::sleep(Duration::from_secs(4));
+        }
+        agg_write(&agg);
+    }).ok();
+    log("replay reader: started");
+}

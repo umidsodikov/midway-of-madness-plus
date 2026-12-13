@@ -31,18 +31,21 @@ fn key() -> Option<String> {
 // Only runs of 30 minutes or more count: a run that ended early never got to its build.
 const STATS_V: u64 = 1;
 #[derive(Default)]
-pub struct RunStats { heroes: std::collections::HashMap<u64, (f64, f64, u64)>, items: std::collections::HashMap<(u64, u64), (f64, f64, u64)>, runs: u64 }
-fn run_add(st: &mut RunStats, c: &Value) {
+pub struct RunStats { heroes: std::collections::HashMap<u64, (f64, f64, u64)>, items: std::collections::HashMap<(u64, u64), (f64, f64, u64)>, runs: u64, diffs: std::collections::HashMap<u64, i64> }
+/// v33: how hard a run looked (1 to 2.5; the real difficulty from its replay when one was read) and each player's own
+/// result (0..1: team result mixed with their rank in the team)
+pub fn perf(c: &Value) -> (f64, Vec<f64>) { perf_d(c, None) }
+fn perf_d(c: &Value, diff: Option<i64>) -> (f64, Vec<f64>) {
     let dur = c["dur"].as_u64().unwrap_or(0);
-    if dur < 1800 { return; }
     let win = c["win"].as_bool().unwrap_or(false);
-    let Some(ps) = c["p"].as_array() else { return };
-    if ps.is_empty() { return; }
+    let empty = Vec::new();
+    let ps = c["p"].as_array().unwrap_or(&empty);
     let f = |p: &Value, k: &str| p[k].as_f64();
     let has_perf = ps.iter().all(|p| f(p, "lh").is_some() && f(p, "d").is_some());
     let deaths: f64 = ps.iter().map(|p| f(p, "d").unwrap_or(0.0)).sum();
     let mut hard = 1.0;
-    if win {
+    if let Some(d) = diff { hard = crate::replays::diff_weight(d); }
+    else if win {
         hard += ((dur as f64 - 2300.0) / 700.0).clamp(0.0, 1.0);
         if has_perf { hard += 0.5 * ((deaths - 10.0) / 30.0).clamp(0.0, 1.0); }
     }
@@ -56,10 +59,17 @@ fn run_add(st: &mut RunStats, c: &Value) {
             + 0.5 * (f(p, "hh").unwrap_or(0.0) + f(p, "hd").unwrap_or(0.0)) / (mhx + 1.0)).collect();
         sc.iter().map(|x| { let below = sc.iter().filter(|y| *y < x).count() as f64; let same = sc.iter().filter(|y| *y == x).count() as f64 - 1.0; (below + same / 2.0) / (n - 1.0) }).collect()
     } else { vec![0.5; ps.len()] };
+    let ys = ranks.iter().map(|r| if has_perf { if win { 0.6 + 0.4 * r } else { 0.3 * r } } else if win { 0.8 } else { 0.0 }).collect();
+    (hard, ys)
+}
+fn run_add(st: &mut RunStats, c: &Value) {
+    if c["dur"].as_u64().unwrap_or(0) < 1800 { return; }
+    let Some(ps) = c["p"].as_array() else { return };
+    if ps.is_empty() { return; }
+    let (hard, ys) = perf_d(c, c["id"].as_u64().and_then(|id| st.diffs.get(&id).copied()));
     st.runs += 1;
-    for (p, r) in ps.iter().zip(ranks) {
+    for (p, y) in ps.iter().zip(ys) {
         let h = p["h"].as_u64().unwrap_or(0);
-        let y = if has_perf { if win { 0.6 + 0.4 * r } else { 0.3 * r } } else if win { 0.8 } else { 0.0 };
         let e = st.heroes.entry(h).or_default(); e.0 += hard; e.1 += hard * y; e.2 += 1;
         let mut seen = std::collections::HashSet::new();
         for it in p["i"].as_array().into_iter().flatten().chain(p["b"].as_array().into_iter().flatten()) {
@@ -86,7 +96,7 @@ fn stats_write(st: &RunStats) {
 }
 /// the stats over every run file kept so far (a few seconds); run once at start, then kept up to date as runs come in
 fn stats_rebuild() -> RunStats {
-    let mut st = RunStats::default();
+    let mut st = RunStats { diffs: crate::replays::known_diffs(), ..Default::default() };
     let mut files: Vec<_> = std::fs::read_dir(dir()).map(|r| r.filter_map(|e| e.ok()).map(|e| e.path()).filter(|p| p.file_name().and_then(|n| n.to_str()).map(|n| n.starts_with("runs_") && n.ends_with(".jsonl")).unwrap_or(false)).collect()).unwrap_or_default();
     files.sort();
     for f in files {
@@ -109,6 +119,7 @@ fn get(url: &str) -> Result<Value, String> {
     }
 }
 
+pub fn day() -> String { day_now() }
 fn day_now() -> String {
     // UTC date without a date library
     let secs = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_secs()).unwrap_or(0) as i64;

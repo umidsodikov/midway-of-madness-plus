@@ -58,6 +58,7 @@ fn serve(srv: Server) {
                 } else { text("no") }
             }
             (_, "/runs") => json(crate::collector::summary()),   // v27: Steam run collector status
+            (_, "/replays") => json(crate::replays::summary()),   // v33: replay reader status
             (_, "/version") => text(crate::diag::BUILD),   // v24: the page header shows the real build
             (Method::Post, "/advice-log") => { append_to("advice_log.jsonl", &body, 30_000_000); text("ok") }
             (Method::Post, "/shop-ocr") => { shared::with(|s| { s.ocr = body; s.ocr_time = Some(Instant::now()); }); text("ok") }
