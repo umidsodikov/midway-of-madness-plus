@@ -400,6 +400,8 @@ fn save_pos(hwnd: HWND) {
 fn refresh(force: bool) {
     let (json, shop, quit) = shared::with(|s| (s.overlay.clone(), s.shop_until.map(|t| Instant::now() < t).unwrap_or(false), s.quit));
     if quit { unsafe { PostQuitMessage(0); } return; }
+    let req = SCALE_REQ.swap(0, Ordering::Relaxed);
+    if req != 0 { apply_scale(f32::from_bits(req)); let name = SIZES.iter().find(|(v, _)| (*v - f32::from_bits(req)).abs() < 0.01).map(|(_, n)| *n).unwrap_or("Custom"); note(&format!("Overlay size: {}", name)); }
     ST.with(|c| {
         let Ok(mut g) = c.try_borrow_mut() else { return };
         let Some(st) = g.as_mut() else { return };
@@ -433,6 +435,17 @@ fn note(msg: &str) {
 }
 
 static FORCE_ALWAYS: AtomicBool = AtomicBool::new(false);
+// v27: overlay size presets (Small / Medium / Large), set from the tray menu or the advisor page
+static SCALE_REQ: std::sync::atomic::AtomicU32 = std::sync::atomic::AtomicU32::new(0);
+static SCALE_NOW: std::sync::atomic::AtomicU32 = std::sync::atomic::AtomicU32::new(0x3f800000);
+pub const SIZES: [(f32, &str); 3] = [(0.8, "Small"), (1.0, "Medium"), (1.3, "Large")];
+pub fn set_scale(v: f32) { if v >= 0.5 && v <= 3.0 { SCALE_REQ.store(v.to_bits(), Ordering::Relaxed); } }
+pub fn get_scale() -> f32 { f32::from_bits(SCALE_NOW.load(Ordering::Relaxed)) }
+fn apply_scale(v: f32) {
+    ST.with(|c| if let Ok(mut g) = c.try_borrow_mut() { if let Some(st) = g.as_mut() { st.scale = v; } });
+    SCALE_NOW.store(v.to_bits(), Ordering::Relaxed);
+    write_file("overlay_scale.txt", &format!("{:.2}", v));
+}
 pub static TEST_CRASH: AtomicBool = AtomicBool::new(false);
 pub fn force_always() { FORCE_ALWAYS.store(true, Ordering::Relaxed); }
 
@@ -455,7 +468,7 @@ pub fn screenshot() {
 }
 
 fn menu(hwnd: HWND) {
-    let (mode, _) = ST.with(|c| c.borrow().as_ref().map(|s| (s.mode, s.scale)).unwrap_or((Mode::Shop, 1.0)));
+    let (mode, scale) = ST.with(|c| c.borrow().as_ref().map(|s| (s.mode, s.scale)).unwrap_or((Mode::Shop, 1.0)));
     let cmd = unsafe {
         let m = CreatePopupMenu().unwrap();
         let chk = |on: bool| if on { MF_STRING | MF_CHECKED } else { MF_STRING };
@@ -464,8 +477,13 @@ fn menu(hwnd: HWND) {
         let _ = AppendMenuW(m, chk(mode == Mode::Shop), 2, w!("Overlay: only while shopping"));
         let _ = AppendMenuW(m, chk(mode == Mode::Always), 3, w!("Overlay: always"));
         let _ = AppendMenuW(m, chk(mode == Mode::Off), 4, w!("Overlay: off"));
-        let _ = AppendMenuW(m, MF_STRING, 5, w!("Overlay bigger"));
-        let _ = AppendMenuW(m, MF_STRING, 6, w!("Overlay smaller"));
+        let _ = AppendMenuW(m, MF_SEPARATOR, 0, PCWSTR::null());
+        let _ = AppendMenuW(m, chk((scale - 0.8).abs() < 0.01), 11, w!("Overlay size: Small"));
+        let _ = AppendMenuW(m, chk((scale - 1.0).abs() < 0.01), 12, w!("Overlay size: Medium"));
+        let _ = AppendMenuW(m, chk((scale - 1.3).abs() < 0.01), 13, w!("Overlay size: Large"));
+        let _ = AppendMenuW(m, MF_STRING, 5, w!("Overlay a bit bigger"));
+        let _ = AppendMenuW(m, MF_STRING, 6, w!("Overlay a bit smaller"));
+        let _ = AppendMenuW(m, MF_SEPARATOR, 0, PCWSTR::null());
         let _ = AppendMenuW(m, MF_STRING, 7, w!("Move overlay to next screen"));
         let _ = AppendMenuW(m, MF_STRING, 8, w!("Save shop screenshot (Ctrl+Alt+S)"));
         let _ = AppendMenuW(m, MF_SEPARATOR, 0, PCWSTR::null());
@@ -487,10 +505,11 @@ fn menu(hwnd: HWND) {
         3 => { set_mode(Mode::Always, "always"); note("Overlay always shown"); }
         4 => { set_mode(Mode::Off, "off"); }
         5 | 6 => {
-            let s = ST.with(|c| c.borrow_mut().as_mut().map(|st| { st.scale = if cmd == 5 { (st.scale + 0.15).min(2.5) } else { (st.scale - 0.15).max(0.6) }; st.scale }).unwrap_or(1.0));
-            write_file("overlay_scale.txt", &format!("{:.2}", s));
+            let s = ST.with(|c| c.borrow().as_ref().map(|st| st.scale).unwrap_or(1.0));
+            apply_scale(if cmd == 5 { (s + 0.15).min(2.5) } else { (s - 0.15).max(0.6) });
             note("Overlay size changed");
         }
+        11..=13 => { let (v, n) = SIZES[(cmd - 11) as usize]; apply_scale(v); note(&format!("Overlay size: {}", n)); }
         7 => {
             let mons = jobs::monitor_rects();
             if !mons.is_empty() {
@@ -586,6 +605,7 @@ pub fn run() {
         let mut mode = match read_file("overlay_mode.txt").as_str() { "always" => Mode::Always, "off" => Mode::Off, _ => Mode::Shop };
         if FORCE_ALWAYS.load(Ordering::Relaxed) { mode = Mode::Always; }
         let scale = read_file("overlay_scale.txt").parse::<f32>().ok().filter(|s| *s >= 0.5 && *s <= 3.0).unwrap_or(1.0);
+        SCALE_NOW.store(scale.to_bits(), Ordering::Relaxed);
         ST.with(|c| *c.borrow_mut() = Some(State { hwnd, mode, scale, last_json: String::new(), title: String::new(), rows: Vec::new(), visible: false, preview_until: None, note: None }));
         tray(hwnd, true);
         if RegisterHotKey(hwnd, 1, MOD_CONTROL | MOD_ALT | MOD_NOREPEAT, 'S' as u32).is_err() { log("Ctrl+Alt+S is used by another program"); }

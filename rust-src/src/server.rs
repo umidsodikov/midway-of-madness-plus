@@ -37,13 +37,20 @@ fn serve(srv: Server) {
                 Response::from_string(t).with_header(header("Content-Type", "application/json; charset=utf-8")).with_header(header("Cache-Control", "no-store"))
             }
             (_, "/ping") => text("ok"),
+            (_, "/collected") => json(crate::collect::json()),   // v27: items and souvenirs Dota has shown on your hero
+            (_, "/setup") => json(crate::jobs::setup_status()),  // v27: first-run checks
+            (Method::Post, "/setup/install") => text(&crate::jobs::install_now()),
+            (Method::Post, "/overlay-scale") => { if let Ok(v) = body.trim().parse::<f32>() { crate::overlay::set_scale(v); } text("ok") }
+            (_, "/overlay-scale") => text(&format!("{:.2}", crate::overlay::get_scale())),
+            (_, "/runs") => json(crate::collector::summary()),   // v27: Steam run collector status
             (_, "/version") => text(crate::diag::BUILD),   // v24: the page header shows the real build
             (Method::Post, "/advice-log") => { append_to("advice_log.jsonl", &body, 30_000_000); text("ok") }
             (Method::Post, "/shop-ocr") => { shared::with(|s| { s.ocr = body; s.ocr_time = Some(Instant::now()); }); text("ok") }
             (Method::Post, _) => {
                 if body.trim_start().starts_with('{') {
                     let first = shared::with(|s| { s.gsi = body.clone(); s.gsi_time = Some(Instant::now()); s.posts += 1; s.posts == 1 });
-                    if first { log("receiving game data from Dota 2"); }
+                    if first { log("receiving game data from Dota 2"); let _ = std::fs::write(crate::data_dir().join("gsi_seen"), b"1"); }
+                    crate::collect::note(&body);
                     let has_event = body.contains("\"events\"") && body.contains("\"event_type\"");
                     if has_event || last_log.elapsed().as_secs() >= 10 {
                         last_log = Instant::now();
@@ -76,6 +83,10 @@ fn serve(srv: Server) {
         };
         let _ = req.respond(resp);
     }
+}
+
+fn json(t: String) -> Response<std::io::Cursor<Vec<u8>>> {
+    Response::from_string(t).with_header(header("Content-Type", "application/json; charset=utf-8")).with_header(header("Cache-Control", "no-store"))
 }
 
 fn text(t: &str) -> Response<std::io::Cursor<Vec<u8>>> {

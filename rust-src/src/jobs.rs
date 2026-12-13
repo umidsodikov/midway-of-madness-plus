@@ -116,3 +116,71 @@ pub fn ui_monitor_rect() -> Option<windows::Win32::Foundation::RECT> {
     m.iter().find(|(_, primary)| !*primary).or(m.first()).map(|(r, _)| *r)
 }
 
+
+// ---- v27: first-run setup check (shown in the page for new users) ----
+fn steam_path() -> Option<String> {
+    use winreg::enums::*;
+    use winreg::RegKey;
+    for (hive, key, val) in [(HKEY_CURRENT_USER, "Software\\Valve\\Steam", "SteamPath"), (HKEY_LOCAL_MACHINE, "SOFTWARE\\WOW6432Node\\Valve\\Steam", "InstallPath"), (HKEY_LOCAL_MACHINE, "SOFTWARE\\Valve\\Steam", "InstallPath")] {
+        if let Ok(k) = RegKey::predef(hive).open_subkey(key) { if let Ok(v) = k.get_value::<String, _>(val) { return Some(v); } }
+    }
+    None
+}
+
+/// the text of the block that follows `"key"` (from its opening brace to the matching one)
+fn vdf_block<'a>(t: &'a str, key: &str, from: usize) -> Option<(usize, &'a str)> {
+    let pat = format!("\"{}\"", key);
+    let mut at = from;
+    while let Some(i) = t[at..].find(&pat) {
+        let s = at + i + pat.len();
+        let rest = t[s..].trim_start();
+        if rest.starts_with('{') {
+            let open = t.len() - rest.len();
+            let mut depth = 0i32;
+            for (k, c) in t[open..].char_indices() {
+                if c == '{' { depth += 1; } else if c == '}' { depth -= 1; if depth == 0 { return Some((open, &t[open..open + k + 1])); } }
+            }
+            return None;
+        }
+        at = s;
+    }
+    None
+}
+
+/// Dota's launch options in Steam: Some(true) when -gamestateintegration is set for any Steam account on this PC
+fn launch_option_set() -> Option<bool> {
+    let steam = steam_path()?;
+    let ud = Path::new(&steam).join("userdata");
+    let mut seen = false;
+    for e in std::fs::read_dir(&ud).ok()?.flatten() {
+        let Ok(t) = std::fs::read_to_string(e.path().join("config").join("localconfig.vdf")) else { continue };
+        let Some((a, apps)) = vdf_block(&t, "apps", 0) else { continue };
+        let _ = a;
+        let Some((_, dota)) = vdf_block(apps, "570", 0) else { continue };
+        seen = true;
+        for line in dota.lines() {
+            let l = line.trim();
+            if l.starts_with("\"LaunchOptions\"") && l.to_lowercase().contains("-gamestateintegration") { return Some(true); }
+        }
+    }
+    if seen { Some(false) } else { None }
+}
+
+fn cfg_path(dota: &Path) -> PathBuf { dota.join("game").join("dota").join("cfg").join("gamestate_integration").join("gamestate_integration_mom_advisor.cfg") }
+
+pub fn setup_status() -> String {
+    let dota = find_dota();
+    let cfg = dota.as_ref().map(|d| cfg_path(d).exists()).unwrap_or(false);
+    let launch = match launch_option_set() { Some(true) => "true", Some(false) => "false", None => "null" };
+    let gsi = crate::data_dir().join("gsi_seen").exists() || crate::logs_dir().join("gsi_log.jsonl").exists() || crate::shared::with(|s| s.posts > 0);
+    let running = crate::shared::with(|s| s.gsi_time.map(|t| t.elapsed().as_secs() < 30).unwrap_or(false));
+    let d = dota.map(|d| d.display().to_string()).unwrap_or_default();
+    format!("{{\"dota\":{},\"cfg\":{},\"launch\":{},\"gsi\":{},\"live\":{}}}", serde_json::Value::from(d), cfg, launch, gsi, running)
+}
+
+pub fn install_now() -> String {
+    match find_dota() {
+        Some(d) => { install_cfg(&d); if cfg_path(&d).exists() { "ok".into() } else { "could not write the file (see logs\\advisor_log.txt)".into() } }
+        None => "Dota 2 folder not found".into(),
+    }
+}

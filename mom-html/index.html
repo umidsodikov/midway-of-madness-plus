@@ -99,6 +99,32 @@
   .tabbtn { font-size:12px; padding:3px 9px; margin-right:2px; } .tabbtn.on { border-color:var(--good); color:var(--good); }
   .tile .kd.off { background:var(--good); }
   .tile .kd { position:absolute; top:0; right:0; background:var(--acc); color:#0b0910; font-size:9px; font-weight:800; padding:0 3px; border-bottom-left-radius:4px; }
+  .seg { font-size:12px; color:var(--dim); } .seg button { padding:1px 8px; margin-left:2px; font-size:12px; } .seg button.on { border-color:var(--good); color:var(--good); }
+  #setupWrap { position:fixed; inset:0; background:rgba(8,6,12,.78); z-index:50; display:flex; align-items:flex-start; justify-content:center; padding-top:60px; }
+  #setupCard { width:min(720px, 94vw); max-height:84vh; overflow:auto; }
+  .step { display:flex; gap:10px; padding:8px 0; border-bottom:1px dashed var(--line); } .step:last-child { border:0; }
+  .step .ck { flex:0 0 26px; height:26px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-weight:800; background:#2c2438; color:var(--dim); }
+  .step.ok .ck { background:var(--good); color:#0b0910; } .step.bad .ck { background:var(--warn); color:#0b0910; }
+  .step b { color:var(--text); } .step code { background:#0f0c14; border:1px solid var(--line); border-radius:4px; padding:1px 6px; color:var(--gold); }
+  .sumtab td { vertical-align:top; } .sumtab .tiles { margin:0; }
+  /* v27: antiques shop (grid + item detail, like the in-game shop) */
+  .ashop { display:grid; grid-template-columns:minmax(0,1fr) 380px; gap:12px; align-items:start; }
+  @media (max-width: 1000px) { .ashop { grid-template-columns:minmax(0,1fr); } }
+  .agrid { display:grid; grid-template-columns:repeat(auto-fill, 78px); gap:10px 8px; margin:4px 0 12px; }
+  .agrid .tile { width:78px; } .agrid .tile .im { width:78px; height:57px; }
+  .agrid .tile.sel .im { box-shadow:0 0 0 1px #000, 0 0 0 3px var(--acc); }
+  .agrid .tile.got .rk { background:var(--good); }
+  .agrid .tile.other img { filter:saturate(.35) brightness(.7); }
+  #antDetail { position:sticky; top:52px; background:#17121f; border:1px solid var(--line); border-radius:8px; padding:10px 12px; min-height:200px; }
+  #antDetail .dh { display:flex; gap:10px; align-items:center; } #antDetail .dh img { width:88px; height:64px; border-radius:4px; box-shadow:0 0 0 1px #000, 0 0 0 2px #3a3147; }
+  #antDetail .dn { font-size:17px; font-weight:700; } #antDetail .dc { color:var(--gold); font-weight:700; }
+  #antDetail .dsec { margin-top:9px; } #antDetail .dsec > .lab { margin-bottom:3px; }
+  #antDetail .rrow { display:flex; align-items:flex-start; gap:2px; flex-wrap:wrap; } #antDetail .rrow .eq { color:var(--dim); font-size:16px; margin:9px 2px 0; }
+  #antDetail .sub { margin:2px 0 4px 14px; padding-left:8px; border-left:2px solid var(--line); }
+  #antDetail .tip2 { font-size:12px; line-height:1.4; color:#e6dff0; } #antDetail .tip2 .tt { display:none; }
+  #antDetail .tip2 .ts { color:#9fd6a0; } #antDetail .tip2 .th { color:#c9b8ff; font-weight:700; margin-top:4px; } #antDetail .tip2 .tb { color:#aaa0b8; margin-top:3px; }
+  .toast { position:fixed; right:14px; bottom:14px; z-index:998; display:flex; gap:8px; align-items:center; background:#1d2a20; border:1px solid var(--good); color:var(--text); border-radius:8px; padding:8px 12px; box-shadow:0 4px 14px rgba(0,0,0,.6); font-size:13px; }
+  .toast .tiles { margin:0; }
   #tip { position:fixed; z-index:999; display:none; max-width:380px; background:#15111c; border:1px solid #4a3d5c; border-radius:5px; padding:7px 9px; font-size:12px; line-height:1.35; color:#e6dff0; pointer-events:none; box-shadow:0 4px 14px rgba(0,0,0,.6); }
   #tip .tt { font-weight:700; font-size:13px; color:#fff; } #tip .tc { color:var(--gold,#f2c14e); font-weight:700; margin-left:6px; }
   #tip .ts { color:#9fd6a0; } #tip .th { color:#c9b8ff; font-weight:700; margin-top:4px; } #tip .tw { color:var(--gold,#f2c14e); margin-top:5px; border-top:1px solid #33293f; padding-top:4px; } #tip .tb { color:#aaa0b8; margin-top:3px; }
@@ -113,20 +139,27 @@
   <span id="ocrPill" class="pill" title="Reads the shop's item, augment and souvenir names from the screen while Dota is the active window">Shop reader off</span>
   <label>Hero <select id="heroSel"></select></label>
   <label>Difficulty <select id="diffSel"></select> <span id="diffNote" class="small"></span></label>
-  <a id="ovLink" href="/?overlay=1" target="_blank" class="pill" style="color:var(--acc)">Overlay ↗</a>
+  <span class="seg" id="ovSize" title="Overlay size (also in the tray icon menu)">Overlay <button data-s="0.8">S</button><button data-s="1.0">M</button><button data-s="1.3">L</button></span>
+  <button id="setupBtn" class="pill" title="Check the Dota setup (launch option, game-data file)">Setup</button>
   <label>Mode <select id="modeSel"><option value="win">Win</option><option value="collect">Collect antiques</option><option value="csouv">Collect souvenirs</option><option value="cboth">Collect both</option></select></label>
   <span id="gold" class="pill">Gold: ?</span>
   <span id="lvl" class="pill">Lvl ?</span>
   <span id="dataInfo" class="small">loading match data…</span>
 </header>
+<div id="setupWrap" style="display:none"><section class="card" id="setupCard">
+  <h2>Welcome to Midway of Madness Plus · setup <button id="setupClose" style="float:right">Close</button></h2>
+  <div class="small">A few one-time steps so Dota can send the game to this app. Green means done; this page checks them for you.</div>
+  <div id="setupBody"></div>
+</section></div>
 <section id="antView" class="card" style="display:none;margin:12px">
-  <h2>All antiques <span class="small" id="antViewSum"></span>
+  <h2>Antiques shop <span class="small" id="antViewSum"></span>
     <span style="float:right"><button class="tabbtn on" data-f="all">All</button><button class="tabbtn" data-f="hero">This hero</button><button class="tabbtn" data-f="todo">Not collected</button></span></h2>
-  <div id="antViewBody"></div>
+  <div class="ashop"><div id="antViewBody"></div><aside id="antDetail"></aside></div>
 </section>
 <main>
  <div class="col" id="col1">
-  <section class="card"><h2>Target build</h2><div id="buildBody"></div><div id="buildingBody"></div></section>
+  <section class="card"><h2>Target build</h2><div id="buildBody"></div></section>
+  <section class="card" id="buildingCard"><h2>Building <span class="small" id="buildingSum" style="text-transform:none;letter-spacing:0"></span></h2><div id="buildingBody"></div></section>
   <section class="card" id="shopClosed" style="display:none"><div class="small">Item suggestions show while the shop is open. <button id="showAnyway" style="padding:0 8px">Show anyway</button></div></section>
   <section class="card shopOnly"><h2>Shop is offering <button id="offerClear" style="float:right;font-size:11px;padding:1px 8px">New shop (clear)</button></h2>
     <div id="shopPlan"></div>
@@ -173,7 +206,7 @@
 <script>
 // Keep settings and collection in a file next to the advisor, so they survive any browser or window change.
 (function(){
-  const KEYS=["svIcons","runSouvs","pins","coll","diff","heroNpc2","manualHero2","mates","mode","offerCards","offers2","augOffers","owned2","shopTab","souvOffers2","collSeed","runAugs","runLog","history","histSeed","recipePrices"];
+  const KEYS=["svIcons","runSouvs","pins","coll","diff","heroNpc2","manualHero2","mates","mode","offerCards","offers2","augOffers","owned2","shopTab","souvOffers2","collSeed","runAugs","runLog","history","histSeed","recipePrices","collAuto","setupDone"];
   let ok=false;   // only the .exe advisor keeps settings (the old script version does not)
   try{
     const x=new XMLHttpRequest(); x.open("GET","/settings",false); x.send();
@@ -267,7 +300,7 @@ const MELEE = new Set(["legion_commander","axe","mars","shredder","marci","kunkk
 const SUSTAIN = ["item_dc_paladin_sword","item_satanic","item_wand_of_the_brine","item_guardian_greaves","item_vladmir","item_dc_boots_of_bearing","item_dc_trickster_cloak"];
 const TANKY = ["item_assault","item_dc_giants_ring","item_crimson_guard","item_dc_minotaur_horn","item_dc_arcanists_armor","item_dc_vermillion_robe","item_shivas_guard","item_dc_havoc_hammer"];
 let coll = JSON.parse(localStorage.coll || "{}");   // id -> true (antiques & souvenirs ever owned)
-// Collection starts empty: tick what you own in the Antiques tab and the shop panel.
+// Collection starts empty: it fills itself from your games, and you can tick what you own in the Collection card.
 { const V="shared-1", seed=[];
   if (localStorage.collSeed !== V) { coll = {}; seed.forEach(id=>coll[/^item_/.test(id)?id:"item_dark_carnival_relic_"+id]=true);
     localStorage.coll = JSON.stringify(coll); localStorage.collSeed = V; } }
@@ -405,7 +438,7 @@ async function loadData(){
   if (D.iw) { snapIw(D.iw); const rb = recentBase(); parts.push(`${Math.round(D.iw.sample_matches/1000)}k item runs to ${new Date(D.iw.max_timestamp*1000).toLocaleString([], {weekday:"short", hour:"2-digit", minute:"2-digit"})}${rb ? ` (recent ${Math.round((D.iw.sample_matches - rb.n)/1000)}k weighted ×${1+RECENT_W})` : ""}`); }
   if (D.dcp) parts.push(`${(D.dcp.runs/1e6).toFixed(1)}M hero runs`);
   $("dataInfo").textContent = parts.length ? parts.join(" · ") : "Match data not loaded (restart the advisor)";
-  buildHeroSelect(); render(); liveOpenDota(); liveTeam(); setView(view);
+  buildHeroSelect(); render(); liveOpenDota(); liveTeam(); setView(view); syncCollected();
 }
 // Live hero win rates straight from OpenDota (public matches of this event mode: game_mode 19)
 // Only Midway of Madness runs: event game mode 19, event lobby 12, 4 players all on one side, no opponents,
@@ -817,8 +850,28 @@ function autoCollect(){
   const pb = Object.keys((live && live.hero && live.hero.permanent_buffs) || {}).join(" ");
   (D.souv||[]).forEach(v=>{ const stem = v.id.replace("item_dark_carnival_relic_",""); if (stem.length>3 && pb.includes("dark_carnival_relic_"+stem) && !coll[v.id]) { coll[v.id]=true; ch=true; } });
   runIds().forEach(id=>{ if (!coll[id]) { coll[id]=true; ch=true; } });
-  liveItems().forEach(i=>{ const it=IT[i.id]; if (ANT.has(i.id) || /^item_dark_carnival_relic_/.test(i.id)) { if(!coll[i.id]){ coll[i.id]=true; ch=true; } } });
-  if (ch) save();
+  liveItems().forEach(i=>{ if (ANT.has(i.id) || /^item_dark_carnival_relic_/.test(i.id)) { if(!coll[i.id]){ coll[i.id]=true; ch=true; collToast(i.id); } } });
+  if (ch) saveColl();   // v27: written even while the window is hidden (save() skips then), so a collected antique is never lost
+}
+// v27: the collection is also kept by the exe: every item and souvenir Dota shows on your hero goes into data/collected.json
+// the moment it appears (window hidden, closed or not). Each entry is merged once, so you can still unmark one by clicking.
+const saveColl = () => { localStorage.coll = JSON.stringify(coll); };
+let collAuto = JSON.parse(localStorage.collAuto || "{}");
+function souvFromKey(k){ let best = ""; (D.souv||[]).forEach(v=>{ if ((k === v.id || k.startsWith(v.id + "_")) && v.id.length > best.length) best = v.id; }); return best; }
+async function syncCollected(){
+  if (!D.items) return;
+  let j; try { j = await (await fetch("/collected", {cache:"no-store"})).json(); } catch(e) { return; }
+  let ch = false;
+  const add = (id, key) => { if (!id || collAuto[key]) return; collAuto[key] = 1; ch = true; if (!coll[id]) { coll[id] = true; collToast(id); } };
+  Object.keys(j.items||{}).forEach(k=>{ if (ANT.has(k)) add(k, k); });
+  Object.keys(j.souvenirs||{}).forEach(k=>add(souvFromKey(k), k));
+  if (ch) { saveColl(); localStorage.collAuto = JSON.stringify(collAuto); render(); }
+}
+function collToast(id){
+  if (OVERLAY || !IT[id] && !SV[id]) return;
+  const el = document.createElement("div"); el.className = "toast";
+  el.innerHTML = `${tile(id,{small:true})}<div><b>${ANT.has(id) ? "Antique collected" : "Souvenir collected"}</b><br>${esc(nm(id) === id ? (SV[id]&&SV[id].name_en)||id : nm(id))}</div>`;
+  document.body.appendChild(el); setTimeout(()=>el.remove(), 9000);
 }
 function ownedSet(){ const s = new Set(owned); liveItems().forEach(i=>s.add(i.id)); return s; }
 function liveItems(){ const it = live && live.items; if (!it) return []; return Object.entries(it).filter(([k,v])=>v && v.name && v.name!=="empty" && v.name!=="item_dark_carnival_souvenir_activator").map(([k,v])=>({slot:k, id:v.name})); }
@@ -839,7 +892,7 @@ function render(){
   autoCollect(); buildMates(); try { renderRun(H, have); } catch(e) { console.error(e); } try { renderBuild(H, have); } catch(e) { console.error(e); } renderHero(H); const so = shopOpen() || showAnyway;
   document.querySelectorAll(".shopOnly").forEach(e=>e.style.display = so ? "" : "none"); $("shopClosed").style.display = so ? "none" : "";
   try { renderAntiques(H, have); } catch(e) { console.error(e); }   // v25: always, so Building shows under Target build with the shop closed
-  if (so) renderOffers(H, have); renderColl(H); renderSkills(H); renderLate(H); renderOwned(H); renderTeam(H);
+  if (so) renderOffers(H, have); for (const f of [renderColl, renderSkills, renderLate, renderOwned, renderTeam]) { try { f(H); } catch(e) { console.error(e); } }
 }
 
 function renderHero(H){
@@ -873,11 +926,12 @@ function renderAntiques(H, have){
     const tip = `${p.name}: ${p.wr!=null?`${pct(p.wr)} win (${p.games.toLocaleString()} runs)`:"no win data"}${p.generic?", all heroes":""}${p.teamWhy&&p.teamWhy.length?" · "+p.teamWhy.join(", "):""}`;
     return `<div class="recipe">${tile(p.id,{pct:p.pct, badge: p.wr!=null?Math.round(p.wr)+"%":null, bcls:"w", title:tip})}<span class="eq">=</span>${tiles(parts.map(c=>tile(c,{small:true, cls: have.has(c)?"on":"dim", title:`${nm(c)}${IT[c]&&IT[c].cost?" · "+IT[c].cost+" gold":""}${have.has(c)?" (have)":""}`})).concat(recipeCost(p.id)?[recipeTile(recipeCost(p.id), !!recipePrices[p.id])]:[]))}<span class="small" style="margin-top:12px;white-space:nowrap;color:var(--gold)">${p.ready ? (recipeCost(p.id) ? `<b class="pos">ALL PARTS · buy the recipe${recipePrices[p.id]?` (${recipePrices[p.id]} gold in the shop)`:""} (scroll card in its shop column)</b> ` : '<b class="pos">ALL PARTS · buy it when the shop offers it</b> ') : ""}${p.remaining?(p.ready?p.remaining:kGold(p.remaining))+"g":""}${p.kind==="antique"&&collA()&&!p.collected?' <span class="pos">NEW</span>':""}</span></div>`;
   };
-  // v25: Building and Built sit in the Target build card (always visible), Buy next keeps Look for
+  // v27: Building has its own card under Target build (always visible), Buy next keeps Look for
   let hb = "";
-  if (todo.length) hb += `<div class="lab">Building</div><div class="recipes">` + todo.slice(0,4).map(recipe).join("") + `</div>` + (todo.length>4 ? `<details ${UIopen.more?"open":""} ontoggle="UIopen.more=this.open"><summary>More options (${Math.min(todo.length,10)-4})</summary><div class="recipes">${todo.slice(4,10).map(recipe).join("")}</div></details>` : "");
+  $("buildingSum").textContent = done.length ? `· ${done.length} built` : "";
+  if (todo.length) hb += `<div class="recipes">` + todo.slice(0,4).map(recipe).join("") + `</div>` + (todo.length>4 ? `<details ${UIopen.more?"open":""} ontoggle="UIopen.more=this.open"><summary>More options (${Math.min(todo.length,10)-4})</summary><div class="recipes">${todo.slice(4,10).map(recipe).join("")}</div></details>` : "");
   if (done.length) hb += `<div class="lab">Built</div>` + tiles(done.map(p=>tile(p.id,{small:true, cls:"on"})));
-  $("buildingBody").innerHTML = hb;
+  $("buildingBody").innerHTML = hb || `<div class="small">Nothing in progress yet. Items you start building show here with the parts you still need.</div>`;
   $("antBody").innerHTML = h || `<p class="small">Nothing to look for right now.</p>`;
 }
 // Antiques that count for the in-game achievement (25 final antiques + Vambrace), per potatogalaxy.com/antique-checklist
@@ -964,30 +1018,55 @@ function heroPics(list, H){
 let view = localStorage.view || "main", antFilter = "all";
 function setView(v){ view = v; localStorage.view = v; document.querySelector("main").style.display = v==="main" ? "" : "none"; $("antView").style.display = v==="ants" ? "" : "none";
   document.querySelectorAll("#viewTabs button").forEach(b=>b.classList.toggle("on", b.dataset.v===v)); if (v==="ants") renderAntView(); }
+// v27: laid out like the in-game shop: a grid of antiques, and the one you click shows its recipe on the right
+let antSel = localStorage.antSel || "", antBack = [];
 function renderAntView(){
   if (!D.items) return;
   const H = heroNpc ? heroModel(heroNpc) : null, have = ownedSet();
   const mine = new Set(H ? H.antiques.map(a=>a.id) : []);
   let list = allAntiques().map(a=>({a, mine: mine.has(a.id), got: !!coll[a.id]}));
   if (antFilter === "hero") list = list.filter(x=>x.mine); if (antFilter === "todo") list = list.filter(x=>!x.got);
-  const byName = (x,y)=>(y.mine-x.mine) || String(x.a.name_en).localeCompare(String(y.a.name_en));
-  list.sort(byName);
-  // event parts: item_dc_* items that are not antiques themselves (Vambrace, Quickening Charm, ...); they build into antiques
   const mk = arr => arr.map(id=>IT[id]).filter(Boolean).map(a=>({a, mine: !!(H && (a.heroes||[]).includes(H.npc)), got:false, part:true}));
   let parts = mk(ANT_PARTS), extra = mk(ANT_EXTRA);
   if (antFilter === "hero") { parts = parts.filter(x=>x.mine); extra = extra.filter(x=>x.mine); }
-  parts.sort(byName); extra.sort(byName);
+  const byCost = (x,y)=>(x.a.cost||0)-(y.a.cost||0) || String(x.a.name_en).localeCompare(String(y.a.name_en));
+  list.sort(byCost); parts.sort(byCost); extra.sort(byCost);
   const n = allAntiques().length, g = allAntiques().filter(a=>coll[a.id]).length;
-  $("antViewSum").textContent = `· collected ${g}/${ANT_GOAL} goal (${n} antiques)${H?` · ${mine.size} can be built by ${H.name}`:""} · green = you have it`;
-  const part = c => { const sub = comps(c); const t = `${nm(c)}${IT[c]&&IT[c].cost?" · "+IT[c].cost+" gold":""}${sub?" = "+sub[0].map(nm).join(" + "):""}${have.has(c)?" (you have it)":""}`;
-    return tile(c, {small:true, cls: have.has(c) ? "on" : "", badge: IT[c]&&IT[c].cost ? kGold(IT[c].cost) : null, title:t}); };
-  const row = ({a, mine, got, part:isPart})=>{
-    const r = a.recipe || {}, vs = (r.variants && r.variants.length) ? r.variants : [[]];
-    return vs.map(v=>`<div class="recipe">${v.map(part).join('<span class="eq">+</span>')}${r.recipe_cost?`<span class="eq">+</span>${recipeTile(r.recipe_cost)}`:""}<span class="eq">=</span>${tile(a.id,{cls: got?"on best":"", rank: got?"✓":null, badge: a.cost?kGold(a.cost):null, title:`${a.name_en}${got?" · collected":""}${mine?" · "+(H?H.name:"")+" can build it":" · other heroes"}: ${(a.description_en||"").slice(0,300)}`})}${heroPics(a.heroes, H)}</div>`).join("");
-  };
-  $("antViewBody").innerHTML = (list.map(row).join("") || `<p class="small">Nothing to show.</p>`)
-    + (parts.length ? `<div class="lab" style="margin-top:14px">Parts · build into an antique, don't count (Vambrace does count, so it is in the list above)</div>` + parts.map(row).join("") : "")
-    + (extra.length ? `<div class="lab" style="margin-top:14px">Extra recipes · don't count</div>` + extra.map(row).join("") : "");
+  $("antViewSum").textContent = `· collected ${g}/${ANT_GOAL} goal (${n} antiques)${H?` · ${mine.size} can be built by ${H.name}`:""} · ✓ = collected, grey = other heroes`;
+  if (!antSel || !IT[antSel]) antSel = (list[0] && list[0].a.id) || "";
+  const cell = ({a, mine, got}) => tile(a.id, {cls: ["click", got?"got":"", H && !mine?"other":"", a.id===antSel?"sel":""].join(" "), data:"x:"+a.id, rank: got ? "✓" : null, badge: a.cost ? kGold(a.cost) : null, title:`${a.name_en}${got?" · collected":""}${H?(mine?" · "+H.name+" can build it":" · other heroes"):""}`});
+  const grid = (lab, arr) => arr.length ? `<div class="lab">${lab}</div><div class="agrid">${arr.map(cell).join("")}</div>` : "";
+  $("antViewBody").innerHTML = (grid(`Antiques · ${list.length}`, list) || `<p class="small">Nothing to show.</p>`)
+    + grid("Parts · build into antiques, don't count (Vambrace does)", parts) + grid("Extra recipes · don't count", extra);
+  $("antViewBody").querySelectorAll(".tile.click").forEach(c=>c.onclick=()=>{ antBack = []; antSel = localStorage.antSel = c.dataset.n.slice(2); renderAntView(); });
+  renderAntDetail(H, have);
+}
+function renderAntDetail(H, have){
+  const el = $("antDetail"), id = antSel, a = IT[id];
+  if (!a) { el.innerHTML = `<div class="small">Click an antique to see its recipe.</div>`; return; }
+  const got = !!coll[id], isAnt = ANT.has(id);
+  const comp = c => tile(c, {small:true, cls: "click" + (have.has(c) ? " on" : ""), data:"x:"+c, badge: IT[c]&&IT[c].cost ? kGold(IT[c].cost) : null, title:`${nm(c)}${IT[c]&&IT[c].cost?" · "+IT[c].cost+" gold":""}${have.has(c)?" (you have it)":""}`});
+  const recipeRow = (v, cost) => `<div class="rrow">${v.map(comp).join('<span class="eq">+</span>')}${cost?`<span class="eq">+</span>${recipeTile(cost)}`:""}</div>`;
+  const r = a.recipe || {}, vs = (r.variants && r.variants.length) ? r.variants : [];
+  let h = `${antBack.length?`<button id="antBackBtn" style="float:right;font-size:11px">← back</button>`:""}<div class="dh"><img src="${iconUrl(id)}" alt="" onerror="this.remove()"><div><div class="dn">${esc(a.name_en)}</div><div class="dc">${a.cost?a.cost.toLocaleString()+" gold":""}</div><div class="small">${isAnt ? (got ? '<span class="pos">Collected</span>' : "Not collected yet") : ANT_PARTS.includes(id) ? "Part of an antique (doesn't count)" : ANT_EXTRA.includes(id) ? "Extra recipe (doesn't count)" : "Item"}${have.has(id)?' · <span class="pos">in your inventory</span>':""}</div></div></div>`;
+  if (vs.length) {
+    h += `<div class="dsec"><div class="lab">Recipe${vs.length>1?` · ${vs.length} ways to build it`:""}</div>`;
+    vs.forEach((v, i) => {
+      if (i) h += `<div class="small" style="margin:4px 0 2px">or</div>`;
+      h += recipeRow(v, r.recipe_cost);
+      // one level down: how each part is built, like the in-game tree
+      v.filter((c, k)=>v.indexOf(c)===k && comps(c)).forEach(c=>{ const sv = comps(c)[0], sr = IT[c].recipe||{};
+        h += `<div class="sub"><div class="small">${esc(nm(c))} =</div>${recipeRow(sv, sr.recipe_cost)}</div>`; });
+    });
+    h += `</div>`;
+  }
+  const into = (a.used_in||[]).filter(u=>IT[u]);
+  if (into.length) h += `<div class="dsec"><div class="lab">Builds into</div><div class="rrow">${into.map(comp).join("")}</div></div>`;
+  h += `<div class="dsec tip2">${tipHtml(id, a.name_en, "")}</div>`;
+  if (a.heroes) h += `<div class="dsec"><div class="lab">Who can get it</div>${heroPics(a.heroes, H)}</div>`;
+  el.innerHTML = h;
+  el.querySelectorAll(".tile.click").forEach(c=>c.onclick=()=>{ const n = c.dataset.n.slice(2); if (!IT[n] || n === antSel) return; antBack.push(antSel); antSel = n; renderAntView(); });
+  const bb = $("antBackBtn"); if (bb) bb.onclick = ()=>{ antSel = antBack.pop() || antSel; renderAntView(); };
 }
 document.querySelectorAll("#viewTabs button").forEach(b=>b.onclick=()=>setView(b.dataset.v));
 document.querySelectorAll("#antView [data-f]").forEach(b=>b.onclick=()=>{ antFilter = b.dataset.f; document.querySelectorAll("#antView [data-f]").forEach(x=>x.classList.toggle("on", x===b)); renderAntView(); });
@@ -1300,8 +1379,11 @@ function finishRun(win){
   const inShop = runLog.buys.filter(b=>b.shop>=0).length;
   const wasted = shops.filter(s=>s.missed && s.missed.length && (s.left||0) >= 600);
   runLog.review = {items, shopsN: shops.length, advised, inShop, wastedShops: wasted.length, wastedGold: wasted.reduce((a,s)=>a+(s.left||0),0),
-    missed: [...new Set(shops.flatMap(s=>s.missed||[]))].slice(0,8), souvs: runIds().slice()};
-  if (!history.some(h=>h.m===runLog.m)) history.push({m: runLog.m, hero: runLog.hero, win, lvl: runLog.lvl, items, souvs: runLog.review.souvs, diff: runLog.diff != null ? runLog.diff : diff, t: runLog.t1});
+    missed: [...new Set(shops.flatMap(s=>s.missed||[]))].slice(0,8), souvs: runIds().slice(),
+    // v27: shop by shop, what the advisor suggested next to what you bought
+    shops: shops.map(s=>({sug: [...new Set([...(s.plan||[]), ...s.tops.map(t=>t.id)])].slice(0,5), bought: s.bought.slice(), left: s.left||0, gold0: s.gold0||0})),
+    mins: runLog.t0 ? Math.round((runLog.t1 - runLog.t0)/60000) : null};
+  if (!history.some(h=>h.m===runLog.m)) history.push({m: runLog.m, hero: runLog.hero, win, lvl: runLog.lvl, items, souvs: runLog.review.souvs, diff: runLog.diff != null ? runLog.diff : diff, t: runLog.t1, follow: inShop ? Math.round(100*advised/inShop) : null});
   saveRun(); render();
 }
 // ----- cards -----
@@ -1330,8 +1412,15 @@ function renderRun(H, have){
     h += `<div class="lab">Last run review · ${esc(NAMES[(done.hero||"").replace("npc_dota_hero_","")]||"")}${done.lvl?` · level ${done.lvl}`:""} · ${res}</div>`
       + `<div class="small">${R.shopsN} shops · ${R.inShop ? `${R.advised} of ${R.inShop} shop buys were the advisor's top picks` : "no shop buys seen"}`
       + `${R.wastedShops ? ` · <span class="neg">left the shop ${R.wastedShops}× with a top pick affordable (${kGold(R.wastedGold)} gold unspent)</span>` : " · no gold wasted on top picks"}</div>`;
-    if (R.missed.length) h += `<div class="small">Top picks you skipped:</div>` + tiles(R.missed.map(id=>tile(id,{small:true, cls:"dim"})));
     if (R.items.length) h += `<div class="small">Final build:</div>` + tiles(R.items.map(id=>{ const b = myBonus(id, H); return tile(id,{small:true, title: b ? b.why : nm(id)}); }));
+    if (R.missed.length) h += `<div class="small">Top picks you skipped:</div>` + tiles(R.missed.map(id=>tile(id,{small:true, cls:"dim"})));
+    // v27: after-game summary, shop by shop: suggested vs bought
+    if (R.shops && R.shops.length) {
+      const row = (x, i) => { const sug = new Set(x.sug);
+        return `<tr><td>${i+1}</td><td>${tiles(x.sug.map(id=>tile(id,{small:true, cls: x.bought.includes(id) ? "on" : "dim", title:`${nm(id)}: suggested${x.bought.includes(id)?", you bought it":""}`})))}</td><td>${x.bought.length ? tiles(x.bought.map(id=>tile(id,{small:true, cls: sug.has(id) ? "on" : "", badge: sug.has(id) ? "✓" : null, bcls:"p", title:`${nm(id)}: bought${sug.has(id)?", as suggested":", not one of the suggestions"}`}))) : `<span class="small">nothing</span>`}</td><td class="small">${x.left ? kGold(x.left) : "0"}</td></tr>`; };
+      h += `<details class="summary" ${UIopen.sum!==false?"open":""} ontoggle="UIopen.sum=this.open"><summary>After-game summary · ${res}${R.mins?` · ${R.mins} min`:""} · ${R.inShop ? Math.round(100*R.advised/R.inShop)+"% of buys followed the advice" : "no buys seen"}</summary>`
+        + `<table class="sumtab"><tr><th>Shop</th><th>Suggested (green = bought)</th><th>Bought (✓ = was suggested)</th><th>Gold left</th></tr>${R.shops.map(row).join("")}</table></details>`;
+    }
   }
   // your own record
   const S = myStats(H);
@@ -1360,11 +1449,24 @@ function backstageAlert(H, have){
   return {el, left: BACKSTAGE_S - el, todo, warn: el >= 6 && todo.length > 0};
 }
 
+// v27: souvenirs that pay off in gold are worth most early: every round left is another round of income or free re-rolls
+// (Midas Tonic drops 2-5 gold per kill; Shopkeeper's Favor makes 2 re-rolls a stage free). Their value fades as the run goes on.
+const ECON_SOUV = {
+  item_dark_carnival_relic_goblins_greed: {v:8, keep:0.1, why:"extra gold from every kill"},
+  item_dark_carnival_relic_shopkeepers_favor: {v:5, keep:0.3, why:"2 free re-rolls each stage"},
+};
+function econBonus(id){
+  const e = ECON_SOUV[id]; if (!e) return null;
+  const r = curRound() || 1, left = Math.max(0, 14 - r) / 13;   // 1 before round 1, 0 at the last shop
+  const adj = e.v * (e.keep + (1 - e.keep) * left);
+  return {adj, why: `${e.why}: ${left > 0.6 ? "best taken early" : left > 0.25 ? "still pays off" : "little time left to pay off"} (round ${r})`};
+}
 function souvScore(v, H){
   const dc = H.d && H.d.parsed && H.d.parsed.souv.find(x=>norm(x[0])===norm(v.name));
   let s = v.exclusive ? 3 : v.core ? 1.5 : 0, why = v.exclusive ? "hero-exclusive" : v.core ? "core pool for this hero" : "flex pool";
   if (dc) { s += dc[3]*0.6; why = `measured ${sign(dc[3])}% win lift (${dc[1]} runs) · ` + why; }
   if (/can be learned at level 1/i.test(v.desc)) { s += 1.5; why += " · ult at level 1"; }
+  { const e = econBonus(v.id); if (e) { s += e.adj; why = e.why + " · " + why; } }
   { const S = myStats(H); let g=0,w=0,gw=0,ww=0; S.all.forEach(h=>{ if ((h.souvs||[]).includes(v.id)) { const k = diffWeight(h); g++; gw += k; if (h.win) { w++; ww += k; } } }); if (g >= 2 && gw >= 1) { const a = Math.max(-3, Math.min(3, (100*ww/gw - S.base)*0.08*gw/(gw+4))); if (Math.abs(a) >= 0.5) { s += a; why = `you won ${w}/${g} runs with it · ` + why; } } }
   if (curSouvs().has(v.id)) { s -= 6; why = "you already have it this run · " + why; }
   if (collS()) { if (!coll[v.id]) { s += 12; why = "NEW for your collection · " + why; } else { s -= 3; why = "already collected · " + why; } }
@@ -1843,9 +1945,9 @@ function skillSetup(list){
   const boost = [...curSouvs()].some(id=>SV[id] && /can be learned at level 1 and gains \+1 max level/i.test(SV[id].description_en||"") && (SV[id].heroes_core||[]).includes(npc));
   if (skillBase.m !== m || !skillBase.names.length) {
     const nb = list.filter(a=>!a.ultimate).slice(0,3).map(a=>a.name), ul = list.filter(a=>a.ultimate).map(a=>a.name);
-    const clean = !(live.hero.aghanims_scepter || live.hero.aghanims_shard);
+    const lh = (live && live.hero) || {}, clean = !(lh.aghanims_scepter || lh.aghanims_shard);
     if (nb.length === 3 && ul.length) skillBase = {m, names: [...nb, ...ul], sure: clean};
-  } else if (!skillBase.sure && !(live.hero.aghanims_scepter || live.hero.aghanims_shard)) skillBase = {m, names: [...list.filter(a=>!a.ultimate).slice(0,3).map(a=>a.name), ...list.filter(a=>a.ultimate).map(a=>a.name)], sure: true};
+  } else if (!skillBase.sure && live && live.hero && !(live.hero.aghanims_scepter || live.hero.aghanims_shard)) skillBase = {m, names: [...list.filter(a=>!a.ultimate).slice(0,3).map(a=>a.name), ...list.filter(a=>a.ultimate).map(a=>a.name)], sure: true};
   const base = new Set(skillBase.m === m ? skillBase.names : []);
   return list.map(a=>{
     const b = {...a}; b._boost = !!(a.ultimate && boost); b._free = base.size ? !base.has(a.name) : false;
@@ -2007,12 +2109,20 @@ function renderOverlay(){
   const o = overlayData();
   $("ov").innerHTML = `<div class="lab">${esc(o.title)}</div>` + o.rows.map(r=>`<div class="lab">${r.l}</div>` + tiles(r.items.map(x=>tile("",{name:x.n, icon:x.i?ICON_BASE+x.i:"", rank:x.b||null, cls:x.d?"dim":""})))).join("");
 }
+// v27: your own Steam run collector (only with a key in data/steam_key.txt)
+let runsSt = null;
+function runsLine(){ const r = runsSt; if (!r) return "";
+  if (!r.key) return `<li>Own run collector: off. Put your free Steam Web API key in data\\steam_key.txt to collect event runs on this PC.</li>`;
+  if (!r.on) return `<li>Own run collector: starting…</li>`;
+  return `<li>Own run collector: ${r.runs.toLocaleString()} event runs this session (${r.scanned.toLocaleString()} matches scanned, ${r.calls.toLocaleString()} calls)${r.catching_up?", catching up":", up to date"}${r.err?` · ${esc(r.err)}`:""}.</li>`; }
+async function pollRuns(){ try { runsSt = await (await fetch("/runs", {cache:"no-store"})).json(); renderSources(); } catch(e) {} }
+setTimeout(pollRuns, 3000); setInterval(pollRuns, 60000);
 function renderSources(){
   const od = D.od ? (D.od.err ? `OpenDota live: not available right now (stored stats are used)` : `OpenDota live: ${D.od.n.toLocaleString()} recent runs, ${pct(D.od.base)} average win`) : "OpenDota live: loading…";
   $("srcBody").innerHTML = `<ul>
    <li>Hero win rates, skill orders, late items, augment and souvenir lifts: dotacounterpick.com (${D.dcp?(D.dcp.runs/1e6).toFixed(1)+"M runs, snapshot "+D.dcp.updated.slice(0,10):"not loaded"}; augment/souvenir lifts from ${D.dcp?D.dcp.parsedRuns:"?"} parsed runs).</li>
    <li>Antique and item win rates per hero, recipes, hero pools, augments, souvenirs: Steam Web API sample via midwaywiki.com (${D.iw?D.iw.sample_matches.toLocaleString()+" runs, refreshed when the advisor starts":"not loaded"}).</li>
-   <li>${od}.</li></ul>`;
+   <li>${od}.</li>${runsLine()}</ul>`;
   if (D.dcp && $("teamBody")) $("teamBody").innerHTML = "";
 }
 
@@ -2027,7 +2137,7 @@ $("offerClear").onclick = ()=>{ offers=[]; augOffers=[]; souvOffers=[]; offerCar
 let ocrN = -1, shopSeen = null, ocrStat = "";
 var rankOpen = false;   // v20: the folded "All offers ranked" list stays open once opened
 let shopLast = {}, shopMiss = {}, shopPend = {}, shopBuyT = 0, pinRead = null;   // v19: last shop read (gold, items, round), OCR misses per card, last pin-button read
-// item suggestions only while a shop is on screen : in a live match they hide when the shop closes
+// item suggestions only while a shop is on screen: in a live match they hide when the shop closes
 let shopOpenT = 0, shopWasOpen = null, showAnyway = false, shopCols = [], shopColsT = 0;
 const inLiveMatch = () => !!(live && live.map && live.map.matchid && /IN_PROGRESS|PRE_GAME/.test(live.map.game_state||""));
 const shopOpen = () => !inLiveMatch() || Date.now() - shopOpenT < 7000;
@@ -2319,7 +2429,36 @@ async function poll(){
 }
 window.addEventListener("storage", ()=>{ mode = localStorage.mode||"win"; diff = +(localStorage.diff||0); mates = JSON.parse(localStorage.mates||'["","",""]'); offers = JSON.parse(localStorage.offers2||"[]"); augOffers = JSON.parse(localStorage.augOffers||"[]"); souvOffers = JSON.parse(localStorage.souvOffers2||"[]"); shopTab = localStorage.shopTab||"item"; heroNpc = localStorage.heroNpc2||heroNpc; coll = JSON.parse(localStorage.coll||"{}"); render(); });
 $("showAnyway").onclick = ()=>{ showAnyway = true; render(); };
-loadData(); poll(); setInterval(poll, 1000);
+// v27: first-run setup: checks the exe can see Dota, the game-data file, the Steam launch option, and that Dota is sending data
+let setupTimer = null;
+async function showSetup(open){
+  if (OVERLAY) return;
+  let st; try { st = await (await fetch("/setup", {cache:"no-store"})).json(); } catch(e) { return; }
+  const allOk = st.dota && st.cfg && st.launch !== false && st.gsi;
+  if (allOk && localStorage.setupDone !== "1") localStorage.setupDone = "1";
+  if (!open && (localStorage.setupDone === "1" || allOk)) return;
+  const step = (ok, title, body) => `<div class="step ${ok === true ? "ok" : ok === false ? "bad" : ""}"><div class="ck">${ok === true ? "✓" : ok === false ? "!" : "?"}</div><div><b>${title}</b><div class="small">${body}</div></div></div>`;
+  let h = "";
+  h += step(!!st.dota, "Dota 2 found", st.dota ? esc(st.dota) : "Dota 2 was not found through Steam. Install it with Steam, then press Check again.");
+  h += step(!!st.cfg, "Game-data file in Dota", st.cfg ? "Installed. Dota reads it when it starts." : `Not installed yet. <button id="setupInstall">Install it now</button> <span id="setupMsg"></span>`);
+  h += step(st.launch === true ? true : st.launch === false ? false : null, "Steam launch option <code>-gamestateintegration</code>",
+    st.launch === true ? "Set." : `${st.launch === false ? "Not set yet." : "Could not check this one; add it to be safe."} In Steam: Library, right-click <b>Dota 2</b>, Properties, General, Launch Options. Add <code>-gamestateintegration</code> (with a space before it if there is already something there). <button id="setupCopy">Copy</button>`);
+  h += step(st.gsi ? true : null, "Dota is sending data", st.gsi ? (st.live ? "Live right now." : "Seen before. It goes live whenever Dota is running.") : "Start Dota (restart it once after the steps above). This turns green as soon as the first data arrives.");
+  h += step(null, "Borderless window (for the overlay)", "In Dota: Settings, Video, Display Mode: <b>Borderless Window</b>. The overlay can not show over full screen.");
+  h += step(null, "Every game", "Start this app before or after Dota and pick a mode at the top. Hero, items, gold and rounds are read automatically. The tray icon (circus tent) has the overlay size and options.");
+  $("setupBody").innerHTML = h; $("setupWrap").style.display = "";
+  const cp = $("setupCopy"); if (cp) cp.onclick = ()=>{ navigator.clipboard && navigator.clipboard.writeText("-gamestateintegration"); cp.textContent = "Copied"; };
+  const ins = $("setupInstall"); if (ins) ins.onclick = async ()=>{ const t = await (await fetch("/setup/install", {method:"POST"})).text().catch(()=>"failed"); $("setupMsg").textContent = t === "ok" ? "Done." : t; showSetup(true); };
+  clearTimeout(setupTimer); setupTimer = setTimeout(()=>{ if ($("setupWrap").style.display === "") showSetup(true); }, 5000);
+}
+$("setupClose").onclick = ()=>{ $("setupWrap").style.display = "none"; clearTimeout(setupTimer); localStorage.setupDone = localStorage.setupDone || "seen"; };
+$("setupBtn").onclick = ()=>showSetup(true);
+setTimeout(()=>showSetup(false), 800);
+// v27: overlay size S / M / L (the exe keeps it in data/overlay_scale.txt; the tray menu has the same choice)
+function markOvSize(v){ document.querySelectorAll("#ovSize button").forEach(b=>b.classList.toggle("on", Math.abs(+b.dataset.s - v) < 0.01)); }
+fetch("/overlay-scale").then(r=>r.ok?r.text():"").then(t=>{ if (t) markOvSize(+t); }).catch(()=>{});
+document.querySelectorAll("#ovSize button").forEach(b=>b.onclick=()=>{ fetch("/overlay-scale",{method:"POST", body:b.dataset.s}).catch(()=>{}); markOvSize(+b.dataset.s); });
+loadData(); poll(); setInterval(poll, 1000); setInterval(syncCollected, 10000);
 </script>
 </body>
 </html>

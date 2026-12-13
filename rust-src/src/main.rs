@@ -10,6 +10,8 @@ mod ocr;
 mod overlay;
 mod ui;
 mod diag;
+mod collect;
+mod collector;
 
 use std::path::PathBuf;
 
@@ -86,6 +88,8 @@ fn main() {
     if !args.is_empty() && args.len() > 1 { log(&format!("options: {}", args[1..].join(" "))); }
     if has("--test-crash") { overlay::TEST_CRASH.store(true, std::sync::atomic::Ordering::Relaxed); }
     jobs::start_background();
+    collector::start();
+    collect::backfill();
     if !has("--no-ocr") { ocr::start_reader(); }
     if !has("--overlay-only") { ui::create(has("--window-only")); }
     if has("--window-only") {

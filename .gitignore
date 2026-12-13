@@ -37,3 +37,6 @@ desktop.ini
 
 # Test renders
 /*.png
+
+# personal helper (personal page -> shareable page)
+/make-share-page.js
