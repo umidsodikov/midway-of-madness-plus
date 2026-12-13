@@ -134,7 +134,7 @@
   .setgrid { display:grid; grid-template-columns:repeat(auto-fill,minmax(320px,1fr)); gap:4px 22px; } .setgrid h3 { grid-column:1/-1; margin:12px 0 2px; font-size:13px; color:#c9b8ff; text-transform:uppercase; letter-spacing:.06em; }
   .setgrid label { display:flex; gap:10px; align-items:flex-start; padding:7px 0; border-bottom:1px solid #2a2236; cursor:pointer; } .setgrid label input { margin-top:3px; } .setgrid label b { display:block; }
   table.st { border-collapse:collapse; font-size:12px; margin:4px 0 10px; } table.st td, table.st th { padding:3px 10px 3px 0; border-bottom:1px solid #2a2236; text-align:left; vertical-align:middle; } table.st th { color:#9a8fab; font-weight:600; }
-  table.st .ii img { width:34px; height:25px; object-fit:cover; border-radius:3px; vertical-align:middle; margin-right:3px; } .win { color:#5fd38d; } .loss { color:#e57373; }
+  table.st .ii img, #teamInfo .ii img { width:34px; height:25px; object-fit:cover; border-radius:3px; vertical-align:middle; margin-right:3px; } .win { color:#5fd38d; } .loss { color:#e57373; }
   .gnote { margin-top:6px; padding:5px 8px; border-left:3px solid var(--gold,#f2c14e); background:#2a2236; font-size:12px; }
   #updBanner { background:#3a2d12; color:#f2c14e; padding:6px 14px; font-size:13px; } #updBanner button { margin-left:8px; }
   #compactBar { display:none; align-items:center; gap:14px; padding:6px 10px; font-size:13px; white-space:nowrap; overflow:hidden; } #compactBar b { color:#f2c14e; } #compactBar .tiles { display:inline-flex; gap:3px; }
@@ -610,7 +610,9 @@ function targets0(H, have){
 const BUILD_N = 6;          // 6 active slots late game: 1 boots line + 5 items
 const BUILD_SWAP = 3;
 const BUILD_LOCK = 9;       // v29: once the run has a build, only a much stronger item replaces a planned one       // a new item must beat a planned (not started) one by this much to replace it
-const OFF_PEN = 22;         // score cut for items that don't belong to the plan
+const OFF_PEN = 22;
+const OFF_PEN_LOCK = 34;     // v30: once the run's build is set, items outside it rarely get a star (only a much stronger one)
+const buildLocked = () => !!(runBuild && runBuild.ids && runBuild.ids.length && heroNpc && runBuild.k === buildKey({npc: heroNpc}));         // score cut for items that don't belong to the plan
 // ===== v17: items that do the same job. Two of them in one inventory waste a slot (Force Boots + Hurricane Pike = two force pushes) =====
 // An item and its own upgrade are fine (Force Staff -> Hurricane Pike): the part is used up.
 const OVERLAP = [
@@ -684,7 +686,7 @@ function availAdj(id, pct){
   const S = seenNow(); if (!S.shops) return {a:0};
   const now = S.now.includes(id), times = (S.col[id]||0) + (S.item[id]||0);
   const parts = [...partsDeep(id)].filter(p=>(IT[p]&&IT[p].cost||0) >= 1000), partSeen = parts.filter(p=>(S.col[p]||0) + (S.item[p]||0) > 0).length;
-  if (now) return {a: 3, why: "in this shop"};
+  if (now) return {a: buildLocked() ? 1 : 3, why: "in this shop"};   // v30: a locked build doesn't bend to every shop
   if (times) return {a: Math.min(2, times*0.7), why: `offered ${times}× this run`};
   if (pct > 0 || S.shops < 4) return {a: partSeen ? 0.5 : 0};
   if (partSeen) return {a: 0};
@@ -1010,6 +1012,37 @@ const TEAM_AURA = [ {k:"lifesteal", n:"Vladmir's Offering", why:"lifesteal aura"
 let teamAura = JSON.parse(localStorage.teamAura || "{}");
 function teamAuraOn(){ return teamAura.m === (matchId() || "none") ? (teamAura.g || []) : []; }
 function auraBlocked(id){ const on = teamAuraOn(); if (!on.length) return null; for (const g of TEAM_AURA) { if (on.includes(g.k) && (g.ids.includes(id) || g.ids.some(x=>partsDeep(id).has(x)))) return g; } return null; }
+// v30: click a teammate and the exe reads their inventory; the hero name over the portrait says whose it is
+let mateSeen = JSON.parse(localStorage.mateSeen || "{}");
+function mateSeenNow(){ return mateSeen.m === (matchId() || "none") ? (mateSeen.h || {}) : {}; }
+function selUnit(lines, ar){
+  const k = (ar || 16/9) / (16/9), up = t => String(t||"").toUpperCase().replace(/[^A-Z]/g, "");
+  for (const l of lines || []) { const x = 0.5 + (l.x - 0.5) * k; if (l.y < 0.835 || l.y > 0.87 || x < 0.26 || x > 0.4) continue;
+    const u = up(l.s); if (u.length < 3) continue;
+    const hit = Object.keys(NAMES).find(n=>up(NAMES[n]) === u) || Object.keys(NAMES).find(n=>u.length >= 5 && lev(up(NAMES[n]), u, 1) <= 1);
+    if (hit) return hit; }
+  return null;
+}
+function matchSouvIcons(icons){
+  if (!Array.isArray(icons)) return [];
+  const dist = (a,b) => { let d=0; for (let i=0;i<a.length;i++) d += Math.abs(a[i]-b[i]); return d/a.length; }, out = [];
+  icons.forEach(ic=>{ let best=null, bd=1e9, second=1e9;
+    for (const [id, vs] of Object.entries(svIcons)) for (const v of vs) { const d = dist(ic.v, v); if (d < bd) { second = Math.min(second, bd); bd = d; best = id; } else if (d < second) second = d; }
+    if (best && bd < 20 && (bd < 12 || bd < second*0.7)) out.push(best); });
+  return out;
+}
+function readMate(o){
+  const who = selUnit(o.lines, o.ar); if (!who || !heroNpc || who === short(heroNpc) || !matchId()) return {mine: !who || who === short(heroNpc), ch: false};
+  const items = (o.inv || []).filter(Boolean), souvs = matchSouvIcons(o.souvIcons);
+  if (mateSeen.m !== matchId()) mateSeen = {m: matchId(), h: {}};
+  const prev = mateSeen.h[who], key = JSON.stringify([items, souvs]);
+  let ch = !prev || prev.key !== key;
+  mateSeen.h[who] = {items, souvs, key, t: Date.now()}; localStorage.mateSeen = JSON.stringify(mateSeen);
+  // tick the aura groups their items cover (a teammate's Vladmir's etc.), same as pressing the button
+  const g = teamAuraOn().slice(); TEAM_AURA.forEach(a=>{ if (a.ids.some(x=>items.includes(x)) && !g.includes(a.k)) { g.push(a.k); ch = true; } });
+  if (ch) { teamAura = {m: matchId(), g}; localStorage.teamAura = JSON.stringify(teamAura); _cb = null; }
+  return {mine: false, ch};
+}
 function itemBlocked(id){ if (bootsBlocked(id)) return "you already have boots"; const g = auraBlocked(id); return g ? `a teammate already has ${g.n} (${g.why})` : null; }
 function itemScore(id, H, have){
   { const blk = !have.has(id) && itemBlocked(id); if (blk) return {s:-40, why:`Skip: ${blk}`}; }
@@ -1036,7 +1069,7 @@ function itemScore(id, H, have){
   const bo = best.s > 0 && bossBonus(id); if (bo) { best.s += bo.adj; best.why = bo.why + " · " + best.why; }
   const my = best.s > 0 && myBonus(id, H); if (my) { best.s += my.adj; best.why = my.why + " · " + best.why; }
   const pr = best.s > 0 && planRole(id, H, have);
-  if (pr && pr.off && (IT[id].cost||0) >= 300) { best.s -= OFF_PEN; best.why = "not in your target build · " + best.why; }
+  if (pr && pr.off && (IT[id].cost||0) >= 300) { best.s -= buildLocked() ? OFF_PEN_LOCK : OFF_PEN; best.why = "not in your target build · " + best.why; }
   else if (pr && pr.step === "part") { best.s += 6; best.why = `for your target ${nm(pr.core)} · ` + best.why; }
   else if (pr && pr.step === "item") { best.s += 10; best.why = "target build item · " + best.why; }
   else if (pr && (pr.step === "alt" || pr.step === "altpart")) { best.s += 2; best.why = `${pr.step === "alt" ? "backup build item" : "for backup item " + nm(pr.core)} · ` + best.why; }
@@ -1050,7 +1083,7 @@ function itemScore(id, H, have){
   if (best.s > 0 && pr && pr.off && !collA()) { const B = coreBuild(H, have), d = B.tight && B.dropped.find(d=>d===id || partsDeep(d).has(id));
     if (d) { best.s -= 10; best.why = `not enough rounds left to finish ${nm(d)} · ` + best.why; } }
   // v17: the plan's parts rarely show up: what this shop offers is the realistic option, so off-plan items are cut less
-  if (pr && pr.off && (IT[id].cost||0) >= 300 && best.s > -OFF_PEN && !collA() && (curRound()||0) >= 6) { const po = planOdds(H, have); if (po.shops >= 5 && po.p < 0.35) { best.s += OFF_PEN/2; best.why = best.why.replace("not in your target build · ", `not in your target build, but its parts rarely show up (${Math.round(po.p*100)}% a shop) · `); } }
+  if (pr && pr.off && (IT[id].cost||0) >= 300 && best.s > -OFF_PEN && !collA() && (curRound()||0) >= 6) { const po = planOdds(H, have); if (po.shops >= (buildLocked() ? 7 : 5) && po.p < (buildLocked() ? 0.2 : 0.35)) { best.s += OFF_PEN/2; best.why = best.why.replace("not in your target build · ", `not in your target build, but its parts rarely show up (${Math.round(po.p*100)}% a shop) · `); } }
   const sl = slotFit(id, H, have);
   if (sl.adj) { best.s += sl.adj; best.why = sl.why + " · " + best.why; }
   // the shop before round 14 is the last one: a part you can't finish there is dead gold, finished items are power for the final fights
@@ -2124,6 +2157,9 @@ function renderTeam(H){
   }
   const on = teamAuraOn();
   h += `<div class="lab">Teammates already have <span class="small" style="text-transform:none">(those items are no longer suggested to you this game)</span></div><div class="auraBtns">${TEAM_AURA.map(g=>`<button class="tabbtn ${on.includes(g.k)?"on":""}" data-aura="${g.k}" title="${esc(g.why)}">${esc(g.n)}</button>`).join("")}</div>`;
+  { const ms = mateSeenNow(), ks = Object.keys(ms);
+    h += ks.length ? `<div class="small" style="margin-top:6px">Read from the screen: ${ks.map(k=>`<b>${esc(NAMES[k]||k)}</b> ${ms[k].items.length ? ms[k].items.map(ico).join("") : "no items"}${ms[k].souvs.length ? " · " + ms[k].souvs.map(id=>esc((SV[id] && SV[id].name_en) || nm(id))).join(", ") : ""}`).join(" &nbsp; ")}</div>`
+      : `<div class="small" style="margin-top:6px">Tip: click a teammate in the game and their items are read from the screen; aura items get ticked by themselves.</div>`; }
   $("teamInfo").innerHTML = h;
   $("teamInfo").querySelectorAll("button[data-aura]").forEach(b=>b.onclick = ()=>{ const g = teamAuraOn().slice(), k = b.dataset.aura, i = g.indexOf(k); if (i >= 0) g.splice(i, 1); else g.push(k);
     teamAura = {m: matchId() || "none", g}; localStorage.teamAura = JSON.stringify(teamAura); _cb = null; render(); });
@@ -2410,7 +2446,8 @@ function applyOcr(o, age){
   { const ch = readChoice(o.lines, heroModel(heroNpc)); const was = npcChoice && Date.now() - npcChoice.t < 3000;
     if (ch) { const same = was && npcChoice.key === ch.key; npcChoice = {...ch, t: Date.now()}; if (!same) { setTimeout(render, 0); setTimeout(pushOverlay, 0); } return false; } }
   const r = readShop(o.lines, heroModel(heroNpc));
-  const tch = trackSouvenirs(r, o.lines) | readSouvRow(o.souvIcons) | trackAugs(r);
+  const mt = r.shop ? {mine: true, ch: false} : readMate(o);   // v30: a clicked teammate's items and souvenirs are theirs, not yours
+  const tch = trackSouvenirs(r, o.lines) | (mt.mine ? readSouvRow(o.souvIcons) : false) | trackAugs(r) | mt.ch;
   const prevReroll = rerollInfo ? {...rerollInfo} : null;
   if (r.reroll) { const ch = JSON.stringify(r.reroll) !== JSON.stringify(rerollInfo); rerollInfo = r.reroll; rerollInfo.t = Date.now(); if (ch) render(); }
   if (!r.shop) return tch;
@@ -2800,7 +2837,7 @@ function renderChoice(H){
   $("choiceBody").innerHTML = c.opts.slice().sort((a, b)=>b.s - a.s).map(x=>`<div class="opt ${x === c.best ? "best" : ""}">${x.icon ? `<img src="${ICON_BASE + x.icon}" alt="">` : `<span style="font-size:28px">🪙</span>`}<div><b>${x === c.best ? "PICK: " : ""}${esc(x.name)}</b><span class="small">${esc(x.why)}</span></div></div>`).join("");
 }
 
-loadData(); poll(); setInterval(poll, 500); setInterval(syncCollected, 10000);
+loadData(); (async function pollLoop(){ try { await poll(); } catch(e) {} setTimeout(pollLoop, (srvShop || choiceLive()) ? 200 : 450); })(); setInterval(syncCollected, 10000);
 </script>
 </body>
 </html>

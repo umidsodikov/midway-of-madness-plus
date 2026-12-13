@@ -95,7 +95,7 @@ fn main() {
     jobs::start_background();
     collector::start();
     collect::backfill();
-    if !has("--no-ocr") { iconmatch::warm(); ocr::start_reader(); marks::start(); }
+    if !has("--no-ocr") { iconmatch::warm(); ocr::start_reader(); ocr::start_sign_watch(); marks::start(); }
     if !has("--overlay-only") { ui::create(has("--window-only")); }
     if has("--window-only") {
         // no overlay: just wait until the advisor window or /quit asks to stop

@@ -90,3 +90,31 @@ pub fn scan(shot: &Shot, lines: &[Line]) -> Option<String> {
     }
     if parts.is_empty() { None } else { Some(format!("[{}]", parts.join(","))) }
 }
+
+/// v30: the selected unit's inventory at the bottom of the screen (6 slots and 3 backpack slots), matched to items.
+/// Click a teammate and their items show there; the page knows whose they are from the hero name above the portrait.
+/// Measured on 4K, relative to the screen centre and scaled by height: first slot 294 px right of centre, 1885 px down,
+/// 121 x 91, slots 132 px apart, rows 97.5 px apart; backpack row at 2079 px, 66 px high.
+pub fn inventory(shot: &Shot) -> Option<String> {
+    if !crate::config::on("icon_match") { return None; }
+    let fps = FPS.get()?.lock().ok()?;
+    if fps.is_empty() { return None; }
+    let (w, h) = (shot.w as f64, shot.h as f64);
+    let k = h / 2160.0;
+    let cx = w / 2.0;
+    let mut out = Vec::new();
+    for slot in 0..9 {
+        let (col, row) = (slot % 3, slot / 3);
+        let x0 = cx + (294.0 + 132.0 * col as f64) * k;
+        let (y0, ih) = if row < 2 { ((1885.0 + 97.5 * row as f64) * k, 91.0 * k) } else { (2079.0 * k, 66.0 * k) };
+        let iw = 121.0 * k;
+        if x0 + iw >= w || y0 + ih >= h { out.push("null".to_string()); continue; }
+        let fp = grid(|u, v| { let (px, py) = ((x0 + u * iw) as i32, (y0 + v * ih) as i32); let o = ((py * shot.w + px) * 4) as usize;
+            (shot.bgra[o + 2] as f32, shot.bgra[o + 1] as f32, shot.bgra[o] as f32) });
+        if fp.iter().map(|x| x.abs()).sum::<f32>() / fp.len() as f32 <= 6.0 { out.push("null".to_string()); continue; }
+        let mut best = (f32::MAX, ""); let mut second = f32::MAX;
+        for (id, f) in fps.iter() { let d = dist(&fp, f); if d < best.0 { second = best.0; best = (d, id); } else if d < second { second = d; } }
+        out.push(if best.0 < 15.0 && second - best.0 > 1.5 { format!("\"{}\"", best.1) } else { "null".to_string() });
+    }
+    if out.iter().all(|x| x == "null") { None } else { Some(format!("[{}]", out.join(","))) }
+}

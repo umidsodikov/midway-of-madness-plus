@@ -102,7 +102,9 @@ fn tick() {
     if quit { unsafe { PostQuitMessage(0); } return; }
     // v29: the page sends marks only while a shop or a pick screen is up (and an empty list when it goes), so no shop check here
     let _ = shop;
-    let want = fresh && crate::config::on("marks") && crate::ocr::dota_foreground().is_some();
+    let want = fresh && crate::config::on("marks") && crate::ocr::dota_foreground().is_some()
+        // v30: shop stars go the moment the shop sign does (a PICK on a reward screen is not a shop mark)
+        && !(crate::ocr::TRUSTED.load(std::sync::atomic::Ordering::Relaxed) && crate::ocr::SIGN.load(std::sync::atomic::Ordering::Relaxed) == 2 && !json.contains("PICK"));
     ST.with(|c| {
         let Ok(mut g) = c.try_borrow_mut() else { return };
         let Some(st) = g.as_mut() else { return };

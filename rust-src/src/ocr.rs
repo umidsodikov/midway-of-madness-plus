@@ -3,6 +3,68 @@
 // active window. No game memory, no input, nothing sent to Dota.
 use crate::{log, shared};
 use std::time::{Duration, Instant};
+use std::sync::atomic::{AtomicBool, AtomicU8, Ordering};
+
+// v30: the shop's "SHOP" sign (left edge of the shop panel) is checked 10 times a second on a small strip of the
+// screen, so the overlay and stars follow the shop opening and closing at once instead of waiting for a full read.
+// 0 = not known yet, 1 = sign up, 2 = sign gone. TRUSTED once the sign and the text reader agreed on an open shop
+// (a different screen size or layout never gets trusted, and then the text reader alone decides, as before).
+pub static SIGN: AtomicU8 = AtomicU8::new(0);
+pub static TRUSTED: AtomicBool = AtomicBool::new(false);
+static KICK: AtomicBool = AtomicBool::new(false);
+const SIGN_REF: [f32; 192] = [-20.6,-28.0,-25.8,-29.2,-27.7,-24.4,-23.5,-28.7,-22.9,-21.8,46.7,112.4,81.2,-24.6,-23.4,-28.7,-21.8,-20.8,67.0,67.8,-17.2,-21.9,-23.5,-30.6,-21.1,-20.6,-16.9,61.6,68.5,-26.4,-22.8,-31.2,-19.0,-18.3,26.0,27.8,59.2,-26.1,-23.6,-31.6,-18.8,-17.8,-13.9,-5.0,-21.6,-22.7,-23.9,-29.0,-17.7,11.6,55.8,-27.0,43.6,13.0,-25.7,-29.4,-15.1,11.5,86.7,-23.5,86.5,20.5,-23.9,-29.2,-17.5,9.9,96.2,64.3,96.3,3.3,-25.6,-31.6,-17.5,2.3,54.3,-27.3,54.8,-1.7,-24.9,-30.3,-17.9,7.6,52.0,-21.9,44.9,12.9,-23.9,-31.1,-18.7,-18.5,-20.5,-20.2,-26.6,-23.6,-23.5,-31.0,-21.9,-10.0,74.0,87.5,80.1,2.3,-23.7,-28.6,-22.0,64.3,38.6,-19.2,37.3,97.7,-25.2,-28.6,-20.6,71.8,5.5,-21.7,-28.1,99.8,-27.5,-30.2,-21.1,28.6,55.1,-3.9,21.8,32.7,-25.3,-29.2,-17.6,-22.1,7.3,16.9,4.9,-24.6,-23.3,-28.5,-18.9,-21.7,14.5,19.1,-27.3,-22.3,-24.2,-28.8,-17.9,-20.2,89.7,72.1,116.9,-16.5,-25.9,-29.1,-19.1,-19.8,76.9,2.4,92.8,-1.9,-24.2,-31.3,-20.2,-18.2,60.9,46.4,9.0,-24.4,-24.4,-29.8,-19.4,-17.9,42.3,11.3,-22.2,-22.6,-25.8,-30.2,-20.2,-10.2,-1.1,-9.7,-23.5,-10.6,-15.6,-27.9,-20.7,-33.3,-13.7,-18.8,3.5,-38.8,-30.5,-28.1];
+
+/// grey 8 x 24 grid of the sign strip, overall brightness taken out (same as the reference made from a 4K screenshot)
+fn sign_sig(get: impl Fn(f64, f64) -> f32) -> [f32; 192] {
+    let mut v = [0f32; 192];
+    for j in 0..24 { for i in 0..8 {
+        let mut s = 0f32;
+        for dy in 0..4 { for dx in 0..4 { s += get((i as f64 + (dx as f64 + 0.5) / 4.0) / 8.0, (j as f64 + (dy as f64 + 0.5) / 4.0) / 24.0); } }
+        v[j * 8 + i] = s / 16.0;
+    } }
+    let m = v.iter().sum::<f32>() / 192.0;
+    for x in v.iter_mut() { *x -= m; }
+    v
+}
+/// the sign strip of a screen x0..x0+w (Dota's monitor or the left 16:9 part of a screenshot), relative to its height
+pub fn sign_rect(left: i32, top: i32, w: i32, h: i32) -> (i32, i32, i32, i32) {
+    let hh = h as f64; let cx = left as f64 + w as f64 / 2.0;
+    let (x0, x1, y0, y1) = (cx - 0.657 * hh, cx - 0.583 * hh, top as f64 + 0.176 * hh, top as f64 + 0.407 * hh);
+    (x0.round() as i32, y0.round() as i32, (x1 - x0).round() as i32, (y1 - y0).round() as i32)
+}
+pub fn sign_dist(shot: &Shot) -> f32 {
+    let s = sign_sig(|u, v| { let (x, y) = (((u * shot.w as f64) as i32).min(shot.w - 1), ((v * shot.h as f64) as i32).min(shot.h - 1)); let o = ((y * shot.w + x) * 4) as usize;
+        (shot.bgra[o] as f32 + shot.bgra[o + 1] as f32 + shot.bgra[o + 2] as f32) / 3.0 });
+    s.iter().zip(SIGN_REF.iter()).map(|(a, b)| (a - b).abs()).sum::<f32>() / 192.0
+}
+const SIGN_MAX: f32 = 12.0;   // shop screenshots: 0-1, every other screen seen: 30 and more
+
+pub fn start_sign_watch() {
+    std::thread::spawn(|| {
+        let mut gone = 0u32;
+        loop {
+            let Some(hwnd) = dota_foreground() else { std::thread::sleep(Duration::from_millis(400)); continue };
+            let r = monitor_of(hwnd);
+            let (x, y, w, h) = sign_rect(r.left, r.top, r.right - r.left, r.bottom - r.top);
+            if let Some(shot) = capture(x, y, w, h, 0) {
+                let up = sign_dist(&shot) < SIGN_MAX;
+                let was = SIGN.load(Ordering::Relaxed);
+                if up {
+                    gone = 0;
+                    if was != 1 { SIGN.store(1, Ordering::Relaxed); KICK.store(true, Ordering::Relaxed); }
+                    if TRUSTED.load(Ordering::Relaxed) { shared::with(|s| { s.shop_until = Some(Instant::now() + Duration::from_millis(1500)); s.ocr_mon = (r.left, r.top, r.right, r.bottom); }); }
+                } else {
+                    gone += 1;
+                    if gone >= 2 && was != 2 {
+                        SIGN.store(2, Ordering::Relaxed);
+                        if TRUSTED.load(Ordering::Relaxed) { shared::with(|s| { s.shop_until = None; s.marks.clear(); }); }
+                    }
+                }
+            }
+            std::thread::sleep(Duration::from_millis(100));
+        }
+    });
+}
 use windows::core::HSTRING;
 use windows::Globalization::Language;
 use windows::Graphics::Imaging::{BitmapPixelFormat, SoftwareBitmap};
@@ -173,13 +235,19 @@ pub fn start_reader() {
                             n += 1;
                             let ms = t0.elapsed().as_millis();
                             if n <= 3 || n % 200 == 0 { log(&format!("shop read #{} in {} ms, {} lines", n, ms, texts.len())); }
-                            let shop = looks_like_shop(&texts);
+                            let text_shop = looks_like_shop(&texts);
+                            let sign = SIGN.load(Ordering::Relaxed);
+                            if text_shop && sign == 1 && !TRUSTED.swap(true, Ordering::Relaxed) { log("shop sign check working: the overlay follows the shop at once"); }
+                            // v30: once the sign check works, it decides (a half-drawn shop still counts, a closed one at once stops counting)
+                            let shop = if TRUSTED.load(Ordering::Relaxed) { sign == 1 } else { text_shop };
                             let sv = souv_icons(&shot, &boxes).map(|v| format!(",\"souvIcons\":{}", v)).unwrap_or_default();
                             let pn = if shop { pin_scan(&shot, &boxes).map(|v| format!(",\"pins\":{}", v)).unwrap_or_default() } else { String::new() };
                             if shop { log_shop(&json, &pn); }
                             let ic = if shop { crate::iconmatch::scan(&shot, &boxes).map(|v| format!(",\"icons\":{}", v)).unwrap_or_default() } else { String::new() };
                             let ar = (r.right - r.left) as f64 / ((r.bottom - r.top).max(1)) as f64;
-                            let body = format!("{{\"n\":{},\"ms\":{},\"shop\":{},\"ar\":{:.4},\"lines\":[{}]{}{}{}}}", n, ms, shop, ar, json, sv, pn, ic);
+                            // v30: the selected unit's items (a teammate you clicked), outside the shop only
+                            let inv = if !shop { crate::iconmatch::inventory(&shot).map(|v| format!(",\"inv\":{}", v)).unwrap_or_default() } else { String::new() };
+                            let body = format!("{{\"n\":{},\"ms\":{},\"shop\":{},\"ar\":{:.4},\"lines\":[{}]{}{}{}{}}}", n, ms, shop, ar, json, sv, pn, ic, inv);
                             shared::with(|s| {
                                 s.ocr = body; s.ocr_time = Some(Instant::now()); s.ocr_mon = (r.left, r.top, r.right, r.bottom);
                                 if shop { miss = 0; s.shop_until = Some(Instant::now() + Duration::from_millis(2500)); } else { miss += 1; if miss >= 2 { s.shop_until = None; } }
@@ -190,7 +258,9 @@ pub fn start_reader() {
                 }
                 sleep = 350;   // v29: about 2 reads a second, so the overlay follows the shop opening and closing
             }
-            std::thread::sleep(Duration::from_millis(sleep));
+            // v30: wake early when the shop sign comes up, so the first read of a new shop starts at once
+            let until = Instant::now() + Duration::from_millis(sleep);
+            while Instant::now() < until && !KICK.swap(false, Ordering::Relaxed) { std::thread::sleep(Duration::from_millis(20)); }
         }
     });
 }
@@ -381,5 +451,10 @@ pub fn icon_test(spec: &str) {
     let Ok((json, _texts, boxes)) = recognize(&engine, &shot) else { return };
     crate::iconmatch::warm_blocking();
     let ic = crate::iconmatch::scan(&shot, &boxes).unwrap_or_else(|| "[]".into());
-    let _ = std::fs::write(p[1], format!("{{\"lines\":[{}],\"icons\":{}}}", json, ic));
+    let inv = crate::iconmatch::inventory(&shot).unwrap_or_else(|| "null".into());
+    let (sx, sy, swd, shg) = sign_rect(0, 0, sw as i32, sh as i32);
+    let mut sb = vec![0u8; (swd * shg * 4) as usize];
+    for y in 0..shg { for x in 0..swd { let q = img.get_pixel((sx + x) as u32, (sy + y) as u32); let o = ((y * swd + x) * 4) as usize; sb[o] = q[2]; sb[o + 1] = q[1]; sb[o + 2] = q[0]; sb[o + 3] = 255; } }
+    let sd = sign_dist(&Shot { w: swd, h: shg, bgra: sb });
+    let _ = std::fs::write(p[1], format!("{{\"sign\":{:.1},\"inv\":{},\"lines\":[{}],\"icons\":{}}}", sd, inv, json, ic));
 }
