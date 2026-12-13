@@ -9,7 +9,9 @@ fn header(k: &str, v: &str) -> Header { Header::from_bytes(k.as_bytes(), v.as_by
 
 pub fn start() -> bool {
     let mut any = false;
-    for addr in ["127.0.0.1:3000", "[::1]:3000"] {
+    // MOM_TEST_PORT: a test copy on another port, next to a running advisor
+    let addrs: Vec<String> = match std::env::var("MOM_TEST_PORT") { Ok(p) => vec![format!("127.0.0.1:{}", p)], Err(_) => vec!["127.0.0.1:3000".into(), "[::1]:3000".into()] };
+    for addr in addrs.iter().map(|a| a.as_str()) {
         match Server::http(addr) {
             Ok(srv) => { any = true; std::thread::spawn(move || serve(srv)); }
             Err(e) => log(&format!("could not listen on {}: {}", addr, e)),

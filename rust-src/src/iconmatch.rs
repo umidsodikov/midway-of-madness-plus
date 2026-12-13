@@ -52,6 +52,27 @@ fn load_all() -> Vec<(String, Fp)> {
         let fp = grid(|u, v| { let p = img.get_pixel(((u * w) as u32).min(img.width() - 1), ((v * h) as u32).min(img.height() - 1)); let a = p[3] as f32 / 255.0;
             (p[0] as f32 * a, p[1] as f32 * a, p[2] as f32 * a) });
         out.push((id.clone(), fp));
+        // v32: Treads of Ermacor change colour with the stat they are set to, like Power Treads: add the other two colours
+        if id == "item_treads_of_ermacor" {
+            let rot = |f: &Fp, k: usize| { let mut g = *f; for c in 0..GX * GY { for j in 0..3 { g[c * 3 + j] = f[c * 3 + (j + k) % 3]; } } g };
+            out.push((id.clone(), rot(&fp, 1))); out.push((id.clone(), rot(&fp, 2)));
+        }
+    }
+    // v32: Power Treads show the stat they are set to (red / green / blue); the wiki picture is only one of them
+    for v in ["str", "agi", "int"] {
+        let file = dir.join(format!("items_item_power_treads_{}.png", v));
+        let mut bytes = std::fs::read(&file).ok();
+        if bytes.is_none() {
+            if let Ok(r) = ureq::get(&format!("https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react/items/power_treads_{}.png", v)).timeout(std::time::Duration::from_secs(20)).call() {
+                let mut b = Vec::new();
+                if std::io::Read::read_to_end(&mut r.into_reader(), &mut b).is_ok() && !b.is_empty() { let _ = std::fs::write(&file, &b); bytes = Some(b); }
+            }
+        }
+        let Some(img) = bytes.and_then(|b| image::load_from_memory(&b).ok()) else { continue };
+        let img = img.to_rgba8();
+        let (w, h) = (img.width() as f64, img.height() as f64);
+        out.push(("item_power_treads".to_string(), grid(|u, v| { let p = img.get_pixel(((u * w) as u32).min(img.width() - 1), ((v * h) as u32).min(img.height() - 1)); let a = p[3] as f32 / 255.0;
+            (p[0] as f32 * a, p[1] as f32 * a, p[2] as f32 * a) })));
     }
     out
 }
@@ -85,7 +106,7 @@ pub fn scan(shot: &Shot, lines: &[Line]) -> Option<String> {
         // a flat area (no picture there) can't be matched
         if fp.iter().map(|x| x.abs()).sum::<f32>() / fp.len() as f32 <= 6.0 { continue; }
         let mut best = (f32::MAX, ""); let mut second = f32::MAX;
-        for (id, f) in fps.iter() { let d = dist(&fp, f); if d < best.0 { second = best.0; best = (d, id); } else if d < second { second = d; } }
+        for (id, f) in fps.iter() { let d = dist(&fp, f); if d < best.0 { if id != best.1 { second = best.0; } best = (d, id); } else if d < second && id != best.1 { second = d; } }
         if best.0 < 15.0 && second - best.0 > 2.0 { parts.push(format!("{{\"i\":{},\"id\":\"{}\",\"d\":{:.1}}}", i, best.1, best.0)); }
     }
     if parts.is_empty() { None } else { Some(format!("[{}]", parts.join(","))) }
@@ -113,7 +134,7 @@ pub fn inventory(shot: &Shot) -> Option<String> {
             (shot.bgra[o + 2] as f32, shot.bgra[o + 1] as f32, shot.bgra[o] as f32) });
         if fp.iter().map(|x| x.abs()).sum::<f32>() / fp.len() as f32 <= 6.0 { out.push("null".to_string()); continue; }
         let mut best = (f32::MAX, ""); let mut second = f32::MAX;
-        for (id, f) in fps.iter() { let d = dist(&fp, f); if d < best.0 { second = best.0; best = (d, id); } else if d < second { second = d; } }
+        for (id, f) in fps.iter() { let d = dist(&fp, f); if d < best.0 { if id != best.1 { second = best.0; } best = (d, id); } else if d < second && id != best.1 { second = d; } }
         out.push(if best.0 < 15.0 && second - best.0 > 1.5 { format!("\"{}\"", best.1) } else { "null".to_string() });
     }
     if out.iter().all(|x| x == "null") { None } else { Some(format!("[{}]", out.join(","))) }

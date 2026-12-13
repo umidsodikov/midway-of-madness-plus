@@ -59,6 +59,7 @@ fn main() {
         use windows::Win32::UI::HiDpi::*;
         let _ = SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
     }
+    if std::env::args().any(|a| a == "--run-stats") { collector::stats_cli(); return; }   // v32: rebuild data/run_stats.json and quit
     // one copy at a time: a second start just opens the advisor window
     let first = unsafe {
         use windows::core::w;
@@ -67,7 +68,7 @@ fn main() {
         let _m = CreateMutexW(None, true, w!("MoMAdvisorExe"));
         GetLastError() != ERROR_ALREADY_EXISTS
     };
-    if !first { ui::show_existing(); return; }
+    if !first && std::env::var("MOM_TEST_PORT").is_err() { ui::show_existing(); return; }
     migrate_layout();
     let _ = std::fs::write(logs_dir().join("advisor_log.txt"), b"");
     std::panic::set_hook(Box::new(|info| {

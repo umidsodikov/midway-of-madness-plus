@@ -24,6 +24,78 @@ fn key() -> Option<String> {
     if k.len() >= 20 && k.chars().all(|c| c.is_ascii_alphanumeric()) { Some(k) } else { None }
 }
 
+// ===== v32: build stats from the runs, weighted by how each player did and how hard the run looked =====
+// Steam's data has no difficulty, so a win counts more when it looks like a hard run: from Harlequin on the final boss
+// has a second phase (longer wins) and harder runs cost more deaths. Each player's own result mixes the team result
+// with their rank in the team (creep kills, deaths, healing, damage), so a carried player counts less.
+// Only runs of 30 minutes or more count: a run that ended early never got to its build.
+const STATS_V: u64 = 1;
+#[derive(Default)]
+pub struct RunStats { heroes: std::collections::HashMap<u64, (f64, f64, u64)>, items: std::collections::HashMap<(u64, u64), (f64, f64, u64)>, runs: u64 }
+fn run_add(st: &mut RunStats, c: &Value) {
+    let dur = c["dur"].as_u64().unwrap_or(0);
+    if dur < 1800 { return; }
+    let win = c["win"].as_bool().unwrap_or(false);
+    let Some(ps) = c["p"].as_array() else { return };
+    if ps.is_empty() { return; }
+    let f = |p: &Value, k: &str| p[k].as_f64();
+    let has_perf = ps.iter().all(|p| f(p, "lh").is_some() && f(p, "d").is_some());
+    let deaths: f64 = ps.iter().map(|p| f(p, "d").unwrap_or(0.0)).sum();
+    let mut hard = 1.0;
+    if win {
+        hard += ((dur as f64 - 2300.0) / 700.0).clamp(0.0, 1.0);
+        if has_perf { hard += 0.5 * ((deaths - 10.0) / 30.0).clamp(0.0, 1.0); }
+    }
+    // rank in the team on a mix of creep kills, deaths and (healing + damage), each against the team average
+    let n = ps.len() as f64;
+    let ranks: Vec<f64> = if has_perf && ps.len() >= 2 {
+        let m = |k: &str| ps.iter().map(|p| f(p, k).unwrap_or(0.0)).sum::<f64>() / n;
+        let (mlh, md) = (m("lh").max(1.0), m("d"));
+        let mhx = ps.iter().map(|p| f(p, "hh").unwrap_or(0.0) + f(p, "hd").unwrap_or(0.0)).sum::<f64>() / n;
+        let sc: Vec<f64> = ps.iter().map(|p| f(p, "lh").unwrap_or(0.0) / mlh + (md + 1.0) / (f(p, "d").unwrap_or(0.0) + 1.0)
+            + 0.5 * (f(p, "hh").unwrap_or(0.0) + f(p, "hd").unwrap_or(0.0)) / (mhx + 1.0)).collect();
+        sc.iter().map(|x| { let below = sc.iter().filter(|y| *y < x).count() as f64; let same = sc.iter().filter(|y| *y == x).count() as f64 - 1.0; (below + same / 2.0) / (n - 1.0) }).collect()
+    } else { vec![0.5; ps.len()] };
+    st.runs += 1;
+    for (p, r) in ps.iter().zip(ranks) {
+        let h = p["h"].as_u64().unwrap_or(0);
+        let y = if has_perf { if win { 0.6 + 0.4 * r } else { 0.3 * r } } else if win { 0.8 } else { 0.0 };
+        let e = st.heroes.entry(h).or_default(); e.0 += hard; e.1 += hard * y; e.2 += 1;
+        let mut seen = std::collections::HashSet::new();
+        for it in p["i"].as_array().into_iter().flatten().chain(p["b"].as_array().into_iter().flatten()) {
+            let Some(i) = it.as_u64() else { continue };
+            if !seen.insert(i) { continue; }
+            let e = st.items.entry((h, i)).or_default(); e.0 += hard; e.1 += hard * y; e.2 += 1;
+        }
+    }
+}
+fn stats_write(st: &RunStats) {
+    let ids = std::fs::read_to_string(crate::data_dir().join("dota_ids.json")).ok().and_then(|t| serde_json::from_str::<Value>(&t).ok()).unwrap_or(json!({}));
+    let mut heroes = Map::new();
+    for (h, (wn, wy, g)) in &st.heroes {
+        let Some(hn) = ids["heroes"][h.to_string()].as_str() else { continue };
+        let mut items = Map::new();
+        for ((hh, i), (iwn, iwy, ig)) in &st.items {
+            if hh != h || *ig < 30 { continue; }
+            let Some(name) = ids["items"][i.to_string()].as_str() else { continue };
+            items.insert(name.to_string(), json!([(iwn * 10.0).round() / 10.0, (iwy * 10.0).round() / 10.0, ig]));
+        }
+        heroes.insert(hn.to_string(), json!({"wn": (wn * 10.0).round() / 10.0, "wy": (wy * 10.0).round() / 10.0, "g": g, "items": items}));
+    }
+    let _ = std::fs::write(crate::data_dir().join("run_stats.json"), json!({"v": STATS_V, "runs": st.runs, "updated": day_now(), "heroes": heroes}).to_string());
+}
+/// the stats over every run file kept so far (a few seconds); run once at start, then kept up to date as runs come in
+fn stats_rebuild() -> RunStats {
+    let mut st = RunStats::default();
+    let mut files: Vec<_> = std::fs::read_dir(dir()).map(|r| r.filter_map(|e| e.ok()).map(|e| e.path()).filter(|p| p.file_name().and_then(|n| n.to_str()).map(|n| n.starts_with("runs_") && n.ends_with(".jsonl")).unwrap_or(false)).collect()).unwrap_or_default();
+    files.sort();
+    for f in files {
+        let Ok(t) = std::fs::read_to_string(&f) else { continue };
+        for l in t.lines() { if let Ok(c) = serde_json::from_str::<Value>(l) { run_add(&mut st, &c); } }
+    }
+    st
+}
+
 pub fn summary() -> String {
     let has_key = crate::data_dir().join("steam_key.txt").exists();
     with(|s| json!({"on": s.on, "key": has_key, "seq": s.seq, "calls": s.calls, "scanned": s.scanned, "runs": s.runs, "today": s.today, "err": s.err, "catching_up": s.behind}).to_string())
@@ -73,7 +145,9 @@ fn compact(m: &Value) -> Option<Value> {
         let items: Vec<u64> = (0..6).map(|i| p[format!("item_{}", i)].as_u64().unwrap_or(0)).filter(|x| *x > 0).collect();
         let bag: Vec<u64> = (0..3).map(|i| p[format!("backpack_{}", i)].as_u64().unwrap_or(0)).filter(|x| *x > 0).collect();
         let skills: Vec<u64> = p["ability_upgrades"].as_array().map(|a| a.iter().filter_map(|u| u["ability"].as_u64()).collect()).unwrap_or_default();
-        json!({"h": p["hero_id"], "lvl": p["level"], "i": items, "b": bag, "s": skills, "gs": p["gold_spent"], "nw": p["net_worth"]})
+        json!({"h": p["hero_id"], "lvl": p["level"], "i": items, "b": bag, "s": skills, "gs": p["gold_spent"], "nw": p["net_worth"],
+            // v32: how this player did, to tell a build that worked from one that was carried
+            "d": p["deaths"], "lh": p["last_hits"], "hd": p["hero_damage"], "hh": p["hero_healing"]})
     }).collect();
     if players.is_empty() { return None; }
     Some(json!({"id": m["match_id"], "seq": m["match_seq_num"], "t": m["start_time"], "dur": m["duration"], "win": m["radiant_win"], "p": players}))
@@ -89,6 +163,8 @@ pub fn start() {
         let mut seq = std::fs::read_to_string(&sp).ok().and_then(|t| serde_json::from_str::<Value>(&t).ok()).and_then(|v| v["seq"].as_u64()).unwrap_or(0);
         let mut agg: Map<String, Value> = std::fs::read_to_string(dir().join("agg.json")).ok().and_then(|t| serde_json::from_str::<Value>(&t).ok()).and_then(|v| v.as_object().cloned()).unwrap_or_default();
         let mut since_save = 0u32;
+        let mut stats = stats_rebuild(); stats_write(&stats);
+        log(&format!("run stats: {} runs of 30 minutes or more", stats.runs));
         let mut mine_at: Option<std::time::Instant> = None;
         loop {
             if crate::shared::with(|s| s.quit) { break; }
@@ -124,6 +200,7 @@ pub fn start() {
                 if let Some(s) = m["match_seq_num"].as_u64() { if s >= seq { seq = s + 1; } }
                 let Some(c) = compact(m) else { continue };
                 new_runs += 1;
+                run_add(&mut stats, &c);
                 let win = c["win"].as_bool().unwrap_or(false);
                 for p in c["p"].as_array().unwrap() {
                     let h = p["h"].to_string();
@@ -148,9 +225,13 @@ pub fn start() {
                 agg.insert("updated".into(), json!(day));
                 let _ = std::fs::write(dir().join("agg.json"), Value::Object(agg.clone()).to_string());
                 let _ = std::fs::write(&sp, json!({"seq": seq}).to_string());
+                stats_write(&stats);
             }
             // about one call a second while catching up (Steam allows ~100k a day), a pause when there is nothing new
             std::thread::sleep(Duration::from_millis(if behind { 1100 } else { 20_000 }));
         }
     }).ok();
 }
+
+/// --run-stats: write data/run_stats.json from the run files and quit
+pub fn stats_cli() { let st = stats_rebuild(); stats_write(&st); log(&format!("run stats written: {} runs", st.runs)); }

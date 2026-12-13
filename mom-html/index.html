@@ -463,7 +463,7 @@ function heroBaseline(H){
 setInterval(async ()=>{ try { const j = await fetch("/data/item_winrates.json", {cache:"no-store"}).then(r=>r.ok?r.json():null); if (j && j.max_timestamp && (!D.iw || j.max_timestamp !== D.iw.max_timestamp)) { D.iw = j; snapIw(j); _cb = null; render(); } } catch(e) {} }, 20*60*1000);
 async function loadData(){
   const get = n => fetch("/data/"+n+".json").then(r=>r.ok?r.json():null).catch(()=>null);
-  [D.items, D.souv, D.aff, D.iw, D.wr, D.dcp, D.man] = await Promise.all(["items","souvenirs","affixes","item_winrates","winrates","dcp","icons_manifest"].map(get));
+  [D.items, D.souv, D.aff, D.iw, D.wr, D.dcp, D.man, D.rs] = await Promise.all(["items","souvenirs","affixes","item_winrates","winrates","dcp","icons_manifest","run_stats"].map(get));
   (D.aff||[]).forEach(a=>{ AFF[a.id] = a; if (a.target_name_en && a.target_id && /Ability|Shard|Scepter/.test(a.pool)) ABID[norm(a.target_name_en)] = a.target_id; });
   (D.souv||[]).forEach(v=>{ SV[v.id] = v; ITN[norm(v.name_en)] = ITN[norm(v.name_en)] || v.id; });
   (D.items||[]).forEach(i=>{ IT[i.id]=i; ITN[norm(i.name_en)]=i.id; (i.search_aliases||[]).forEach(a=>{ if(/^[a-z0-9 '\-]+$/i.test(a)) ITN[norm(a)] = ITN[norm(a)] || i.id; }); });
@@ -471,6 +471,7 @@ async function loadData(){
   const parts = [];
   if (D.iw) { snapIw(D.iw); const rb = recentBase(); parts.push(`${Math.round(D.iw.sample_matches/1000)}k item runs to ${new Date(D.iw.max_timestamp*1000).toLocaleString([], {weekday:"short", hour:"2-digit", minute:"2-digit"})}${rb ? ` (recent ${Math.round((D.iw.sample_matches - rb.n)/1000)}k weighted ×${1+RECENT_W})` : ""}`); }
   if (D.dcp) parts.push(`${(D.dcp.runs/1e6).toFixed(1)}M hero runs`);
+  if (D.rs && D.rs.runs) parts.push(`${Math.round(D.rs.runs/1000)}k full runs judged player by player`);
   $("dataInfo").textContent = parts.length ? parts.join(" · ") : "Match data not loaded (restart the advisor)";
   buildHeroSelect(); render(); liveOpenDota(); liveTeam(); setView(view); syncCollected();
 }
@@ -702,7 +703,28 @@ function heroItemStat0(id, H){ const it = D.iw && D.iw.items[id], th = it && (it
   if (top) return {wr: top.winrate, games: top.games, wins: top.wins, pick: top.pickrate};
   return null; }
 // with the newest runs weighted up (the event is new and builds are still being found)
+// v32: the runs the app collected (30 min or more), each player weighted by how they did against their team and by
+// how hard the run looked. "wr" is put on the same scale as the other sources: this hero's base plus the item's lift.
+function runItemStat(id, H){
+  const h = D.rs && D.rs.heroes && D.rs.heroes[H.npc], v = h && h.items[id];
+  if (!v || v[2] < 150 || !(h.wn > 0)) return null;
+  const lift = 100 * (v[1]/v[0] - h.wy/h.wn);
+  return {wr: heroBaseline(H) + lift, games: v[2], pick: 100 * v[2] / h.g, runs: true};
+}
+// the other sources count every holder's team win, so their lifts run about 2-4x too high (a run that got far had more
+// items). For a hero with run stats, their lift is scaled down to the run-stats scale, measured on the items both have.
+const _rk = {};
+function runScale(H){
+  if (_rk[H.npc] != null) return _rk[H.npc];
+  const h = D.rs && D.rs.heroes && D.rs.heroes[H.npc]; let k = 0;
+  if (h && h.g >= 2000) { const base = heroBaseline(H), rs = [];
+    Object.keys(h.items).forEach(id=>{ const r = runItemStat(id, H), w = heroItemStat0(id, H); if (r && w && w.games >= 500 && w.wr - base > 3) rs.push((r.wr - base) / (w.wr - base)); });
+    rs.sort((a,b)=>a-b); k = rs.length >= 5 ? Math.max(0.1, Math.min(1, rs[rs.length >> 1])) : 0; }
+  return _rk[H.npc] = k;
+}
 function heroItemStat(id, H){
+  { const r = runItemStat(id, H); if (r) return r; }
+  { const k = runScale(H), w = k && heroItemStat0(id, H); if (w) { const base = heroBaseline(H); return {...w, wr: base + (w.wr - base) * k, scaled: k}; } }
   const st = heroItemStat0(id, H); if (!st) return null;
   const w = st.wins != null ? st.wins : Math.round(st.games*st.wr/100), b = recentBlend(H.npc, id, st.games, w);
   if (!b) return st;
@@ -1051,7 +1073,8 @@ function itemScore(id, H, have){
   let best = {s:0, why:"No data for this hero"};
   const consider = (s, why) => { if (s > best.s) best = {s, why}; };
   if (self) consider(70 - Math.min(rank,10)*4 + self.score*8, `${self.kind==="antique"?"Antique":"Finished item"} for you (#${rank+1} target${self.wr!=null?`, ${pct(self.wr)} win`:""})${collA()&&!self.collected&&self.kind==="antique"?", new for collection":""}`);
-  open.slice(0,10).forEach((x,i)=>{ if (allParts(x.id).has(id)) consider(75 - i*5 + x.pct*20 + Math.max(0,x.score)*3, `Part of ${x.name} (#${i+1} target${x.wr!=null?`, ${pct(x.wr)} win`:""})`); });
+  const share = x => Math.min(1, ((IT[id] && IT[id].cost) || 0) / Math.max(1, (IT[x.id] && IT[x.id].cost) || 1));   // v32
+  open.slice(0,10).forEach((x,i)=>{ if (allParts(x.id).has(id)) consider(75 - i*5 + x.pct*20 + Math.max(0,x.score)*3 + 25*share(x), `Part of ${x.name} (#${i+1} target${x.wr!=null?`, ${pct(x.wr)} win`:""})`); });
   if (!collA() && D.iw) {
     const heroWr = iid => { const st = heroItemStat(iid, H); return st ? {winrate: st.wr, games: st.games} : null; };
     // end-of-game win rates only mean something for finished items: cheap parts left in an inventory mostly mean the run ended early
@@ -1084,6 +1107,9 @@ function itemScore(id, H, have){
     if (d) { best.s -= 10; best.why = `not enough rounds left to finish ${nm(d)} · ` + best.why; } }
   // v17: the plan's parts rarely show up: what this shop offers is the realistic option, so off-plan items are cut less
   if (pr && pr.off && (IT[id].cost||0) >= 300 && best.s > -OFF_PEN && !collA() && (curRound()||0) >= 6) { const po = planOdds(H, have); if (po.shops >= (buildLocked() ? 7 : 5) && po.p < (buildLocked() ? 0.2 : 0.35)) { best.s += OFF_PEN/2; best.why = best.why.replace("not in your target build · ", `not in your target build, but its parts rarely show up (${Math.round(po.p*100)}% a shop) · `); } }
+  // v32: the same shop has a bigger part of the same item that already holds this one (Pipe over Cloak): take that instead
+  if (best.s > 0 && !collA()) { const big = (offers||[]).find(o=>o !== id && IT[o] && partsDeep(o).has(id) && (IT[o].cost||0) > ((IT[id]||{}).cost||0) && !have.has(o));
+    if (big) { best.s -= 12; best.why = `${nm(big)} in this shop already holds it · ` + best.why; } }
   const sl = slotFit(id, H, have);
   if (sl.adj) { best.s += sl.adj; best.why = sl.why + " · " + best.why; }
   // the shop before round 14 is the last one: a part you can't finish there is dead gold, finished items are power for the final fights
