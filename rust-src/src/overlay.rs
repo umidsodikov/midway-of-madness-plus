@@ -414,7 +414,7 @@ fn refresh(force: bool) {
         let preview = st.preview_until.map(|t| Instant::now() < t).unwrap_or(false);
         // v18: the advisor can ask for a pop-up outside the shop ("pop":true, e.g. a skill point to spend)
         // v28: Settings can turn off the shop map in the overlay (the marks on the real shop replace it) or the skill pop-up
-        let pop = st.last_json.contains("\"pop\":true") && crate::config::on("skill_popup");
+        let pop = (st.last_json.contains("\"pop\":true") && crate::config::on("skill_popup")) || st.last_json.contains("\"choice\":true");   // v29: NPC reward pick screens
         let map_on = crate::config::on("overlay_map");
         let want = preview || (!HIDDEN.load(Ordering::Relaxed) && ((FORCE_ALWAYS.load(Ordering::Relaxed) && st.mode != Mode::Off) || match st.mode { Mode::Always => true, Mode::Shop => (shop && map_on) || pop, Mode::Off => false }));
         unsafe {

@@ -140,6 +140,9 @@
   #compactBar { display:none; align-items:center; gap:14px; padding:6px 10px; font-size:13px; white-space:nowrap; overflow:hidden; } #compactBar b { color:#f2c14e; } #compactBar .tiles { display:inline-flex; gap:3px; }
   body.compact header, body.compact main, body.compact .view, body.compact #antView { display:none !important; } body.compact #compactBar { display:flex; }
   body.nowhy #tip .tw { display:none; }
+  .auraBtns { display:flex; flex-wrap:wrap; gap:4px; margin-top:3px; } .auraBtns button { font-size:11px; padding:2px 8px; }
+  #choiceBody .opt { display:flex; gap:10px; align-items:center; padding:6px; border:1px solid #2a2236; border-radius:6px; margin:4px 0; } #choiceBody .opt.best { border-color:#5fd38d; background:#1f2b26; }
+  #choiceBody .opt img { width:40px; height:40px; object-fit:contain; } #choiceBody .opt b { display:block; }
 </style>
 </head>
 <body>
@@ -186,6 +189,7 @@
 </section>
 <main>
  <div class="col" id="col1">
+  <section class="card" id="choiceCard" style="display:none"><h2>Reward pick <span class="small" id="choiceSum" style="text-transform:none;letter-spacing:0"></span></h2><div id="choiceBody"></div></section>
   <section class="card" id="tipsCard" style="display:none"><h2>Hero tips <span class="small" id="tipsSum" style="text-transform:none;letter-spacing:0"></span> <button id="tipsHide" style="float:right;font-size:11px;padding:1px 8px">Hide</button></h2><div id="tipsBody"></div></section>
   <section class="card"><h2>Target build</h2><div id="buildBody"></div></section>
   <section class="card" id="buildingCard"><h2>Building <span class="small" id="buildingSum" style="text-transform:none;letter-spacing:0"></span></h2><div id="buildingBody"></div></section>
@@ -236,7 +240,7 @@
 <script>
 // Keep settings and collection in a file next to the advisor, so they survive any browser or window change.
 (function(){
-  const KEYS=["myOD","tipsHide","svIcons","runSouvs","pins","coll","diff","heroNpc2","manualHero2","mates","mode","offerCards","offers2","augOffers","owned2","shopTab","souvOffers2","collSeed","runAugs","runLog","history","histSeed","recipePrices","collAuto","setupDone"];
+  const KEYS=["teamAura","myOD","tipsHide","svIcons","runSouvs","pins","coll","diff","heroNpc2","manualHero2","mates","mode","offerCards","offers2","augOffers","owned2","shopTab","souvOffers2","collSeed","runAugs","runLog","history","histSeed","recipePrices","collAuto","setupDone"];
   let ok=false;   // only the .exe advisor keeps settings (the old script version does not)
   try{
     const x=new XMLHttpRequest(); x.open("GET","/settings",false); x.send();
@@ -604,7 +608,8 @@ function targets0(H, have){
 // Every shop is judged against this plan: parts of it come first, off-plan items need to be clearly better,
 // gold is kept for the next big part, and a re-roll is suggested when the shop has nothing for the plan.
 const BUILD_N = 6;          // 6 active slots late game: 1 boots line + 5 items
-const BUILD_SWAP = 3;       // a new item must beat a planned (not started) one by this much to replace it
+const BUILD_SWAP = 3;
+const BUILD_LOCK = 9;       // v29: once the run has a build, only a much stronger item replaces a planned one       // a new item must beat a planned (not started) one by this much to replace it
 const OFF_PEN = 22;         // score cut for items that don't belong to the plan
 // ===== v17: items that do the same job. Two of them in one inventory waste a slot (Force Boots + Hurricane Pike = two force pushes) =====
 // An item and its own upgrade are fine (Force Staff -> Hurricane Pike): the part is used up.
@@ -709,13 +714,14 @@ function buildKey(H){ return (matchId() || "nomatch") + "|" + H.npc + "|" + mode
 let _cb = null;
 function coreBuild(H, have){
   const cnt = haveCounts(have), souvs = [...curSouvs()].sort().join(",");
-  const key = [buildKey(H), D.iw && D.iw.max_timestamp, runSeen.shops, runSeen.now.join(","), [...have].sort().join(","), liveItems().map(i=>i.id).sort().join(","), souvs, mates.join(","), diff, (runBuild.ban||[]).join(","), Object.keys(coll).length, curRound(), Math.round((curGold()||0)/250)].join("|");
+  const key = [buildKey(H), D.iw && D.iw.max_timestamp, runSeen.shops, runSeen.now.join(","), [...have].sort().join(","), liveItems().map(i=>i.id).sort().join(","), souvs, mates.join(","), teamAuraOn().join(","), diff, (runBuild.ban||[]).join(","), Object.keys(coll).length, curRound(), Math.round((curGold()||0)/250)].join("|");
   if (_cb && _cb.key === key) return _cb.B;
   const heroBase = heroBaseline(H), team = teamNeeds(H);
   const C = [], ownIds = liveItems().map(i=>i.id), clash = [];
   (D.items||[]).forEach(i=>{
     const id = i.id; if ((i.cost||0) < 2000 || !comps(id) || i.category === "special" || !canUse(id, H) || /^item_(necronomicon|dagon)/.test(id) && id !== "item_necronomicon_4") return;
     if (!isFinal(id, H)) return;
+    if (!(cnt[id] > 0) && itemBlocked(id)) return;   // v29: second boots, or an aura a teammate has
     // v17: you already own an item that does the same job: never plan a second one
     if (!(cnt[id] > 0)) { const ov = overlapWith(id, ownIds); if (ov) { clash.push({id, ...ov}); return; } }
     const st = heroItemStat(id, H), g = D.iw && D.iw.items[id];
@@ -756,7 +762,7 @@ function coreBuild(H, have){
   const bootsIn = keep.filter(c=>c.boots);
   const bestBoots = C.filter(c=>c.boots && ok(c)).sort((a,b)=>b.s-a.s)[0];
   if (!bootsIn.length && bestBoots) keep.push(bestBoots);
-  else if (bootsIn.length && bestBoots && !bootsIn.includes(bestBoots) && !bootsIn.some(fixed) && bestBoots.s > bootsIn[0].s + BUILD_SWAP) keep = keep.filter(c=>!c.boots).concat([bestBoots]);
+  else if (bootsIn.length && bestBoots && !bootsIn.includes(bestBoots) && !bootsIn.some(fixed) && bestBoots.s > bootsIn[0].s + (prevIds.length ? BUILD_LOCK : BUILD_SWAP)) keep = keep.filter(c=>!c.boots).concat([bestBoots]);
   if (keep.filter(c=>c.boots).length > 1) { const b = keep.filter(c=>c.boots).sort((a,b)=>(b.owned-a.owned)||(b.s-a.s)); keep = keep.filter(c=>!c.boots || c === b[0] || c.owned); }
   keep = dedupe(keep);
   // fill the other slots with the best items; a newcomer replaces a planned, not-started item only when clearly better
@@ -766,7 +772,7 @@ function coreBuild(H, have){
     if (isNewAnt(c) && newAntN() >= ANT_PER_RUN) continue;
     if (keep.length < BUILD_N) { if (!overlapWith(c.id, keep.map(k=>k.id))) keep.push(c); continue; }
     const weak = keep.filter(k=>!fixed(k) && !k.boots).sort((a,b)=>a.s-b.s)[0];
-    if (weak && c.s > weak.s + BUILD_SWAP && !overlapWith(c.id, keep.filter(k=>k!==weak).map(k=>k.id))) keep[keep.indexOf(weak)] = c;
+    if (weak && c.s > weak.s + (prevIds.length ? BUILD_LOCK : BUILD_SWAP) && !overlapWith(c.id, keep.filter(k=>k!==weak).map(k=>k.id))) keep[keep.indexOf(weak)] = c;
   }
   keep = keep.slice(0, Math.max(BUILD_N, keep.filter(c=>c.owned).length));
   // v17: one part can only go into one item. Hand out what you own in order (owned, furthest along, best), so a Dragon Lance
@@ -777,7 +783,7 @@ function coreBuild(H, have){
     return {...c, pct: c.owned ? 1 : pr.pct, ready: !!pr.ready, missing: c.owned ? [] : (pr.missing||[]), variant: pr.variant, remaining: rem}; };
   const T = keep.slice().sort((a,b)=>(b.owned-a.owned) || (b.pct-a.pct) || (b.s-a.s)).map(mk);
   // v17: time left. Gold still to come this run (shops left × usual income) decides how many open items can still be finished
-  const bud = goldBudget(), needAll = T.filter(t=>t.pct<1).reduce((s,t)=>s + t.remaining, 0), tight = bud && (curRound()||0) >= 6 && needAll > bud.g;
+  const bud = goldBudget(), needAll = T.filter(t=>t.pct<1).reduce((s,t)=>s + t.remaining, 0), tight = bud && (curRound()||0) >= 9 && needAll > bud.g;
   let open = T.filter(t=>t.pct < 1);
   // short on time: finishing what is nearly done comes first, a big item from scratch comes last
   const prio = t => t.s + t.pct*(tight ? 18 : 8) + (t.ready ? 20 : 0) - t.remaining/(tight ? 1200 : 2500);
@@ -796,11 +802,15 @@ function coreBuild(H, have){
     }
     open = fit.sort((a,b)=>prio(b)-prio(a));
   }
+  // v29: the item you are working on stays NEXT until it is done (or another one can be finished right now)
+  { const same = runBuild.k === buildKey(H), prevF = same && open.find(t=>t.id === runBuild.focus), rdy = open.find(t=>t.ready);
+    const f = rdy || prevF; if (f && open[0] !== f) open = [f, ...open.filter(t=>t !== f)]; }
   const focus = open[0] || null;
   const ordered = [...T.filter(t=>t.pct>=1), ...open];
   const ids = ordered.map(t=>t.id);
   if (JSON.stringify(ids.slice().sort()) !== JSON.stringify((runBuild.k===buildKey(H) ? runBuild.ids : []).slice().sort()) || runBuild.k !== buildKey(H)) {
     runBuild = {k: buildKey(H), ids, ban: runBuild.k === buildKey(H) ? (runBuild.ban||[]) : [], t: Date.now()}; saveBuild(); }
+  if (focus && runBuild.focus !== focus.id) { runBuild.focus = focus.id; saveBuild(); }
   // every part still needed for the open build items (with how many), and which build item each part feeds
   const partOf = {};
   open.forEach(t=>{ [...new Set(t.missing)].forEach(m=>{ (partOf[m] = partOf[m] || []).push(t.id); partsDeep(m).forEach(p=>{ if (!(partOf[p]||[]).includes(t.id)) (partOf[p] = partOf[p] || []).push(t.id); }); }); });
@@ -923,7 +933,7 @@ function render(){
   autoCollect(); buildMates(); try { renderRun(H, have); } catch(e) { console.error(e); } try { renderBuild(H, have); } catch(e) { console.error(e); } renderHero(H); const so = shopOpen() || showAnyway;
   document.querySelectorAll(".shopOnly").forEach(e=>e.style.display = so ? "" : "none"); $("shopClosed").style.display = so ? "none" : "";
   try { renderAntiques(H, have); } catch(e) { console.error(e); }   // v25: always, so Building shows under Target build with the shop closed
-  if (so) renderOffers(H, have); for (const f of [renderColl, renderSkills, renderLate, renderOwned, renderTeam, renderTips]) { try { f(H); } catch(e) { console.error(e); } }
+  if (so) renderOffers(H, have); for (const f of [renderColl, renderSkills, renderLate, renderOwned, renderTeam, renderTips, renderChoice]) { try { f(H); } catch(e) { console.error(e); } }
   try { renderCompact(H, have); } catch(e) { console.error(e); }
 }
 
@@ -990,7 +1000,19 @@ function renderColl(H){
   onTiles($("collBody"), n=>{ if (coll[n]) delete coll[n]; else coll[n]=true; save(); render(); });
 }
 // Score ANY item for this hero (offered or not), so every shop offer gets a sensible rank.
+// v29: never a second pair of boots: with a boots item in your inventory only its own upgrades count
+function ownBoots(){ return liveItems().map(i=>i.id).filter(isBootsLine); }
+function bootsBlocked(id){ if (!isBootsLine(id)) return false; const own = ownBoots(); if (!own.length) return false; return !own.some(o=>o !== id && partsDeep(id).has(o)); }
+// v29: team aura items a teammate already has (Dota sends only your own items, so they are ticked in Hero & team; reset each game)
+const TEAM_AURA = [ {k:"lifesteal", n:"Vladmir's Offering", why:"lifesteal aura", ids:["item_vladmir"]}, {k:"armor", n:"Assault Cuirass", why:"armor aura", ids:["item_assault"]},
+  {k:"shiva", n:"Shiva's Guard", why:"slow aura", ids:["item_shivas_guard"]}, {k:"heal", n:"Mekansm / Guardian Greaves", why:"team heal", ids:["item_mekansm","item_guardian_greaves"]},
+  {k:"pipe", n:"Pipe of Insight", why:"team magic barrier", ids:["item_pipe"]}, {k:"crimson", n:"Crimson Guard", why:"team damage block", ids:["item_crimson_guard"]} ];
+let teamAura = JSON.parse(localStorage.teamAura || "{}");
+function teamAuraOn(){ return teamAura.m === (matchId() || "none") ? (teamAura.g || []) : []; }
+function auraBlocked(id){ const on = teamAuraOn(); if (!on.length) return null; for (const g of TEAM_AURA) { if (on.includes(g.k) && (g.ids.includes(id) || g.ids.some(x=>partsDeep(id).has(x)))) return g; } return null; }
+function itemBlocked(id){ if (bootsBlocked(id)) return "you already have boots"; const g = auraBlocked(id); return g ? `a teammate already has ${g.n} (${g.why})` : null; }
 function itemScore(id, H, have){
+  { const blk = !have.has(id) && itemBlocked(id); if (blk) return {s:-40, why:`Skip: ${blk}`}; }
   const T = targets(H, have), open = T.filter(x=>x.pct<1);
   const self = open.find(x=>x.id===id), rank = open.indexOf(self);
   let best = {s:0, why:"No data for this hero"};
@@ -2100,12 +2122,18 @@ function renderTeam(H){
     if (t.phys >= 2) needs.push("Physical team → Assault / Vladmir boosted");
     h += needs.length ? `<p class="small" title="Rules based on hero roles (Win mode only)">${needs.join(" · ")}</p>` : `<p class="small">Balanced team</p>`;
   }
+  const on = teamAuraOn();
+  h += `<div class="lab">Teammates already have <span class="small" style="text-transform:none">(those items are no longer suggested to you this game)</span></div><div class="auraBtns">${TEAM_AURA.map(g=>`<button class="tabbtn ${on.includes(g.k)?"on":""}" data-aura="${g.k}" title="${esc(g.why)}">${esc(g.n)}</button>`).join("")}</div>`;
   $("teamInfo").innerHTML = h;
+  $("teamInfo").querySelectorAll("button[data-aura]").forEach(b=>b.onclick = ()=>{ const g = teamAuraOn().slice(), k = b.dataset.aura, i = g.indexOf(k); if (i >= 0) g.splice(i, 1); else g.push(k);
+    teamAura = {m: matchId() || "none", g}; localStorage.teamAura = JSON.stringify(teamAura); _cb = null; render(); });
   $("teamBars").innerHTML = teamBars(H);
 }
 // Overlay content (icons + names) for the browser overlay and the native window
 function overlayData(){
   if (!heroNpc || !D.items) return {title:"Pick a hero or start a game", rows:[]};
+  if (choiceLive()) { const c = npcChoice;   // v29: an NPC reward pick is on screen
+    return {title: `${c.npc ? c.npc + ": " : ""}take ${c.best.name}`, rows: [{l:"Reward pick", items: c.opts.map(x=>({n: x.name, i: x.icon || "", b: x === c.best ? "PICK" : "", d: x !== c.best}))}], choice: true}; }
   if (!shopOpen()) {
     // v18: with the shop closed, pop up only when a skill point can go into a skill; hide again once it's spent
     const H0 = heroModel(heroNpc), sp = skillPointNow(H0), cap0 = s => s.replace(/\b\w/g,c=>c.toUpperCase());
@@ -2176,7 +2204,8 @@ let shopLast = {}, shopMiss = {}, shopPend = {}, shopBuyT = 0, pinRead = null;  
 // item suggestions only while a shop is on screen: in a live match they hide when the shop closes
 let shopOpenT = 0, shopWasOpen = null, showAnyway = false, shopCols = [], shopColsT = 0;
 const inLiveMatch = () => !!(live && live.map && live.map.matchid && /IN_PROGRESS|PRE_GAME/.test(live.map.game_state||""));
-const shopOpen = () => !inLiveMatch() || Date.now() - shopOpenT < 7000;
+let srvShop = false;
+const shopOpen = () => !inLiveMatch() || Date.now() - shopOpenT < (srvShop ? 7000 : 1200);   // v29: closes with the exe's shop flag
 function lev(a, b, max){
   if (Math.abs(a.length-b.length) > max) return max+1;
   let prev = Array.from({length:b.length+1}, (_,i)=>i);
@@ -2378,6 +2407,8 @@ function applyOcr(o, age){
   { const tm = readTimer(o.lines); if (tm && runLog && runLog.m === matchId()) runLog.timer = tm; }
   { const sg = readStage(o.lines); if (sg && runLog && runLog.m === matchId() && !runLog.done) { const ch = !runLog.stage || runLog.stage.r !== sg.r || runLog.stage.up !== sg.up; runLog.stage = sg; if (ch) { runLog.adj = 0; saveRun(); setTimeout(render, 0); } } }
   if (Array.isArray(o.icons) && feat("icon_match")) o.icons.forEach(c=>{ const l = o.lines[c.i]; if (l && c.id) l.ic = c.id; });   // v28: item-picture matches, by line
+  { const ch = readChoice(o.lines, heroModel(heroNpc)); const was = npcChoice && Date.now() - npcChoice.t < 3000;
+    if (ch) { const same = was && npcChoice.key === ch.key; npcChoice = {...ch, t: Date.now()}; if (!same) { setTimeout(render, 0); setTimeout(pushOverlay, 0); } return false; } }
   const r = readShop(o.lines, heroModel(heroNpc));
   const tch = trackSouvenirs(r, o.lines) | readSouvRow(o.souvIcons) | trackAugs(r);
   const prevReroll = rerollInfo ? {...rerollInfo} : null;
@@ -2452,7 +2483,7 @@ async function poll(){
   { const t = Date.now(); pollGap = lastPollT ? t - lastPollT : 0; lastPollT = t; }
   try {
     const j = await (await fetch("/state", {cache:"no-store"})).json();
-    live = j.state || {};
+    live = j.state || {}; srvShop = !!j.shopOpen;
     const fresh = j.ageMs >= 0 && j.ageMs < 30000;
     $("conn").className = "pill " + (fresh ? "ok" : "no");
     $("conn").textContent = fresh ? "Live from Dota" : (j.posts ? "Dota data stale" : "Waiting for Dota…");
@@ -2465,6 +2496,7 @@ async function poll(){
     if (j.rescan != null) { if (lastRescan != null && j.rescan !== lastRescan) doRescan(); lastRescan = j.rescan; }   // v18: every second (it only posts when something changed), so the skill pop-up shows outside the shop too
     $("ocrPill").textContent = ocrStat || "Shop reader off"; $("ocrPill").className = "pill " + (ocrStat==="Shop reader on" ? "ok" : "");
     if (shopChanged) { render(); logAdvice("shop"); }
+    { const cl = choiceLive(); if (cl !== choiceWas) { choiceWas = cl; render(); } }
     if (sig !== lastSig) { lastSig = sig; $("raw").textContent = JSON.stringify(live, null, 1).slice(0, 20000); render(); }
   } catch (e) { $("conn").className = "pill no"; $("conn").textContent = "Advisor server not running"; }
 }
@@ -2553,7 +2585,8 @@ let lastMarks = "", lastRescan = null;
 function pushMarks(){
   if (passive() || OVERLAY) return;
   const m = [];
-  try {
+  if (feat("marks") && choiceLive()) { const b = npcChoice.best; if (b && b.l) m.push({x:b.l.x, y:b.l.y, w:b.l.w, h:b.l.h, k:"f", t:"buy", b:"PICK"}); }
+  else try {
     if (feat("marks") && heroNpc && D.items && inLiveMatch() && Date.now() - shopOpenT < 4000) {
       const H = heroModel(heroNpc), have = ownedSet(), so = shopOffers(H, have), P = shopPlan(H, have), now = Date.now(), done = new Set();
       const put = (x, v) => { const key = x.k+":"+x.id, p = cardPos[key]; if (!p || now - p.t > 6000 || done.has(key) || !v || v.t === "skip") return; done.add(key);
@@ -2713,7 +2746,61 @@ function renderStats(){
 $("statsRefresh").onclick = ()=>loadMyMatches(true);
 setTimeout(loadFeat, 0); setTimeout(loadChecked, 1500); setTimeout(loadUpdate, 12000);
 
-loadData(); poll(); setInterval(poll, 1000); setInterval(syncCollected, 10000);
+// ===== v29: event NPC reward screens (Bashy, Tubby, Tonko, Splashy, Zappy, the Life Broker): their augment or the gold =====
+const PRIMARY = { legion_commander:"str", largo:"str", marci:"uni", venomancer:"uni", shredder:"str", mars:"str", windrunner:"uni", hoodwink:"agi", dark_seer:"int",
+  oracle:"int", mirana:"uni", sniper:"agi", kunkka:"str", muerta:"int", axe:"str", gyrocopter:"agi", snapfire:"uni", lina:"int", void_spirit:"uni",
+  keeper_of_the_light:"int", dawnbreaker:"str", bex:"uni", troll_warlord:"agi", dazzle:"uni", arc_warden:"agi", techies:"uni", crystal_maiden:"int", kez:"agi",
+  ursa:"agi", invoker:"uni", spirit_breaker:"str" };
+const NPC_NAMES = { bashy:"Bashy", tubby:"Tubby", tiny:"Tubby", tonko:"Tonko", splashy:"Splashy", zappy:"Zappy", life_broker:"Life Broker" };
+let npcChoice = null, choiceWas = false;
+const choiceLive = () => !!(npcChoice && Date.now() - npcChoice.t < 2500 && inLiveMatch());
+function npcValue(a, H){
+  const role = ROLE[H.s] || "", pr = PRIMARY[H.s] || "uni", id = a.id.replace("item_dark_carnival_affix_event_npc_", ""), nm0 = a.name_en || "";
+  let s = 1, why = "";
+  if (/glass_cannon/.test(id)) { s = role === "front" ? 1.5 : role === "heal" ? 1 : 3.2; why = role === "front" ? "more damage, but you take more as a frontliner" : "+10% damage for a damage hero; stay back"; }
+  else if (/grow/.test(id)) { s = role === "front" ? 3 : 1.8; why = "+25% health, a little slower"; }
+  else if (/shrink/.test(id)) { s = 0.8; why = "speed for 10% of your health"; }
+  else if (/cooldown/.test(id)) { s = role === "magic" || role === "heal" ? 3 : 1.6; why = "faster spells, smaller areas"; }
+  else if (/area|aoe/.test(id)) { s = role === "magic" ? 2.6 : 1.1; why = "bigger spell areas, slower spells"; }
+  else if (/spell_amp/.test(id)) { s = role === "magic" ? 3.2 : 1.2; why = "+8% spell damage"; }
+  else if (/magic_res/.test(id)) { s = role === "front" ? 2.6 : 2; why = "+15% magic resistance"; }
+  else if (/bargin|bargain|shop/.test(id) || /bargin|bargain/i.test(nm0)) { s = role === "magic" || role === "heal" ? 2 : 3.2; why = "10% off every shop for the rest of the run"; }
+  else { const m = nm0.match(/(Plunge|Splash):\s*\+(STR|AGI|INT)\s*\/\s*[−-](STR|AGI|INT)/i);
+    if (m) { const up = m[2].toLowerCase(), down = m[3].toLowerCase(), big = /plunge/i.test(m[1]);
+      if (pr === "uni") { s = big ? 2 : 1; why = "universal hero: every stat helps a little"; }
+      else if (up === pr) { s = big ? 3.6 : 1.8; why = `more ${up.toUpperCase()}, your main stat`; }
+      else if (down === pr) { s = -2; why = `costs ${down.toUpperCase()}, your main stat`; }
+      else { s = big ? 0.6 : 0.4; why = "not your main stat"; } } }
+  // event win rates for this hero, when the data has enough runs
+  const dc = H.d && H.d.parsed && H.d.parsed.aug.find(x=>norm(x[0]) === norm(nm0));
+  if (dc && dc[1] >= 20) { s += Math.max(-2, Math.min(2, dc[3] / 6)); why += ` · ${sign(dc[3])}% win lift (${dc[1]} runs)`; }
+  return {s, why};
+}
+function readChoice(lines, H){
+  if (!H || !lines || !D.aff) return null;
+  const L = lines.map(l=>({...l, n: norm(l.s)})).filter(l=>l.n.length >= 4 && l.y > 0.15 && l.y < 0.85);
+  const affs = D.aff.filter(a=>a.pool === "EventNPC"), opts = [];
+  L.forEach(l=>{
+    if (/^takethegold|^takegold/.test(l.n)) { const rc = L.find(x=>x !== l && x.y > l.y && x.y < l.y + 0.06 && Math.abs(x.x - l.x) < 0.06 && /\d/.test(x.s));
+      const g = rc ? +((rc.s.match(/\d[\d,]*/)||["0"])[0].replace(/,/g, "")) : 0;
+      opts.push({kind:"gold", name: g ? `${g} gold` : "the gold", gold: g, l, s: g ? 1 + g/150 : 2.5, why: "gold is the safe pick: it goes straight into your build", icon:""}); return; }
+    const key = l.n.replace(/augment$/, "");
+    const a = affs.find(a=>{ const k = norm(a.name_en); return k.length >= 4 && (key === k || (k.length >= 8 && lev(key, k, 2) <= 2)); });
+    if (a && !opts.some(o=>o.id === a.id)) { const v = npcValue(a, H); opts.push({kind:"aff", id:a.id, name:a.name_en, npc:a.npc_id, l, s:v.s, why:`${a.description_en.replace(/\n/g, ", ")}: ${v.why}`, icon: (D.man && D.man.event_affixes && D.man.event_affixes[a.id]) || ""}); }
+  });
+  if (opts.length < 2 || !opts.some(o=>o.kind === "aff")) return null;
+  const best = opts.slice().sort((a, b)=>b.s - a.s)[0];
+  const npc = NPC_NAMES[(opts.find(o=>o.npc)||{}).npc] || "";
+  return {opts, best, npc, key: opts.map(o=>o.name).join("|")};
+}
+function renderChoice(H){
+  const el = $("choiceCard"), on = choiceLive(); el.style.display = on ? "" : "none"; if (!on) return;
+  const c = npcChoice;
+  $("choiceSum").textContent = c.npc ? `· ${c.npc}` : "";
+  $("choiceBody").innerHTML = c.opts.slice().sort((a, b)=>b.s - a.s).map(x=>`<div class="opt ${x === c.best ? "best" : ""}">${x.icon ? `<img src="${ICON_BASE + x.icon}" alt="">` : `<span style="font-size:28px">🪙</span>`}<div><b>${x === c.best ? "PICK: " : ""}${esc(x.name)}</b><span class="small">${esc(x.why)}</span></div></div>`).join("");
+}
+
+loadData(); poll(); setInterval(poll, 500); setInterval(syncCollected, 10000);
 </script>
 </body>
 </html>

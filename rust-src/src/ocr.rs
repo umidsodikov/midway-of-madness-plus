@@ -161,6 +161,7 @@ pub fn start_reader() {
             Err(e) => { log(&format!("Windows text recognition unavailable ({}). Add English in Settings > Time & language > Language.", e)); return; }
         };
         let mut n: u64 = 0;
+        let mut miss = 0u32;   // v29: reads in a row without the shop; two of them close it at once
         loop {
             let mut sleep = 2000;
             if let Some(hwnd) = dota_foreground() {
@@ -181,13 +182,13 @@ pub fn start_reader() {
                             let body = format!("{{\"n\":{},\"ms\":{},\"shop\":{},\"ar\":{:.4},\"lines\":[{}]{}{}{}}}", n, ms, shop, ar, json, sv, pn, ic);
                             shared::with(|s| {
                                 s.ocr = body; s.ocr_time = Some(Instant::now()); s.ocr_mon = (r.left, r.top, r.right, r.bottom);
-                                if shop { s.shop_until = Some(Instant::now() + Duration::from_millis(3000)); }
+                                if shop { miss = 0; s.shop_until = Some(Instant::now() + Duration::from_millis(2500)); } else { miss += 1; if miss >= 2 { s.shop_until = None; } }
                             });
                         }
                         Err(e) => if n < 3 { log(&format!("text recognition failed: {}", e)); },
                     }
                 }
-                sleep = 700;
+                sleep = 350;   // v29: about 2 reads a second, so the overlay follows the shop opening and closing
             }
             std::thread::sleep(Duration::from_millis(sleep));
         }

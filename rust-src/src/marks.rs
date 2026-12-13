@@ -97,10 +97,12 @@ unsafe extern "system" fn wndproc(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARAM) 
 }
 
 fn tick() {
-    let (json, fresh, shop, mon, quit) = shared::with(|s| (s.marks.clone(), s.marks_time.map(|t| t.elapsed() < Duration::from_millis(3500)).unwrap_or(false),
+    let (json, fresh, shop, mon, quit) = shared::with(|s| (s.marks.clone(), s.marks_time.map(|t| t.elapsed() < Duration::from_millis(2000)).unwrap_or(false),
         s.shop_until.map(|t| Instant::now() < t).unwrap_or(false), s.ocr_mon, s.quit));
     if quit { unsafe { PostQuitMessage(0); } return; }
-    let want = fresh && shop && crate::config::on("marks") && crate::ocr::dota_foreground().is_some();
+    // v29: the page sends marks only while a shop or a pick screen is up (and an empty list when it goes), so no shop check here
+    let _ = shop;
+    let want = fresh && crate::config::on("marks") && crate::ocr::dota_foreground().is_some();
     ST.with(|c| {
         let Ok(mut g) = c.try_borrow_mut() else { return };
         let Some(st) = g.as_mut() else { return };
