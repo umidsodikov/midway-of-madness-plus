@@ -20,6 +20,9 @@ sym_*
 !/data/winrates.json
 !/data/icons_manifest.json
 !/data/checked.json
+# v32: build stats from public event runs, and the item / hero numbers they use
+!/data/run_stats.json
+!/data/dota_ids.json
 /app/
 /archive/
 /Share/
