@@ -53,8 +53,22 @@ fn bump(m: &mut Map<String, Value>, k: &str, win: bool) {
 }
 
 /// one event run reduced to what the advisor can use
+/// The event's 31 heroes (Dota hero ids)
+const POOL: [u64; 31] = [2, 5, 9, 21, 23, 25, 35, 40, 50, 55, 70, 71, 72, 74, 90, 95, 98, 104, 105, 111, 113, 123, 126, 128, 129, 135, 136, 138, 145, 150, 155];
+
+/// Only real Midway of Madness runs: custom game (mode 19) in the event lobby (12), exactly 4 players, all on Radiant,
+/// every hero from the event's pool, at least 3 minutes long. Regular matches (ranked, unranked, turbo) have other
+/// game modes and are dropped by the first check; another custom game would fail the 4-player / hero-pool checks.
+fn is_event_run(m: &Value) -> bool {
+    if m["game_mode"].as_u64() != Some(19) || m["lobby_type"].as_u64() != Some(12) { return false; }
+    if m["duration"].as_u64().unwrap_or(0) < 180 { return false; }
+    let Some(ps) = m["players"].as_array() else { return false };
+    let ps: Vec<&Value> = ps.iter().filter(|p| p["hero_id"].as_u64().unwrap_or(0) > 0).collect();
+    ps.len() == 4 && ps.iter().all(|p| p["player_slot"].as_u64().unwrap_or(255) < 128 && POOL.contains(&p["hero_id"].as_u64().unwrap_or(0)))
+}
+
 fn compact(m: &Value) -> Option<Value> {
-    if m["game_mode"].as_u64() != Some(19) || m["lobby_type"].as_u64() != Some(12) { return None; }
+    if !is_event_run(m) { return None; }
     let players: Vec<Value> = m["players"].as_array()?.iter().filter(|p| p["hero_id"].as_u64().unwrap_or(0) > 0).map(|p| {
         let items: Vec<u64> = (0..6).map(|i| p[format!("item_{}", i)].as_u64().unwrap_or(0)).filter(|x| *x > 0).collect();
         let bag: Vec<u64> = (0..3).map(|i| p[format!("backpack_{}", i)].as_u64().unwrap_or(0)).filter(|x| *x > 0).collect();

@@ -1,4 +1,4 @@
-// Crash diagnostics: on a crash, log where it happened (module, nearest exported function, our own
+﻿// Crash diagnostics: on a crash, log where it happened (module, nearest exported function, our own
 // call sites found on the stack) and write a small crash.dmp next to the exe. Reads only this process.
 use crate::{log, root_dir};
 use std::sync::atomic::Ordering;
@@ -7,7 +7,7 @@ use windows::Win32::Foundation::*;
 use windows::Win32::System::Diagnostics::Debug::*;
 use windows::Win32::System::LibraryLoader::*;
 
-pub const BUILD: &str = "v28";
+pub const BUILD: &str = "v28.1";
 
 unsafe fn rd32(p: usize) -> u32 { unsafe { std::ptr::read_unaligned(p as *const u32) } }
 unsafe fn rd16(p: usize) -> u16 { unsafe { std::ptr::read_unaligned(p as *const u16) } }

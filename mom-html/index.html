@@ -134,7 +134,7 @@
   .setgrid { display:grid; grid-template-columns:repeat(auto-fill,minmax(320px,1fr)); gap:4px 22px; } .setgrid h3 { grid-column:1/-1; margin:12px 0 2px; font-size:13px; color:#c9b8ff; text-transform:uppercase; letter-spacing:.06em; }
   .setgrid label { display:flex; gap:10px; align-items:flex-start; padding:7px 0; border-bottom:1px solid #2a2236; cursor:pointer; } .setgrid label input { margin-top:3px; } .setgrid label b { display:block; }
   table.st { border-collapse:collapse; font-size:12px; margin:4px 0 10px; } table.st td, table.st th { padding:3px 10px 3px 0; border-bottom:1px solid #2a2236; text-align:left; vertical-align:middle; } table.st th { color:#9a8fab; font-weight:600; }
-  table.st .tiles { gap:2px; } .win { color:#5fd38d; } .loss { color:#e57373; }
+  table.st .ii img { width:34px; height:25px; object-fit:cover; border-radius:3px; vertical-align:middle; margin-right:3px; } .win { color:#5fd38d; } .loss { color:#e57373; }
   .gnote { margin-top:6px; padding:5px 8px; border-left:3px solid var(--gold,#f2c14e); background:#2a2236; font-size:12px; }
   #updBanner { background:#3a2d12; color:#f2c14e; padding:6px 14px; font-size:13px; } #updBanner button { margin-left:8px; }
   #compactBar { display:none; align-items:center; gap:14px; padding:6px 10px; font-size:13px; white-space:nowrap; overflow:hidden; } #compactBar b { color:#f2c14e; } #compactBar .tiles { display:inline-flex; gap:3px; }
@@ -2638,7 +2638,7 @@ function renderRuns(){
   $("runsBody").innerHTML = `<table class="st"><tr><th>Date</th><th>Hero</th><th>Difficulty</th><th>Result</th><th>Level</th><th>Followed</th><th>Final build</th><th></th></tr>` +
     rows.map((h, i)=>`<tr><td>${h.t ? new Date(h.t).toLocaleDateString([], {month:"short", day:"numeric"}) : ""}</td><td>${esc(NAMES[short(h.hero||"")] || "?")}</td><td>${esc(diffName(h.diff))}</td>`
       + `<td class="${h.win ? "win" : "loss"}">${h.win ? "Win" : "Loss"}</td><td>${h.lvl || ""}</td><td>${h.follow != null ? h.follow + "%" : ""}</td>`
-      + `<td>${tiles((h.items||[]).slice(0, 6).map(id=>tile(id, {small:true})))}</td><td><button data-i="${i}" style="font-size:11px;padding:1px 8px">Copy</button></td></tr>`).join("") + `</table>`;
+      + `<td>${(h.items||[]).slice(0, 6).map(ico).join("")}</td><td><button data-i="${i}" style="font-size:11px;padding:1px 8px">Copy</button></td></tr>`).join("") + `</table>`;
   $("runsBody").querySelectorAll("button[data-i]").forEach(b=>b.onclick = ()=>copyText(runText(rows[+b.dataset.i]), b));
 }
 $("runsCopyAll").onclick = ()=>copyText(history.slice().reverse().map(runText).join("\n\n"), $("runsCopyAll"));
@@ -2684,6 +2684,7 @@ function odCompact(m, id, ids){
   const items = [0,1,2,3,4,5].map(i=>p["item_"+i]).filter(Boolean).map(n=>{ const k = ids[n] ? "item_" + ids[n] : ""; return IT[k] ? k : null; }).filter(Boolean);
   return {win: (p.player_slot < 128) === !!m.radiant_win, dur: m.duration || 0, hero: DOTA_ID[p.hero_id] || String(p.hero_id), lvl: p.level || 0, items, t: m.start_time || 0};
 }
+const ico = id => { const u = iconPath(id); return `<span class="ii" title="${esc(nm(id))}">${u ? `<img src="${ICON_BASE+u}" alt="">` : ""}</span>`; };
 function renderStats(){
   const runs = Object.entries(myOD).filter(([id, r])=>!r.err).map(([id, r])=>{ const h = history.find(x=>String(x.m) === id); return {...r, id, diff: h ? h.diff : null}; }).sort((a, b)=>b.t - a.t);
   const left = odQueue.length;
@@ -2702,9 +2703,9 @@ function renderStats(){
   h += `</div><div>`;
   const it = {}; runs.forEach(r=>(r.items||[]).forEach(id=>{ if ((IT[id] && IT[id].cost || 0) < 1000) return; (it[id] = it[id] || []).push(r); }));
   const itRows = Object.entries(it).filter(([k, a])=>a.length >= 2).sort((a, b)=>wl(b[1]).p - wl(a[1]).p || b[1].length - a[1].length).slice(0, 14);
-  h += `<div class="lab">Items in your final build (2+ runs)</div>` + (itRows.length ? `<table class="st"><tr><th></th><th>Runs</th><th>Win</th></tr>` + itRows.map(([k, a])=>`<tr><td>${tiles([tile(k, {small:true})])}</td><td>${a.length}</td><td>${wl(a).p}%</td></tr>`).join("") + `</table>` : `<p class="small">Not enough runs yet.</p>`);
+  h += `<div class="lab">Items in your final build (2+ runs)</div>` + (itRows.length ? `<table class="st"><tr><th></th><th>Runs</th><th>Win</th></tr>` + itRows.map(([k, a])=>`<tr><td>${ico(k)} ${esc(nm(k))}</td><td>${a.length}</td><td>${wl(a).p}%</td></tr>`).join("") + `</table>` : `<p class="small">Not enough runs yet.</p>`);
   h += `</div></div><div class="lab">Recent runs</div><table class="st"><tr><th>Date</th><th>Hero</th><th>Difficulty</th><th>Result</th><th>Length</th><th>Level</th><th>Final items</th></tr>` +
-    runs.slice(0, 15).map(r=>`<tr><td>${r.t ? new Date(r.t*1000).toLocaleDateString([], {month:"short", day:"numeric"}) : ""}</td><td>${esc(NAMES[r.hero] || r.hero)}</td><td>${esc(diffName(r.diff))}</td><td class="${r.win ? "win" : "loss"}">${r.win ? "Win" : "Loss"}</td><td>${Math.round(r.dur/60)} min</td><td>${r.lvl}</td><td>${tiles((r.items||[]).map(id=>tile(id, {small:true})))}</td></tr>`).join("") + `</table>`;
+    runs.slice(0, 10).map(r=>`<tr><td>${r.t ? new Date(r.t*1000).toLocaleDateString([], {month:"short", day:"numeric"}) : ""}</td><td>${esc(NAMES[r.hero] || r.hero)}</td><td>${esc(diffName(r.diff))}</td><td class="${r.win ? "win" : "loss"}">${r.win ? "Win" : "Loss"}</td><td>${Math.round(r.dur/60)} min</td><td>${r.lvl}</td><td>${(r.items||[]).map(ico).join("")}</td></tr>`).join("") + `</table>`;
   const bad = Object.values(myOD).filter(r=>r.err).length;
   h += `<p class="small">From OpenDota's public match pages${bad ? `; ${bad} match${bad === 1 ? "" : "es"} could not be read (tried again later)` : ""}. Difficulty is known only for runs played with the advisor open.</p>`;
   $("statsBody").innerHTML = h;
