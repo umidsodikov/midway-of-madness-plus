@@ -2633,6 +2633,7 @@ let FEAT = {...FEAT_DEF};
 function feat(k){ return FEAT[k] != null ? !!FEAT[k] : !!FEAT_DEF[k]; }
 function applyFeat(){ document.body.classList.toggle("compact", feat("compact") && !OVERLAY); document.body.classList.toggle("nowhy", !feat("why_tips")); }
 async function loadFeat(){ try { const j = await (await fetch("/app-settings", {cache:"no-store"})).json(); if (j && typeof j === "object") FEAT = {...FEAT_DEF, ...j}; } catch(e) {} applyFeat(); if (view === "settings") renderSettings(); render(); }
+let replayInfo = null;
 function setFeat(k, v){ FEAT[k] = !!v; fetch("/app-settings", {method:"POST", body: JSON.stringify(FEAT)}).catch(()=>{}); applyFeat(); render(); }
 let checkedInfo = null, updInfo = null;
 function renderSettings(){
@@ -2641,8 +2642,14 @@ function renderSettings(){
   h += `</div><p class="small" style="margin-top:12px">Defaults: everything on except compact mode. The overlay shop map stays on next to the stars, since the stars are new; turn it off here if you only want the stars.`
     + ` Overlay size is in the header (S / M / L) and in the tray icon menu.</p>`;
   h += `<p class="small">Version ${esc((updInfo && updInfo.current) || "?")}${updInfo && updInfo.latest ? ` · latest release ${esc(updInfo.latest)}` : ""}${checkedInfo && checkedInfo.date ? ` · event data checked on ${esc(checkedInfo.date)}` : ""}.</p>`;
+  { const cur = +FEAT.replay_daily || 0, rs = replayInfo || {};
+    h += `<p class="small"><b>Replays a day:</b> <select id="replayDaily">${[[0,"default (200, or 1000 with an OpenDota key)"],[100],[200],[400],[1000],[1500],[2000],[3000]].map(([v,t])=>`<option value="${v}" ${v===cur?"selected":""}>${t||v}</option>`).join("")}</select>
+      · ${rs.key ? "your OpenDota key is in use" : "no OpenDota key (data\\opendota_key.txt); free allowance, at most 400 a day"} · read today: ${rs.today||0} of ${rs.cap||"?"}, ${rs.total||0} in all${rs.err ? " · " + esc(rs.err) : ""}.
+      Each replay is about 27 MB to download.</p>`; }
   $("settingsBody").innerHTML = h;
   $("settingsBody").querySelectorAll("input[data-k]").forEach(c=>c.onchange = ()=>setFeat(c.dataset.k, c.checked));
+  { const sel = $("replayDaily"); if (sel) sel.onchange = ()=>{ FEAT.replay_daily = +sel.value; fetch("/app-settings", {method:"POST", body: JSON.stringify(FEAT)}).catch(()=>{}); }; }
+  if (Date.now() - (renderSettings._t||0) > 10000) { renderSettings._t = Date.now(); fetch("/replays", {cache:"no-store"}).then(r=>r.json()).then(j=>{ replayInfo = j; if (view === "settings") renderSettings(); }).catch(()=>{}); }
 }
 $("compactBtn").onclick = ()=>setFeat("compact", true);
 $("rescanBtn").onclick = ()=>{ fetch("/rescan", {method:"POST"}).catch(()=>{}); doRescan(); };

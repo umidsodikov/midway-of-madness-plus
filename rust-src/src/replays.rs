@@ -8,21 +8,29 @@
 //   data/replay_stats.json             per hero: souvenir and augment results, weighted by difficulty and by how
 //                                      each player did; and win rate per difficulty
 // Harder and well-played runs are picked first (long wins with many deaths), with some random runs mixed in so
-// lower difficulties are seen too. At most DAY_CAP replays a day (~27 MB each), and it pauses while Dota is in front.
+// lower difficulties are seen too. At most 200 replays a day (1000 with your own OpenDota key; Settings can change it) (~27 MB each), and it pauses while Dota is in front.
 use crate::log;
 use serde_json::{json, Map, Value};
 use std::collections::{HashMap, HashSet};
 use std::sync::Mutex;
 use std::time::{Duration, Instant};
 
-const DAY_CAP: u64 = 200;
 const OD: &str = "https://api.opendota.com/api";
+/// v33: your own OpenDota API key in data/opendota_key.txt lifts the free daily allowance (paid per call). Read from
+/// the file only, never logged, sent only to api.opendota.com.
+fn od_key() -> Option<String> {
+    let k = std::fs::read_to_string(crate::data_dir().join("opendota_key.txt")).ok()?.trim().to_string();
+    if k.len() >= 16 && k.chars().all(|c| c.is_ascii_alphanumeric() || c == '-') { Some(k) } else { None }
+}
+fn od_url(path: &str) -> String { match od_key() { Some(k) => format!("{}{}?api_key={}", OD, path, k), None => format!("{}{}", OD, path) } }
+/// replays a day: the Settings number, else 200 without a key and 1000 with one
+fn day_cap() -> u64 { match crate::config::num("replay_daily") { 0 => if od_key().is_some() { 1000 } else { 200 }, n => if od_key().is_some() { n } else { n.min(400) } } }
 
 #[derive(Default)]
-struct Status { on: bool, today: u64, total: u64, pending: usize, err: String }
+struct Status { on: bool, today: u64, total: u64, pending: usize, err: String, cap: u64, key: bool }
 static ST: Mutex<Option<Status>> = Mutex::new(None);
 fn with<R>(f: impl FnOnce(&mut Status) -> R) -> R { let mut g = ST.lock().unwrap_or_else(|e| e.into_inner()); f(g.get_or_insert_with(Status::default)) }
-pub fn summary() -> String { with(|s| json!({"on": s.on, "today": s.today, "total": s.total, "pending": s.pending, "err": s.err}).to_string()) }
+pub fn summary() -> String { with(|s| json!({"on": s.on, "today": s.today, "total": s.total, "pending": s.pending, "err": s.err, "cap": s.cap, "key": s.key}).to_string()) }
 
 fn dir() -> std::path::PathBuf { let d = crate::data_dir().join("replays"); let _ = std::fs::create_dir_all(&d); d }
 
@@ -33,12 +41,12 @@ fn od_note(r: &ureq::Response) {
 }
 /// true while OpenDota's daily allowance is nearly used up (checked again an hour after the last answer)
 fn od_low() -> bool {
-    OD_LEFT.lock().unwrap_or_else(|e| e.into_inner()).map(|(n, t)| n < 150 && t.elapsed() < Duration::from_secs(3600)).unwrap_or(false)
+    od_key().is_none() && OD_LEFT.lock().unwrap_or_else(|e| e.into_inner()).map(|(n, t)| n < 150 && t.elapsed() < Duration::from_secs(3600)).unwrap_or(false)
 }
 fn get_json(url: &str) -> Result<Value, String> {
     match ureq::get(url).timeout(Duration::from_secs(40)).call() {
         Ok(r) => { od_note(&r); let t = r.into_string().map_err(|e| e.to_string())?; serde_json::from_str(&t).map_err(|e| e.to_string()) }
-        Err(ureq::Error::Status(c, _)) => Err(format!("OpenDota said {}", c)),
+        Err(ureq::Error::Status(c, _)) => Err(format!("OpenDota said {}{}", c, if c == 400 || c == 401 || c == 403 { " (check data\\opendota_key.txt)" } else { "" })),
         Err(e) => Err(format!("network: {}", e.kind())),
     }
 }
@@ -185,11 +193,12 @@ pub fn start() {
             if crate::ocr::dota_foreground().is_some() { std::thread::sleep(Duration::from_secs(20)); continue; }
             let d = crate::collector::day();
             if d != day { day = d; today = 0; }
-            with(|s| { s.today = today; s.pending = pending.len(); });
+            let cap = day_cap(); let keyed = od_key().is_some();
+            with(|s| { s.today = today; s.pending = pending.len(); s.cap = cap; s.key = keyed; });
             // a requested replay link is usually ready within a minute or two
             if let Some(i) = pending.iter().position(|p| p.1.elapsed() > Duration::from_secs(100)) {
                 let (c, _, tries) = pending.remove(i);
-                match get_json(&format!("{}/matches/{}", OD, c.id)) {
+                match get_json(&od_url(&format!("/matches/{}", c.id))) {
                     Ok(m) => {
                         if let Some(url) = m["replay_url"].as_str().filter(|u| u.starts_with("http://replay") || u.starts_with("https://replay")) {
                             // China-region replay hosts often time out from elsewhere; Valve serves the same file on replayNNN.valve.net
@@ -216,7 +225,7 @@ pub fn start() {
                 std::thread::sleep(Duration::from_secs(3));
                 continue;
             }
-            if today + pending.len() as u64 >= DAY_CAP || pending.len() >= 8 { std::thread::sleep(Duration::from_secs(10)); continue; }
+            if today + pending.len() as u64 >= cap || pending.len() >= if keyed { 16 } else { 8 } { std::thread::sleep(Duration::from_secs(10)); continue; }
             if queue.is_empty() || queue_at.map(|t| t.elapsed() > Duration::from_secs(1800)).unwrap_or(true) {
                 queue = candidates(&done); queue.reverse(); queue_at = Some(Instant::now());
                 if queue.is_empty() { std::thread::sleep(Duration::from_secs(300)); continue; }
@@ -224,9 +233,9 @@ pub fn start() {
             let Some(c) = queue.pop() else { continue };
             if done.contains(&c.id) || pending.iter().any(|p| p.0.id == c.id) { continue; }
             if od_low() { with(|s| s.err = "OpenDota's daily allowance is nearly used; waiting".into()); queue.push(c); std::thread::sleep(Duration::from_secs(600)); continue; }
-            match ureq::post(&format!("{}/request/{}", OD, c.id)).timeout(Duration::from_secs(30)).call() {
+            match ureq::post(&od_url(&format!("/request/{}", c.id))).timeout(Duration::from_secs(30)).call() {
                 Ok(r) => { od_note(&r); pending.push((c, Instant::now(), 0)) }
-                Err(e) => { with(|s| s.err = format!("OpenDota request: {}", e)); queue.push(c); std::thread::sleep(Duration::from_secs(60)); }
+                Err(e) => { let e = match e { ureq::Error::Status(c, _) => format!("OpenDota said {}{}", c, if (c == 400 || c == 401 || c == 403) && od_key().is_some() { " (check data\\opendota_key.txt)" } else { "" }), e => format!("network: {}", e.kind()) }; with(|s| s.err = format!("OpenDota request: {}", e)); queue.push(c); std::thread::sleep(Duration::from_secs(60)); }
             }
             std::thread::sleep(Duration::from_secs(4));
         }

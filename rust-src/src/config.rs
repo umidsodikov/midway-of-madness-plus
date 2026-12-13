@@ -22,6 +22,13 @@ pub const DEFAULTS: [(&str, bool); 16] = [
     ("replay_reader", true),  // v33: read replays of collected runs for difficulty, souvenirs and augments       // one-row compact window
 ];
 
+/// v33: number settings: replays read per day (0 = 200 without an OpenDota key, 1000 with one)
+pub const NUMBERS: [&str; 1] = ["replay_daily"];
+pub fn num(name: &str) -> u64 {
+    let mut g = S.lock().unwrap_or_else(|e| e.into_inner());
+    g.get_or_insert_with(load).get(name).and_then(|v| v.as_u64()).unwrap_or(0)
+}
+
 static S: Mutex<Option<Map<String, Value>>> = Mutex::new(None);
 
 fn path() -> std::path::PathBuf { crate::data_dir().join("app_settings.json") }
@@ -48,5 +55,7 @@ pub fn set(body: &str) {
     let mut g = S.lock().unwrap_or_else(|e| e.into_inner());
     let m = g.get_or_insert_with(load);
     for (k, _) in DEFAULTS { if let Some(Value::Bool(b)) = inp.get(k) { m.insert(k.into(), Value::Bool(*b)); } }
+    // v33: number settings (0 = the default)
+    for k in NUMBERS { if let Some(n) = inp.get(k).and_then(|v| v.as_u64()) { m.insert(k.into(), Value::from(n.min(5000))); } }
     let _ = std::fs::write(path(), Value::Object(m.clone()).to_string());
 }
