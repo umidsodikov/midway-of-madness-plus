@@ -12,6 +12,12 @@ use std::sync::atomic::{AtomicBool, AtomicU8, Ordering};
 pub static SIGN: AtomicU8 = AtomicU8::new(0);
 pub static TRUSTED: AtomicBool = AtomicBool::new(false);
 static KICK: AtomicBool = AtomicBool::new(false);
+// v36: when the SHOP sign itself is not recognised (other screen size or UI scale), the sign watch still keeps a picture of the
+// same strip from the last read that found the shop. A big change there (the shop panel went away) wakes the text reader at
+// once, and a read that then finds no shop closes the overlay and the stars straight away instead of waiting for two reads.
+static GRAB: AtomicBool = AtomicBool::new(false);
+static CHANGED: AtomicBool = AtomicBool::new(false);
+const CHANGE_MIN: f32 = 18.0;
 const SIGN_REF: [f32; 192] = [-20.6,-28.0,-25.8,-29.2,-27.7,-24.4,-23.5,-28.7,-22.9,-21.8,46.7,112.4,81.2,-24.6,-23.4,-28.7,-21.8,-20.8,67.0,67.8,-17.2,-21.9,-23.5,-30.6,-21.1,-20.6,-16.9,61.6,68.5,-26.4,-22.8,-31.2,-19.0,-18.3,26.0,27.8,59.2,-26.1,-23.6,-31.6,-18.8,-17.8,-13.9,-5.0,-21.6,-22.7,-23.9,-29.0,-17.7,11.6,55.8,-27.0,43.6,13.0,-25.7,-29.4,-15.1,11.5,86.7,-23.5,86.5,20.5,-23.9,-29.2,-17.5,9.9,96.2,64.3,96.3,3.3,-25.6,-31.6,-17.5,2.3,54.3,-27.3,54.8,-1.7,-24.9,-30.3,-17.9,7.6,52.0,-21.9,44.9,12.9,-23.9,-31.1,-18.7,-18.5,-20.5,-20.2,-26.6,-23.6,-23.5,-31.0,-21.9,-10.0,74.0,87.5,80.1,2.3,-23.7,-28.6,-22.0,64.3,38.6,-19.2,37.3,97.7,-25.2,-28.6,-20.6,71.8,5.5,-21.7,-28.1,99.8,-27.5,-30.2,-21.1,28.6,55.1,-3.9,21.8,32.7,-25.3,-29.2,-17.6,-22.1,7.3,16.9,4.9,-24.6,-23.3,-28.5,-18.9,-21.7,14.5,19.1,-27.3,-22.3,-24.2,-28.8,-17.9,-20.2,89.7,72.1,116.9,-16.5,-25.9,-29.1,-19.1,-19.8,76.9,2.4,92.8,-1.9,-24.2,-31.3,-20.2,-18.2,60.9,46.4,9.0,-24.4,-24.4,-29.8,-19.4,-17.9,42.3,11.3,-22.2,-22.6,-25.8,-30.2,-20.2,-10.2,-1.1,-9.7,-23.5,-10.6,-15.6,-27.9,-20.7,-33.3,-13.7,-18.8,3.5,-38.8,-30.5,-28.1];
 
 /// grey 8 x 24 grid of the sign strip, overall brightness taken out (same as the reference made from a 4K screenshot)
@@ -42,12 +48,22 @@ const SIGN_MAX: f32 = 12.0;   // shop screenshots: 0-1, every other screen seen:
 pub fn start_sign_watch() {
     std::thread::spawn(|| {
         let mut gone = 0u32;
+        let mut open_sig: Option<[f32; 192]> = None; let mut moved = 0u32; let mut told = 0u32;
         loop {
             let Some(hwnd) = dota_foreground() else { std::thread::sleep(Duration::from_millis(400)); continue };
             let r = monitor_of(hwnd);
             let (x, y, w, h) = sign_rect(r.left, r.top, r.right - r.left, r.bottom - r.top);
             if let Some(shot) = capture(x, y, w, h, 0) {
-                let up = sign_dist(&shot) < SIGN_MAX;
+                let sd = sign_dist(&shot);
+                let up = sd < SIGN_MAX;
+                let cur = strip_sig(&shot);
+                if GRAB.swap(false, Ordering::Relaxed) {
+                    open_sig = Some(cur); moved = 0;
+                    if told < 3 && !TRUSTED.load(Ordering::Relaxed) { told += 1; log(&format!("shop sign strip at {},{} {}x{}: distance {:.1} (under {} = sign found)", x, y, w, h, sd, SIGN_MAX)); }
+                }
+                if let Some(o) = open_sig.filter(|_| !TRUSTED.load(Ordering::Relaxed)) {
+                    if sig_dist(&cur, &o) > CHANGE_MIN { moved += 1; if moved >= 2 { open_sig = None; CHANGED.store(true, Ordering::Relaxed); KICK.store(true, Ordering::Relaxed); } } else { moved = 0; }
+                }
                 let was = SIGN.load(Ordering::Relaxed);
                 if up {
                     gone = 0;
@@ -65,6 +81,11 @@ pub fn start_sign_watch() {
         }
     });
 }
+fn strip_sig(shot: &Shot) -> [f32; 192] {
+    sign_sig(|u, v| { let (x, y) = (((u * shot.w as f64) as i32).min(shot.w - 1), ((v * shot.h as f64) as i32).min(shot.h - 1)); let o = ((y * shot.w + x) * 4) as usize;
+        (shot.bgra[o] as f32 + shot.bgra[o + 1] as f32 + shot.bgra[o + 2] as f32) / 3.0 })
+}
+fn sig_dist(a: &[f32; 192], b: &[f32; 192]) -> f32 { a.iter().zip(b.iter()).map(|(p, q)| (p - q).abs()).sum::<f32>() / 192.0 }
 use windows::core::HSTRING;
 use windows::Globalization::Language;
 use windows::Graphics::Imaging::{BitmapPixelFormat, SoftwareBitmap};
@@ -240,6 +261,8 @@ pub fn start_reader() {
                             if text_shop && sign == 1 && !TRUSTED.swap(true, Ordering::Relaxed) { log("shop sign check working: the overlay follows the shop at once"); }
                             // v30: once the sign check works, it decides (a half-drawn shop still counts, a closed one at once stops counting)
                             let shop = if TRUSTED.load(Ordering::Relaxed) { sign == 1 } else { text_shop };
+                            let fast = CHANGED.swap(false, Ordering::Relaxed);
+                            if shop { GRAB.store(true, Ordering::Relaxed); }
                             let sv = souv_icons(&shot, &boxes).map(|v| format!(",\"souvIcons\":{}", v)).unwrap_or_default();
                             let pn = if shop { pin_scan(&shot, &boxes).map(|v| format!(",\"pins\":{}", v)).unwrap_or_default() } else { String::new() };
                             if shop { log_shop(&json, &pn); }
@@ -250,7 +273,7 @@ pub fn start_reader() {
                             let body = format!("{{\"n\":{},\"ms\":{},\"shop\":{},\"ar\":{:.4},\"lines\":[{}]{}{}{}{}}}", n, ms, shop, ar, json, sv, pn, ic, inv);
                             shared::with(|s| {
                                 s.ocr = body; s.ocr_time = Some(Instant::now()); s.ocr_mon = (r.left, r.top, r.right, r.bottom);
-                                if shop { miss = 0; s.shop_until = Some(Instant::now() + Duration::from_millis(2500)); } else { miss += 1; if miss >= 2 { s.shop_until = None; } }
+                                if shop { miss = 0; s.shop_until = Some(Instant::now() + Duration::from_millis(2500)); } else { miss += if fast { 2 } else { 1 }; if miss >= 2 && s.shop_until.is_some() { s.shop_until = None; s.marks.clear(); } }
                             });
                         }
                         Err(e) => if n < 3 { log(&format!("text recognition failed: {}", e)); },

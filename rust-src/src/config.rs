@@ -3,7 +3,8 @@
 use serde_json::{Map, Value};
 use std::sync::Mutex;
 
-pub const DEFAULTS: [(&str, bool); 16] = [
+pub const DEFAULTS: [(&str, bool); 17] = [
+    ("freeze_plan", true),    // v36: the shop plan stays as it is until a re-roll or the next shop
     ("marks", true),          // stars and labels drawn on Dota's real shop and pick screens
     ("overlay_map", true),    // the small shop map in the overlay window
     ("skill_popup", true),    // overlay pop-up when a skill point is free

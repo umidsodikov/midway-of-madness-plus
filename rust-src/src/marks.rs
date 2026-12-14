@@ -101,10 +101,10 @@ fn tick() {
         s.shop_until.map(|t| Instant::now() < t).unwrap_or(false), s.ocr_mon, s.quit));
     if quit { unsafe { PostQuitMessage(0); } return; }
     // v29: the page sends marks only while a shop or a pick screen is up (and an empty list when it goes), so no shop check here
-    let _ = shop;
-    let want = fresh && crate::config::on("marks") && crate::ocr::dota_foreground().is_some()
+    // v36: shop stars also go the moment the exe's shop flag drops (the page may still be sending the last list)
+    let want = fresh && (shop || json.contains("\"k\":\"f\"")) && crate::config::on("marks") && crate::ocr::dota_foreground().is_some()
         // v30: shop stars go the moment the shop sign does (a PICK on a reward screen is not a shop mark)
-        && !(crate::ocr::TRUSTED.load(std::sync::atomic::Ordering::Relaxed) && crate::ocr::SIGN.load(std::sync::atomic::Ordering::Relaxed) == 2 && !json.contains("PICK"));
+        && !(crate::ocr::TRUSTED.load(std::sync::atomic::Ordering::Relaxed) && crate::ocr::SIGN.load(std::sync::atomic::Ordering::Relaxed) == 2 && !json.contains("\"k\":\"f\""));
     ST.with(|c| {
         let Ok(mut g) = c.try_borrow_mut() else { return };
         let Some(st) = g.as_mut() else { return };

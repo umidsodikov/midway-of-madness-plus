@@ -62,6 +62,7 @@ fn main() {
         let _ = SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
     }
     if std::env::args().any(|a| a == "--run-stats") { replays::stats_cli(); collector::stats_cli(); return; }
+    { let a: Vec<String> = std::env::args().collect(); if let Some(i) = a.iter().position(|x| x == "--replay-batch") { replays::batch(a.get(i + 1).and_then(|n| n.parse().ok()).unwrap_or(200)); replays::stats_cli(); return; } }
     { let a: Vec<String> = std::env::args().collect(); if let Some(i) = a.iter().position(|x| x == "--read-replay") { for p in &a[i + 1..] { replays::cli(p); } return; } }   // v32: rebuild data/run_stats.json and quit
     // one copy at a time: a second start just opens the advisor window
     let first = unsafe {

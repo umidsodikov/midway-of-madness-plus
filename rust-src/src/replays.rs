@@ -183,8 +183,15 @@ pub fn cli(path: &str) {
 }
 
 pub fn start() {
-    std::thread::Builder::new().name("replays".into()).spawn(|| {
-        std::thread::sleep(Duration::from_secs(90));
+    std::thread::Builder::new().name("replays".into()).spawn(|| { std::thread::sleep(Duration::from_secs(90)); run(None); }).ok();
+    log("replay reader: started");
+}
+
+/// v36: `--replay-batch N` reads up to N replays now without the window (for tests), then writes the stats and quits
+pub fn batch(n: u64) { log(&format!("replay batch: up to {} replays", n)); run(Some(n)); let (t, e) = with(|s| (s.total, s.err.clone())); log(&format!("replay batch done: {} replays in total {}", t, e)); }
+
+fn run(batch: Option<u64>) {
+    {
         let mut agg = agg_rebuild(); agg_write(&agg);
         let mut done = done_load();
         for f in replay_files() { for l in std::fs::read_to_string(&f).unwrap_or_default().lines() { if let Some(id) = serde_json::from_str::<Value>(l).ok().and_then(|v| v["id"].as_u64()) { done.insert(id); } } }
@@ -194,16 +201,17 @@ pub fn start() {
         let (mut day, mut today) = (st["day"].as_str().unwrap_or("").to_string(), st["n"].as_u64().unwrap_or(0));
         let mut queue: Vec<Cand> = Vec::new(); let mut queue_at: Option<Instant> = None;
         let mut pending: Vec<(Cand, Instant, u32)> = Vec::new();
+        let mut stop = false; let base = today;
         loop {
-            if crate::shared::with(|s| s.quit) { break; }
-            let on = crate::config::on("replay_reader") && crate::config::on("run_collector");
+            if batch.is_none() && crate::shared::with(|s| s.quit) { break; }
+            let on = batch.is_some() || (crate::config::on("replay_reader") && crate::config::on("run_collector"));
             with(|s| s.on = on);
             if !on { std::thread::sleep(Duration::from_secs(30)); continue; }
             // don't take bandwidth while the game is in front
             if crate::ocr::dota_foreground().is_some() { std::thread::sleep(Duration::from_secs(20)); continue; }
             let d = crate::collector::day();
             if d != day { day = d; today = 0; }
-            let cap = day_cap(); let keyed = od_key().is_some();
+            let cap = if stop { 0 } else { batch.map(|n| base + n).unwrap_or_else(day_cap) }; let keyed = od_key().is_some();
             with(|s| { s.today = today; s.pending = pending.len(); s.cap = cap; s.key = keyed; });
             // a requested replay link is usually ready within a minute or two
             if let Some(i) = pending.iter().position(|p| p.1.elapsed() > Duration::from_secs(100)) {
@@ -235,13 +243,15 @@ pub fn start() {
                 std::thread::sleep(Duration::from_secs(3));
                 continue;
             }
+            if batch.is_some() && pending.is_empty() && today >= cap { break; }
             if today + pending.len() as u64 >= cap || pending.len() >= if keyed { 16 } else { 8 } { std::thread::sleep(Duration::from_secs(10)); continue; }
             if queue.is_empty() || queue_at.map(|t| t.elapsed() > Duration::from_secs(1800)).unwrap_or(true) {
                 queue = candidates(&done); queue.reverse(); queue_at = Some(Instant::now());
-                if queue.is_empty() { std::thread::sleep(Duration::from_secs(300)); continue; }
+                if queue.is_empty() { if batch.is_some() { stop = true; continue; } std::thread::sleep(Duration::from_secs(300)); continue; }
             }
             let Some(c) = queue.pop() else { continue };
             if done.contains(&c.id) || pending.iter().any(|p| p.0.id == c.id) { continue; }
+            if od_low() && batch.is_some() { stop = true; log("replay batch: OpenDota allowance nearly used, finishing"); continue; }
             if od_low() { with(|s| s.err = "OpenDota's daily allowance is nearly used; waiting".into()); queue.push(c); std::thread::sleep(Duration::from_secs(600)); continue; }
             match ureq::post(&od_url(&format!("/request/{}", c.id))).timeout(Duration::from_secs(30)).call() {
                 Ok(r) => { od_note(&r); pending.push((c, Instant::now(), 0)) }
@@ -250,6 +260,5 @@ pub fn start() {
             std::thread::sleep(Duration::from_secs(4));
         }
         agg_write(&agg);
-    }).ok();
-    log("replay reader: started");
+    }
 }

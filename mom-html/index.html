@@ -1611,7 +1611,7 @@ function backstageAlert(H, have){
   const tm = runLog.timer && Date.now() - runLog.timer.t < 5000 ? runLog.timer : null;   // the game's own backstage countdown, when read
   let P = null; try { P = shopPlan(H, have); } catch(e) {}
   const todo = [];
-  if (P) { (P.recipes||[]).forEach(x=>todo.push({n:"Recipe: "+x.name, i:iconPath(x.id), b:"FIRST", d:false})); P.plan.slice(0,3).forEach(x=>todo.push({n:x.name, i:iconPath(x.icon), b:"BUY", d:false})); P.pins.slice(0,2).forEach(x=>todo.push({n:x.name, i:iconPath(x.icon), b:"PIN", d:false})); }
+  if (P) { (P.recipes||[]).forEach(x=>todo.push({n:"Recipe: "+x.name, i:iconPath(x.id), b:"FIRST", d:false})); P.plan.filter(x=>!(P.isDone && P.isDone(x))).slice(0,3).forEach(x=>todo.push({n:x.name, i:iconPath(x.icon), b:"BUY", d:false})); P.pins.slice(0,2).forEach(x=>todo.push({n:x.name, i:iconPath(x.icon), b:"PIN", d:false})); }
   if (tm) { const left = Math.max(0, tm.left - Math.round((Date.now() - tm.t)/1000)); return {el, left, todo, warn: left <= 12 && todo.length > 0}; }
   return {el, left: BACKSTAGE_S - el, todo, warn: el >= 6 && todo.length > 0};
 }
@@ -1666,11 +1666,45 @@ function evCached(name, H, have, fn, unlock){
   if (c && c.key === key && (g == null || c.g == null || (g >= c.g - 20 && g < c.unlock))) return c.v;
   const v = fn(H, have); _ev[name] = {key, g, unlock: unlock(v, g), v, t: Date.now()}; return v;
 }
-function shopOffers(H, have){ return evCached("offers", H, have, shopOffersLive, (R, g)=>unlockAt(g, R.filter(x=>x.s >= WEAK))); }
-function shopPlan(H, have){ return evCached("plan", H, have, shopPlanLive, (P, g)=>{ if (!P) return unlockAt(g, shopOffers(H, have).filter(x=>x.s >= WEAK));
-  const rest = shopOffers(H, have).filter(x=>x.s >= WEAK && !P.plan.includes(x));
+function shopOffersRaw(H, have){ return evCached("offers", H, have, shopOffersLive, (R, g)=>unlockAt(g, R.filter(x=>x.s >= WEAK))); }
+function shopPlanRaw(H, have){ return evCached("plan", H, have, shopPlanLive, (P, g)=>{ if (!P) return unlockAt(g, shopOffersRaw(H, have).filter(x=>x.s >= WEAK));
+  const rest = shopOffersRaw(H, have).filter(x=>x.s >= WEAK && !P.plan.includes(x));
   const ready = targets(H, have).filter(t=>t.pct < 1 && t.ready && recipeCost(t.id)).map(t=>({cost: recipeCost(t.id)}));
   return Math.min(unlockAt(g, rest, P.left), unlockAt(g, ready, P.left), P.save ? g + Math.max(1, P.save.need) : Infinity, P.recipeSave ? g + Math.max(1, P.recipeSave.need) : Infinity); }); }
+// ===== v36: the shop plan freezes while the same shop stays open =====
+// Once a shop is read and planned (after ~1 s for the first reads to settle), every card keeps its verdict (BUY 1/2/3, PIN, MAYBE, skip)
+// until a re-roll or a new shop visit. A card you buy shows as DONE where its column is still on screen; a column that comes in after
+// you finish an item gets its own verdicts (new buys are numbered after the frozen ones) and nothing else moves.
+let shopGen = 0, shopGenT = 0, FZ = null;
+const FZ_SETTLE = 1000;
+const fzKey = x => x.k+":"+x.id+":"+(x.col||"")+(x.lto ? ":lto" : "");
+function fzState(H, have){
+  if (!feat("freeze_plan") || !inLiveMatch() || !shopGen || !srvShop && Date.now() - shopOpenT > 1200) { FZ = null; return null; }
+  if (FZ && FZ.gen === shopGen && FZ.m === matchId() && FZ.h === H.npc) return FZ;
+  if (Date.now() - shopGenT < FZ_SETTLE) return null;
+  const so = shopOffersRaw(H, have); if (!so.length) return null;
+  const P = shopPlanRaw(H, have);
+  FZ = {gen: shopGen, m: matchId(), h: H.npc, objs: new Map(so.map(x=>[fzKey(x), x])), P, t: Date.now(), verd: new Map(), gone: {}};
+  return FZ;
+}
+function shopOffers(H, have){
+  const R = shopOffersRaw(H, have), F = fzState(H, have); if (!F) return R;
+  const seen = new Set(), out = R.map(x=>{ const k = fzKey(x), f = F.objs.get(k); seen.add(k); return f ? (f.pinned === x.pinned ? f : {...f, pinned: x.pinned}) : {...x, fzNew: true}; });
+  const colsNow = Date.now() - shopColsT < 90000 && shopCols.length ? shopCols : [];
+  // a card gone from a column still on screen: DONE if the plan said to buy or pin it (any other card that vanished is more likely a misread)
+  // it counts as gone after 2 reads without it; until then it keeps its label (no star: it isn't on screen)
+  F.objs.forEach((f, k)=>{ if (seen.has(k)) { delete F.gone[k]; return; } if (!(f.col === "aug" || colsNow.includes(f.col))) return;
+    if (F.gone[k] == null) F.gone[k] = ocrN; const v = F.verd.get(k) || offerVerdict0(f, F.P);
+    if (ocrN - F.gone[k] < 2) out.push({...f, ghost: true}); else if (v.t === "buy" || v.t === "pin") out.push({...f, done: true}); });
+  return out;
+}
+function shopPlan(H, have){
+  const P = shopPlanRaw(H, have), F = fzState(H, have);
+  if (!F || !F.P) return P;
+  const liveK = new Set(shopOffersRaw(H, have).map(x=>x.k+":"+x.id));
+  const isDone = x => x.k === "b" ? (x.parts||[]).every(id=>!liveK.has("i:"+id)) : !liveK.has(x.k+":"+x.id);
+  return {...F.P, frozen: true, fzLive: P, isDone};
+}
 function shopOffersLive(H, have){
   const R = shopOffers0(H, have), gold = live && live.player && live.player.gold;
   R.forEach(x=>{ x.pinned = isPinned(x.k, x.id);
@@ -1747,7 +1781,7 @@ function shopPlanLive(H, have){
     if (c <= gold) { recipes.push({id:t.id, name:t.name, cost:c}); gold -= c; }
     else if (!recipeSave && open.indexOf(t) < 3) recipeSave = {id:t.id, name:t.name, cost:c, need:c - gold}; });
   if (recipeSave) gold = 0;   // saving for the recipe of a top target: don't spend on anything else
-  const all = shopOffers(H, have);
+  const all = shopOffersRaw(H, have);
   // free pick screens (door prize, Crumpy): choose one, it costs nothing
   const freeOpts = all.filter(x=>x.free);
   const pick = freeOpts.length ? freeOpts[0] : null;
@@ -1820,16 +1854,31 @@ function shopPlanLive(H, have){
 // pins in the shop are per column: the build-target columns and the Augments column
 function pinWhere(x){ const c = x.col; return c === "aug" ? "pin the Augments column" : c && IT[c] ? `pin the ${nm(c)} column` : "pin it"; }
 // ===== v20: how each offer shows ("shop map" in the window, "priority tiers" in the overlay) =====
-// One verdict per offer, shared by both views: BUY n (in plan order), PIN / SAVE (pin its column, gold short), MAYBE (good but not
+// One verdict per offer, shared by both views: BUY n (in plan order), PIN (pin its column and keep the gold, too short now), MAYBE (good but not
 // in the plan), SKIP (weak). The plan itself is unchanged; this only decides how it is drawn.
 const _sameOffer = (a, b) => a === b || (a && b && a.k === b.k && a.id === b.id && (a.cost||0) === (b.cost||0) && (a.col||"") === (b.col||""));
 function offerVerdict(x, P){
+  if (x.done) return {t:"skip", b:"DONE", done:true};
+  if (FZ && FZ.verd && FZ.gen === shopGen && feat("freeze_plan") && (x.fzNew || FZ.objs.has(fzKey(x)))) {   // once shown in a frozen shop, a card's label never changes until the plan unfreezes
+    const k = fzKey(x); let v = FZ.verd.get(k); if (!v) { v = offerVerdictFz(x, P); FZ.verd.set(k, v); } return v;
+  }
+  return offerVerdict0(x, P);
+}
+function offerVerdictFz(x, P){
+  if (x.fzNew && P && P.frozen) {   // v36: a card that came in after the plan froze (a new column): its own verdict, numbered after the frozen buys
+    const L = P.fzLive, v = offerVerdict0(x, L); if (!v.n || !L || v.t !== "buy") return v;
+    const nb = L.plan.filter(p=>!(FZ && FZ.objs.has(fzKey(p)))), i = nb.findIndex(p=>_sameOffer(p, x) || (p.k==="b" && x.k==="i" && (p.parts||[]).includes(x.id)));
+    const n = P.plan.length + (i >= 0 ? i + 1 : v.n); return {...v, n, b: v.b === "PICK" ? v.b : "BUY "+n};
+  }
+  return offerVerdict0(x, P);
+}
+function offerVerdict0(x, P){
   if (P) {
     const i = P.plan.findIndex(p=>_sameOffer(p, x));
     if (i >= 0) return {t:"buy", b:"BUY "+(i+1), n:i+1};
     const bi = P.plan.findIndex(p=>p.k==="b" && x.k==="i" && (p.parts||[]).includes(x.id));
     if (bi >= 0) return {t:"buy", b:"BUY "+(bi+1), n:bi+1, part:true};
-    if (P.save && _sameOffer(P.save.for, x)) return {t:"pin", b:"SAVE", need:P.save.need};
+    if (P.save && _sameOffer(P.save.for, x)) return {t:"pin", b:"PIN", need:P.save.need};   // v36: Save and Pin are one action: pin it and keep the gold
     if (P.pins.some(p=>_sameOffer(p, x))) return {t:"pin", b:"PIN", need:Math.max(0, x.cost - P.left)};
     if (P.pick && _sameOffer(P.pick, x)) return {t:"buy", b:"PICK", n:1};
   }
@@ -1887,10 +1936,11 @@ function overlayMap(so, SP){
   if (rest.length) side.push(sec(SP && SP.pick ? "Pick one" : "Other", rest));
   cols.push({secs: side});
   const spent = SP ? SP.gold - SP.left : 0;
-  rows.push({l: SP ? (SP.plan.length ? `Buy now · ${kGold(spent)}, keep ${kGold(SP.left)}` : "Buy nothing now") : "Shop", t:"map", items:[], cols});
+  const fzBuys = SP && SP.frozen ? so.filter(x=>offerVerdict(x, SP).t === "buy").length : 0;   // v36: frozen plan: count what is still to buy
+  rows.push({l: SP && SP.frozen ? (fzBuys ? `Buy ${fzBuys} more · plan kept until re-roll` : "Nothing more to buy · plan kept until re-roll") : SP ? (SP.plan.length ? `Buy now · ${kGold(spent)}, keep ${kGold(SP.left)}` : "Buy nothing now") : "Shop", t:"map", items:[], cols});
   const note = [];
   if (SP) (SP.recipes||[]).forEach(x=>note.push({n:"Recipe first: "+x.name, i:iconPath(x.id), b:"", d:false, p:kGold(x.cost), v:-1, w:"you have all parts"}));
-  if (SP && SP.recipeSave) note.push({n:"Save for recipe: "+SP.recipeSave.name, i:iconPath(SP.recipeSave.id), b:"", d:false, p:"+"+kGold(SP.recipeSave.need), v:-1, w:"you have all parts"});
+  if (SP && SP.recipeSave) note.push({n:"Pin for recipe: "+SP.recipeSave.name, i:iconPath(SP.recipeSave.id), b:"", d:false, p:"+"+kGold(SP.recipeSave.need), v:-1, w:"you have all parts"});
   if (SP && SP.held) note.push({n:`Keep ${kGold(SP.held.g)} for ${nm(SP.held.part || SP.held.for.id)}`, i:iconPath(SP.held.part || SP.held.for.id), b:"", d:false, p:"", v:-1, w:"skipping off-plan picks"});
   if (note.length) rows.push({l:"Also", t:"pin", items: note.slice(0, 3)});
   if (SP && SP.reroll) rows.push({l: SP.reroll.go ? "Re-roll: yes" : "Re-roll: no", t: SP.reroll.go ? "buy" : "skip", items:[{n: String(SP.reroll.why).replace(/<[^>]+>/g,""), i:"", b:"", d:!SP.reroll.go, p:"", v:-1, w:""}]});
@@ -1903,13 +1953,13 @@ function overlayTiers(so, SP){
   const buy = [], pin = [];
   if (SP) (SP.recipes||[]).forEach(x=>buy.push({n:"Recipe: "+x.name, i:iconPath(x.id), b:"", d:false, p:kGold(x.cost), v:100, w:"you have all parts: finish it first"}));
   if (SP) SP.plan.forEach(x=>buy.push(x.k==="b" ? {n:`${x.name} (all parts)`, i:iconPath(x.icon), b:"", d:false, p:kGold(x.cost), v:strength(x), w:"complete it now"} : line(x)));
-  if (SP && SP.recipeSave) pin.push({n:"Recipe: "+SP.recipeSave.name, i:iconPath(SP.recipeSave.id), b:"", d:false, p:kGold(SP.recipeSave.cost), v:100, w:`save ${kGold(SP.recipeSave.need)} more`});
+  if (SP && SP.recipeSave) pin.push({n:"Recipe: "+SP.recipeSave.name, i:iconPath(SP.recipeSave.id), b:"", d:false, p:kGold(SP.recipeSave.cost), v:100, w:`pin, ${kGold(SP.recipeSave.need)} more gold`});
   V.filter(o=>o.v.t==="pin").forEach(({x, v})=>pin.push(line(x, {w: `${x.col==="aug" ? "pin Augments" : x.col && IT[x.col] ? "pin "+nm(x.col) : "pin it"} · need ${kGold(v.need)}`})));
   if (SP && SP.held) pin.push({n:`Keep ${kGold(SP.held.g)}`, i:iconPath(SP.held.part || SP.held.for.id), b:"", d:false, p:"", v:-1, w:`for ${nm(SP.held.part || SP.held.for.id)}`});
   const spent = SP ? SP.gold - SP.left : 0;
   if (buy.length) rows.push({l: SP ? `Buy now · ${kGold(spent)}, keep ${kGold(SP.left)}` : "Buy now", t:"buy", items: buy.slice(0, 5)});
   else if (SP) rows.push({l:"Buy nothing now", t:"buy", items:[]});
-  if (pin.length) rows.push({l:"Pin and save", t:"pin", items: pin.slice(0, 3)});
+  if (pin.length) rows.push({l:"Pin", t:"pin", items: pin.slice(0, 3)});
   const maybe = V.filter(o=>o.v.t==="maybe").slice(0, 3).map(({x, v})=>line(x, {w: (v.b==="LIMITED" ? "limited, can't pin · " : "") + shortWhy(x.why)}));
   if (maybe.length) rows.push({l:"If gold is left", t:"maybe", items: maybe});
   const skip = V.filter(o=>o.v.t==="skip").map(o=>o.x.name);
@@ -1920,26 +1970,27 @@ function overlayTiers(so, SP){
 function renderPlan(P, noTiles){
   if (!P) return "";
   const st = [];
-  P.plan.forEach((x,i)=>st.push(tile(x.icon,{tip:x.id, name:x.name, sq:x.k!=="i" && x.k!=="b", small:true, rank:"BUY "+(i+1), kd: x.k==="b" ? "ALL PARTS" : null, badge:kGold(x.cost), cls:i===0?"best":"", title:`${x.name}: ${x.why}`})));
+  P.plan.forEach((x,i)=>{ const dn = P.isDone && P.isDone(x); st.push(tile(x.icon,{tip:x.id, name:x.name, sq:x.k!=="i" && x.k!=="b", small:true, rank: dn ? "DONE" : "BUY "+(i+1), rkc: dn ? "skip" : "", kd: x.k==="b" ? "ALL PARTS" : null, badge:kGold(x.cost), cls: dn ? "dim" : i===0?"best":"", title:`${x.name}: ${x.why}`})); });
   P.pins.forEach(x=>st.push(tile(x.icon,{tip:x.id, name:x.name, sq:x.k!=="i", small:true, rank:"PIN", rkc:"pin", badge:kGold(x.cost), title:`${x.name}: ${pinWhere(x)}, you need ${x.cost-P.left} more gold`})));
   if (P.pick) st.unshift(tile(P.pick.icon,{tip:P.pick.id, name:P.pick.name, sq:P.pick.k!=="i", small:true, rank:"PICK", cls:"best", badge:"free", title:`Free pick: ${P.pick.why}`}));
   (P.recipes||[]).forEach(x=>st.unshift(tile(x.id,{name:"Recipe: "+x.name, small:true, rank:"FIRST", cls:"best", badge:String(x.cost), title:`You have every part of ${x.name}: buy its recipe first (the scroll card in its shop column, ${x.cost} gold)`})));
-  if (P.recipeSave) st.unshift(tile(P.recipeSave.id,{name:"Recipe: "+P.recipeSave.name, small:true, rank:"SAVE", rkc:"pin", badge:"+"+kGold(P.recipeSave.need), title:`You have every part of ${P.recipeSave.name}: save ${P.recipeSave.need} more gold for its recipe`}));
+  if (P.recipeSave) st.unshift(tile(P.recipeSave.id,{name:"Recipe: "+P.recipeSave.name, small:true, rank:"PIN", rkc:"pin", badge:"+"+kGold(P.recipeSave.need), title:`You have every part of ${P.recipeSave.name}: pin its column and get ${P.recipeSave.need} more gold for the recipe`}));
   let txt = P.pick ? `<b class="pos">Pick ${esc(P.pick.name)}</b> (free)${P.freeOpts.length>1?`, over ${P.freeOpts.slice(1).map(x=>esc(x.name)).join(", ")}`:""}. ` : "";
   txt += (P.recipes||[]).length ? `First finish ${P.recipes.map(x=>esc(x.name)).join(", ")}: buy the recipe (scroll card in its shop column). ` : "";
   if ((P.recipeLater||[]).length && !(P.recipes||[]).length) txt += `${P.recipeLater.map(x=>esc(x.name)).join(", ")} recipe isn't in this shop. `;
-  if (P.recipeSave) txt += `<b class="warn">Save</b> ${P.recipeSave.need} more gold for the ${esc(P.recipeSave.name)} recipe (you have all its parts). `;
+  if (P.recipeSave) txt += `<b class="warn">Pin</b> the ${esc(P.recipeSave.name)} column: ${P.recipeSave.need} more gold for its recipe (you have all its parts). `;
   txt += P.plan.length ? `Buy ${P.plan.length} for ${kGold(P.gold-P.left-(P.recipes||[]).reduce((a,x)=>a+x.cost,0))}, keep ${kGold(P.left)}.` : "Buy nothing else now.";
-  if (P.save) txt += ` <b class="warn">Save</b> for ${esc(P.save.for.name)} (${P.save.need} more gold): ${pinWhere(P.save.for)} so it stays next round.`;
+  if (P.save) txt += ` <b class="warn">Pin</b> ${esc(P.save.for.name)} (${P.save.need} more gold): ${pinWhere(P.save.for)} so it stays next round.`;
   if (P.held) txt += ` <b class="warn">Keep ${kGold(P.held.g)}</b> for ${esc(nm(P.held.part || P.held.for.id))} (${esc(nm(P.held.for.id))}): skipping off-plan picks.`;
   if (P.pins.length) txt += ` ${P.pins.map(x=>`${esc(x.name)}: ${pinWhere(x)}`).join("; ")}.`;
+  if (P.frozen) txt += ` <span class="small">Plan kept for this shop: it changes on a re-roll or at the next shop.</span>`;
   if (P.reroll) txt += P.reroll.go ? ` <b class="pos">Re-roll</b> (${P.reroll.why}).` : ` Don't re-roll (${P.reroll.why}).`;
   return `<div class="lab">Plan for your ${kGold(P.gold)} gold</div>${st.length && !noTiles?tiles(st):""}<div class="small">${txt}</div>`;
 }
 function offerRank(x, i){ return x.lto && x.short && x.s >= WEAK ? "LIMITED" : x.pin ? "PIN" : x.pinned ? "📌" + (x.short ? "" : (i===0?" BUY":" "+(i+1))) : x.s >= WEAK ? (i===0?"BUY":String(i+1)) : "skip"; }
 function offerTile(x, i, click){
   const good = x.s >= WEAK, gold = live && live.player && live.player.gold, short = x.cost && gold!=null && x.cost > gold;
-  const pinTxt = x.pin ? ` · PIN IT: top pick but you need ${x.short} more gold, and the shop resets next round` : x.pinned ? (x.short ? ` · pinned, save ${x.short} more gold for it` : " · pinned, you can buy it now") : "";
+  const pinTxt = x.pin ? ` · PIN IT: top pick but you need ${x.short} more gold, and the shop resets next round` : x.pinned ? (x.short ? ` · pinned, ${x.short} more gold to buy it` : " · pinned, you can buy it now") : "";
   return tile(x.icon, {tip:x.id, name: x.sock && good ? `${x.name} → ${x.sock}` : x.name, sq:x.k!=="i", rank: offerRank(x, i), rkc: (x.pin || x.pinned) ? "pin" : "", cls: (good ? (i===0?"best":"") : "dim") + (x.pinned ? " pinned" : ""), data: click ? x.k+":"+x.id : "",
     kd: x.off ? `-${x.off}%` : (x.aug ? "+aug" : null), kdc: x.off ? "off" : "",
     badge: x.cost ? kGold(x.cost) : (x.dc ? sign(x.dc[3])+"%" : null), bcls: short ? "n" : (x.off ? "p" : ""),
@@ -2531,6 +2582,7 @@ function applyOcr(o, age){
   const prevReroll = rerollInfo ? {...rerollInfo} : null;
   if (r.reroll) { const ch = JSON.stringify(r.reroll) !== JSON.stringify(rerollInfo); rerollInfo = r.reroll; rerollInfo.t = Date.now(); if (ch) render(); }
   if (!r.shop) return tch;
+  if (Date.now() - shopOpenT > 2500) { shopGen++; shopGenT = Date.now(); }   // v36: a new shop visit unfreezes the plan
   shopOpenT = Date.now();
   if (r.cols && r.cols.length) { shopCols = r.cols; shopColsT = Date.now(); }
   if (r.recipes && Object.keys(r.recipes).length) { const nr = {...recipePrices, ...r.recipes}; if (JSON.stringify(nr) !== JSON.stringify(recipePrices)) { recipePrices = nr; localStorage.recipePrices = JSON.stringify(nr); setTimeout(render, 0); } }
@@ -2575,6 +2627,7 @@ function applyOcr(o, age){
     merged = [...new Set([...now.filter(x=>inCards(x) || !carded(x)), ...keepN, ...cards.map(c=>c.k+":"+c.id)])];
   } else { shopMiss = {}; shopPend = {}; cards = nowCards; merged = now; }
   if (!same) try { noteShop(r.cols, r.items); } catch(e) {}
+  if (!same && prev.length) { shopGen++; shopGenT = Date.now(); }   // v36: re-roll or a new shop: plan again from scratch
   const pins0 = JSON.stringify(pins);
   if (!same && prev.length) pins = pins.filter(p=>r.cards.some(c=>c.k===p.k && c.id===p.id));   // pinned cards stay in the shop; not seen = bought or unpinned
   // v19: pin state read from the shop's pin buttons (violet = pinned), one per column; no more guessing from what stayed
@@ -2649,13 +2702,14 @@ function markOvSize(v){ document.querySelectorAll("#ovSize button").forEach(b=>b
 fetch("/overlay-scale").then(r=>r.ok?r.text():"").then(t=>{ if (t) markOvSize(+t); }).catch(()=>{});
 document.querySelectorAll("#ovSize button").forEach(b=>b.onclick=()=>{ fetch("/overlay-scale",{method:"POST", body:b.dataset.s}).catch(()=>{}); markOvSize(+b.dataset.s); });
 // ===== v28: settings (each feature on or off), kept by the exe in data/app_settings.json =====
-const FEAT_DEF = {marks:true, overlay_map:true, skill_popup:true, icon_match:true, auto_collect:true, run_collector:true, auto_exit:true, update_check:true,
+const FEAT_DEF = {freeze_plan:true, marks:true, overlay_map:true, skill_popup:true, icon_match:true, auto_collect:true, run_collector:true, auto_exit:true, update_check:true,
   daily_data:true, team_bars:true, why_tips:true, gold_note:true, hero_tips:true, hotkeys:true, compact:false, replay_reader:true};
 const FEAT_INFO = [
   ["In the shop", [
     ["marks", "Stars on Dota's shop", "Draws BUY / PIN / MAYBE frames and a star right on the shop cards and the free-pick screens. Clicks go through to Dota."],
     ["overlay_map", "Overlay shop map", "The small overlay window with the shop laid out and what to buy. You can turn it off if the stars are enough."],
     ["icon_match", "Item picture matching", "When the text reader misses an item name, the item's picture is matched instead."],
+    ["freeze_plan", "Freeze the shop plan", "Once a shop is planned, BUY 1/2/3, PIN and the rest stay as they are until you re-roll or open the next shop. Bought cards show DONE; a new column only gets its own labels. Off: the plan is redone after every purchase."],
     ["gold_note", "Gold note", "Under Target build: how much gold to keep for the next part at the next shop."],
     ["why_tips", "Why tooltips", "Hover a tile to see why it is suggested."]]],
   ["During the run", [
@@ -2713,9 +2767,9 @@ function pushMarks(){
   const m = [];
   if (feat("marks") && choiceLive()) { const b = npcChoice.best; if (b && b.l) m.push({x:b.l.x, y:b.l.y, w:b.l.w, h:b.l.h, k:"f", t:"buy", b:"PICK"}); }
   else try {
-    if (feat("marks") && heroNpc && D.items && inLiveMatch() && Date.now() - shopOpenT < 4000) {
+    if (feat("marks") && heroNpc && D.items && inLiveMatch() && srvShop && Date.now() - shopOpenT < 4000) {   // v36: the moment the exe's shop flag drops, the stars go
       const H = heroModel(heroNpc), have = ownedSet(), so = shopOffers(H, have), P = shopPlan(H, have), now = Date.now(), done = new Set();
-      const put = (x, v) => { const key = x.k+":"+x.id, p = cardPos[key]; if (!p || now - p.t > 6000 || done.has(key) || !v || v.t === "skip") return; done.add(key);
+      const put = (x, v) => { const key = x.k+":"+x.id, p = cardPos[key]; if (!p || now - p.t > 6000 || done.has(key) || !v || v.t === "skip" || x.done || x.ghost) return; done.add(key);
         m.push({x:p.x, y:p.y, w:p.w, h:p.h, k:p.k, t:v.t, b: x.sock && v.t !== "skip" ? `${v.b} → ${sockShort(x.sock)}` : v.b}); };
       if (P && P.pick) (P.freeOpts||[]).slice(0, 1).forEach(x=>put(x, {t:"buy", b:"PICK"}));
       so.forEach(x=>put(x, offerVerdict(x, P)));
@@ -2775,7 +2829,7 @@ function renderCompact(H, have){
   if (!feat("compact")) return;
   const g = curGold(), lvl = live && live.hero && live.hero.level, parts = [];
   parts.push(`<b>${esc(H.name)}</b>${lvl ? ` L${lvl}` : ""}${g != null ? ` · ${g}g` : ""}`);
-  try { const P = shopPlan(H, have); if (P && P.plan && P.plan.length && shopOpen() && inLiveMatch()) parts.push(`Buy: ${P.plan.slice(0, 3).map((x, i)=>`${i+1}. ${esc(x.name || nm(x.id))}`).join(" ")}`); } catch(e) {}
+  try { const P = shopPlan(H, have); if (P && P.plan && P.plan.length && shopOpen() && inLiveMatch()) parts.push(`Buy: ${P.plan.map((x, i)=>[x, i]).filter(([x])=>!(P.isDone && P.isDone(x))).slice(0, 3).map(([x, i])=>`${i+1}. ${esc(x.name || nm(x.id))}`).join(" ")}`); } catch(e) {}
   try { const B = coreBuild(H, have); if (B.focus) parts.push(`Next: ${esc(nm(B.focus.id))} ${Math.round(B.focus.pct*100)}%`); } catch(e) {}
   try { const ns = nextSkill(H); if (ns && ns.next && ns.unspent > 0) parts.push(`Skill: ${esc(abName(ns.next).replace(/\b\w/g, c=>c.toUpperCase()))}`); } catch(e) {}
   if (g != null) try { const r = planReserve(H, have, g); if (r && r.g && r.part && feat("gold_note")) parts.push(`Keep ${r.g}g for ${esc(nm(r.part))}`); } catch(e) {}
