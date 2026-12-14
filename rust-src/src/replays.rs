@@ -27,10 +27,10 @@ fn od_url(path: &str) -> String { match od_key() { Some(k) => format!("{}{}?api_
 fn day_cap() -> u64 { match crate::config::num("replay_daily") { 0 => if od_key().is_some() { 1000 } else { 200 }, n => if od_key().is_some() { n } else { n.min(400) } } }
 
 #[derive(Default)]
-struct Status { on: bool, today: u64, total: u64, pending: usize, err: String, cap: u64, key: bool }
+struct Status { on: bool, today: u64, total: u64, pending: usize, err: String, cap: u64, key: bool, local: u64, local_dir: String, local_last: String }
 static ST: Mutex<Option<Status>> = Mutex::new(None);
 fn with<R>(f: impl FnOnce(&mut Status) -> R) -> R { let mut g = ST.lock().unwrap_or_else(|e| e.into_inner()); f(g.get_or_insert_with(Status::default)) }
-pub fn summary() -> String { with(|s| json!({"on": s.on, "today": s.today, "total": s.total, "pending": s.pending, "err": s.err, "cap": s.cap, "key": s.key}).to_string()) }
+pub fn summary() -> String { with(|s| json!({"on": s.on, "today": s.today, "total": s.total, "pending": s.pending, "err": s.err, "cap": s.cap, "key": s.key, "local": s.local, "localDir": s.local_dir, "localLast": s.local_last}).to_string()) }
 
 fn dir() -> std::path::PathBuf { let d = crate::data_dir().join("replays"); let _ = std::fs::create_dir_all(&d); d }
 
@@ -177,12 +177,13 @@ pub fn known_diffs() -> HashMap<u64, i64> {
 /// reads one local replay file and prints what it found (for checking): --read-replay <file>
 pub fn cli(path: &str) {
     match std::fs::read(path).map_err(|e| e.to_string()).and_then(|raw| crate::replay::read(&raw)) {
-        Ok(o) => log(&format!("replay {}: difficulty {} round {} players {:?}", path, o.diff, o.round, o.players.iter().map(|p| (p.hero, p.souvs.clone(), p.augs.len(), p.items.clone())).collect::<Vec<_>>())),
+        Ok(o) => log(&format!("replay {}: difficulty {} round {} winner {} duration {} s players {:?}", path, o.diff, o.round, o.winner, o.dur, o.players.iter().map(|p| (p.hero, p.souvs.clone(), p.augs.len(), p.items.clone())).collect::<Vec<_>>())),
         Err(e) => log(&format!("replay {}: {}", path, e)),
     }
 }
 
 pub fn start() {
+    local_start();
     std::thread::Builder::new().name("replays".into()).spawn(|| { std::thread::sleep(Duration::from_secs(90)); run(None); }).ok();
     log("replay reader: started");
 }
@@ -261,4 +262,76 @@ fn run(batch: Option<u64>) {
         }
         agg_write(&agg);
     }
+}
+
+// ---- v38: replays you download in Dota (Watch > Downloads, or the match's Download replay button) ----
+// Dota keeps them in <Dota>\game\dota\replays\<match id>.dem. Every new one is read here once, right on this PC
+// (no OpenDota, no download): event replays join the replay data like the downloaded ones, other games are only
+// remembered as seen. The folder is found from Steam's library list, or set in Settings (replay_folder).
+fn local_dir() -> Option<std::path::PathBuf> {
+    let t = crate::config::text("replay_folder");
+    if !t.is_empty() { let p = std::path::PathBuf::from(&t); return if p.is_dir() { Some(p) } else { None }; }
+    crate::jobs::find_dota().map(|d| d.join("game").join("dota").join("replays")).filter(|p| p.is_dir())
+}
+fn local_seen() -> HashSet<u64> { std::fs::read_to_string(dir().join("local_seen.txt")).unwrap_or_default().lines().filter_map(|l| l.trim().parse().ok()).collect() }
+fn local_seen_add(id: u64) { use std::io::Write; if let Ok(mut f) = std::fs::OpenOptions::new().create(true).append(true).open(dir().join("local_seen.txt")) { let _ = writeln!(f, "{}", id); } }
+/// the collector's line for this run, if it has one (for how each player did)
+fn run_line(id: u64) -> Option<Value> {
+    let key = format!("\"id\":{}", id);
+    let mut files: Vec<_> = std::fs::read_dir(crate::data_dir().join("runs")).ok()?.filter_map(|e| e.ok()).map(|e| e.path())
+        .filter(|p| p.file_name().and_then(|n| n.to_str()).map(|n| n.starts_with("runs_") && n.ends_with(".jsonl")).unwrap_or(false)).collect();
+    files.sort(); files.reverse();
+    for f in files { if let Ok(t) = std::fs::read_to_string(&f) { if let Some(l) = t.lines().find(|l| l.contains(&key)) { return serde_json::from_str(l).ok(); } } }
+    None
+}
+/// reads one local replay file; Ok(true) = an event run, added to the replay data
+pub fn local_read(path: &std::path::Path, id: u64) -> Result<bool, String> {
+    let raw = std::fs::read(path).map_err(|e| e.to_string())?;
+    let r = crate::replay::read(&raw)?;
+    if r.diff <= 0 || r.players.iter().all(|p| p.hero <= 0) { return Ok(false); }
+    let t = std::fs::metadata(path).and_then(|m| m.modified()).ok().and_then(|m| m.duration_since(std::time::UNIX_EPOCH).ok()).map(|d| d.as_secs()).unwrap_or(0);
+    // without a collector line the replay itself gives the result and the length; each player then counts as won or lost
+    let run = run_line(id).unwrap_or_else(|| json!({"id": id, "t": t, "dur": r.dur, "win": r.winner == 2, "p": r.players.iter().map(|p| json!({"h": p.hero})).collect::<Vec<_>>()}));
+    let mut l = line(&run, &r); l["src"] = json!("local");
+    use std::io::Write;
+    if let Ok(mut f) = std::fs::OpenOptions::new().create(true).append(true).open(dir().join(format!("rp_{}.jsonl", crate::collector::day()))) { let _ = writeln!(f, "{}", l); }
+    done_add(id);
+    Ok(true)
+}
+fn local_start() {
+    std::thread::Builder::new().name("local replays".into()).spawn(|| {
+        std::thread::sleep(Duration::from_secs(20));
+        let mut seen = local_seen();
+        let mut logged_dir = String::new();
+        loop {
+            if crate::shared::with(|s| s.quit) { break; }
+            if crate::config::on("local_replays") && crate::ocr::dota_foreground().is_none() {
+                if let Some(d) = local_dir() {
+                    let ds = d.display().to_string(); if ds != logged_dir { log(&format!("local replays: watching {}", ds)); logged_dir = ds.clone(); }
+                    with(|s| s.local_dir = ds.clone());
+                    let mut known: HashSet<u64> = HashSet::new();
+                    for f in replay_files() { for l in std::fs::read_to_string(&f).unwrap_or_default().lines() { if let Some(id) = serde_json::from_str::<Value>(l).ok().and_then(|v| v["id"].as_u64()) { known.insert(id); } } }
+                    let files: Vec<_> = std::fs::read_dir(&d).map(|r| r.filter_map(|e| e.ok()).map(|e| e.path()).collect()).unwrap_or_default();
+                    let mut added = 0;
+                    for p in files {
+                        let Some(id) = p.file_name().and_then(|n| n.to_str()).and_then(|n| n.strip_suffix(".dem")).and_then(|n| n.parse::<u64>().ok()) else { continue };
+                        if seen.contains(&id) { continue; }
+                        // still being written by Dota: wait until it's a minute old
+                        let fresh = std::fs::metadata(&p).and_then(|m| m.modified()).ok().and_then(|m| m.elapsed().ok()).map(|e| e < Duration::from_secs(60)).unwrap_or(true);
+                        if fresh { continue; }
+                        if known.contains(&id) { seen.insert(id); local_seen_add(id); continue; }
+                        match local_read(&p, id) {
+                            Ok(ev) => { log(&format!("local replay {}: {}", id, if ev { "event run, added to the replay data" } else { "not an event game" }));
+                                        if ev { added += 1; with(|s| { s.local += 1; s.local_last = id.to_string(); }); } }
+                            Err(e) => log(&format!("local replay {}: could not read it ({})", id, e)),
+                        }
+                        seen.insert(id); local_seen_add(id);
+                        if crate::shared::with(|s| s.quit) || crate::ocr::dota_foreground().is_some() { break; }
+                    }
+                    if added > 0 { let a = agg_rebuild(); agg_write(&a); with(|s| s.total = a.n); }
+                } else { with(|s| s.local_dir.clear()); }
+            }
+            std::thread::sleep(Duration::from_secs(60));
+        }
+    }).ok();
 }

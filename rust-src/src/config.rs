@@ -3,7 +3,9 @@
 use serde_json::{Map, Value};
 use std::sync::Mutex;
 
-pub const DEFAULTS: [(&str, bool); 17] = [
+pub const DEFAULTS: [(&str, bool); 19] = [
+    ("pick_suggest", true),
+    ("local_replays", true),  // v38: read replays you download in Dota (event games join the replay data)   // v38: hero suggestion on the pick screen (reads the heroes your allies chose)
     ("freeze_plan", true),    // v36: the shop plan stays as it is until a re-roll or the next shop
     ("marks", true),          // stars and labels drawn on Dota's real shop and pick screens
     ("overlay_map", true),    // the small shop map in the overlay window
@@ -25,6 +27,12 @@ pub const DEFAULTS: [(&str, bool); 17] = [
 
 /// v33: number settings: replays read per day (0 = 200 without an OpenDota key, 1000 with one)
 pub const NUMBERS: [&str; 1] = ["replay_daily"];
+/// v38: text settings: the folder Dota keeps downloaded replays in (empty = found from Steam)
+pub const TEXTS: [&str; 1] = ["replay_folder"];
+pub fn text(name: &str) -> String {
+    let mut g = S.lock().unwrap_or_else(|e| e.into_inner());
+    g.get_or_insert_with(load).get(name).and_then(|v| v.as_str()).unwrap_or("").to_string()
+}
 pub fn num(name: &str) -> u64 {
     let mut g = S.lock().unwrap_or_else(|e| e.into_inner());
     g.get_or_insert_with(load).get(name).and_then(|v| v.as_u64()).unwrap_or(0)
@@ -58,5 +66,6 @@ pub fn set(body: &str) {
     for (k, _) in DEFAULTS { if let Some(Value::Bool(b)) = inp.get(k) { m.insert(k.into(), Value::Bool(*b)); } }
     // v33: number settings (0 = the default)
     for k in NUMBERS { if let Some(n) = inp.get(k).and_then(|v| v.as_u64()) { m.insert(k.into(), Value::from(n.min(5000))); } }
+    for k in TEXTS { if let Some(t) = inp.get(k).and_then(|v| v.as_str()) { m.insert(k.into(), Value::from(t.trim().chars().take(400).collect::<String>())); } }
     let _ = std::fs::write(path(), Value::Object(m.clone()).to_string());
 }

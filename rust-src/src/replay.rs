@@ -5,8 +5,9 @@ use source2_demo::prelude::*;
 #[derive(Default, Debug, Clone)]
 pub struct PlayerOut { pub hero: i64, pub souvs: Vec<String>, pub augs: Vec<(String, i64)>, pub items: Vec<(String, Vec<String>)> }
 #[derive(Default, Debug, Clone)]
-pub struct ReplayOut { pub diff: i64, pub round: i64, pub players: Vec<PlayerOut> }
+pub struct ReplayOut { pub diff: i64, pub round: i64, pub players: Vec<PlayerOut>, pub winner: i64, pub dur: i64 }   // v38: winner 2 = the players (Radiant), dur in seconds
 
+fn flt(e: &Entity, name: &str) -> Option<f64> { match e.get_property(name).ok()? { FieldValue::Float(v) => Some(*v as f64), _ => None } }
 fn num(e: &Entity, name: &str) -> Option<i64> {
     match e.get_property(name).ok()? {
         FieldValue::Signed8(v) => Some(*v as i64), FieldValue::Signed16(v) => Some(*v as i64),
@@ -44,7 +45,8 @@ impl Reader {
         };
         let mut o = ReplayOut::default();
         let ents = ctx.entities();
-        if let Ok(g) = ents.get_by_class_name("CDOTAGamerulesProxy") { o.diff = num(g, "m_pGameRules.m_nCustomGameDifficulty").unwrap_or(-1); }
+        if let Ok(g) = ents.get_by_class_name("CDOTAGamerulesProxy") { o.diff = num(g, "m_pGameRules.m_nCustomGameDifficulty").unwrap_or(-1); o.winner = num(g, "m_pGameRules.m_nGameWinner").unwrap_or(0);
+            if let (Some(a), Some(b)) = (flt(g, "m_pGameRules.m_flGameStartTime"), flt(g, "m_pGameRules.m_flGameEndTime")) { if b > a && a > 0.0 { o.dur = (b - a) as i64; } } }
         let pr = ents.get_by_class_name("CDOTA_PlayerResource").ok();
         let gm = ents.get_by_class_name("CDOTA_DarkCarnival_GameMode").ok();
         if let Some(g) = gm { o.round = num(g, "m_nCurrentRoundNumber").unwrap_or(0); }

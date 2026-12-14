@@ -135,6 +135,8 @@
   .setgrid label { display:flex; gap:10px; align-items:flex-start; padding:7px 0; border-bottom:1px solid #2a2236; cursor:pointer; } .setgrid label input { margin-top:3px; } .setgrid label b { display:block; }
   table.st { border-collapse:collapse; font-size:12px; margin:4px 0 10px; } table.st td, table.st th { padding:3px 10px 3px 0; border-bottom:1px solid #2a2236; text-align:left; vertical-align:middle; } table.st th { color:#9a8fab; font-weight:600; }
   table.st .ii img, #teamInfo .ii img { width:34px; height:25px; object-fit:cover; border-radius:3px; vertical-align:middle; margin-right:3px; } .win { color:#5fd38d; } .loss { color:#e57373; }
+  .pk { display:flex; gap:8px; align-items:center; margin:4px 0; } .pk .tile { flex:none; } .pk b.sc { width:40px; text-align:right; color:var(--gold,#f2c14e); } .pk .why { font-size:12px; color:#cfc4dd; } .pk .why i { font-style:normal; color:#9a8fab; }
+  .pk.top { background:#2a2236; border-radius:6px; padding:2px 4px; }
   .gnote { margin-top:6px; padding:5px 8px; border-left:3px solid var(--gold,#f2c14e); background:#2a2236; font-size:12px; }
   #updBanner { background:#3a2d12; color:#f2c14e; padding:6px 14px; font-size:13px; } #updBanner button { margin-left:8px; }
   #compactBar { display:none; align-items:center; gap:14px; padding:6px 10px; font-size:13px; white-space:nowrap; overflow:hidden; } #compactBar b { color:#f2c14e; } #compactBar .tiles { display:inline-flex; gap:3px; }
@@ -190,6 +192,7 @@
 <main>
  <div class="col" id="col1">
   <!-- v37: build -->
+  <section class="card" id="pickCard" style="display:none"><h2>Pick a hero <span class="small" id="pickSum" style="text-transform:none;letter-spacing:0"></span></h2><div id="pickBody"></div></section>
   <section class="card"><h2>Target build</h2><div id="buildBody"></div></section>
   <section class="card" id="buildingCard"><h2>Building <span class="small" id="buildingSum" style="text-transform:none;letter-spacing:0"></span></h2><div id="buildingBody"></div></section>
   <section class="card"><h2>Late-game items that win</h2><div id="lateBody"></div></section>
@@ -464,9 +467,12 @@ function heroBaseline(H){
   return b ? 100*b.w/b.g : hi.sample_winrate;
 }
 setInterval(async ()=>{ try { const j = await fetch("/data/item_winrates.json", {cache:"no-store"}).then(r=>r.ok?r.json():null); if (j && j.max_timestamp && (!D.iw || j.max_timestamp !== D.iw.max_timestamp)) { D.iw = j; snapIw(j); _cb = null; render(); } } catch(e) {} }, 20*60*1000);
+const NAME_FIX = { item_dark_carnival_relic_restless_round: "Restless Stage" };
 async function loadData(){
   const get = n => fetch("/data/"+n+".json").then(r=>r.ok?r.json():null).catch(()=>null);
   [D.items, D.souv, D.aff, D.iw, D.wr, D.dcp, D.man, D.rs, D.rp] = await Promise.all(["items","souvenirs","affixes","item_winrates","winrates","dcp","icons_manifest","run_stats","replay_stats"].map(get));
+  // v38: names the downloaded lists get wrong, checked against Dota's own text (pak01 localization) and midwaymadness.org; kept here so a data refresh can't undo them
+  (D.souv||[]).forEach(v=>{ if (NAME_FIX[v.id]) v.name_en = NAME_FIX[v.id]; }); (D.items||[]).forEach(v=>{ if (NAME_FIX[v.id]) v.name_en = NAME_FIX[v.id]; });
   (D.aff||[]).forEach(a=>{ AFF[a.id] = a; if (a.target_name_en && a.target_id && /Ability|Shard|Scepter/.test(a.pool)) ABID[norm(a.target_name_en)] = a.target_id; });
   (D.souv||[]).forEach(v=>{ SV[v.id] = v; ITN[norm(v.name_en)] = ITN[norm(v.name_en)] || v.id; });
   (D.items||[]).forEach(i=>{ IT[i.id]=i; ITN[norm(i.name_en)]=i.id; (i.search_aliases||[]).forEach(a=>{ if(/^[a-z0-9 '\-]+$/i.test(a)) ITN[norm(a)] = ITN[norm(a)] || i.id; }); });
@@ -956,6 +962,7 @@ function render(){
   if (live && live.hero && live.hero.level !== undefined) $("lvl").textContent = "Lvl " + live.hero.level;
   { const sl = slots(); if (sl.known) $("lvl").textContent += ` · slots ${sl.main}/6 · bag ${sl.bag}/3`; }
   renderSources();
+  try { renderPick(); } catch(e) { console.error(e); }
   if (!heroNpc || !D.items) { $("heroBody").innerHTML = `<p>Pick your hero at the top, or start a game and it will be detected automatically.</p>`; renderOwned(null); return; }
   const H = heroModel(heroNpc), have = ownedSet();
   autoCollect(); buildMates(); try { renderRun(H, have); } catch(e) { console.error(e); } try { renderBuild(H, have); } catch(e) { console.error(e); } renderHero(H); const so = shopOpen() || showAnyway;
@@ -2301,6 +2308,7 @@ function renderTeam(H){
 }
 // Overlay content (icons + names) for the browser overlay and the native window
 function overlayData(){
+  { const P = pickOverlay(); if (P) return P; }   // v38: pick screen
   if (!heroNpc || !D.items) return {title:"Pick a hero or start a game", rows:[]};
   if (choiceLive()) { const c = npcChoice;   // v29: an NPC reward pick is on screen
     return {title: `${c.npc ? c.npc + ": " : ""}take ${c.best.name}`, rows: [{l:"Reward pick", items: c.opts.map(x=>({n: x.name, i: x.icon || "", b: x === c.best ? "PICK" : "", d: x !== c.best}))}], choice: true}; }
@@ -2571,6 +2579,7 @@ function logAdvice(why){
 function applyOcr(o, age){
   if (!o || !o.lines) { ocrStat = ""; return false; }
   ocrStat = age >= 0 && age < 8000 ? "Shop reader on" : "Shop reader idle";
+  try { readAllies(o); } catch(e) { console.error(e); }
   if (o.n === ocrN || !heroNpc || !D.items) return false;
   ocrN = o.n;
   { const dd = readDiff(o.lines); if (dd != null && inLiveMatch()) { if (runLog && runLog.m === matchId() && runLog.diff !== dd) { runLog.diff = dd; saveRun(); } if (dd !== diff) { diff = dd; diffAuto = true; save(); if ($("diffSel")) $("diffSel").value = diff; setTimeout(render, 0); } if ($("diffNote")) $("diffNote").textContent = "read from screen"; } }
@@ -2706,7 +2715,7 @@ fetch("/overlay-scale").then(r=>r.ok?r.text():"").then(t=>{ if (t) markOvSize(+t
 document.querySelectorAll("#ovSize button").forEach(b=>b.onclick=()=>{ fetch("/overlay-scale",{method:"POST", body:b.dataset.s}).catch(()=>{}); markOvSize(+b.dataset.s); });
 // ===== v28: settings (each feature on or off), kept by the exe in data/app_settings.json =====
 const FEAT_DEF = {freeze_plan:true, marks:true, overlay_map:true, skill_popup:true, icon_match:true, auto_collect:true, run_collector:true, auto_exit:true, update_check:true,
-  daily_data:true, team_bars:true, why_tips:true, gold_note:true, hero_tips:true, hotkeys:true, compact:false, replay_reader:true};
+  daily_data:true, team_bars:true, why_tips:true, gold_note:true, hero_tips:true, pick_suggest:true, local_replays:true, hotkeys:true, compact:false, replay_reader:true};
 const FEAT_INFO = [
   ["In the shop", [
     ["marks", "Stars on Dota's shop", "Draws BUY / PIN / MAYBE frames and a star right on the shop cards and the free-pick screens. Clicks go through to Dota."],
@@ -2717,6 +2726,7 @@ const FEAT_INFO = [
     ["why_tips", "Why tooltips", "Hover a tile to see why it is suggested."]]],
   ["During the run", [
     ["skill_popup", "Skill point pop-up", "The overlay pops up outside the shop when a skill point can be spent."],
+    ["pick_suggest", "Hero suggestion on the pick screen", "While heroes are being picked: the 5 heroes that do best with the allies already chosen (read from the pick screen's top bar, or click them in by hand), from event runs (hard difficulties count more), the last 2 days and your own runs. Also in the overlay."],
     ["hero_tips", "Hero tips at run start", "Skill order, souvenirs and augments that win for your hero, shown until level 6."],
     ["team_bars", "Team strength bars", "Wave clear, boss damage, control and sustain of your team, in Hero & team."],
     ["hotkeys", "Hotkeys", "Ctrl+Alt+O hides or shows the overlay. Ctrl+Alt+R reads the shop again from scratch."],
@@ -2725,6 +2735,7 @@ const FEAT_INFO = [
     ["auto_collect", "Track my collection", "Marks antiques and souvenirs collected as soon as they show on your hero."],
     ["run_collector", "Steam run collector", "Collects event runs with your own Steam Web API key (data\\steam_key.txt). Off without a key."],
     ["replay_reader", "Replay reader", "Reads up to 200 replays a day of the collected runs (hard, well-played ones first) for real difficulty, souvenirs and augments. About 27 MB download each; pauses while Dota is in front. Needs the run collector."],
+    ["local_replays", "Read my downloaded replays", "Replays you download in Dota (the match's Download replay button) are read on this PC, no internet needed. Event runs join the replay data (difficulty, souvenirs, augments per item); other games are skipped. The folder is found from Steam, or set it below."],
     ["auto_exit", "Close with Dota", "The advisor closes itself a little after Dota closes."],
     ["update_check", "Check for updates", "Looks for a newer release on GitHub when it starts."],
     ["daily_data", "Daily data refresh", "Downloads the latest event data each start. Off: only fetches files that are missing."]]]];
@@ -2744,9 +2755,11 @@ function renderSettings(){
   { const cur = +FEAT.replay_daily || 0, rs = replayInfo || {};
     h += `<p class="small"><b>Replays a day:</b> <select id="replayDaily">${[[0,"default (200, or 1000 with an OpenDota key)"],[100],[200],[400],[1000],[1500],[2000],[3000]].map(([v,t])=>`<option value="${v}" ${v===cur?"selected":""}>${t||v}</option>`).join("")}</select>
       · ${rs.key ? "your OpenDota key is in use" : "no OpenDota key (data\\opendota_key.txt); free allowance, at most 400 a day"} · read today: ${rs.today||0} of ${rs.cap||"?"}, ${rs.total||0} in all${rs.err ? " · " + esc(rs.err) : ""}.
-      Each replay is about 27 MB to download.</p>`; }
+      Each replay is about 27 MB to download.</p>`;
+    h += `<p class="small"><b>Replay folder:</b> <input id="replayFolder" style="width:420px" placeholder="found from Steam" value="${esc(FEAT.replay_folder||"")}"> · ${rs.localDir ? `reading ${esc(rs.localDir)}` : "folder not found: set it to ...\\dota 2 beta\\game\\dota\\replays"} · ${rs.local||0} event replay${rs.local===1?"":"s"} of yours read this session${rs.localLast ? ` (last: ${esc(rs.localLast)})` : ""}.</p>`; }
   $("settingsBody").innerHTML = h;
   $("settingsBody").querySelectorAll("input[data-k]").forEach(c=>c.onchange = ()=>setFeat(c.dataset.k, c.checked));
+  { const rf = $("replayFolder"); if (rf) rf.onchange = ()=>{ FEAT.replay_folder = rf.value.trim(); fetch("/app-settings", {method:"POST", body: JSON.stringify(FEAT)}).catch(()=>{}); }; }
   { const sel = $("replayDaily"); if (sel) sel.onchange = ()=>{ FEAT.replay_daily = +sel.value; fetch("/app-settings", {method:"POST", body: JSON.stringify(FEAT)}).catch(()=>{}); }; }
   if (Date.now() - (renderSettings._t||0) > 10000) { renderSettings._t = Date.now(); fetch("/replays", {cache:"no-store"}).then(r=>r.json()).then(j=>{ replayInfo = j; if (view === "settings") renderSettings(); }).catch(()=>{}); }
 }
@@ -2789,6 +2802,85 @@ function goldNote(H, have){
   const g = curGold(); if (g == null) return "";
   const r = planReserve(H, have, g); if (!r || !r.g || !r.part) return "";
   return `<div class="gnote">Next shop: keep <b>${r.g}</b> gold for ${esc(nm(r.part))}${r.for && r.part !== r.for.id ? ` (toward ${esc(nm(r.for.id))})` : ""}${g > r.g ? ` · ${g - r.g} free to spend now` : ""}</div>`;
+}
+// ===== v38: hero suggestion on the pick screen =====
+// Dota says heroes are being picked and yours isn't chosen yet. The exe reads the heroes already chosen from the pick
+// screen's top bar (portrait matching, "allies" in the read); greyed (only hovered) portraits are left out. You can also
+// click allies in by hand: they are the same teammates Hero & team uses later in the run.
+const pickPhase = () => /HERO_SELECTION|WAIT_FOR_PLAYERS|STRATEGY_TIME/.test(gameState()) && !(live && live.hero && live.hero.id > 0) || /[?&]pick=1/.test(location.search);
+let pickAuto = [], pickT = 0, pickShown = false;
+function pickStart(){   // a new pick screen: last game's teammates are gone
+  const k = matchId();
+  if (k ? localStorage.pickM !== k : !pickShown) { localStorage.pickM = k; mates = ["","",""]; pickAuto = []; save(); }
+}
+function readAllies(o){
+  if (!o || !feat("pick_suggest") || !pickPhase()) return;
+  pickStart();
+  const me = live && live.hero && live.hero.name;
+  const got = (Array.isArray(o.allies) ? o.allies : []).filter(a=>!a.g && a.h && a.h !== me && NAMES[short(a.h)]).map(a=>short(a.h));
+  if (!got.length || got.join() === pickAuto.join()) return;
+  const manual = mates.filter(m=>m && !pickAuto.includes(m) && !got.includes(m));
+  pickAuto = got; pickT = Date.now();
+  const m = [...got, ...manual].slice(0, 3); mates = [m[0]||"", m[1]||"", m[2]||""]; save(); setTimeout(render, 0);
+}
+// score per candidate, in points of event success (about 1 point = 1% win):
+//  event: hard-weighted success of the hero in collected runs vs the average hero (shrunk when few runs)
+//  recent: last 2 days' win rate vs average (dotacounterpick)
+//  allies: how much better the hero does with each ally than without (shrunk by how many runs they had together)
+//  team: covers the allies' weakest strength bar, or the missing frontliner / healer
+//  you: your own record on the hero (difficulty-weighted), small
+function pickRank(allies){
+  const R = D.rs && D.rs.heroes; if (!R) return [];
+  const N = k => "npc_dota_hero_" + k, pool = Object.keys(STRENGTH).filter(k=>NAMES[k] && R[N(k)]);
+  let tw = 0, ty = 0; pool.forEach(k=>{ const p = R[N(k)].pick; if (p) { tw += p[0]; ty += p[1]; } });
+  const M = tw ? ty / tw : null;
+  const S = myStats(null), roles = allies.map(a=>ROLE[a]), sum = [0,0,0,0];
+  allies.forEach(a=>(STRENGTH[a] || [1,1,1,1]).forEach((x, i)=>sum[i] += x));
+  const lv = sum.map(x=>allies.length ? x / (allies.length * 3) : 1), low = lv.indexOf(Math.min(...lv));
+  return pool.filter(k=>!allies.includes(k)).map(k=>{
+    const h = R[N(k)], p = h.pick, why = []; let sc = 0;
+    const own = p && p[0] ? p[1] / p[0] : null;
+    if (own != null && M) { const v = (own - M) * 100 * p[2] / (p[2] + 300); sc += v; why.push({v, t:`${sign(v)} event`, base:1}); }
+    const dw = heroWrForDiff(D.dcp && D.dcp.heroes[SLUG(k)]); if (dw) { const v = dw.str * 0.5; sc += v; why.push({v, t:`${sign(v)} last 2 days`, base:1}); }
+    allies.forEach(a=>{ const m = h.mates && h.mates[N(a)]; if (!m || own == null || !m[0]) return;
+      const v = (m[1] / m[0] - own) * 100 * m[2] / (m[2] + 300); sc += v; why.push({v, t:`${sign(v)} with ${NAMES[a]}`}); });
+    if (allies.length) {
+      const st = STRENGTH[k] || [1,1,1,1];
+      if (lv[low] < 0.5) { const v = (st[low] - 1.5) * 1.5; sc += v; if (v > 0) why.push({v, t:`covers ${STR_NAMES[low].toLowerCase()}`}); }
+      if (!roles.includes("front") && ROLE[k] === "front") { sc += 1.5; why.push({v:1.5, t:"team has no frontliner"}); }
+      if (!roles.includes("heal") && ROLE[k] === "heal") { sc += 1.5; why.push({v:1.5, t:"team has no healer"}); }
+    }
+    const mine = S.all.filter(x=>x.hero === N(k));
+    if (mine.length >= 2) { const g = mine.reduce((a,x)=>a + diffWeight(x), 0), w = mine.reduce((a,x)=>a + (x.win ? diffWeight(x) : 0), 0);
+      const v = Math.max(-3, Math.min(3, (100 * w / g - S.base) * 0.08 * g / (g + 4))); sc += v; if (Math.abs(v) >= 0.3) why.push({v, t:`you won ${mine.filter(x=>x.win).length}/${mine.length}`}); }
+    return {k, sc, why: why.sort((a,b)=>Math.abs(b.v) - Math.abs(a.v))};
+  }).sort((a,b)=>b.sc - a.sc);
+}
+function renderPick(){
+  const el = $("pickCard"), on = feat("pick_suggest") && pickPhase() && !!D.rs;
+  el.style.display = on ? "" : "none";
+  if (on && !pickShown) pickStart();
+  pickShown = on; if (!on) return;
+  const allies = mates.filter(Boolean), top = pickRank(allies).slice(0, 5);
+  $("pickSum").textContent = allies.length ? `· with ${allies.map(a=>NAMES[a]).join(", ")}` : "· no allies picked yet";
+  let h = `<div class="lab">Allies ${pickAuto.length ? '<span class="small">(read from the pick screen; click to remove)</span>' : '<span class="small">(read from the pick screen when they choose, or click them in)</span>'}</div>`;
+  h += `<div class="tiles">` + [0,1,2].map(i=>allies[i] ? tile(N38(allies[i]), {name:NAMES[allies[i]], small:true, cls:"on click", data:allies[i], title:`${NAMES[allies[i]]}${pickAuto.includes(allies[i]) ? " (read from the screen)" : ""}: click to remove`})
+    : `<div class="tile s"><div class="im" style="display:flex;align-items:center;justify-content:center;color:var(--dim);font-size:20px">?</div><div class="nm">&nbsp;</div></div>`).join("") + `</div>`;
+  h += `<details ${UIopen.pickGrid ? "open" : ""} ontoggle="UIopen.pickGrid=this.open"><summary>Set allies by hand</summary><div class="tiles" id="pickGrid">${Object.keys(STRENGTH).filter(k=>NAMES[k]).sort((a,b)=>NAMES[a].localeCompare(NAMES[b])).map(k=>tile(N38(k), {name:NAMES[k], small:true, cls:"click " + (allies.includes(k) ? "on" : ""), data:k})).join("")}</div></details>`;
+  h += `<div class="lab">Best picks${allies.length ? " with this team" : ""}</div>`;
+  h += top.map((x, i)=>`<div class="pk ${i === 0 ? "top" : ""}">${tile(N38(x.k), {name:NAMES[x.k], small:true, rank:i+1})}<b class="sc">${sign(x.sc)}</b><div class="why">${x.why.filter(w=>Math.abs(w.v) >= 0.5 || w.base).slice(0, 4).map(w=>`<span class="${w.v >= 0 ? "pos" : "neg"}">${esc(w.t)}</span>`).join(" <i>·</i> ")}</div></div>`).join("");
+  h += `<div class="small">Score: points above an average pick, from ${D.rs.pick_runs ? Math.round(D.rs.pick_runs / 1000) + "k" : "collected"} event runs (hard difficulties count more), the last 2 days, how each hero did next to your allies, team strength and your own runs.</div>`;
+  el.querySelector("#pickBody").innerHTML = h;
+  const toggle = k=>{ if (!k) return; let m = mates.filter(Boolean); m = m.includes(k) ? m.filter(x=>x !== k) : [...m, k].slice(-3); pickAuto = pickAuto.filter(x=>m.includes(x)); mates = [m[0]||"", m[1]||"", m[2]||""]; save(); render(); };
+  el.querySelectorAll(".tile.click").forEach(t=>t.onclick = ()=>toggle(t.dataset.n));
+}
+const N38 = k => "npc_dota_hero_" + k;
+function pickOverlay(){
+  if (!feat("pick_suggest") || !pickPhase() || !D.rs || !D.man) return null;
+  const allies = mates.filter(Boolean), top = pickRank(allies).slice(0, 5);
+  if (!top.length) return null;
+  const rows = [{l: allies.length ? "Best with your team" : "Best picks", items: top.map((x, i)=>({n:NAMES[x.k], i:iconPath(N38(x.k)), b: i === 0 ? "PICK" : String(i + 1), d: i > 0}))}];
+  return {title: allies.length ? `Pick a hero · with ${allies.map(a=>NAMES[a]).join(", ")}` : "Pick a hero · no allies picked yet", rows, heropick: true};
 }
 // ===== v28: team strength bars. Per hero, 0-3: wave clear, boss damage, control (stuns, slows, roots), sustain (heals, lifesteal, saves) =====
 const STRENGTH = { legion_commander:[1,3,2,2], largo:[2,1,2,3], marci:[1,3,2,1], venomancer:[3,2,1,1], shredder:[3,2,1,2], mars:[2,2,3,1], windrunner:[2,3,2,0],

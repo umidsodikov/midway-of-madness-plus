@@ -31,7 +31,9 @@ fn key() -> Option<String> {
 // Only runs of 30 minutes or more count: a run that ended early never got to its build.
 const STATS_V: u64 = 1;
 #[derive(Default)]
-pub struct RunStats { heroes: std::collections::HashMap<u64, (f64, f64, u64)>, items: std::collections::HashMap<(u64, u64), (f64, f64, u64)>, runs: u64, diffs: std::collections::HashMap<u64, i64> }
+pub struct RunStats { heroes: std::collections::HashMap<u64, (f64, f64, u64)>, items: std::collections::HashMap<(u64, u64), (f64, f64, u64)>, runs: u64, diffs: std::collections::HashMap<u64, i64>,
+    // v38: hero picks, over every run (early losses too): each hero's own result, alone and next to each ally
+    pick: std::collections::HashMap<u64, (f64, f64, u64)>, mates: std::collections::HashMap<(u64, u64), (f64, f64, u64)>, pick_runs: u64 }
 /// v33: how hard a run looked (1 to 2.5; the real difficulty from its replay when one was read) and each player's own
 /// result (0..1: team result mixed with their rank in the team)
 pub fn perf(c: &Value) -> (f64, Vec<f64>) { perf_d(c, None) }
@@ -63,10 +65,18 @@ fn perf_d(c: &Value, diff: Option<i64>) -> (f64, Vec<f64>) {
     (hard, ys)
 }
 fn run_add(st: &mut RunStats, c: &Value) {
-    if c["dur"].as_u64().unwrap_or(0) < 1800 { return; }
     let Some(ps) = c["p"].as_array() else { return };
     if ps.is_empty() { return; }
     let (hard, ys) = perf_d(c, c["id"].as_u64().and_then(|id| st.diffs.get(&id).copied()));
+    {
+        let hs: Vec<u64> = ps.iter().map(|p| p["h"].as_u64().unwrap_or(0)).collect();
+        st.pick_runs += 1;
+        for (i, (&h, y)) in hs.iter().zip(ys.iter()).enumerate() {
+            let e = st.pick.entry(h).or_default(); e.0 += hard; e.1 += hard * y; e.2 += 1;
+            for (j, &a) in hs.iter().enumerate() { if i != j && a != h { let e = st.mates.entry((h, a)).or_default(); e.0 += hard; e.1 += hard * y; e.2 += 1; } }
+        }
+    }
+    if c["dur"].as_u64().unwrap_or(0) < 1800 { return; }
     st.runs += 1;
     for (p, y) in ps.iter().zip(ys) {
         let h = p["h"].as_u64().unwrap_or(0);
@@ -90,9 +100,17 @@ fn stats_write(st: &RunStats) {
             let Some(name) = ids["items"][i.to_string()].as_str() else { continue };
             items.insert(name.to_string(), json!([(iwn * 10.0).round() / 10.0, (iwy * 10.0).round() / 10.0, ig]));
         }
-        heroes.insert(hn.to_string(), json!({"wn": (wn * 10.0).round() / 10.0, "wy": (wy * 10.0).round() / 10.0, "g": g, "items": items}));
+        let r1 = |x: f64| (x * 10.0).round() / 10.0;
+        let mut mates = Map::new();
+        for ((hh, a), (mwn, mwy, mg)) in &st.mates {
+            if hh != h || *mg < 30 { continue; }
+            let Some(an) = ids["heroes"][a.to_string()].as_str() else { continue };
+            mates.insert(an.to_string(), json!([r1(*mwn), r1(*mwy), mg]));
+        }
+        let pk = st.pick.get(h).map(|(a, b, c)| json!([r1(*a), r1(*b), c])).unwrap_or(json!(null));
+        heroes.insert(hn.to_string(), json!({"wn": r1(*wn), "wy": r1(*wy), "g": g, "items": items, "pick": pk, "mates": mates}));
     }
-    let _ = std::fs::write(crate::data_dir().join("run_stats.json"), json!({"v": STATS_V, "runs": st.runs, "updated": day_now(), "heroes": heroes}).to_string());
+    let _ = std::fs::write(crate::data_dir().join("run_stats.json"), json!({"v": STATS_V, "runs": st.runs, "pick_runs": st.pick_runs, "updated": day_now(), "heroes": heroes}).to_string());
 }
 /// the stats over every run file kept so far (a few seconds); run once at start, then kept up to date as runs come in
 fn stats_rebuild() -> RunStats {

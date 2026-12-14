@@ -88,7 +88,7 @@ fn fetch(url: &str) -> Option<Vec<u8>> {
     if b.len() > 2 { Some(b) } else { None }
 }
 
-fn find_dota() -> Option<PathBuf> {
+pub fn find_dota() -> Option<PathBuf> {
     use winreg::enums::*;
     use winreg::RegKey;
     let mut steam: Option<String> = None;

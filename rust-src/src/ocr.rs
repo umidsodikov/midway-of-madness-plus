@@ -244,7 +244,8 @@ pub fn start_reader() {
             Err(e) => { log(&format!("Windows text recognition unavailable ({}). Add English in Settings > Time & language > Language.", e)); return; }
         };
         let mut n: u64 = 0;
-        let mut miss = 0u32;   // v29: reads in a row without the shop; two of them close it at once
+        let mut miss = 0u32;
+        let mut last_gs = String::new(); let mut last_pick_log: Option<Instant> = None;   // v38: pick-phase log   // v29: reads in a row without the shop; two of them close it at once
         loop {
             let mut sleep = 2000;
             if let Some(hwnd) = dota_foreground() {
@@ -270,7 +271,14 @@ pub fn start_reader() {
                             let ar = (r.right - r.left) as f64 / ((r.bottom - r.top).max(1)) as f64;
                             // v30: the selected unit's items (a teammate you clicked), outside the shop only
                             let inv = if !shop { crate::iconmatch::inventory(&shot).map(|v| format!(",\"inv\":{}", v)).unwrap_or_default() } else { String::new() };
-                            let body = format!("{{\"n\":{},\"ms\":{},\"shop\":{},\"ar\":{:.4},\"lines\":[{}]{}{}{}{}}}", n, ms, shop, ar, json, sv, pn, ic, inv);
+                            // v38: heroes already chosen on the pick screen (only while Dota says heroes are being picked)
+                            let picking = !shop && shared::with(|s| s.gsi.contains("HERO_SELECTION") || s.gsi.contains("WAIT_FOR_PLAYERS") || s.gsi.contains("STRATEGY_TIME"));
+                            // v38: log what Dota says the game state is when it changes, and the pick-screen matches every 10 s while picking
+                            { let gs = shared::with(|s| s.gsi.split("\"game_state\"").nth(1).and_then(|t| t.split('"').nth(1)).unwrap_or("(none)").to_string());
+                              if gs != last_gs { log(&format!("game state seen by the reader: {} (pick reader {})", gs, if picking { "on" } else { "off" })); last_gs = gs; } }
+                            if picking && last_pick_log.map(|t: Instant| t.elapsed() > Duration::from_secs(10)).unwrap_or(true) { last_pick_log = Some(Instant::now()); log(&format!("pick screen: {}", crate::iconmatch::pick_debug(&shot))); }
+                            let al = if picking { crate::iconmatch::pick_slots(&shot).map(|v| format!(",\"allies\":{}", v)).unwrap_or_default() } else { String::new() };
+                            let body = format!("{{\"n\":{},\"ms\":{},\"shop\":{},\"ar\":{:.4},\"lines\":[{}]{}{}{}{}{}}}", n, ms, shop, ar, json, sv, pn, ic, inv, al);
                             shared::with(|s| {
                                 s.ocr = body; s.ocr_time = Some(Instant::now()); s.ocr_mon = (r.left, r.top, r.right, r.bottom);
                                 if shop { miss = 0; s.shop_until = Some(Instant::now() + Duration::from_millis(2500)); } else { miss += if fast { 2 } else { 1 }; if miss >= 2 && s.shop_until.is_some() { s.shop_until = None; s.marks.clear(); } }
@@ -475,9 +483,11 @@ pub fn icon_test(spec: &str) {
     crate::iconmatch::warm_blocking();
     let ic = crate::iconmatch::scan(&shot, &boxes).unwrap_or_else(|| "[]".into());
     let inv = crate::iconmatch::inventory(&shot).unwrap_or_else(|| "null".into());
+    crate::iconmatch::warm_heroes_blocking();
+    let al = crate::iconmatch::pick_slots(&shot).unwrap_or_else(|| "null".into());
     let (sx, sy, swd, shg) = sign_rect(0, 0, sw as i32, sh as i32);
     let mut sb = vec![0u8; (swd * shg * 4) as usize];
     for y in 0..shg { for x in 0..swd { let q = img.get_pixel((sx + x) as u32, (sy + y) as u32); let o = ((y * swd + x) * 4) as usize; sb[o] = q[2]; sb[o + 1] = q[1]; sb[o + 2] = q[0]; sb[o + 3] = 255; } }
     let sd = sign_dist(&Shot { w: swd, h: shg, bgra: sb });
-    let _ = std::fs::write(p[1], format!("{{\"sign\":{:.1},\"inv\":{},\"lines\":[{}],\"icons\":{}}}", sd, inv, json, ic));
+    let _ = std::fs::write(p[1], format!("{{\"sign\":{:.1},\"inv\":{},\"allies\":{},\"lines\":[{}],\"icons\":{}}}", sd, inv, al, json, ic));
 }

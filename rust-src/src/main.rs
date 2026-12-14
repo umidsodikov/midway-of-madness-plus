@@ -63,6 +63,8 @@ fn main() {
     }
     if std::env::args().any(|a| a == "--run-stats") { replays::stats_cli(); collector::stats_cli(); return; }
     { let a: Vec<String> = std::env::args().collect(); if let Some(i) = a.iter().position(|x| x == "--replay-batch") { replays::batch(a.get(i + 1).and_then(|n| n.parse().ok()).unwrap_or(200)); replays::stats_cli(); return; } }
+    // v38: --local-replay <file.dem>: what the local replay reader does with one file (adds an event run to the replay data)
+    { let a: Vec<String> = std::env::args().collect(); if let Some(i) = a.iter().position(|x| x == "--local-replay") { for p in &a[i + 1..] { let pb = std::path::PathBuf::from(p); let id = pb.file_stem().and_then(|n| n.to_str()).and_then(|n| n.parse::<u64>().ok()).unwrap_or(0); log(&format!("local replay {}: {:?}", id, replays::local_read(&pb, id))); } replays::stats_cli(); return; } }
     { let a: Vec<String> = std::env::args().collect(); if let Some(i) = a.iter().position(|x| x == "--read-replay") { for p in &a[i + 1..] { replays::cli(p); } return; } }   // v32: rebuild data/run_stats.json and quit
     // one copy at a time: a second start just opens the advisor window
     let first = unsafe {
@@ -101,7 +103,7 @@ fn main() {
     collector::start();
     replays::start();
     collect::backfill();
-    if !has("--no-ocr") { iconmatch::warm(); ocr::start_reader(); ocr::start_sign_watch(); marks::start(); }
+    if !has("--no-ocr") { iconmatch::warm(); iconmatch::warm_heroes(); ocr::start_reader(); ocr::start_sign_watch(); marks::start(); }
     if !has("--overlay-only") { ui::create(has("--window-only")); }
     if has("--window-only") {
         // no overlay: just wait until the advisor window or /quit asks to stop
