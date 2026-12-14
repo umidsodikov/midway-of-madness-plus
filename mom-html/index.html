@@ -189,11 +189,16 @@
 </section>
 <main>
  <div class="col" id="col1">
-  <section class="card" id="choiceCard" style="display:none"><h2>Reward pick <span class="small" id="choiceSum" style="text-transform:none;letter-spacing:0"></span></h2><div id="choiceBody"></div></section>
-  <section class="card" id="tipsCard" style="display:none"><h2>Hero tips <span class="small" id="tipsSum" style="text-transform:none;letter-spacing:0"></span> <button id="tipsHide" style="float:right;font-size:11px;padding:1px 8px">Hide</button></h2><div id="tipsBody"></div></section>
+  <!-- v37: build -->
   <section class="card"><h2>Target build</h2><div id="buildBody"></div></section>
   <section class="card" id="buildingCard"><h2>Building <span class="small" id="buildingSum" style="text-transform:none;letter-spacing:0"></span></h2><div id="buildingBody"></div></section>
+  <section class="card"><h2>Late-game items that win</h2><div id="lateBody"></div></section>
+ </div>
+ <div class="col" id="col2">
+  <!-- v37: shop and team -->
+  <section class="card" id="choiceCard" style="display:none"><h2>Reward pick <span class="small" id="choiceSum" style="text-transform:none;letter-spacing:0"></span></h2><div id="choiceBody"></div></section>
   <section class="card" id="shopClosed" style="display:none"><div class="small">Item suggestions show while the shop is open. <button id="showAnyway" style="padding:0 8px">Show anyway</button></div></section>
+  <section class="card shopOnly"><h2 id="buyTitle">Buy next</h2><div id="antBody"></div></section>
   <section class="card shopOnly"><h2>Shop is offering <button id="offerClear" style="float:right;font-size:11px;padding:1px 8px">New shop (clear)</button></h2>
     <div id="shopPlan"></div>
     <div id="offerRank"></div>
@@ -203,24 +208,22 @@
     <datalist id="itemList"></datalist>
     <div class="tiles" id="offerChips" style="max-height:330px;overflow:auto;padding:3px"></div></details>
   </section>
-  <section class="card shopOnly"><h2 id="buyTitle">Buy next</h2><div id="antBody"></div></section>
- </div>
- <div class="col" id="col2">
-  <section class="card" id="runCard"><h2>This run</h2><div id="runBody"></div></section>
-  <section class="card"><h2>Skills</h2><div id="skillBody"></div></section>
-  <section class="card"><h2>My items</h2>
-    <div id="liveItems"></div>
-    <details><summary>Tick by hand</summary><div class="tiles" id="ownChips"></div></details>
-  </section>
- </div>
- <div class="col" id="col3">
-  <section class="card"><h2>Late-game items that win</h2><div id="lateBody"></div></section>
   <section class="card"><h2>Hero &amp; team</h2><div id="heroBody"></div>
     <div class="lab">Your team</div><div class="tiles" id="mateSlots"></div>
     <details id="mateDet"><summary id="mateHint">Pick teammates</summary><div class="tiles" id="mateGrid"></div></details>
     <div id="teamBars" class="bars"></div>
     <div id="teamInfo"></div>
   </section>
+ </div>
+ <div class="col" id="col3">
+  <!-- v37: hero, items, run, collection -->
+  <section class="card" id="tipsCard" style="display:none"><h2>Hero tips <span class="small" id="tipsSum" style="text-transform:none;letter-spacing:0"></span> <button id="tipsHide" style="float:right;font-size:11px;padding:1px 8px">Hide</button></h2><div id="tipsBody"></div></section>
+  <section class="card"><h2>Skills</h2><div id="skillBody"></div></section>
+  <section class="card"><h2>My items</h2>
+    <div id="liveItems"></div>
+    <details><summary>Tick by hand</summary><div class="tiles" id="ownChips"></div></details>
+  </section>
+  <section class="card" id="runCard"><h2>This run</h2><div id="runBody"></div></section>
   <section class="card"><details id="collDet"><summary id="collSum">Collection</summary><div id="collBody"></div></details>
 <details><summary>Hero stats</summary><div id="heroStats"></div></details>
     <details><summary>Run reminders</summary>
