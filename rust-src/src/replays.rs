@@ -24,13 +24,23 @@ fn od_key() -> Option<String> {
 }
 fn od_url(path: &str) -> String { match od_key() { Some(k) => format!("{}{}?api_key={}", OD, path, k), None => format!("{}{}", OD, path) } }
 /// replays a day: the Settings number, else 200 without a key and 1000 with one
-fn day_cap() -> u64 { match crate::config::num("replay_daily") { 0 => if od_key().is_some() { 1000 } else { 200 }, n => if od_key().is_some() { n } else { n.min(400) } } }
+// v38.1: OpenDota counts a replay request as 10 calls.
+// So without a key the reader never requests: it looks matches up (1 call each) and reads the ones whose replay link
+// OpenDota already has (about 1 in 7). A reserve stays for My stats; see od_low()
+const REQ_COST: u64 = 10;
+const LOOK: u32 = 99;
+fn day_cap() -> u64 { match crate::config::num("replay_daily") { 0 => if od_key().is_some() { 1000 } else { 500 }, n => if od_key().is_some() { n } else { n.min(1000) } } }
+/// OpenDota calls the reader made today: (requests, checks)
+static CALLS: Mutex<(u64, u64)> = Mutex::new((0, 0));
+fn cost((a, b): (u64, u64)) -> u64 { a * REQ_COST + b }
+fn calls() -> (u64, u64) { *CALLS.lock().unwrap_or_else(|e| e.into_inner()) }
+fn call_add(req: bool) { let mut g = CALLS.lock().unwrap_or_else(|e| e.into_inner()); if req { g.0 += 1 } else { g.1 += 1 } }
 
 #[derive(Default)]
 struct Status { on: bool, today: u64, total: u64, pending: usize, err: String, cap: u64, key: bool, local: u64, local_dir: String, local_last: String }
 static ST: Mutex<Option<Status>> = Mutex::new(None);
 fn with<R>(f: impl FnOnce(&mut Status) -> R) -> R { let mut g = ST.lock().unwrap_or_else(|e| e.into_inner()); f(g.get_or_insert_with(Status::default)) }
-pub fn summary() -> String { with(|s| json!({"on": s.on, "today": s.today, "total": s.total, "pending": s.pending, "err": s.err, "cap": s.cap, "key": s.key, "local": s.local, "localDir": s.local_dir, "localLast": s.local_last}).to_string()) }
+pub fn summary() -> String { let n_calls = cost(calls()); let od_left = OD_LEFT.lock().unwrap_or_else(|e| e.into_inner()).map(|x| x.0); with(|s| json!({"on": s.on, "today": s.today, "total": s.total, "pending": s.pending, "err": s.err, "cap": s.cap, "key": s.key, "local": s.local, "localDir": s.local_dir, "localLast": s.local_last, "calls": n_calls, "odLeft": od_left}).to_string()) }
 
 fn dir() -> std::path::PathBuf { let d = crate::data_dir().join("replays"); let _ = std::fs::create_dir_all(&d); d }
 
@@ -41,9 +51,10 @@ fn od_note(r: &ureq::Response) {
 }
 /// true while OpenDota's daily allowance is nearly used up (checked again an hour after the last answer)
 fn od_low() -> bool {
-    od_key().is_none() && OD_LEFT.lock().unwrap_or_else(|e| e.into_inner()).map(|(n, t)| n < 150 && t.elapsed() < Duration::from_secs(3600)).unwrap_or(false)
+    od_key().is_none() && OD_LEFT.lock().unwrap_or_else(|e| e.into_inner()).map(|(n, t)| n < 500 && t.elapsed() < Duration::from_secs(3600)).unwrap_or(false)
 }
 fn get_json(url: &str) -> Result<Value, String> {
+    call_add(false);
     match ureq::get(url).timeout(Duration::from_secs(40)).call() {
         Ok(r) => { od_note(&r); let t = r.into_string().map_err(|e| e.to_string())?; serde_json::from_str(&t).map_err(|e| e.to_string()) }
         Err(ureq::Error::Status(c, _)) => Err(format!("OpenDota said {}{}", c, if c == 400 || c == 401 || c == 403 { " (check data\\opendota_key.txt)" } else { "" })),
@@ -200,6 +211,7 @@ fn run(batch: Option<u64>) {
         let sp = dir().join("state.json");
         let st: Value = std::fs::read_to_string(&sp).ok().and_then(|t| serde_json::from_str(&t).ok()).unwrap_or(json!({}));
         let (mut day, mut today) = (st["day"].as_str().unwrap_or("").to_string(), st["n"].as_u64().unwrap_or(0));
+        *CALLS.lock().unwrap_or_else(|e| e.into_inner()) = (st["req"].as_u64().unwrap_or(0), st["chk"].as_u64().unwrap_or(0));
         let mut queue: Vec<Cand> = Vec::new(); let mut queue_at: Option<Instant> = None;
         let mut pending: Vec<(Cand, Instant, u32)> = Vec::new();
         let mut stop = false; let base = today;
@@ -211,11 +223,14 @@ fn run(batch: Option<u64>) {
             // don't take bandwidth while the game is in front
             if crate::ocr::dota_foreground().is_some() { std::thread::sleep(Duration::from_secs(20)); continue; }
             let d = crate::collector::day();
-            if d != day { day = d; today = 0; }
+            if d != day {
+                if today > 0 { let (a, b) = calls(); log(&format!("replay reader {}: {} replays, {} OpenDota calls ({} requests, {} checks)", day, today, cost((a, b)), a, b)); }
+                day = d; today = 0; *CALLS.lock().unwrap_or_else(|e| e.into_inner()) = (0, 0);
+            }
             let cap = if stop { 0 } else { batch.map(|n| base + n).unwrap_or_else(day_cap) }; let keyed = od_key().is_some();
             with(|s| { s.today = today; s.pending = pending.len(); s.cap = cap; s.key = keyed; });
             // a requested replay link is usually ready within a minute or two
-            if let Some(i) = pending.iter().position(|p| p.1.elapsed() > Duration::from_secs(100)) {
+            if let Some(i) = pending.iter().position(|p| p.1.elapsed() > Duration::from_secs(match p.2 { LOOK => 0, 0 => 120, _ => 180 })) {
                 let (c, _, tries) = pending.remove(i);
                 match get_json(&od_url(&format!("/matches/{}", c.id))) {
                     Ok(m) => {
@@ -235,12 +250,14 @@ fn run(batch: Option<u64>) {
                                 Err(e) => with(|s| s.err = e),
                             }
                             done.insert(c.id); done_add(c.id);
-                        } else if tries < 3 { pending.push((c, Instant::now(), tries + 1)); }
+                        } else if tries == LOOK { done.insert(c.id); /* no link yet: not noted on disk, may have one another day */
+                        } else if tries < 2 { pending.push((c, Instant::now(), tries + 1)); }
                         else { done.insert(c.id); done_add(c.id); }
                     }
-                    Err(e) => { let slow = e.contains("429"); with(|s| s.err = e); pending.push((c, Instant::now(), tries + 1)); if slow { std::thread::sleep(Duration::from_secs(120)); } }
+                    Err(e) => { let slow = e.contains("429"); with(|s| s.err = e); if tries == LOOK { queue.push(c); } else { pending.push((c, Instant::now(), tries + 1)); } if slow { std::thread::sleep(Duration::from_secs(120)); } }
                 }
-                let _ = std::fs::write(&sp, json!({"day": day, "n": today}).to_string());
+                { let (a, b) = calls(); let _ = std::fs::write(&sp, json!({"day": day, "n": today, "req": a, "chk": b}).to_string()); }
+                if today > 0 && today % 50 == 0 { let (a, b) = calls(); log(&format!("replay reader: {} replays today, {} OpenDota calls ({:.1} a replay)", today, cost((a, b)), cost((a, b)) as f64 / today as f64)); }
                 std::thread::sleep(Duration::from_secs(3));
                 continue;
             }
@@ -254,6 +271,8 @@ fn run(batch: Option<u64>) {
             if done.contains(&c.id) || pending.iter().any(|p| p.0.id == c.id) { continue; }
             if od_low() && batch.is_some() { stop = true; log("replay batch: OpenDota allowance nearly used, finishing"); continue; }
             if od_low() { with(|s| s.err = "OpenDota's daily allowance is nearly used; waiting".into()); queue.push(c); std::thread::sleep(Duration::from_secs(600)); continue; }
+            if !keyed { pending.push((c, Instant::now(), LOOK)); continue; }
+            call_add(true);
             match ureq::post(&od_url(&format!("/request/{}", c.id))).timeout(Duration::from_secs(30)).call() {
                 Ok(r) => { od_note(&r); pending.push((c, Instant::now(), 0)) }
                 Err(e) => { let e = match e { ureq::Error::Status(c, _) => format!("OpenDota said {}{}", c, if (c == 400 || c == 401 || c == 403) && od_key().is_some() { " (check data\\opendota_key.txt)" } else { "" }), e => format!("network: {}", e.kind()) }; with(|s| s.err = format!("OpenDota request: {}", e)); queue.push(c); std::thread::sleep(Duration::from_secs(60)); }

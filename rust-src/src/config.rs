@@ -5,7 +5,8 @@ use std::sync::Mutex;
 
 pub const DEFAULTS: [(&str, bool); 19] = [
     ("pick_suggest", true),
-    ("local_replays", true),  // v38: read replays you download in Dota (event games join the replay data)   // v38: hero suggestion on the pick screen (reads the heroes your allies chose)
+    // v38: hero suggestion on the pick screen (reads the heroes your allies chose)
+    ("local_replays", false), // read replays you download in Dota; off unless app_settings.json turns it on
     ("freeze_plan", true),    // v36: the shop plan stays as it is until a re-roll or the next shop
     ("marks", true),          // stars and labels drawn on Dota's real shop and pick screens
     ("overlay_map", true),    // the small shop map in the overlay window
@@ -22,7 +23,7 @@ pub const DEFAULTS: [(&str, bool); 19] = [
     ("hero_tips", true),      // hero tips card when a run starts
     ("hotkeys", true),        // Ctrl+Alt+O overlay on/off, Ctrl+Alt+R rescan the shop
     ("compact", false),
-    ("replay_reader", true),  // v33: read replays of collected runs for difficulty, souvenirs and augments       // one-row compact window
+    ("replay_reader", false), // read replays of collected runs; off unless app_settings.json turns it on
 ];
 
 /// v33: number settings: replays read per day (0 = 200 without an OpenDota key, 1000 with one)

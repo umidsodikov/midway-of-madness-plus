@@ -34,7 +34,8 @@ fn shared_quit() { crate::shared::with(|s| s.quit = true); }
 // ---- v28: is there a newer release on GitHub? (one small request on start; Settings can turn it off) ----
 static UPDATE: std::sync::Mutex<String> = std::sync::Mutex::new(String::new());
 const REPO: &str = "umidsodikov/midway-of-madness-plus";
-fn ver_num(v: &str) -> u32 { v.trim_start_matches(['v', 'V']).split(|c: char| !c.is_ascii_digit()).next().and_then(|n| n.parse().ok()).unwrap_or(0) }
+// v38.1: minor versions count too (v38.1 is newer than v38)
+fn ver_num(v: &str) -> u32 { let mut p = v.trim_start_matches(['v', 'V']).split(|c: char| !c.is_ascii_digit()).map(|n| n.parse::<u32>().unwrap_or(0)); p.next().unwrap_or(0) * 100 + p.next().unwrap_or(0).min(99) }
 fn check_update() {
     match ureq::get(&format!("https://api.github.com/repos/{}/releases/latest", REPO)).set("User-Agent", "midway-of-madness-plus").timeout(Duration::from_secs(20)).call() {
         Ok(r) => if let Ok(v) = r.into_string().map(|t| serde_json::from_str::<serde_json::Value>(&t).unwrap_or_default()) {

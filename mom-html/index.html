@@ -481,7 +481,6 @@ async function loadData(){
   if (D.iw) { snapIw(D.iw); const rb = recentBase(); parts.push(`${Math.round(D.iw.sample_matches/1000)}k item runs to ${new Date(D.iw.max_timestamp*1000).toLocaleString([], {weekday:"short", hour:"2-digit", minute:"2-digit"})}${rb ? ` (recent ${Math.round((D.iw.sample_matches - rb.n)/1000)}k weighted ×${1+RECENT_W})` : ""}`); }
   if (D.dcp) parts.push(`${(D.dcp.runs/1e6).toFixed(1)}M hero runs`);
   if (D.rs && D.rs.runs) parts.push(`${Math.round(D.rs.runs/1000)}k full runs judged player by player`);
-  if (D.rp && D.rp.replays) parts.push(`${D.rp.replays} replays read (difficulty, souvenirs, augments)`);
   $("dataInfo").textContent = parts.length ? parts.join(" · ") : "Match data not loaded (restart the advisor)";
   buildHeroSelect(); render(); liveOpenDota(); liveTeam(); setView(view); syncCollected();
 }
@@ -1135,8 +1134,8 @@ function itemScore(id, H, have){
   // score came from augments it won't have for you unless you socket them.
   { const r = replayItem(id, H);
     if (r && best.s > 0) { const gap = r.with - r.bare;
-      if (gap > 4) { best.s -= Math.min(12, gap * 0.6); best.why = `replays: ${r.bareG} runs without augments in it did ${Math.round(gap)} points worse than with, so much of its strength is the augments · ` + best.why; }
-      else if (gap < 1) best.why = `replays: strong on its own, augments in it add little (${r.bareG} bare runs) · ` + best.why; } }
+      if (gap > 4) { best.s -= Math.min(12, gap * 0.6); best.why = `event runs: ${r.bareG} runs without augments in it did ${Math.round(gap)} points worse than with, so much of its strength is the augments · ` + best.why; }
+      else if (gap < 1) best.why = `event runs: strong on its own, augments in it add little (${r.bareG} bare runs) · ` + best.why; } }
   return best;
 }
 function replayItem(id, H){
@@ -1401,7 +1400,7 @@ function augScore(a, H){
     if (same) why += " · you have this one already; another copy should add on top (guess)";
   }
   { const r = replayStat("aug", a.id, H);
-    if (r && (!dc || r.g >= dc[1])) { const l = Math.round(r.lift*10)/10; s += l*0.8*Math.min(1, r.g/40); why = `replays: ${sign(l)} points with it (${r.g} runs, harder ones count more) · ` + why; }
+    if (r && (!dc || r.g >= dc[1])) { const l = Math.round(r.lift*10)/10; s += l*0.8*Math.min(1, r.g/40); why = `event runs: ${sign(l)} points with it (${r.g} runs, harder ones count more) · ` + why; }
     else if (dc) { s += dc[3]*0.8; why = `measured ${sign(dc[3])}% win lift (${dc[1]} runs) · ` + why; } }
   const bo = augBossBonus(a); if (bo) { s += bo.adj; why = bo.why + " · " + why; }
   return {s, why, dc};
@@ -1642,7 +1641,7 @@ function souvScore(v, H){
   const dc = H.d && H.d.parsed && H.d.parsed.souv.find(x=>norm(x[0])===norm(v.name));
   let s = v.exclusive ? 3 : v.core ? 1.5 : 0, why = v.exclusive ? "hero-exclusive" : v.core ? "core pool for this hero" : "flex pool";
   { const r = replayStat("souv", v.id, H);
-    if (r && (!dc || r.g >= dc[1])) { const l = Math.round(r.lift*10)/10; s += l*0.6*Math.min(1, r.g/40); why = `replays: ${sign(l)} points with it (${r.g} runs, harder ones count more) · ` + why; }
+    if (r && (!dc || r.g >= dc[1])) { const l = Math.round(r.lift*10)/10; s += l*0.6*Math.min(1, r.g/40); why = `event runs: ${sign(l)} points with it (${r.g} runs, harder ones count more) · ` + why; }
     else if (dc) { s += dc[3]*0.6*Math.min(1, dc[1]/30); why = `measured ${sign(dc[3])}% win lift (${dc[1]} runs${dc[1] < 30 ? ", few" : ""}) · ` + why; } }   // v31: a handful of runs counts for little
   if (/can be learned at level 1/i.test(v.desc)) { s += 1.5; why += " · ult at level 1"; }
   { const e = econBonus(v.id); if (e) { s += e.adj; why = e.why + " · " + why; } }
@@ -2715,7 +2714,7 @@ fetch("/overlay-scale").then(r=>r.ok?r.text():"").then(t=>{ if (t) markOvSize(+t
 document.querySelectorAll("#ovSize button").forEach(b=>b.onclick=()=>{ fetch("/overlay-scale",{method:"POST", body:b.dataset.s}).catch(()=>{}); markOvSize(+b.dataset.s); });
 // ===== v28: settings (each feature on or off), kept by the exe in data/app_settings.json =====
 const FEAT_DEF = {freeze_plan:true, marks:true, overlay_map:true, skill_popup:true, icon_match:true, auto_collect:true, run_collector:true, auto_exit:true, update_check:true,
-  daily_data:true, team_bars:true, why_tips:true, gold_note:true, hero_tips:true, pick_suggest:true, local_replays:true, hotkeys:true, compact:false, replay_reader:true};
+  daily_data:true, team_bars:true, why_tips:true, gold_note:true, hero_tips:true, pick_suggest:true, local_replays:false, hotkeys:true, compact:false, replay_reader:false};
 const FEAT_INFO = [
   ["In the shop", [
     ["marks", "Stars on Dota's shop", "Draws BUY / PIN / MAYBE frames and a star right on the shop cards and the free-pick screens. Clicks go through to Dota."],
@@ -2734,8 +2733,6 @@ const FEAT_INFO = [
   ["App", [
     ["auto_collect", "Track my collection", "Marks antiques and souvenirs collected as soon as they show on your hero."],
     ["run_collector", "Steam run collector", "Collects event runs with your own Steam Web API key (data\\steam_key.txt). Off without a key."],
-    ["replay_reader", "Replay reader", "Reads up to 200 replays a day of the collected runs (hard, well-played ones first) for real difficulty, souvenirs and augments. About 27 MB download each; pauses while Dota is in front. Needs the run collector."],
-    ["local_replays", "Read my downloaded replays", "Replays you download in Dota (the match's Download replay button) are read on this PC, no internet needed. Event runs join the replay data (difficulty, souvenirs, augments per item); other games are skipped. The folder is found from Steam, or set it below."],
     ["auto_exit", "Close with Dota", "The advisor closes itself a little after Dota closes."],
     ["update_check", "Check for updates", "Looks for a newer release on GitHub when it starts."],
     ["daily_data", "Daily data refresh", "Downloads the latest event data each start. Off: only fetches files that are missing."]]]];
@@ -2743,7 +2740,6 @@ let FEAT = {...FEAT_DEF};
 function feat(k){ return FEAT[k] != null ? !!FEAT[k] : !!FEAT_DEF[k]; }
 function applyFeat(){ document.body.classList.toggle("compact", feat("compact") && !OVERLAY); document.body.classList.toggle("nowhy", !feat("why_tips")); }
 async function loadFeat(){ try { const j = await (await fetch("/app-settings", {cache:"no-store"})).json(); if (j && typeof j === "object") FEAT = {...FEAT_DEF, ...j}; } catch(e) {} applyFeat(); if (view === "settings") renderSettings(); render(); }
-let replayInfo = null;
 function setFeat(k, v){ FEAT[k] = !!v; fetch("/app-settings", {method:"POST", body: JSON.stringify(FEAT)}).catch(()=>{}); applyFeat(); render(); }
 let checkedInfo = null, updInfo = null;
 function renderSettings(){
@@ -2752,16 +2748,8 @@ function renderSettings(){
   h += `</div><p class="small" style="margin-top:12px">Defaults: everything on except compact mode. The overlay shop map stays on next to the stars, since the stars are new; turn it off here if you only want the stars.`
     + ` Overlay size is in the header (S / M / L) and in the tray icon menu.</p>`;
   h += `<p class="small">Version ${esc((updInfo && updInfo.current) || "?")}${updInfo && updInfo.latest ? ` · latest release ${esc(updInfo.latest)}` : ""}${checkedInfo && checkedInfo.date ? ` · event data checked on ${esc(checkedInfo.date)}` : ""}.</p>`;
-  { const cur = +FEAT.replay_daily || 0, rs = replayInfo || {};
-    h += `<p class="small"><b>Replays a day:</b> <select id="replayDaily">${[[0,"default (200, or 1000 with an OpenDota key)"],[100],[200],[400],[1000],[1500],[2000],[3000]].map(([v,t])=>`<option value="${v}" ${v===cur?"selected":""}>${t||v}</option>`).join("")}</select>
-      · ${rs.key ? "your OpenDota key is in use" : "no OpenDota key (data\\opendota_key.txt); free allowance, at most 400 a day"} · read today: ${rs.today||0} of ${rs.cap||"?"}, ${rs.total||0} in all${rs.err ? " · " + esc(rs.err) : ""}.
-      Each replay is about 27 MB to download.</p>`;
-    h += `<p class="small"><b>Replay folder:</b> <input id="replayFolder" style="width:420px" placeholder="found from Steam" value="${esc(FEAT.replay_folder||"")}"> · ${rs.localDir ? `reading ${esc(rs.localDir)}` : "folder not found: set it to ...\\dota 2 beta\\game\\dota\\replays"} · ${rs.local||0} event replay${rs.local===1?"":"s"} of yours read this session${rs.localLast ? ` (last: ${esc(rs.localLast)})` : ""}.</p>`; }
   $("settingsBody").innerHTML = h;
   $("settingsBody").querySelectorAll("input[data-k]").forEach(c=>c.onchange = ()=>setFeat(c.dataset.k, c.checked));
-  { const rf = $("replayFolder"); if (rf) rf.onchange = ()=>{ FEAT.replay_folder = rf.value.trim(); fetch("/app-settings", {method:"POST", body: JSON.stringify(FEAT)}).catch(()=>{}); }; }
-  { const sel = $("replayDaily"); if (sel) sel.onchange = ()=>{ FEAT.replay_daily = +sel.value; fetch("/app-settings", {method:"POST", body: JSON.stringify(FEAT)}).catch(()=>{}); }; }
-  if (Date.now() - (renderSettings._t||0) > 10000) { renderSettings._t = Date.now(); fetch("/replays", {cache:"no-store"}).then(r=>r.json()).then(j=>{ replayInfo = j; if (view === "settings") renderSettings(); }).catch(()=>{}); }
 }
 $("compactBtn").onclick = ()=>setFeat("compact", true);
 $("rescanBtn").onclick = ()=>{ fetch("/rescan", {method:"POST"}).catch(()=>{}); doRescan(); };
