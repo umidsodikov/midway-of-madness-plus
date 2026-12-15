@@ -37,7 +37,9 @@
     "sockets": 0,
     "name_pt": "Pergaminho de Aghanim",
     "description_html_pt": "<h1>Usar: Consumir</h1> Concede o aprimoramento do Fragmento de Aghanim por 3 fases.",
-    "description_pt": "Usar: Consumir\nConcede o aprimoramento do Fragmento de Aghanim por 3 fases."
+    "description_pt": "Usar: Consumir\nConcede o aprimoramento do Fragmento de Aghanim por 3 fases.",
+    "name_th": "Scroll of Aghanim",
+    "description_th": "ใช้: Consume\nมอบอัปเกรดของ Aghanim's Shard เป็นเวลา 3 ด่าน"
   },
   {
     "id": "item_dark_carnival_tome_of_aghanim",
@@ -77,7 +79,9 @@
     "sockets": 0,
     "name_pt": "Tomo de Aghanim",
     "description_html_pt": "<h1>Usar: Consumir</h1> Concede o aprimoramento do Cetro de Aghanim por 3 fases.",
-    "description_pt": "Usar: Consumir\nConcede o aprimoramento do Cetro de Aghanim por 3 fases."
+    "description_pt": "Usar: Consumir\nConcede o aprimoramento do Cetro de Aghanim por 3 fases.",
+    "name_th": "Tome of Aghanim",
+    "description_th": "ใช้: Consume\nมอบอัปเกรดของ Aghanim's Scepter เป็นเวลา 3 ด่าน"
   },
   {
     "id": "item_dark_carnival_unwavering_condition",
@@ -154,6 +158,13 @@
       "magic_resist": "spell_resist",
       "status_resist": "status_resist",
       "bonus_all_stats": "all"
+    },
+    "name_th": "Unwavering Condition",
+    "description_th": "ติดตัว: Unwavering\nไม่สามารถมีพลังชีวิตสูงสุดเกิน 1800 หน่วย",
+    "stat_labels_th": {
+      "magic_resist": "spell_resist",
+      "status_resist": "status_resist",
+      "bonus_all_stats": "all"
     }
   },
   {
@@ -164,10 +175,10 @@
     "name_en": "Immortal Augment (Tier 7+)",
     "name_zh": "强化：不朽（7阶+）",
     "name_es": "Aumento: Inmortal (Nivel 7+)",
-    "description_ru": "Не выпадает в лавке напрямую.\n\nУровень 7 и выше (в файле item_rarity верхняя граница не ограничена — 7+). Получается последовательным улучшением через Augment Upgrader или Пого.",
-    "description_en": "Tier 7+ (Immortal). Upgrade via Augment Upgrader or Pogo — scales indefinitely above tier 7.",
-    "description_zh": "7阶及以上（不朽），无上限。可通过强化升级器或波戈持续升级。",
-    "description_es": "Nivel 7+ (Inmortal). Se obtiene mejorando mediante el Mejorador de aumentos o Pogo; escala indefinidamente.",
+    "description_ru": "Нельзя получить в игре.\n\nУровень 7+ («Бессмертная») присутствует в файлах игры, но в забеге примочки нельзя улучшить выше 5-го уровня («Древняя»).",
+    "description_en": "Cannot be obtained in-game.\n\nTier 7+ (Immortal) exists in game files, but augments cannot be upgraded past Tier 5 (Ancient) during a run.",
+    "description_zh": "无法在游戏内获取。\n\n7阶及以上（不朽）仅存在于游戏文件中，对局内强化最高只能升级到 5阶（远古）。",
+    "description_es": "No se puede obtener en el juego.\n\nEl nivel 7+ (Inmortal) existe en los archivos del juego, pero los aumentos no se pueden mejorar más allá del nivel 5 (Ancestral).",
     "lore_ru": null,
     "lore_en": null,
     "cost": 0,
@@ -184,7 +195,9 @@
     "heroes": [],
     "sockets": 0,
     "name_pt": "Aprimoramento: Imortal (Nível 7+)",
-    "description_pt": "Aprimoramento Imortal (nível 7 ou superior). Melhore com o Aprimorador ou com Pogo. Pode continuar sendo melhorado acima do nível 7."
+    "description_pt": "Não pode ser obtido no jogo.\n\nO nível 7+ (Imortal) existe nos arquivos do jogo, mas os aprimoramentos não podem ser melhorados além do nível 5 (Ancestral).",
+    "name_th": "Immortal Augment (Tier 7+)",
+    "description_th": "ไม่สามารถรับได้ในเกม\n\nเลเวล 7+ (อมตะ) มีอยู่ในไฟล์เกม แต่ในการเล่นจริงไม่สามารถอัปเกรดส่วนเสริมเกินเลเวล 5 (โบราณ) ได้"
   },
   {
     "id": "item_affix_gear_divine",
@@ -194,10 +207,10 @@
     "name_en": "Divine Augment (Tier 6)",
     "name_zh": "强化：神圣（6阶）",
     "name_es": "Aumento: Divino (Nivel 6)",
-    "description_ru": "Не выпадает в лавке напрямую.\n\nПолучается при улучшении обычной Древней (ур. 5) примочки с помощью Augment Upgrader или через Пого. Уникальные фиксированные примочки VIP-NPC (например, Крепыша) не улучшаются.",
-    "description_en": "Tier 6 (Divine). Upgrade a regular Tier 5 (Ancient) augment via Augment Upgrader or Pogo. Fixed Event NPC augments cannot be upgraded.",
-    "description_zh": "6阶（神圣），需通过强化升级器或波戈升级常规 5阶远古强化获得（NPC 专属固定强化不可升级）。",
-    "description_es": "Nivel 6 (Divino). Mejora un aumento normal de nivel 5 con el Mejorador de aumentos o Pogo. Los aumentos fijos de NPCs no se pueden mejorar.",
+    "description_ru": "Нельзя получить в игре.\n\nУровень 6 («Божественная») присутствует в файлах игры, но в забеге примочки нельзя улучшить выше 5-го уровня («Древняя»).",
+    "description_en": "Cannot be obtained in-game.\n\nTier 6 (Divine) exists in game files, but augments cannot be upgraded past Tier 5 (Ancient) during a run.",
+    "description_zh": "无法在游戏内获取。\n\n6阶（神圣）仅存在于游戏文件中，对局内强化最高只能升级到 5阶（远古）。",
+    "description_es": "No se puede obtener en el juego.\n\nEl nivel 6 (Divino) existe en los archivos del juego, pero los aumentos no se pueden mejorar más allá del nivel 5 (Ancestral).",
     "lore_ru": null,
     "lore_en": null,
     "cost": 0,
@@ -214,7 +227,9 @@
     "heroes": [],
     "sockets": 0,
     "name_pt": "Aprimoramento: Divino (Nível 6)",
-    "description_pt": "Aprimoramento Divino (nível 6). Obtido ao melhorar um aprimoramento comum de nível 5 com o Aprimorador ou com Pogo. Aprimoramentos fixos de NPCs não podem ser melhorados."
+    "description_pt": "Não pode ser obtido no jogo.\n\nO nível 6 (Divino) existe nos arquivos do jogo, mas os aprimoramentos não podem ser melhorados além do nível 5 (Ancestral).",
+    "name_th": "Divine Augment (Tier 6)",
+    "description_th": "ไม่สามารถรับได้ในเกม\n\nเลเวล 6 (เทพ) มีอยู่ในไฟล์เกม แต่ในการเล่นจริงไม่สามารถอัปเกรดส่วนเสริมเกินเลเวล 5 (โบราณ) ได้"
   },
   {
     "id": "item_affix_gear_ancient",
@@ -244,7 +259,8 @@
     "heroes": [],
     "sockets": 0,
     "name_pt": "Aprimoramento: Ancião (Nível 5)",
-    "description_pt": "Aprimoramento Ancião (nível 5). Obtido ao melhorar um aprimoramento normal de nível 4 com o Aprimorador ou com Pogo. Aprimoramentos fixos de NPCs, como os de Tubby, não podem ser melhorados."
+    "description_pt": "Aprimoramento Ancião (nível 5). Obtido ao melhorar um aprimoramento normal de nível 4 com o Aprimorador ou com Pogo. Aprimoramentos fixos de NPCs, como os de Tubby, não podem ser melhorados.",
+    "name_th": "Ancient Augment (Tier 5)"
   },
   {
     "id": "item_affix_gear_eldritch",
@@ -274,7 +290,8 @@
     "heroes": [],
     "sockets": 0,
     "name_pt": "Aprimoramento: Ancestral (Maldição)",
-    "description_pt": "Maldição que aparece em itens a partir da dificuldade 3. O atributo Sorte dá uma chance de purificá-la."
+    "description_pt": "Maldição que aparece em itens a partir da dificuldade 3. O atributo Sorte dá uma chance de purificá-la.",
+    "name_th": "Eldritch Augment"
   },
   {
     "id": "item_dark_carnival_fragile_egg",
@@ -327,6 +344,11 @@
     "description_pt": "Passiva: Frágil\nReduz toda a cura recebida em 25%. Quebra se você morrer.\n\nMantenha a salvo até depois do próximo Chefe e devolva-o a Ovaldo em troca de uma recompensa.",
     "stat_labels_pt": {
       "heal_suppression_pct": "REDUÇÃO DE CURA"
+    },
+    "name_th": "Fragile Egg",
+    "description_th": "ติดตัว: Fragile\nลดการรักษาทั้งหมดที่คุณได้รับลง 25% ไข่จะแตกหากคุณตาย\n\nปกป้องไข่ไว้จนกว่าจะผ่านบอสตัวถัดไป แล้วนำกลับไปคืนเอ็กมันด์เพื่อรับรางวัล",
+    "stat_labels_th": {
+      "heal_suppression_pct": "ลดการรักษา"
     }
   },
   {
@@ -427,7 +449,10 @@
         "0": "damage_bonus",
         "1": "damage_bonus_ranged"
       }
-    }
+    },
+    "name_th": "Quelling Blade",
+    "description_th": "เรียกใช้: Chop Tree\nทำลายต้นไม้เป้าหมาย\n\nติดตัว: Quell\nเพิ่มค่าความเสียหายในการโจมตียูนิตที่ไม่ใช่ฮีโร่เป็นจำนวน 8 หน่วยสำหรับฮีโร่โจมตีระยะประชิด และ 4 หน่วยสำหรับฮีโร่โจมตีระยะไกล",
+    "lore_th": "ขวานของ Gnome ที่เสียชีวิต มันทำให้คุณเคลื่อนไหวในป่าได้ดีขึ้น"
   },
   {
     "id": "item_gauntlets",
@@ -523,6 +548,11 @@
     "name_pt": "Manoplas da Força",
     "lore_pt": "Luvas de couro ornamentadas que adicionam força bruta.",
     "stat_labels_pt": {
+      "bonus_strength": "str"
+    },
+    "name_th": "Gauntlets of Strength",
+    "lore_th": "ถุงมือหนังติดสลักเกลียวที่เพิ่มพลังอย่างป่าเถื่อน",
+    "stat_labels_th": {
       "bonus_strength": "str"
     }
   },
@@ -622,6 +652,11 @@
     "lore_pt": "Um lindo manto de safira usado por várias gerações de rainhas.",
     "stat_labels_pt": {
       "bonus_intellect": "int"
+    },
+    "name_th": "Mantle of Intelligence",
+    "lore_th": "เสื้อคลุมประดับอัญมณีไพลินที่ถูกสวมใส่โดยองค์ราชินีมาหลายยุคหลายสมัย",
+    "stat_labels_th": {
+      "bonus_intellect": "int"
     }
   },
   {
@@ -718,6 +753,11 @@
     "name_pt": "Sapatilhas da Agilidade",
     "lore_pt": "Botas leves feitas de pele de aranha que melhoram os seus sentidos.",
     "stat_labels_pt": {
+      "bonus_agility": "agi"
+    },
+    "name_th": "Slippers of Agility",
+    "lore_th": "รองเท้าน้ำหนักเบาทำมาจากหนังแมงมุมที่มักทำให้คุณรู้สึกเสียวแปลบ",
+    "stat_labels_th": {
       "bonus_agility": "agi"
     }
   },
@@ -816,6 +856,11 @@
     "lore_pt": "Uma elegante tiara feita para princesas humanas.",
     "stat_labels_pt": {
       "bonus_all_stats": "all"
+    },
+    "name_th": "Circlet",
+    "lore_th": "รัดเกล้าอันงดงามที่ออกแบบให้องค์หญิงของเผ่ามนุษย์สวมใส่",
+    "stat_labels_th": {
+      "bonus_all_stats": "all"
     }
   },
   {
@@ -913,6 +958,11 @@
     "lore_pt": "Um anel brilhante que defende o seu portador.",
     "stat_labels_pt": {
       "bonus_armor": "armor"
+    },
+    "name_th": "Ring of Protection",
+    "lore_th": "แหวนสุกสกาวที่ปกป้องผู้สวมใส่",
+    "stat_labels_th": {
+      "bonus_armor": "armor"
     }
   },
   {
@@ -987,6 +1037,11 @@
     "name_pt": "Anel de Regeneração",
     "lore_pt": "Este anel é considerado um amuleto de boa sorte entre os Gnomos.",
     "stat_labels_pt": {
+      "bonus_health_regen": "hp_regen"
+    },
+    "name_th": "Ring of Regen",
+    "lore_th": "แหวนวงนี้ถือว่าเป็นเครื่องรางนำโชคสำหรับเหล่า Gnome",
+    "stat_labels_th": {
       "bonus_health_regen": "hp_regen"
     }
   },
@@ -1077,6 +1132,11 @@
     "name_pt": "Máscara do Sábio",
     "lore_pt": "Uma máscara frequentemente usada por magos e bruxos para vários rituais.",
     "stat_labels_pt": {
+      "bonus_mana_regen": "mana_regen"
+    },
+    "name_th": "Sage's Mask",
+    "lore_th": "หน้ากากที่ใช้โดยเหล่าจอมเวทสำหรับพิธีกรรมต่างๆ",
+    "stat_labels_th": {
       "bonus_mana_regen": "mana_regen"
     }
   },
@@ -1181,6 +1241,12 @@
     "lore_pt": "Corra para a batalha com o vento ao seu favor.",
     "stat_labels_pt": {
       "movement_speed": "move_speed"
+    },
+    "name_th": "Wind Lace",
+    "description_th": "ผลโบนัสของ Wind Lace หลายชิ้นไม่สามารถซ้อนทับกันได้",
+    "lore_th": "เร่งรีบเข้าสู่สนามรบด้วยฝีเท้าอันว่องไวดั่งสายลม",
+    "stat_labels_th": {
+      "movement_speed": "move_speed"
     }
   },
   {
@@ -1282,6 +1348,11 @@
     "lore_pt": "Adereço fino e funcional para os lutadores por dentro da moda.",
     "stat_labels_pt": {
       "bonus_health": "health"
+    },
+    "name_th": "Fluffy Hat",
+    "lore_th": "เครื่องแต่งกายชั้นดีมีอรรถประโยชน์สำหรับนักสู้โก้หรูทันสมัย",
+    "stat_labels_th": {
+      "bonus_health": "health"
     }
   },
   {
@@ -1363,6 +1434,10 @@
     "sockets": 1,
     "name_pt": "Chapéu do Feiticeiro",
     "stat_labels_pt": {
+      "bonus_mana": "mana"
+    },
+    "name_th": "Wizard Hat",
+    "stat_labels_th": {
       "bonus_mana": "mana"
     }
   },
@@ -1465,7 +1540,10 @@
         "0": "corruption_armor",
         "1": "corruption_duration"
       }
-    }
+    },
+    "name_th": "Orb of Blight",
+    "description_th": "ติดตัว: Lesser Corruption\nการโจมตีของคุณจะลดเกราะป้องกันของเป้าหมาย -2 หน่วยเป็นเวลา 3.0 วินาที",
+    "lore_th": "หินอันน่าสยดยองที่ถูกค้นพบใต้ Fields of Endless Carnage"
   },
   {
     "id": "item_orb_of_frost",
@@ -1588,7 +1666,10 @@
         "2": "heal_reduction",
         "3": "duration"
       }
-    }
+    },
+    "name_th": "Orb of Frost",
+    "description_th": "ติดตัว: Frost\nการโจมตีของคุณจะลดความเร็วในการเคลื่อนที่ของเป้าหมาย -13% (หรือ -6% หากเป้าหมายโจมตีระยะประชิด) รวมทั้งลดอัตราเติมคืนพลังชีวิต 15% มีผล 3 วินาที",
+    "lore_th": "แผ่ขยายตัวอย่างช้า ๆ ตั้งแต่จุดเริ่มต้นของจักรวาล และจะกลืนกินทุกสรรพสิ่งเมื่อถึงกาลอวสาน"
   },
   {
     "id": "item_orb_of_venom",
@@ -1689,7 +1770,10 @@
         "0": "damage",
         "1": "poison_duration"
       }
-    }
+    },
+    "name_th": "Orb of Venom",
+    "description_th": "ติดตัว: Poison Attack\nทำให้ฮีโร่เป้าหมายติดพิษ สร้างความเสียหายเวทมนตร์ 12 หน่วยต่อวินาที มีผล 3.0 วินาที",
+    "lore_th": "เคลือบอาวุธของคุณด้วยพิษร้ายแรงของงู"
   },
   {
     "id": "item_buckler",
@@ -1812,6 +1896,12 @@
         "0": "bonus_aoe_armor",
         "1": "bonus_aoe_radius"
       }
+    },
+    "name_th": "Buckler",
+    "description_th": "ติดตัว: Buckler Aura\nเพิ่มเกราะป้องกัน 1 หน่วยให้แก่ยูนิตผู้เล่นเพื่อนร่วมทีม\n\nรัศมี: 1200",
+    "lore_th": "โล่อันแข็งแกร่งซึ่งแฝงไว้ด้วยความแข็งแกร่งของผู้ใช้เมื่ออดีตกาล มันสามารถปกป้องทุกคนจากเหล่าศัตรูในสนามรบ",
+    "stat_labels_th": {
+      "armor": "armor"
     }
   },
   {
@@ -1931,6 +2021,12 @@
         "0": "aura_health_regen",
         "1": "aura_radius"
       }
+    },
+    "name_th": "Headdress",
+    "description_th": "ติดตัว: Regeneration Aura\nเพิ่มอัตราฟื้นฟูพลังชีวิต 2.0 หน่วยให้แก่ยูนิตผู้เล่นเพื่อนร่วมทีม\n\nรัศมี: 1200",
+    "lore_th": "สร้างออราอันอ่อนโยนที่สามารถฟื้นฟูพันธมิตรในสนามรบ",
+    "stat_labels_th": {
+      "health_regen": "hp_regen"
     }
   },
   {
@@ -2061,6 +2157,12 @@
         "0": "aura_mana_regen",
         "1": "aura_radius"
       }
+    },
+    "name_th": "Ring of Basilius",
+    "description_th": "ติดตัว: Basilius Aura\nเพิ่มอัตราฟื้นฟูมานา 1.0 หน่วยให้แก่เพื่อนร่วมทีม\n\nรัศมี: 1200",
+    "lore_th": "แหวนรางวัลสำหรับจอมเวทที่ยิ่งใหญ่ที่สุด",
+    "stat_labels_th": {
+      "mana_regen": "mana_regen"
     }
   },
   {
@@ -2155,6 +2257,11 @@
     "name_pt": "Braçadeira Élfica",
     "lore_pt": "Um tecido elástico frequentemente usado pelo seu baixo peso e facilidade de movimento.",
     "stat_labels_pt": {
+      "bonus_agility": "agi"
+    },
+    "name_th": "Band of Elvenskin",
+    "lore_th": "ผ้าฝ้ายยืดหยุ่นสูงที่นิยมใช้กันเนื่องจากมีน้ำหนักเบาและทำให้เคลื่อนไหวได้สะดวก",
+    "stat_labels_th": {
       "bonus_agility": "agi"
     }
   },
@@ -2256,6 +2363,11 @@
     "lore_pt": "Um acessório valioso para aprimorar a vitalidade.",
     "stat_labels_pt": {
       "bonus_strength": "str"
+    },
+    "name_th": "Belt of Strength",
+    "lore_th": "เครื่องประดับที่มีราคาสำหรับเพิ่มพละกำลัง",
+    "stat_labels_th": {
+      "bonus_strength": "str"
     }
   },
   {
@@ -2354,6 +2466,11 @@
     "lore_pt": "O dano causado por estas pequenas lâminas ocultáveis não deve ser subestimado.",
     "stat_labels_pt": {
       "bonus_damage": "damage"
+    },
+    "name_th": "Blades of Attack",
+    "lore_th": "อย่าได้ประเมินค่าความเสียหายที่เกิดจากกรงเล็บเล็กๆ ที่ซ่อนอยู่ต่ำไปนัก",
+    "stat_labels_th": {
+      "bonus_damage": "damage"
     }
   },
   {
@@ -2449,6 +2566,11 @@
     "lore_pt": "Uma coroa imponente criada para garantir que um herdeiro bem intencionado, embora nada excepcional, pudesse repelir usurpadores e governar com uma mão firme.",
     "stat_labels_pt": {
       "bonus_all_stats": "all"
+    },
+    "name_th": "Crown",
+    "lore_th": "มงกุฎอันโอ่อ่าที่สร้างขึ้นเพื่อให้แน่ใจว่าทายาทที่จิตใจดีแต่ไร้พรสวรรค์นั้นสามารถป้องกันผู้แย่งชิงและปกครองด้วยหัตถ์ที่แกร่งกล้า",
+    "stat_labels_th": {
+      "bonus_all_stats": "all"
     }
   },
   {
@@ -2541,6 +2663,11 @@
     "name_pt": "Luvas de Ímpeto",
     "lore_pt": "Um par de luvas mágicas que parecem deixar as armas sem peso.",
     "stat_labels_pt": {
+      "bonus_attack_speed": "attack"
+    },
+    "name_th": "Gloves of Haste",
+    "lore_th": "ถุงมือวิเศษที่ทำให้ผู้สวมใส่สามารถกวัดแกว่งอาวุธได้ราวกับไร้น้ำหนัก",
+    "stat_labels_th": {
       "bonus_attack_speed": "attack"
     }
   },
@@ -2640,6 +2767,11 @@
     "lore_pt": "Esta túnica corrompe a alma do usuário, fornecendo sabedoria em troca.",
     "stat_labels_pt": {
       "bonus_intellect": "int"
+    },
+    "name_th": "Robe of the Magi",
+    "lore_th": "เสื้อคลุมนี้จะกัดกร่อนจิตวิญญาณของผู้สวมใส่ แต่จะได้มาซึ่งสติปัญญาอันเพิ่มพูน",
+    "stat_labels_th": {
+      "bonus_intellect": "int"
     }
   },
   {
@@ -2725,6 +2857,10 @@
     "name_pt": "Xale",
     "note_pt": "Acumula-se multiplicativamente com outras fontes de resistência mágica.",
     "stat_labels_pt": {
+      "tooltip_resist": "spell_resist"
+    },
+    "name_th": "Shawl",
+    "stat_labels_th": {
       "tooltip_resist": "spell_resist"
     }
   },
@@ -2831,6 +2967,12 @@
     "lore_pt": "Calçado leve que aumenta a velocidade de movimento.",
     "stat_labels_pt": {
       "bonus_movement_speed": "move_speed"
+    },
+    "name_th": "Boots of Speed",
+    "description_th": "โบนัส​ความเร็ว​ในการ​เคลื่อนที่​จาก​รองเท้า​หลายคู่​จะ​ไม่​ซ้อนทับกัน",
+    "lore_th": "รองเท้าเพรียวลมที่ใส่เพื่อเพิ่มความเร็วในการเคลื่อนที่",
+    "stat_labels_th": {
+      "bonus_movement_speed": "move_speed"
     }
   },
   {
@@ -2934,6 +3076,11 @@
     "lore_pt": "Um tecido médio de correntes metálicas.",
     "stat_labels_pt": {
       "bonus_armor": "armor"
+    },
+    "name_th": "Chainmail",
+    "lore_th": "โซ่เหล็กที่ถูกถักทออย่างมีมาตรฐาน",
+    "stat_labels_th": {
+      "bonus_armor": "armor"
     }
   },
   {
@@ -2972,7 +3119,9 @@
     "sockets": 0,
     "name_pt": "Extrator de aprimoramentos",
     "description_html_pt": "<h1>Usar: Extrair</h1><b>Remove o aprimoramento do espaço e o devolve ao seu inventário.</b><br><br>Arraste este item até um aprimoramento acoplado para usá-lo. (Veja os aprimoramentos acoplados clicando no canto inferior esquerdo de um item.)",
-    "description_pt": "Usar: Extrair\nRemove o aprimoramento do espaço e o devolve ao seu inventário.\n\nArraste este item até um aprimoramento acoplado para usá-lo. (Veja os aprimoramentos acoplados clicando no canto inferior esquerdo de um item.)"
+    "description_pt": "Usar: Extrair\nRemove o aprimoramento do espaço e o devolve ao seu inventário.\n\nArraste este item até um aprimoramento acoplado para usá-lo. (Veja os aprimoramentos acoplados clicando no canto inferior esquerdo de um item.)",
+    "name_th": "เครื่องถอดส่วนเสริม",
+    "description_th": "ใช้: Extract\nถอดส่วนเสริมออกจากช่องและนำกลับไปไว้ในช่องเก็บของของคุณ\n\nลากไอเท็มนี้ไปยังส่วนเสริมที่อยู่ในช่องเพื่อใช้งาน (ดูส่วนเสริมที่อยู่ในช่องได้โดยคลิกที่มุมซ้ายล่างของไอเท็ม)"
   },
   {
     "id": "item_affix_gear_common",
@@ -3002,7 +3151,8 @@
     "heroes": [],
     "sockets": 0,
     "name_pt": "Aprimoramento: Comum (Nível 1)",
-    "description_pt": "Aprimoramento Comum (nível 1). Custa 500 de ouro quando comprado separadamente na loja e acrescenta 250 de ouro ao preço do item quando vem encaixado."
+    "description_pt": "Aprimoramento Comum (nível 1). Custa 500 de ouro quando comprado separadamente na loja e acrescenta 250 de ouro ao preço do item quando vem encaixado.",
+    "name_th": "Common Augment (Tier 1)"
   },
   {
     "id": "item_bracer",
@@ -3143,6 +3293,15 @@
     "name_pt": "Braçadeira",
     "lore_pt": "Esta braçadeira é uma escolha comum para reforçar a defesa e aumentar a longevidade.",
     "stat_labels_pt": {
+      "bonus_strength": "str",
+      "bonus_agility": "agi",
+      "bonus_intellect": "int",
+      "bonus_health_regen": "hp_regen",
+      "bonus_health": "health"
+    },
+    "name_th": "Bracer",
+    "lore_th": "ปลอกแขนนี้มักถูกใช้เพื่อเพิ่มความสามารถในการป้องกันและทำให้ต่อสู้ได้นานยิ่งขึ้น",
+    "stat_labels_th": {
       "bonus_strength": "str",
       "bonus_agility": "agi",
       "bonus_intellect": "int",
@@ -3292,6 +3451,15 @@
       "bonus_agility": "agi",
       "bonus_mana": "mana",
       "bonus_mana_regen": "mana_regen"
+    },
+    "name_th": "Null Talisman",
+    "lore_th": "อัญมณีเล็กๆ ที่ติดอยู่กับโซ่",
+    "stat_labels_th": {
+      "bonus_intellect": "int",
+      "bonus_strength": "str",
+      "bonus_agility": "agi",
+      "bonus_mana": "mana",
+      "bonus_mana_regen": "mana_regen"
     }
   },
   {
@@ -3436,6 +3604,15 @@
       "bonus_intellect": "int",
       "bonus_attack_speed": "attack",
       "bonus_armor": "armor"
+    },
+    "name_th": "Wraith Band",
+    "lore_th": "วงแหวนรัดเกล้าที่มีเสียงกระซิบแผ่วเบาดังก้องไปมา",
+    "stat_labels_th": {
+      "bonus_agility": "agi",
+      "bonus_strength": "str",
+      "bonus_intellect": "int",
+      "bonus_attack_speed": "attack",
+      "bonus_armor": "armor"
     }
   },
   {
@@ -3527,6 +3704,13 @@
     "name_pt": "Cabo de Vassoura",
     "lore_pt": "A criação surpreendentemente perigosa de um aprendiz de feiticeiro estranhamente apegado a vassouras.",
     "stat_labels_pt": {
+      "melee_attack_range": "attack_range_melee",
+      "bonus_damage": "damage",
+      "bonus_armor": "armor"
+    },
+    "name_th": "Broom Handle",
+    "lore_th": "สิ่งประดิษฐ์ที่อันตรายอย่างไม่น่าเชื่อ สร้างโดยจอมเวทฝึกหัดที่มีความชื่นชอบในไม้กวาดอย่างน่าประหลาด",
+    "stat_labels_th": {
       "melee_attack_range": "attack_range_melee",
       "bonus_damage": "damage",
       "bonus_armor": "armor"
@@ -3629,6 +3813,13 @@
     "description_html_pt": "Aumenta o alcance de uso das tuas habilidades em que tens de selecionar um alvo.",
     "description_pt": "Aumenta o alcance de uso das tuas habilidades em que tens de selecionar um alvo.",
     "stat_labels_pt": {
+      "bonus_mana_regen": "mana_regen",
+      "bonus_intellect": "int",
+      "cast_range_bonus": "cast_range"
+    },
+    "name_th": "Keen Optic",
+    "description_th": "เพิ่มระยะร่ายของสกิลแบบเลือกเป้าหมายของคุณ",
+    "stat_labels_th": {
       "bonus_mana_regen": "mana_regen",
       "bonus_intellect": "int",
       "cast_range_bonus": "cast_range"
@@ -3740,6 +3931,12 @@
     "note_pt": "Não cura a partir de dano puro ou refletido.",
     "stat_labels_pt": {
       "spell_lifesteal": "spell_lifesteal"
+    },
+    "name_th": "Voodoo Mask",
+    "description_th": "ติดตัว: Spell Lifesteal\nฟื้นฟูพลังชีวิตผู้สวมใส่เป็นเปอร์เซ็นต์​ของ​ความเสียหาย​สกิล​ที่​สร้าง​แก่​ศัตรู",
+    "lore_th": "หน้ากากที่ได้รับการปรับให้ดูดซับการผูกโยงพลังลี้ลับที่ผ่านระหว่างผู้ร่ายและศัตรู",
+    "stat_labels_th": {
+      "spell_lifesteal": "spell_lifesteal"
     }
   },
   {
@@ -3839,6 +4036,11 @@
     "name_pt": "Anel de Vida",
     "lore_pt": "Um anel reluzente encontrado debaixo do corpo de um metadílio gordo.",
     "stat_labels_pt": {
+      "bonus_health_regen": "hp_regen"
+    },
+    "name_th": "Ring of Health",
+    "lore_th": "แหวนระยิบระยับที่ถูกพบอยู่ใต้ศพของ Halfling อ้วนฉุ",
+    "stat_labels_th": {
       "bonus_health_regen": "hp_regen"
     }
   },
@@ -3941,6 +4143,11 @@
     "lore_pt": "Uma joia já usada para canalizar magias do reino das profundezas, este anel pulsa com energia.",
     "stat_labels_pt": {
       "bonus_mana_regen": "mana_regen"
+    },
+    "name_th": "Void Stone",
+    "lore_th": "พลอยซึ่งครั้งหนึ่งเคยถูกใช้ในการร่ายเวทอาณาเขตโบราณ แหวนวงนี้เต็มเปี่ยมไปด้วยพลังงาน",
+    "stat_labels_th": {
+      "bonus_mana_regen": "mana_regen"
     }
   },
   {
@@ -4031,6 +4238,11 @@
     "name_pt": "Amplificador de Energia",
     "lore_pt": "Essa pedra de lápis-lazúli é frequentemente adicionada à coleção de magos que procuram aprimorar a sua presença no combate.",
     "stat_labels_pt": {
+      "bonus_mana": "mana"
+    },
+    "name_th": "Energy Booster",
+    "lore_th": "อัญมณีสีม่วงเข้มนี้เป็นสิ่งที่เหล่าพ่อมดมักหามาไว้เก็บสะสมเพื่อเพิ่มความสามารถในการต่อสู้",
+    "stat_labels_th": {
       "bonus_mana": "mana"
     }
   },
@@ -4151,6 +4363,12 @@
         "1": "mana_gain",
         "2": "duration"
       }
+    },
+    "name_th": "Soul Ring",
+    "lore_th": "แหวนที่สูบวิญญาณของผู้ใดก็ตามที่สวมมัน",
+    "stat_labels_th": {
+      "bonus_strength": "str",
+      "bonus_armor": "armor"
     }
   },
   {
@@ -4273,6 +4491,14 @@
       "bonus_intellect": "int",
       "spell_amp": "de amplificação arcana",
       "manacost_reduction": "manacost_reduction"
+    },
+    "name_th": "Fairy's Trinket",
+    "lore_th": "สัญลักษณ์ขนาดเล็กซึ่งเต็มเปี่ยมด้วยโชคลาภของภูต เพื่อตอบแทนการแสดงน้ำใจอันน่าทึ่งของเพื่อนมนุษย์",
+    "stat_labels_th": {
+      "bonus_health": "health",
+      "bonus_intellect": "int",
+      "spell_amp": "เพิ่มความเสียหายสกิล",
+      "manacost_reduction": "manacost_reduction"
     }
   },
   {
@@ -4355,9 +4581,14 @@
       "npc_dota_hero_spirit_breaker"
     ],
     "sockets": 1,
-    "name_pt": "Chasm Stone",
+    "name_pt": "Pedra do Abismo",
     "note_pt": "Adicionais de área de efeito de múltiplas Pedras do Abismo ou seus aprimoramentos não se acumulam.",
     "stat_labels_pt": {
+      "bonus_health": "health",
+      "aoe_bonus": "aoe_bonus"
+    },
+    "name_th": "Chasm Stone",
+    "stat_labels_th": {
       "bonus_health": "health",
       "aoe_bonus": "aoe_bonus"
     }
@@ -4451,6 +4682,11 @@
     "lore_pt": "Um manto feito de um material mágico que funciona dissipando qualquer mágica usada nele.",
     "note_pt": "Acumula-se multiplicativamente com outras fontes de resistência mágica.",
     "stat_labels_pt": {
+      "tooltip_resist": "spell_resist"
+    },
+    "name_th": "Cloak",
+    "lore_th": "ผ้าคลุมที่ถักทอขึ้นจากวัสดุเวทมนตร์ มันสามารถปัดเป่าเวทมนตร์ใดๆ ที่ร่ายใส่มันได้",
+    "stat_labels_th": {
       "tooltip_resist": "spell_resist"
     }
   },
@@ -4556,6 +4792,12 @@
     "lore_pt": "Uma máscara que suga a energia daqueles pegos no seu olhar.",
     "stat_labels_pt": {
       "lifesteal_percent": "lifesteal"
+    },
+    "name_th": "Morbid Mask",
+    "description_th": "ติดตัว: Lifesteal\nฟื้นฟูพลังชีวิตผู้โจมตีเป็นเปอร์เซ็นต์ของความเสียหาย​กายภาพ​ที่สร้าง",
+    "lore_th": "หน้ากากที่สูบพลังจากคนที่โดนจ้องมอง",
+    "stat_labels_th": {
+      "lifesteal_percent": "lifesteal"
     }
   },
   {
@@ -4641,6 +4883,12 @@
     "name_pt": "Bastão",
     "lore_pt": "Um bastão comum que permite que você ataque rapidamente.",
     "stat_labels_pt": {
+      "bonus_speed": "attack",
+      "bonus_damage": "damage"
+    },
+    "name_th": "Quarterstaff",
+    "lore_th": "ไม้เท้าธรรมดาที่ทำให้คุณโจมตีเร็วขึ้น",
+    "stat_labels_th": {
       "bonus_speed": "attack",
       "bonus_damage": "damage"
     }
@@ -4752,6 +5000,12 @@
       "pt": {
         "0": "fade_duration"
       }
+    },
+    "name_th": "Shadow Amulet",
+    "description_th": "เรียกใช้: Fade\nมอบสถานะล่องหนให้กับคุณหรือฮีโร่เพื่อนร่วมทีมเป้าหมาย​นาน 3.5 วินาที ขณะล่องหน ความเร็วในการเคลื่อนที่จะลดลง 35%",
+    "lore_th": "เครื่องรางขนาดเล็กที่ปกปิดสัมผัสของศัตรูได้เมื่อยืนถือนิ่งอย่างสมบูรณ์",
+    "stat_labels_th": {
+      "fade_time": "ดีเลย์การล่องหน"
     }
   },
   {
@@ -4888,6 +5142,12 @@
         "2": "bonus_health_regen",
         "3": "bonus_movement_speed"
       }
+    },
+    "name_th": "Tranquil Boots",
+    "description_th": "เรียกใช้: Rejuvenate\nรักษาเป้าหมาย 400 หน่วยตลอด 8 วินาที\n\nติดตัว: Tranquility\nมอบอัตราฟื้นฟูพลังชีวิต 6 หน่วย และความเร็วในการเคลื่อนที่ 65 หน่วย",
+    "stat_labels_th": {
+      "bonus_movement_speed": "move_speed",
+      "bonus_health_regen": "hp_regen"
     }
   },
   {
@@ -4969,6 +5229,10 @@
     "sockets": 1,
     "name_pt": "Armadura de Talas",
     "stat_labels_pt": {
+      "bonus_armor": "armor"
+    },
+    "name_th": "Splintmail",
+    "stat_labels_th": {
       "bonus_armor": "armor"
     }
   },
@@ -5066,6 +5330,12 @@
     "name_pt": "Elmo da Vontade Férrea",
     "lore_pt": "O elmo de um guerreiro lendário que morreu em batalha.",
     "stat_labels_pt": {
+      "bonus_armor": "armor",
+      "bonus_regen": "hp_regen"
+    },
+    "name_th": "Helm of Iron Will",
+    "lore_th": "หมวกของนักรบระดับตำนานที่พลีชีพในสนามรบ",
+    "stat_labels_th": {
       "bonus_armor": "armor",
       "bonus_regen": "hp_regen"
     }
@@ -5170,6 +5440,11 @@
     "lore_pt": "Uma longa lâmina imbuída com uma magia temporal.",
     "stat_labels_pt": {
       "bonus_agility": "agi"
+    },
+    "name_th": "Blade of Alacrity",
+    "lore_th": "ดาบยาวที่เต็มไปด้วยเวทมนตร์แห่งกาลเวลา",
+    "stat_labels_th": {
+      "bonus_agility": "agi"
     }
   },
   {
@@ -5247,6 +5522,11 @@
     "name_pt": "Soqueira",
     "lore_pt": "Uma versão atualizada de um clássico dos bequinhos criada por um arcanista clandestino.",
     "stat_labels_pt": {
+      "bonus_attack_speed": "attack"
+    },
+    "name_th": "Blitz Knuckles",
+    "lore_th": "อัปเดตโฉมใหม่ตามฉบับนักอาคมใต้ดินสำหรับอาวุธประจำตรอกซอกซอยสุดคลาสสิก",
+    "stat_labels_th": {
       "bonus_attack_speed": "attack"
     }
   },
@@ -5342,6 +5622,11 @@
     "lore_pt": "A clássica escolha de arma dos cavaleiros, esta espada é confiável e robusta para matar inimigos.",
     "stat_labels_pt": {
       "bonus_damage": "damage"
+    },
+    "name_th": "Broadsword",
+    "lore_th": "ดาบมาตรฐานของอัศวิน เป็นดาบที่ทนทานและไว้ใจได้เหมาะแก่การสังหารศัตรูทุกชนิด",
+    "stat_labels_th": {
+      "bonus_damage": "damage"
     }
   },
   {
@@ -5425,6 +5710,11 @@
     "name_pt": "Diadema",
     "lore_pt": "Uma coroa que nunca pode ser removida.",
     "stat_labels_pt": {
+      "bonus_all_stats": "all"
+    },
+    "name_th": "Diadem",
+    "lore_th": "มงกุฎที่มิอาจปลดเปลื้องได้",
+    "stat_labels_th": {
       "bonus_all_stats": "all"
     }
   },
@@ -5534,6 +5824,11 @@
     "lore_pt": "Você fica mais forte só por segurá-lo.",
     "stat_labels_pt": {
       "bonus_strength": "str"
+    },
+    "name_th": "Ogre Axe",
+    "lore_th": "คุณจะแข็งแกร่งขึ้นเพียงครอบครองมัน",
+    "stat_labels_th": {
+      "bonus_strength": "str"
     }
   },
   {
@@ -5638,6 +5933,11 @@
     "lore_pt": "Um cajado de poderes mágicos repassado pelos magos anciões.",
     "stat_labels_pt": {
       "bonus_intellect": "int"
+    },
+    "name_th": "Staff of Wizardry",
+    "lore_th": "ไม้เท้าเวทมนตร์ที่สืบทอดกันมาจากจอมเวทเก่าแก่",
+    "stat_labels_th": {
+      "bonus_intellect": "int"
     }
   },
   {
@@ -5737,6 +6037,11 @@
     "lore_pt": "Uma joia de rubi que foi passada por gerações de guerreiros.",
     "stat_labels_pt": {
       "bonus_health": "health"
+    },
+    "name_th": "Vitality Booster",
+    "lore_th": "อัญมณีทับทิมที่ยังมิผ่านการเจียระไนนี้ได้เป็นมรดกที่ส่งต่อในสายเลือดนักรบมาแล้วหลายรุ่นนัก",
+    "stat_labels_th": {
+      "bonus_health": "health"
     }
   },
   {
@@ -5767,7 +6072,8 @@
     "heroes": [],
     "sockets": 0,
     "name_pt": "Aprimoramento: Incomum (Nível 2)",
-    "description_pt": "Aprimoramento Incomum (nível 2). Custa 1000 de ouro quando comprado separadamente na loja e acrescenta 500 de ouro ao preço do item quando vem encaixado."
+    "description_pt": "Aprimoramento Incomum (nível 2). Custa 1000 de ouro quando comprado separadamente na loja e acrescenta 500 de ouro ao preço do item quando vem encaixado.",
+    "name_th": "Uncommon Augment (Tier 2)"
   },
   {
     "id": "item_falcon_blade",
@@ -5878,6 +6184,13 @@
       "bonus_health": "health",
       "bonus_mana_regen": "mana_regen",
       "bonus_damage": "damage"
+    },
+    "name_th": "Falcon Blade",
+    "lore_th": "ใบมีดต้องมนตร์ซึ่งเมื่อนานมาแล้วเคยทำให้เด็กน้อยน่าสิ้นหวังเติบใหญ่จากยาจกสู่พระราชา",
+    "stat_labels_th": {
+      "bonus_health": "health",
+      "bonus_mana_regen": "mana_regen",
+      "bonus_damage": "damage"
     }
   },
   {
@@ -5985,6 +6298,12 @@
     "name_pt": "Amplificador de Pontos",
     "lore_pt": "Uma ametista formada perfeitamente que nutre corpo e alma quando segurada.",
     "stat_labels_pt": {
+      "bonus_mana": "mana",
+      "bonus_health": "health"
+    },
+    "name_th": "Point Booster",
+    "lore_th": "อเมทิสต์ที่ขึ้นรูปอย่างสมบรูณ์แบบ เป็นที่ให้ความสมบรูณ์แก่ร่างกายและจิตใจยามถือ",
+    "stat_labels_th": {
       "bonus_mana": "mana",
       "bonus_health": "health"
     }
@@ -6131,6 +6450,14 @@
         "0": "absorb_amount",
         "1": "duration"
       }
+    },
+    "name_th": "Pavise",
+    "description_th": "เรียกใช้: Protect\nเมื่อร่ายใส่เพื่อนร่วมทีมจะมอบบาเรียดูดซับความเสียหายกายภาพ 250 หน่วย ระยะเวลา: 7 วินาที\n\nบาเรียจาก Pavise และ Solar Crest ของฮีโร่คนละตัวสามารถซ้อนทับกันได้",
+    "lore_th": "ได้รับการคิดค้นขึ้นโดยพ่อมดที่สร้างศัตรูไว้มากเกินไป",
+    "stat_labels_th": {
+      "bonus_armor": "armor",
+      "bonus_mana": "mana",
+      "bonus_health": "health"
     }
   },
   {
@@ -6230,6 +6557,11 @@
     "note_pt": "Acumula reduzidamente com outras fontes de esquiva.",
     "stat_labels_pt": {
       "bonus_evasion": "evasion"
+    },
+    "name_th": "Talisman of Evasion",
+    "lore_th": "สร้อยคอที่เพิ่มความระมัดระวังต่อการโจมตีของศัตรู",
+    "stat_labels_th": {
+      "bonus_evasion": "evasion"
     }
   },
   {
@@ -6322,6 +6654,11 @@
     "lore_pt": "Uma espada que pode cortar qualquer armadura, geralmente escolhida como a primeira arma de espadachins promissores.",
     "stat_labels_pt": {
       "bonus_damage": "damage"
+    },
+    "name_th": "Claymore",
+    "lore_th": "ดาบที่สามารถฟันทะลุเกราะได้อย่างง่ายดาย เป็นอาวุธที่เหล่านักดาบไฟแรงนิยมใช้",
+    "stat_labels_th": {
+      "bonus_damage": "damage"
     }
   },
   {
@@ -6406,7 +6743,10 @@
     "name_pt": "Fragmento de Aghanim",
     "description_html_pt": "<h1>Passiva: Aprimoramento de Habilidade</h1> Aprimora uma habilidade existente ou adiciona uma nova habilidade para o seu herói.\nEm inglês: <b><font color='#F2A93E'>Aghanim's Shard</font></b>",
     "description_pt": "Passiva: Aprimoramento de Habilidade\nAprimora uma habilidade existente ou adiciona uma nova habilidade para o seu herói.\nEm inglês: Aghanim's Shard",
-    "lore_pt": "Com origens conhecidas por um único feiticeiro, os fragmentos desse cristal impossível são quase tão cobiçados quanto o renomado cetro."
+    "lore_pt": "Com origens conhecidas por um único feiticeiro, os fragmentos desse cristal impossível são quase tão cobiçados quanto o renomado cetro.",
+    "name_th": "Aghanim's Shard",
+    "description_th": "ติดตัว: Ability Upgrade\nอัปเกรดสกิลที่มีอยู่หรือเพิ่มสกิลใหม่ให้กับฮีโร่ของคุณ",
+    "lore_th": "ด้วยต้นกำเนิดที่ทราบโดยพ่อมดเพียงคนเดียว ชิ้นส่วนของคริสตัลที่เป็นไปไม่ได้นี้แทบจะเป็นที่ปรารถนาพอ ๆ กับคทาอันเลื่องลือ"
   },
   {
     "id": "item_pers",
@@ -6525,6 +6865,12 @@
     "stat_labels_pt": {
       "bonus_health_regen": "hp_regen",
       "bonus_mana_regen": "mana_regen"
+    },
+    "name_th": "Perseverance",
+    "lore_th": "อัญมณีที่มอบจิตใจให้ผู้ครอบครอง",
+    "stat_labels_th": {
+      "bonus_health_regen": "hp_regen",
+      "bonus_mana_regen": "mana_regen"
     }
   },
   {
@@ -6612,6 +6958,11 @@
     "name_pt": "Armadura de Placas",
     "lore_pt": "Placas de metal espesso que protegem toda a parte de cima do corpo. Não deixe cair no pé.",
     "stat_labels_pt": {
+      "bonus_armor": "armor"
+    },
+    "name_th": "Platemail",
+    "lore_th": "แผ่นเหล็กหนาที่ปกป้องช่วงบนทั้งตัว โปรดระวังอย่าทำตกใส่เท้า",
+    "stat_labels_th": {
       "bonus_armor": "armor"
     }
   },
@@ -6787,6 +7138,15 @@
         "1": "bonus_stat",
         "2": "bonus_stat"
       }
+    },
+    "name_th": "Power Treads",
+    "description_th": "เรียกใช้: Switch Attribute\nสลับระหว่าง +10 Strength, +10 Agility หรือ +10 Intelligence\nโบนัส​ความเร็ว​ในการ​เคลื่อนที่​จาก​รองเท้า​หลายคู่​จะ​ไม่​ซ้อนทับกัน",
+    "lore_th": "รองเท้าหนังหนาคู่นี้สามารถแปรเปลี่ยนตัวมันเองตามความต้องการของผู้สวมใส่",
+    "stat_labels_th": {
+      "bonus_movement_speed_ranged": "ความเร็วในการเคลื่อนที่ (ฮีโร่โจมตีระยะไกล)",
+      "bonus_movement_speed_melee": "ความเร็วในการเคลื่อนที่ (ฮีโร่โจมตีระยะประชิด)",
+      "bonus_stat": "selected_attrib",
+      "bonus_attack_speed": "attack"
     }
   },
   {
@@ -6956,6 +7316,15 @@
         "1": "phase_movement_speed_range",
         "2": "phase_duration"
       }
+    },
+    "name_th": "Phase Boots",
+    "description_th": "เรียกใช้: Phase\nเพิ่มความเร็วในการเคลื่อนที่ 20% แก่ฮีโร่โจมตีระยะประชิด หรือ 10% หากเป็นฮีโร่โจมตีระยะไกล และทำให้สามารถเคลื่อนที่ผ่านยูนิตและหมุนตัวได้เร็วขึ้น เป็นเวลา 3.0 วินาที\nโบนัส​ความเร็ว​ในการ​เคลื่อนที่​จาก​รองเท้า​หลายคู่​จะ​ไม่​ซ้อนทับกัน",
+    "lore_th": "รองเท้าที่ทำให้ผู้สวมใส่สามารถเดินทางไปมาระหว่างมิติได้",
+    "stat_labels_th": {
+      "bonus_movement_speed_ranged": "ความเร็วในการเคลื่อนที่ (ฮีโร่โจมตีระยะไกล)",
+      "bonus_movement_speed_melee": "ความเร็วในการเคลื่อนที่ (ฮีโร่โจมตีระยะประชิด)",
+      "bonus_damage": "damage",
+      "bonus_armor": "armor"
     }
   },
   {
@@ -7132,6 +7501,14 @@
         "1": "replenish_radius",
         "3": "aura_radius"
       }
+    },
+    "name_th": "Arcane Boots",
+    "description_th": "เรียกใช้: Replenish\nฟื้นฟูมานา 150 หน่วย​แก่เพื่อนร่วมทีม​ทุกคน​ในบริเวณ​ใกล้เคียง\n\nรัศมี: 1200\n\nติดตัว: Basilius Aura\nเพิ่มอัตราฟื้นฟูมานา 1 หน่วยให้แก่เพื่อนร่วมทีม\n\nรัศมี: 1200\nโบนัส​ความเร็ว​ในการ​เคลื่อนที่​จาก​รองเท้า​หลายคู่​จะ​ไม่​ซ้อนทับกัน",
+    "lore_th": "นักเวทที่สวมใส่รองเท้าชนิดนี้มีประโยชน์อย่างมากในสนามรบ",
+    "stat_labels_th": {
+      "bonus_movement": "move_speed",
+      "mana_regen": "mana_regen",
+      "bonus_mana": "mana"
     }
   },
   {
@@ -7237,6 +7614,12 @@
       "pt": {
         "0": "duration"
       }
+    },
+    "name_th": "Ghost Scepter",
+    "description_th": "เรียกใช้: Ghost Form\nทำให้คุณเข้าสู่ร่างผีเป็นเวลา 4.0 วินาที ทำให้ไม่ได้รับความเสียหายทางกายภาพ แต่จะไม่สามารถโจมตีได้ และได้รับความเสียหายทางเวทมนตร์เพิ่มขึ้น -30%",
+    "lore_th": "ครอบงำเจ้าของด้วยการเข้าร่วมกับจิตวิญญาณ ทำให้สามารถหลบความเสียหายทางกายภาพได้",
+    "stat_labels_th": {
+      "bonus_all_stats": "all"
     }
   },
   {
@@ -7275,7 +7658,9 @@
     "sockets": 0,
     "name_pt": "Aprimorador de aprimoramentos",
     "description_html_pt": "<h1>Usar: Aprimorar</h1><b>Clique para selecionar um aprimoramento para melhorar.</b>",
-    "description_pt": "Usar: Aprimorar\nClique para selecionar um aprimoramento para melhorar."
+    "description_pt": "Usar: Aprimorar\nClique para selecionar um aprimoramento para melhorar.",
+    "name_th": "เครื่องอัปเกรดส่วนเสริม",
+    "description_th": "ใช้: Upgrade\nคลิกเพื่อเลือกส่วนเสริมที่จะอัปเกรด"
   },
   {
     "id": "item_mithril_hammer",
@@ -7383,6 +7768,11 @@
     "lore_pt": "Um martelo forjado de mítrio puro.",
     "stat_labels_pt": {
       "bonus_damage": "damage"
+    },
+    "name_th": "Mithril Hammer",
+    "lore_th": "ค้อนที่หล่อหลอมจากแร่ Mithril บริสุทธิ์",
+    "stat_labels_th": {
+      "bonus_damage": "damage"
     }
   },
   {
@@ -7413,7 +7803,8 @@
     "heroes": [],
     "sockets": 0,
     "name_pt": "Aprimoramento: Raro (Nível 3)",
-    "description_pt": "Aprimoramento Raro (nível 3). Custa 1600 de ouro quando comprado separadamente na loja e acrescenta 800 de ouro ao preço do item quando vem encaixado."
+    "description_pt": "Aprimoramento Raro (nível 3). Custa 1600 de ouro quando comprado separadamente na loja e acrescenta 800 de ouro ao preço do item quando vem encaixado.",
+    "name_th": "Rare Augment (Tier 3)"
   },
   {
     "id": "item_ancient_janggo",
@@ -7583,6 +7974,13 @@
         "5": "aura_health_regen",
         "6": "radius"
       }
+    },
+    "name_th": "Drum of Endurance",
+    "description_th": "เรียกใช้: Endurance\nเพิ่มความเร็วในการโจมตี +35 หน่วยและความเร็วในการเคลื่อนที่ +13% ให้แก่เพื่อนร่วมทีมในบริเวณใกล้เคียงเป็นเวลา 6 วินาที\n\nรัศมี: 1200\n\nติดตัว: Swiftness Aura\nเพิ่มความเร็วในการเคลื่อนที่ 15 หน่วย และอัตราฟื้นฟูพลังชีวิต 2.5 หน่วยแก่เพื่อนร่วมทีม\n\nรัศมี: 1200",
+    "lore_th": "โบราณวัตถุที่สามารถเพิ่มความเร็วในการเคลื่อนที่ในยามวิกฤตแก่ผู้คนรอบๆได้",
+    "stat_labels_th": {
+      "bonus_str": "str",
+      "bonus_int": "int"
     }
   },
   {
@@ -7681,6 +8079,13 @@
     "name_pt": "Cajado do Oblívio",
     "lore_pt": "Um cajado com uma aparência modesta, mas com um grande poder, tal qual ao do Eldritch, o seu portador original.",
     "stat_labels_pt": {
+      "bonus_intellect": "int",
+      "bonus_attack_speed": "attack",
+      "bonus_mana_regen": "mana_regen"
+    },
+    "name_th": "Oblivion Staff",
+    "lore_th": "ไอเท็มหลอกตาที่ดูเหมือนเป็นแค่ไม้เท้าธรรมดา แต่จริง ๆ แล้วกลับทรงพลังมาก เหมือนกับ Eldritch เจ้าของคนเดิมของมัน",
+    "stat_labels_th": {
       "bonus_intellect": "int",
       "bonus_attack_speed": "attack",
       "bonus_mana_regen": "mana_regen"
@@ -7787,6 +8192,13 @@
       "bonus_armor": "armor",
       "bonus_move_speed": "move_speed",
       "bonus_evasion": "evasion"
+    },
+    "name_th": "Pelt of the Old Wolf",
+    "lore_th": "ป่าดงสามารถกลายเป็นที่อันตรายได้ในชั่วพริบตา จงอย่าประมาท",
+    "stat_labels_th": {
+      "bonus_armor": "armor",
+      "bonus_move_speed": "move_speed",
+      "bonus_evasion": "evasion"
     }
   },
   {
@@ -7875,6 +8287,11 @@
     "name_pt": "Anel do Tarrasque",
     "lore_pt": "Um anel ancestral forjado com uma magia de sangue aparentemente simples, amplificada devido à fonte de tal ingrediente.",
     "stat_labels_pt": {
+      "bonus_health_regen": "hp_regen"
+    },
+    "name_th": "Ring of Tarrasque",
+    "lore_th": "แหวนอมตะที่หล่อหลอมขึ้นด้วยเวทมนตร์โลหิตเรียบง่ายซึ่งเสริมพลังมาจากแหล่งต้นกำเนิดของส่วนประกอบหลัก",
+    "stat_labels_th": {
       "bonus_health_regen": "hp_regen"
     }
   },
@@ -7966,6 +8383,11 @@
     "name_pt": "Tiara de Selemene",
     "lore_pt": "Um símbolo de benevolência concedido à alta sacerdotisa de Selemene.",
     "stat_labels_pt": {
+      "bonus_mana_regen": "mana_regen"
+    },
+    "name_th": "Tiara of Selemene",
+    "lore_th": "สัญลักษณ์แห่งความโปรดปรานที่ประทานแด่มหานักบวชหญิงแห่งเซเลเมเน",
+    "stat_labels_th": {
       "bonus_mana_regen": "mana_regen"
     }
   },
@@ -8107,6 +8529,13 @@
         "1": "block_damage_melee",
         "2": "block_damage_ranged"
       }
+    },
+    "name_th": "Vanguard",
+    "description_th": "ติดตัว: Damage Block\nทำให้มีโอกาสบล็อกความเสียหายที่ได้รับจากการโจมตี 60% ฮีโร่โจมตีระยะประชิดจะบล็อกความเสียหาย 50 หน่วย ส่วนฮีโร่โจมตีระยะไกลจะบล็อกความเสียหาย 25 หน่วย",
+    "lore_th": "โล่อันแข็งแกร่งที่สามารถปกป้องผู้ถือแม้กระทั่งจากการโจมตีที่ร้ายกาจที่สุด",
+    "stat_labels_th": {
+      "bonus_health": "health",
+      "bonus_health_regen": "hp_regen"
     }
   },
   {
@@ -8272,6 +8701,14 @@
         "1": "spell_amp",
         "2": "resist_debuff_duration"
       }
+    },
+    "name_th": "Veil of Discord",
+    "description_th": "เรียกใช้: Spell Weakness\nปล่อยคลื่นรัศมี 900 หน่วย ซึ่งทำให้ฮีโร่ศัตรูได้รับความเสียหายจากสกิลเพิ่มขึ้น 8%\n\nสามารถใช้ขณะยืนร่ายสกิลได้\n\nระยะเวลา: 16.0 วินาที",
+    "lore_th": "อุปกรณ์สวมใส่ที่หัวสำหรับนักเวทผู้ชั่วช้า",
+    "stat_labels_th": {
+      "bonus_health": "health",
+      "bonus_intellect": "int",
+      "spell_lifesteal": "spell_lifesteal"
     }
   },
   {
@@ -8429,6 +8866,12 @@
         "2": "aura_health_regen",
         "3": "aura_radius"
       }
+    },
+    "name_th": "Mekansm",
+    "description_th": "เรียกใช้: Restore\nรักษาพลังชีวิต 250 หน่วยให้แก่เพื่อนร่วมทีมที่อยู่ในรัศมี 1200 หน่วย\n\nติดตัว: Mekansm Aura\nเพิ่มอัตราฟื้นฟูพลังชีวิต 2.5 หน่วยให้แก่ยูนิตเพื่อนร่วมทีมที่อยู่ในรัศมี 1200 หน่วย\n\nการรักษาของ Restore จาก Mekansm ของฮีโร่คนละตัวสามารถซ้อนทับกันได้",
+    "lore_th": "อัญมณีเรืองแสงประกอบขึ้นจากชิ้นส่วนชนิดต่างๆ ที่ดูจะเข้ากันอย่างสมบูรณ์แบบ",
+    "stat_labels_th": {
+      "bonus_armor": "armor"
     }
   },
   {
@@ -8615,6 +9058,14 @@
         "4": "berserk_slow_resist_melee",
         "6": "berserk_duration"
       }
+    },
+    "name_th": "Mask of Madness",
+    "description_th": "เรียกใช้: Berserk\nเพิ่มความเร็วในการโจมตี 100 หน่วย เพิ่มความเร็วในการเคลื่อนที่ 6% / 12% (ระยะไกล/ระยะประชิด) และเพิ่มความต้านทานลดความเร็ว 15% / 30% (ระยะไกล/ระยะประชิด) แต่คุณจะถูกลดเกราะป้องกัน 7 หน่วยและถูกใบ้ มีผล 6.0 วินาที\n\nติดตัว: Lifesteal\nฟื้นฟูพลังชีวิตผู้โจมตีเป็นเปอร์เซ็นต์ของความเสียหาย​กายภาพ​ที่สร้าง",
+    "lore_th": "เมื่อหน้ากากนี้ถูกสวมใส่ ผู้ที่สวมมันจะมีพลังบ้าคลั่งอย่างที่ควบคุมไม่ได้",
+    "stat_labels_th": {
+      "bonus_damage": "damage",
+      "bonus_attack_speed": "attack",
+      "lifesteal_percent": "lifesteal"
     }
   },
   {
@@ -8721,6 +9172,11 @@
     "sockets": 2,
     "name_pt": "Presas Vampíricas",
     "stat_labels_pt": {
+      "attack_lifesteal": "lifesteal",
+      "spell_lifesteal": "spell_lifesteal"
+    },
+    "name_th": "Vampire Fangs",
+    "stat_labels_th": {
       "attack_lifesteal": "lifesteal",
       "spell_lifesteal": "spell_lifesteal"
     }
@@ -8854,6 +9310,12 @@
         "0": "crit_chance",
         "1": "crit_multiplier"
       }
+    },
+    "name_th": "Crystalys",
+    "description_th": "ติดตัว: Critical Strike\nทำให้การโจมตีแต่ละครั้งมีโอกาส 30% ที่จะสร้างความเสียหาย 160%",
+    "lore_th": "ดาบที่ตีจากคริสตัลหายาก มันจะมองหาจุดอ่อนของเกราะป้องกันของศัตรูเสมอ",
+    "stat_labels_th": {
+      "bonus_damage": "damage"
     }
   },
   {
@@ -8984,6 +9446,14 @@
       "bonus_strength": "str",
       "base_attack_range": "attack_range",
       "base_attack_range_melee": "attack_range_melee"
+    },
+    "name_th": "Dragon Lance",
+    "lore_th": "ผู้ถือครองไวเวิร์นจำต้องไม่ไว้ชีวิตและไร้ปราณี",
+    "stat_labels_th": {
+      "bonus_agility": "agi",
+      "bonus_strength": "str",
+      "base_attack_range": "attack_range",
+      "base_attack_range_melee": "attack_range_melee"
     }
   },
   {
@@ -9079,6 +9549,11 @@
     "name_pt": "Pedra do Ímpeto",
     "lore_pt": "Uma pedra esculpida mística, que aumenta o fervor do seu usuário.",
     "stat_labels_pt": {
+      "bonus_attack_speed": "attack"
+    },
+    "name_th": "Hyperstone",
+    "lore_th": "ศิลาแกะสลักลึกลับที่เพิ่มความเร่าร้อนของผู้ถือได้",
+    "stat_labels_th": {
       "bonus_attack_speed": "attack"
     }
   },
@@ -9205,6 +9680,13 @@
       "bonus_intellect": "int",
       "spell_amp": "de amplificação arcana",
       "mana_regen_multiplier": "de amplificação de regeneração de mana"
+    },
+    "name_th": "Kaya",
+    "lore_th": "คทาของแม่มดที่มีชื่อเสียงที่หายไปนานนับพันปี",
+    "stat_labels_th": {
+      "bonus_intellect": "int",
+      "spell_amp": "เพิ่มความเสียหายสกิล",
+      "mana_regen_multiplier": "เพิ่มอัตราฟื้นฟูมานา"
     }
   },
   {
@@ -9324,6 +9806,14 @@
     "description_pt": "Efeito passivo: Cooldown Reduction\nReduz o tempo de cooldown de todas as habilidades e itens.",
     "lore_pt": "Um amuleto perene de origens druídicas, cuja seiva foi renovada pelo zelo paciente do seu portador.",
     "stat_labels_pt": {
+      "bonus_cooldown": "cooldown_reduction",
+      "bonus_health_regen": "hp_regen",
+      "bonus_mana_regen": "mana_regen"
+    },
+    "name_th": "Quickening Charm",
+    "description_th": "ติดตัว: Cooldown Reduction\nลดระยะเวลาคูลดาวน์ของสกิลและไอเท็มทุกชนิด",
+    "lore_th": "เครื่องรางเขียวชอุ่มชั่วนิรันดรที่มีต้นกำเนิดจากดรูอิด ยางไม้ของมันได้รับการฟื้นฟูจากการเฝ้าดูแลอย่างอดทนของผู้ครอบครอง",
+    "stat_labels_th": {
       "bonus_cooldown": "cooldown_reduction",
       "bonus_health_regen": "hp_regen",
       "bonus_mana_regen": "mana_regen"
@@ -9459,6 +9949,13 @@
       "bonus_strength": "str",
       "slow_resistance": "de resistência a retardos",
       "hp_regen_amp": "restoration_amp"
+    },
+    "name_th": "Sange",
+    "lore_th": "Sange เป็นอาวุธที่มีความแม่นยำสูงอย่างแปลกประหลาด มันจะหาจุดอ่อนโดยอัตโนมัติ",
+    "stat_labels_th": {
+      "bonus_strength": "str",
+      "slow_resistance": "ความต้านทานลดความเร็ว",
+      "hp_regen_amp": "restoration_amp"
     }
   },
   {
@@ -9522,19 +10019,19 @@
     },
     "stat_labels_ru": {
       "bonus_primary_stat": "к выбранному атрибуту",
-      "bonus_secondary_stat": "ко всем атрибутам"
+      "bonus_secondary_stat": "к двум другим атрибутам"
     },
     "stat_labels_en": {
       "bonus_primary_stat": "Selected Attribute",
-      "bonus_secondary_stat": "All Attributes"
+      "bonus_secondary_stat": "Other Two Attributes"
     },
     "stat_labels_zh": {
       "bonus_primary_stat": "所选属性",
-      "bonus_secondary_stat": "全属性"
+      "bonus_secondary_stat": "其他两种属性"
     },
     "stat_labels_es": {
       "bonus_primary_stat": "del atributo seleccionado",
-      "bonus_secondary_stat": "de todos los atributos"
+      "bonus_secondary_stat": "a los otros dos atributos"
     },
     "stat_pct_keys": [],
     "level_scaling_stats": {
@@ -9604,7 +10101,7 @@
     "lore_pt": "Um tesouro cobiçado que dividiu os herdeiros da Rainha Raiya após a sua morte, resultando na eventual ruína do império.",
     "stat_labels_pt": {
       "bonus_primary_stat": "selected_attrib",
-      "bonus_secondary_stat": "all"
+      "bonus_secondary_stat": "aos outros dois atributos"
     },
     "description_stat_keys": {
       "en": {
@@ -9657,6 +10154,13 @@
         "6": "bonus_max_mana_percentage",
         "7": "bonus_mana_regen"
       }
+    },
+    "name_th": "Vambrace",
+    "description_th": "เรียกใช้: Switch Attributes\nเปิดใช้งานเพื่อสลับค่าสถานะที่ใช้งานระหว่าง Strength, Agility และ Intelligence โดย Vambrace จะมอบค่าสถานะที่เลือก +15 หน่วย และเพิ่มค่าสถานะของอีกสองค่าที่เหลือ +10 หน่วย\n\nStrength: พลังชีวิต +175 หน่วย และอัตราฟื้นฟูพลังชีวิต +3 หน่วย\nAgility: เกราะป้องกัน +6 หน่วย และความเร็วในการโจมตี +20 หน่วย\nIntelligence: มานาสูงสุด +10% และอัตราฟื้นฟูมานา +3 หน่วย",
+    "lore_th": "สมบัติอันน่าปรารถนาซึ่งแบ่งแยกเหล่าทายาทของ Queen Raiya เมื่อนางสิ้นพระชนม์ ส่งผลให้อาณาจักรของเธอล่มสลายในที่สุด",
+    "stat_labels_th": {
+      "bonus_primary_stat": "selected_attrib",
+      "bonus_secondary_stat": "อีก 2 ค่าสถานะ"
     }
   },
   {
@@ -9783,6 +10287,13 @@
       "bonus_agility": "agi",
       "bonus_attack_speed": "attack",
       "movement_speed_percent_bonus": "move_speed"
+    },
+    "name_th": "Yasha",
+    "lore_th": "Yasha เป็นอาวุธที่ถือว่าโจมตีได้รวดเร็วที่สุดเท่าที่ได้เคยสร้างมา",
+    "stat_labels_th": {
+      "bonus_agility": "agi",
+      "bonus_attack_speed": "attack",
+      "movement_speed_percent_bonus": "move_speed"
     }
   },
   {
@@ -9895,6 +10406,13 @@
     "lore_pt": "Polida com o encantamento do seu último suspiro, o presente de um mago à beira da morte ao seu filho enfermo.",
     "note_pt": "Alcances de uso adicionais da Lente do Éter e da Dagon não se acumulam.",
     "stat_labels_pt": {
+      "bonus_mana": "mana",
+      "bonus_mana_regen": "mana_regen",
+      "cast_range_bonus": "cast_range"
+    },
+    "name_th": "Aether Lens",
+    "lore_th": "ขัดเกลาด้วยมนตร์จากลมหายใจสุดท้ายของเขา ของขวัญจากที่นักเวทที่กำลังสิ้นลมหายใจมอบให้แก่บุตรชายของเขา",
+    "stat_labels_th": {
       "bonus_mana": "mana",
       "bonus_mana_regen": "mana_regen",
       "cast_range_bonus": "cast_range"
@@ -10043,6 +10561,12 @@
         "2": "barrier_block",
         "3": "duration"
       }
+    },
+    "name_th": "Glimmer Cape",
+    "description_th": "เรียกใช้: Glimmer\nหลังจากดีเลย์การล่องหน 0.5 วินาที มอบการล่องหน ความเร็วในการเคลื่อนที่ 20 หน่วย และบาเรียกันเวทมนตร์ที่ดูดซับความเสียหายได้สูงสุด 375 หน่วยให้แก่คุณหรือเพื่อนร่วมทีมเป้าหมายเป็นเวลา 5 วินาที\n\nสามารถใช้ขณะยืนร่ายสกิลได้",
+    "lore_th": "ผ้าคลุมที่ขโมยมาจากนักสร้างภาพลวงตามือฉมัง",
+    "stat_labels_th": {
+      "bonus_magical_armor": "spell_resist"
     }
   },
   {
@@ -10131,6 +10655,11 @@
     "name_pt": "Lâmina Demoníaca",
     "lore_pt": "Uma das armas mais velhas criadas pelo Ferreiro-demônio Abzidian, foi a causa do falecimento do seu criador quando ele testou o seu corte.",
     "stat_labels_pt": {
+      "bonus_damage": "damage"
+    },
+    "name_th": "Demon Edge",
+    "lore_th": "สุดยอดดาบในตำนานที่ตีโดยช่างอาวุธปีศาจนาม Abzidian ดาบนี้ได้ปลิดชีพ Abzidian ตอนที่เขาทดสอบคมดาบของมัน",
+    "stat_labels_th": {
       "bonus_damage": "damage"
     }
   },
@@ -10277,6 +10806,13 @@
       "pt": {
         "0": "push_length"
       }
+    },
+    "name_th": "Force Staff",
+    "description_th": "เรียกใช้: Force\nผลักยูนิตเป้าหมายไปในทิศทางที่ยูนิตนั้นหันหน้าอยู่ เป็นระยะทาง 600 หน่วย",
+    "lore_th": "ทำให้คุณควบคุมคนอื่นได้ ไม่ว่าจะดีหรือร้ายก็ตาม",
+    "stat_labels_th": {
+      "bonus_intellect": "int",
+      "bonus_health": "health"
     }
   },
   {
@@ -10442,6 +10978,13 @@
         "3": "armor_aura",
         "4": "aura_radius"
       }
+    },
+    "name_th": "Vladmir's Offering",
+    "description_th": "ติดตัว: Vladmir's Aura\nมอบความสามารถในการดูดพลังชีวิต 20% เพิ่มพลังโจมตี 18% เพิ่มอัตราฟื้นฟูมานา 1 หน่วย และเพิ่มเกราะป้องกัน 1.0 หน่วย​ให้แก่​เพื่อนร่วมทีม​ในบริเวณใกล้เคียง\n\nรัศมี: 1200",
+    "lore_th": "หน้ากากชวนขนลุกที่ถูกหลอกหลอนจากความอาฆาตพยาบาทของแวมไพร์ที่โดนสังหาร",
+    "stat_labels_th": {
+      "armor": "armor",
+      "mana_regen": "mana_regen"
     }
   },
   {
@@ -10559,7 +11102,10 @@
       "pt": {
         "0": "blink_range"
       }
-    }
+    },
+    "name_th": "Blink Dagger",
+    "description_th": "เรียกใช้: Blink\nเทเลพอร์ตไปยังตำแหน่งเป้าหมายได้ไกลสูงสุด 1200 หน่วย\n\nBlink Dagger จะไม่สามารถใช้งานได้เป็นเวลา 3.0 วินาทีหลังจากได้รับความเสียหายจากฮีโร่ศัตรูหรือ Roshan",
+    "lore_th": "กริชอันเลื่องชื่อที่ถูกใช้โดยมือสังหารที่ว่องไวที่สุดในปฐพี"
   },
   {
     "id": "item_rod_of_atos",
@@ -10609,7 +11155,7 @@
       "item_gungir"
     ],
     "behavior": "DOTA_ABILITY_BEHAVIOR_UNIT_TARGET",
-    "cooldown": "18",
+    "cooldown": "10",
     "mana_cost": "100",
     "texture": null,
     "values": {
@@ -10699,6 +11245,13 @@
         "0": "duration",
         "1": "active_damage"
       }
+    },
+    "name_th": "Rod of Atos",
+    "description_th": "เรียกใช้: Cripple\nทำให้เป้าหมายติดรากเป็นเวลา 2.0 วินาที",
+    "lore_th": "Atos จ้าวแห่งการเสื่อมสลาย ได้ถ่ายพลังชีวิตของเขาไว้ในคทาที่ดูธรรมดาจนไม่น่าเชื่ออันนี้",
+    "stat_labels_th": {
+      "bonus_intellect": "int",
+      "bonus_hp": "health"
     }
   },
   {
@@ -10729,7 +11282,8 @@
     "heroes": [],
     "sockets": 0,
     "name_pt": "Aprimoramento: Lendário (Nível 4)",
-    "description_pt": "Aprimoramento Lendário (nível 4). Custa 2400 de ouro quando comprado separadamente na loja e acrescenta 1200 de ouro ao preço do item quando vem encaixado.\n\nA chance base na loja é de 1%. Cada aprimoramento não lendário gerado na loja aumenta em 0,2 ponto percentual a chance de aparecer um Lendário. O bônus é reiniciado quando um Lendário aparece."
+    "description_pt": "Aprimoramento Lendário (nível 4). Custa 2400 de ouro quando comprado separadamente na loja e acrescenta 1200 de ouro ao preço do item quando vem encaixado.\n\nA chance base na loja é de 1%. Cada aprimoramento não lendário gerado na loja aumenta em 0,2 ponto percentual a chance de aparecer um Lendário. O bônus é reiniciado quando um Lendário aparece.",
+    "name_th": "Legendary Augment (Tier 4)"
   },
   {
     "id": "item_armlet",
@@ -10889,6 +11443,15 @@
         "1": "unholy_bonus_strength",
         "2": "unholy_bonus_armor"
       }
+    },
+    "name_th": "Armlet of Mordiggian",
+    "description_th": "เปิด/ปิด: Unholy Strength\nเมื่อเปิดใช้งานจะเพิ่มพลังโจมตี +35 หน่วย, Strength +25 หน่วย และเกราะป้องกัน +4 หน่วย แต่จะเสียพลังชีวิต 45 หน่วยต่อวินาที\n\nผู้ใช้จะไม่ตายจากการเสียพลังชีวิตในแต่ละวินาทีเมื่อ Unholy Strength กำลังเปิดใช้งาน และจากการเสียค่า Strength เมื่อปิดใช้งาน Unholy Strength",
+    "lore_th": "หนึ่งในอาวุธที่เหล่าผู้เหี้ยมโหดเลือกใช้ การสละพลังชีวิตของตัวเองจะทำให้ได้รับความแข็งแกร่งและพลังกำลังอันมหาศาล",
+    "stat_labels_th": {
+      "bonus_damage": "damage",
+      "bonus_attack_speed": "attack",
+      "bonus_armor": "armor",
+      "bonus_health_regen": "hp_regen"
     }
   },
   {
@@ -11056,6 +11619,14 @@
         "5": "proc_dmg_pct",
         "6": "base_proc_dmg"
       }
+    },
+    "name_th": "Specialist's Array",
+    "description_th": "ติดตัว: Splitshot\nการโจมตีระยะไกลมีโอกาส 30% ที่จะยิงกระสุนเพิ่มเติมไปยังศัตรูใกล้เคียง สูงสุด 2 ตัว โดยมีระยะเพิ่มเติม 150 หน่วย และอยู่ภายในมุม 120 องศาด้านหน้าผู้โจมตี กระสุนเพิ่มเติมดังกล่าวจะสร้างความเสียหาย 20 + 75% ของการโจมตีปกติ และไม่ทำให้ติดเอฟเฟกต์การโจมตี ส่วนการโจมตีหลักจะสร้างความเสียหาย 20 + 100% ของการโจมตีปกติ",
+    "lore_th": "ชุดปรับแต่งเสริมประสิทธิภาพไกปืนอันน่าทึ่ง ถือกำเนิดโดยมันสมองของมือสังหารสูงวัยไร้งานทำ",
+    "stat_labels_th": {
+      "all_stats": "all",
+      "agility": "agi",
+      "damage": "damage"
     }
   },
   {
@@ -11254,6 +11825,16 @@
         "3": "absorb_amount",
         "5": "duration"
       }
+    },
+    "name_th": "Solar Crest",
+    "description_th": "เรียกใช้: Shine\nเมื่อร่ายใส่เพื่อนร่วมทีมจะมอบเกราะป้องกันแก่เป้าหมาย 5 หน่วย ความเร็วในการโจมตี 60 หน่วย ความเร็วในการเคลื่อนที่ 15% และบาเรียดูดซับความเสียหายกายภาพ 350 หน่วย\n\nหากร่ายใส่ตนเอง เกราะป้องกัน ความเร็วในการเคลื่อนที่ และความเร็วในการโจมตีที่ได้รับจะมีประสิทธิภาพ 50%\n\nระยะเวลา: 7\n\nShine จาก Solar Crest ของฮีโร่คนละตัวสามารถซ้อนทับกันได้ และบาเรียยังซ้อนทับกับบาเรียจาก Pavise ได้ด้วย",
+    "lore_th": "เครื่องรางที่หลอมสร้างมาเพื่อเป็นเกียรติแก่ท้องฟ้ายามตะวันฉาย",
+    "stat_labels_th": {
+      "bonus_armor": "armor",
+      "bonus_all_stats": "all",
+      "self_movement_speed": "move_speed",
+      "bonus_mana": "mana",
+      "bonus_health": "health"
     }
   },
   {
@@ -11412,6 +11993,12 @@
         "4": "duration",
         "5": "barrier_per_stack"
       }
+    },
+    "name_th": "Consecrated Wraps",
+    "stat_labels_th": {
+      "bonus_spell_resist": "spell_resist",
+      "bonus_all_stats": "all",
+      "bonus_health": "health"
     }
   },
   {
@@ -11582,6 +12169,14 @@
         "0": "cyclone_duration",
         "1": "tooltip_drop_damage"
       }
+    },
+    "name_th": "Eul's Scepter of Divinity",
+    "description_th": "เรียกใช้: Cyclone\nพัดยูนิตเป้าหมายขึ้นไปในพายุไซโคลน ทำให้เป้าหมายเป็นอมตะเป็นระยะเวลา 2.5 วินาที สามารถใช้กับยูนิตศัตรูหรือตัวคุณเองเท่านั้น\n\nหากใช้กับศัตรูจะสร้างความเสียหายเวทมนตร์ 50 หน่วยเมื่อลงถึงพื้น\nชนิดการลบล้าง: การลบล้างพื้นฐาน",
+    "lore_th": "คทาลึกลับซึ่งถูกส่งต่อกันมาตามชั่วอายุคน มันสร้างลมพายุซึ่งสามารถใช้ได้ทั้งในทางดีและร้าย",
+    "stat_labels_th": {
+      "bonus_intellect": "int",
+      "bonus_mana_regen": "mana_regen",
+      "bonus_movement_speed": "move_speed"
     }
   },
   {
@@ -11735,6 +12330,14 @@
         "1": "slow",
         "2": "slow_duration"
       }
+    },
+    "name_th": "Phylactery",
+    "description_th": "ติดตัว: Empower Spell\nสกิลกำหนดเป้าหมายที่คุณร่ายใส่ศัตรูครั้งถัดไป จะสร้างความเสียหายเพิ่มเติม 130 หน่วยแก่เป้าหมายแยกต่างหาก และลดความเร็ว 40% เป็นเวลา 2 วินาที",
+    "lore_th": "เครื่องรางเปี่ยมมนตราที่แผ่พลังเวทอันทรงพลัง",
+    "stat_labels_th": {
+      "bonus_all_stats": "all",
+      "bonus_health_regen": "hp_regen",
+      "bonus_mana_regen": "mana_regen"
     }
   },
   {
@@ -11874,6 +12477,14 @@
         "0": "movement_slow",
         "1": "slow_duration"
       }
+    },
+    "name_th": "Echo Sabre",
+    "description_th": "ติดตัว: Echo Strike\nทำให้การโจมตีระยะประชิดโจมตี 2 ครั้งติดต่อกันอย่างรวดเร็ว การโจมตีซ้อนนี้จะลดความเร็วในการเคลื่อนที่ 100% เป็นเวลา 0.8 วินาทีในการโจมตีครั้งแรก",
+    "lore_th": "ดาบพลิ้วไหวลวงตาที่ถูกซึมซับด้วยเวทมตร์อันก้องกังวาน",
+    "stat_labels_th": {
+      "bonus_damage": "damage",
+      "bonus_strength": "str",
+      "bonus_mana_regen": "mana_regen"
     }
   },
   {
@@ -12002,6 +12613,13 @@
         "0": "bonus_damage",
         "1": "active_bonus_attack_range"
       }
+    },
+    "name_th": "Enchanted Quiver",
+    "description_th": "ติดตัว: Certain Strike\nเสริมพลังการโจมตีครั้งถัดไปของคุณ ด้วยโบนัสความเสียหายเวทมนตร์ 275 หน่วย และการโจมตีครั้งนี้จะไม่มีวันพลาด (True Strike) ยูนิตโจมตีระยะไกล มีระยะการโจมตีเพิ่มขึ้น +385 หน่วยสำหรับการโจมตีดังกล่าว",
+    "stat_labels_th": {
+      "bonus_attack_damage": "damage",
+      "bonus_intellect": "int",
+      "bonus_attack_range": "attack_range"
     }
   },
   {
@@ -12255,6 +12873,13 @@
         "22": "archer_move_speed",
         "23": "archer_move_speed"
       }
+    },
+    "name_th": "Necronomicon",
+    "description_th": "เรียกใช้: Demonic Summoning\nอัญเชิญ Warrior และ Archer ออกมาสู้เคียงข้างคุณเป็นระยะเวลา 60 วินาที\n\nWarrior:\nเผาผลาญมานาในแต่ละครั้งที่โจมตี และสร้างความเสียหายเวทมนตร์ต่อใครก็ตามที่สังหารมัน นอกจากนี้จะได้รับสกิล True Sight เมื่อถึงเลเวล 3\nพลังชีวิต: 800 / 1200 / 1600\nพลังโจมตี: 25 / 45 / 65\nความเสียหาย Mana Break: 30 / 40 / 50\nความเสียหาย Last Will: 600 / 700 / 800\n\nArcher:\nมีออราความเร็วในการเคลื่อนที่และโจมตีติดตัว ได้รับสกิล Purge เมื่อถึงเลเวล 3\nพลังชีวิต: 800 / 1200 / 1600\nพลังโจมตี: 37 / 57 / 75\nออราความเร็วในการเคลื่อนที่: 5 / 7 / 9\nรัศมีออรา: 1200",
+    "lore_th": "พลังชั่วร้ายมหาศาลถูกกักขังอยู่ในหน้าหนังสือเล่มนี้ มันถูกนับเป็นเหมือนสุดยอดแห่งศาสตร์ด้านความตายและปีศาจ",
+    "stat_labels_th": {
+      "bonus_strength": "str",
+      "bonus_intellect": "int"
     }
   },
   {
@@ -12488,6 +13113,16 @@
         "8": "burn_duration",
         "9": "building_damage_pct"
       }
+    },
+    "name_th": "Meteor Hammer",
+    "description_th": "เรียกใช้: Meteor Hammer\nสกิลยืนร่าย - หลังจากยืนร่ายครบ 1 วินาที จะอัญเชิญอุกกาบาตที่ตกลงมาในอีก .5 วินาที ใส่พื้นที่ 400 หน่วย ทำให้ศัตรูติดสตันเป็นเวลา 0.75 วินาที และสร้างความเสียหายตกกระทบ 150 หน่วย จากนั้นสร้างความเสียหายต่อเนื่อง 60 หน่วยต่อวินาทีเป็นเวลา 6 วินาที\n\nยูนิตที่ไม่ใช่สิ่งก่อสร้างจะช้าลง 15% เป็นเวลา 6 วินาทีอีกด้วย\n\nสร้างความเสียหายต่อสิ่งก่อสร้าง 75%",
+    "lore_th": "ค้อนที่ถูกเสริมด้วยมนต์ซึ่งหลอมมาจากโลหะที่ค้นพบในซากปรักหักพัง ของหมู่บ้านที่ถูกทำลายโดยพายุดาวฤกษ์อันยิ่งใหญ่",
+    "stat_labels_th": {
+      "bonus_strength": "str",
+      "bonus_agility": "agi",
+      "bonus_intellect": "int",
+      "spell_amp": "เพิ่มความเสียหายสกิล",
+      "mana_regen_multiplier": "เพิ่มอัตราฟื้นฟูมานา"
     }
   },
   {
@@ -12651,6 +13286,16 @@
         "1": "slow",
         "2": "int_damage_multiplier"
       }
+    },
+    "name_th": "Witch Blade",
+    "description_th": "ติดตัว: Witch Blade\nทำให้การโจมตีครั้งถัดไปของคุณส่งผลพิษเป็นเวลา 4 วินาที ลดความเร็ว 25% และสร้างความเสียหายจำนวน 0.75 เท่าของค่า Intelligence ของคุณในทุกวินาที การโจมตีนี้เป็น True Strike",
+    "lore_th": "ใบมีดอาฆาตแค้นที่ถูกสิงอย่างไม่ได้ตั้งใจโดยวิญญาณของผู้สร้างที่ไม่ระมัดระวัง",
+    "stat_labels_th": {
+      "bonus_attack_speed": "attack",
+      "bonus_intellect": "int",
+      "bonus_mana_regen": "mana_regen",
+      "bonus_armor": "armor",
+      "projectile_speed": "projectile_speed"
     }
   },
   {
@@ -12750,6 +13395,11 @@
     "name_pt": "Canto da Águia",
     "lore_pt": "Capturando o majestoso chamado de uma águia, este chifre místico traz agilidade ilimitada a quem a ouve.",
     "stat_labels_pt": {
+      "bonus_agility": "agi"
+    },
+    "name_th": "Eaglesong",
+    "lore_th": "แตรลึกลับที่กักเก็บเสียงร้องเรียกอันตระหง่านของนกอินทรีจะนำมาซึ่งความว่องไวอันไร้ขีดจำกัดแก่ใครก็ตามที่ได้ยินเสียงของมัน",
+    "stat_labels_th": {
       "bonus_agility": "agi"
     }
   },
@@ -12857,6 +13507,11 @@
     "lore_pt": "Um cajado enigmático feito apenas dos mais caros cristais.",
     "stat_labels_pt": {
       "bonus_intellect": "int"
+    },
+    "name_th": "Mystic Staff",
+    "lore_th": "ไม้เท้าพิศวงที่สร้างมาจากผลึกที่แพงที่สุดเท่านั้น",
+    "stat_labels_th": {
+      "bonus_intellect": "int"
     }
   },
   {
@@ -12958,6 +13613,11 @@
     "name_pt": "Devastador",
     "lore_pt": "Um machado enorme capaz de cortar montanhas inteiras.",
     "stat_labels_pt": {
+      "bonus_strength": "str"
+    },
+    "name_th": "Reaver",
+    "lore_th": "ขวานมหึมาที่สามารถฉีกได้กระทั่งภูผา",
+    "stat_labels_th": {
       "bonus_strength": "str"
     }
   },
@@ -13063,6 +13723,11 @@
     "name_pt": "Orbe Supremo",
     "lore_pt": "Um orbe místico que contém a essência da vida.",
     "stat_labels_pt": {
+      "bonus_all_stats": "all"
+    },
+    "name_th": "Ultimate Orb",
+    "lore_th": "Orb ลึกลับที่บรรจุพลังแห่งชีวิต",
+    "stat_labels_th": {
       "bonus_all_stats": "all"
     }
   },
@@ -13223,6 +13888,13 @@
         "2": "chain_radius",
         "3": "chain_damage"
       }
+    },
+    "name_th": "Maelstrom",
+    "description_th": "ติดตัว: Chain Lightning\nทำให้การโจมตีมีโอกาส 25% ที่จะปล่อยกระแสไฟฟ้าที่สามารถชิ่งไปยังเป้าหมาย 4 ตัวในรัศมี 650 หน่วย สร้างความเสียหายเวทมนตร์ 110 หน่วยแก่เป้าหมายแต่ละตัว การโจมตีที่ติดกระแสไฟฟ้าจะทะลุการหลบหลีก",
+    "lore_th": "ค้อนที่ถูกหล่อหลอมด้วยฝีมือของพระเจ้า Maelstrom ทำให้เจ้าของควบคุมพลังสายฟ้าได้",
+    "stat_labels_th": {
+      "bonus_damage": "damage",
+      "bonus_attack_speed": "attack"
     }
   },
   {
@@ -13389,6 +14061,15 @@
         "3": "damage",
         "4": "damage"
       }
+    },
+    "name_th": "Dagon",
+    "description_th": "เรียกใช้: Energy Burst\nปล่อยพลังอันแสนรุนแรงพุ่งไปยังศัตรูเป้าหมาย เพื่อสร้างความเสียหายเวทมนตร์ สามารถอัปเกรดได้\n\nความเสียหาย: 400 / 500 / 600 / 700 / 800\nมานาที่ใช้: 120 / 140 / 160 / 180 / 200",
+    "lore_th": "คทาเล็กๆ ที่ถูกใช้และสะสมพลังงานมายาวนาน พลังวิเศษนั้นง่ายเพียงปลายนิ้วสำหรับผู้ที่ใช้มัน",
+    "stat_labels_th": {
+      "bonus_all_stats": "all",
+      "bonus_health": "health",
+      "bonus_mana": "mana",
+      "cast_range_bonus": "cast_range"
     }
   },
   {
@@ -13497,6 +14178,12 @@
     "stat_labels_pt": {
       "bonus_health": "health",
       "bonus_mana": "mana"
+    },
+    "name_th": "Soul Booster",
+    "lore_th": "เรียกความกล้าที่หายไปให้กลับคืนมา",
+    "stat_labels_th": {
+      "bonus_health": "health",
+      "bonus_mana": "mana"
     }
   },
   {
@@ -13522,10 +14209,10 @@
       "магслеер",
       "法师克星"
     ],
-    "description_ru": "Пассивное: Mage Slayer\nАтакуемые враги получают 35 физического урона в секунду и наносят на 40% меньше урона заклинаниями. Действует 3 сек.",
-    "description_en": "Passive: Mage Slayer\nPlaces a debuff when you attack enemies, dealing 35 physical damage per second and causing them to do 40% less spell damage for 3 seconds.",
-    "description_zh": "被动：法师克星\n攻击敌人时施加一个负面效果，造成每秒35点物理伤害，并且使目标造成的技能伤害降低40%，持续3秒。",
-    "description_es": "Pasiva: Matamagos\nAplica un efecto negativo al atacar a enemigos, infligiéndoles 35 de daño físico por segundo y haciendo que inflijan un 40 % menos de daño por hechizos durante 3 s.",
+    "description_ru": "Пассивное: Mage Slayer\nАтакуемые враги получают 35 физического урона в секунду и наносят на 40% меньше урона заклинаниями. Действует 3 сек.\n\nПримечание: снижение урона от заклинаний не действует на финальных боссов (Кольяччи и Аганима).",
+    "description_en": "Passive: Mage Slayer\nPlaces a debuff when you attack enemies, dealing 35 physical damage per second and causing them to do 40% less spell damage for 3 seconds.\n\nNote: spell damage reduction does not affect final bosses (Cogliacci and Aghanim).",
+    "description_zh": "被动：法师克星\n攻击敌人时施加一个负面效果，造成每秒35点物理伤害，并且使目标造成的技能伤害降低40%，持续3秒。\n\n注意：法术伤害降低效果对最终首领（科利亚奇和阿哈利姆）无效。",
+    "description_es": "Pasiva: Matamagos\nAplica un efecto negativo al atacar a enemigos, infligiéndoles 35 de daño físico por segundo y haciendo que inflijan un 40 % menos de daño por hechizos durante 3 s.\n\nNota: la reducción de daño de hechizos no afecta a los jefes finales (Cogliacci y Aghanim).",
     "lore_ru": "Оружие, выкованное потайным орденом в Третью эпоху Пракса'ции, чтобы сразить Ложного короля.",
     "lore_en": "Forged by a secret order in The Third Age of Praxa'cia to fell the False King.",
     "lore_zh": "在天瑶城的第三纪元由一个秘密教团打造，意图扳倒冒牌的大帝。",
@@ -13627,8 +14314,8 @@
     ],
     "sockets": 5,
     "name_pt": "Assassina de Magos",
-    "description_html_pt": "<h1>Passiva: Assassina de Magos</h1>Coloca um efeito negativo em inimigos ao atacá-los, causando 35 de dano físico por segundo e fazendo com que causem menos 40% de dano arcano durante 3 segundos.\nEm inglês: <b><font color='#F2A93E'>Mage Slayer</font></b>",
-    "description_pt": "Passiva: Assassina de Magos\nColoca um efeito negativo em inimigos ao atacá-los, causando 35 de dano físico por segundo e fazendo com que causem menos 40% de dano arcano durante 3 segundos.\nEm inglês: Mage Slayer",
+    "description_html_pt": "<h1>Passiva: Assassina de Magos</h1>Coloca um efeito negativo em inimigos ao atacá-los, causando 35 de dano físico por segundo e fazendo com que causem menos 40% de dano arcano durante 3 segundos.\nEm inglês: <b><font color='#F2A93E'>Mage Slayer</font></b><br><br>Nota: a redução de dano de feitiços não afeta os chefes finais (Cogliacci e Aghanim).",
+    "description_pt": "Passiva: Assassina de Magos\nColoca um efeito negativo em inimigos ao atacá-los, causando 35 de dano físico por segundo e fazendo com que causem menos 40% de dano arcano durante 3 segundos.\nEm inglês: Mage Slayer\n\nNota: a redução de dano de feitiços não afeta os chefes finais (Cogliacci e Aghanim).",
     "lore_pt": "Forjada por uma ordem secreta na Terceira Ordem de Praxa'cia para destronar o Falso Rei.",
     "stat_labels_pt": {
       "bonus_magical_armor": "spell_resist",
@@ -13662,6 +14349,15 @@
         "1": "spell_amp_debuff",
         "2": "duration"
       }
+    },
+    "name_th": "Mage Slayer",
+    "description_th": "ติดตัว: Mage Slayer\nสร้างดีบัฟเมื่อคุณโจมตีศัตรู สร้างความเสียหายกายภาพ 35 หน่วยต่อวินาที และทำให้ศัตรูสร้างความเสียหายสกิลน้อยลง 40% เป็นเวลา 3 วินาที\n\nหมายเหตุ: การลดความเสียหายเวทไม่มีผลกับบอสสุดท้าย (Cogliacci และ Aghanim)",
+    "lore_th": "หลอมขึ้นโดยโองการลับใน The Third Age ของ Praxa'cia เพื่อโค่นล้ม False King",
+    "stat_labels_th": {
+      "bonus_magical_armor": "spell_resist",
+      "bonus_health_regen": "hp_regen",
+      "bonus_mana_regen": "mana_regen",
+      "bonus_damage": "damage"
     }
   },
   {
@@ -13700,7 +14396,9 @@
     "sockets": 0,
     "name_pt": "Duplicador de aprimoramentos",
     "description_html_pt": "<h1>Usar: Duplicar</h1>Clique para selecionar um aprimoramento para duplicar.",
-    "description_pt": "Usar: Duplicar\nClique para selecionar um aprimoramento para duplicar."
+    "description_pt": "Usar: Duplicar\nClique para selecionar um aprimoramento para duplicar.",
+    "name_th": "เครื่องคัดลอกส่วนเสริม",
+    "description_th": "ใช้: Duplicate\nคลิกเพื่อเลือกส่วนเสริมที่จะคัดลอก"
   },
   {
     "id": "item_orchid",
@@ -13845,6 +14543,15 @@
         "0": "silence_duration",
         "1": "silence_damage_percent"
       }
+    },
+    "name_th": "Orchid Malevolence",
+    "description_th": "เรียกใช้: Soul Burn\nใบ้เป้าหมายเป็นระยะเวลา 5 วินาที เมื่อสิ้นสุดการใบ้ 30% ของความเสียหายที่ได้รับขณะถูกใบ้จะสร้างเป็น ​ความเสียหาย​เวทมนตร์เพิ่มเติม",
+    "lore_th": "คทาประดับพลอยสีแดงที่ถูกสร้างมาจากพลังธาตุของปีศาจเพลิง",
+    "stat_labels_th": {
+      "bonus_attack_speed": "attack",
+      "bonus_damage": "damage",
+      "bonus_mana_regen": "mana_regen",
+      "bonus_intellect": "int"
     }
   },
   {
@@ -13929,6 +14636,11 @@
     "name_pt": "Relíquia Sagrada",
     "lore_pt": "Uma antiga arma que muitas vezes muda o rumo da guerra.",
     "stat_labels_pt": {
+      "bonus_damage": "damage"
+    },
+    "name_th": "Sacred Relic",
+    "lore_th": "อาวุธโบราณที่สามารถพลิกสถานการณ์ของสงครามได้",
+    "stat_labels_th": {
       "bonus_damage": "damage"
     }
   },
@@ -14081,6 +14793,12 @@
         "2": "bonus_damage_per_kill",
         "3": "max_damage"
       }
+    },
+    "name_th": "Desolator",
+    "description_th": "ติดตัว: Corruption\nการโจมตีของคุณจะลดเกราะป้องกันของเป้าหมาย -6 หน่วย เป็นเวลา 7.0 วินาที\n\nติดตัว: Soul Stealer\nDesolator ได้รับพลังโจมตี +2 หน่วยในแต่ละครั้งที่ฮีโร่ศัตรูตายขณะที่ได้รับผลจาก Corruption เก็บได้สูงสุด 30 หน่วย",
+    "lore_th": "อาวุธสุดโฉดสำหรับลงทัณฑ์นักโทษต้องคดีทางการเมือง",
+    "stat_labels_th": {
+      "bonus_damage": "damage"
     }
   },
   {
@@ -14293,6 +15011,14 @@
         "7": "block_damage_ranged",
         "9": "bonus_aoe_radius"
       }
+    },
+    "name_th": "Crimson Guard",
+    "description_th": "เรียกใช้: Guard\nฮีโร่และสิ่งก่อสร้างฝ่ายเดียวกันในบริเวณใกล้เคียงมีโอกาส 100% ที่จะบล็อกความเสียหายเมื่อถูกโจมตีในแต่ละครั้งเป็นจำนวน 70 หน่วยบวกกับ 2.0% ของพลังชีวิตสูงสุดของผู้ร่าย มีผล 7 วินาที\n\nรัศมี: 1200\n\nติดตัว: Damage Block\nทำให้มีโอกาสบล็อกความเสียหายที่ได้รับจากการโจมตี 60% ฮีโร่โจมตีระยะประชิดจะบล็อกความเสียหาย 75 หน่วย ส่วนฮีโร่โจมตีระยะไกลจะบล็อกความเสียหาย 50 หน่วย\n\nติดตัว: Buckler Aura\nเพิ่มเกราะป้องกัน 2 หน่วยให้แก่ยูนิตผู้เล่นเพื่อนร่วมทีม\n\nรัศมี: 1200",
+    "lore_th": "เสื้อเกราะที่แต่เดิมถูกสร้างขึ้นเพื่อใช้ต่อกรกับ Year Beast ที่น่าเกรงขาม",
+    "stat_labels_th": {
+      "bonus_health": "health",
+      "bonus_health_regen": "hp_regen",
+      "bonus_armor": "armor"
     }
   },
   {
@@ -14479,6 +15205,13 @@
         "3": "magic_resistance_aura",
         "4": "aura_radius"
       }
+    },
+    "name_th": "Pipe of Insight",
+    "description_th": "เรียกใช้: Barrier\nสร้างบาเรียป้องกันความเสียหายเวทมนตร์ ซึ่งดูดซับความเสียหาย 425 หน่วย ให้แก่เพื่อนร่วมทีมทุกคนในบริเวณใกล้เคียง มีผล 8.0 วินาที\n\nรัศมี: 1200\n\nติดตัว: Insight Aura\nมอบความต้านทานเวทมนตร์ 8% ให้แก่ยูนิตเพื่อนร่วมทีม\n\nรัศมี: 1200",
+    "lore_th": "วัตถุทรงพลังที่ไม่มีประวัติความเป็นมาแน่นอน มันสร้างเกราะป้องกันต่อเวทมนตร์ทั้งหลาย",
+    "stat_labels_th": {
+      "health_regen": "hp_regen",
+      "magic_resistance": "spell_resist"
     }
   },
   {
@@ -14643,6 +15376,12 @@
         "4": "armor_aura",
         "5": "aura_radius"
       }
+    },
+    "name_th": "Ristul's Devotion",
+    "description_th": "ติดตัว: Ristul's Aura\nมอบความสามารถในการดูดพลังชีวิต 20% สกิลดูดพลังชีวิต 18% เพิ่มพลังโจมตี 18% เพิ่มอัตราฟื้นฟูมานา 1 หน่วย และเพิ่มเกราะป้องกัน 2 หน่วยให้แก่เพื่อนร่วมทีมในบริเวณใกล้เคียง\n\nรัศมี: 1200",
+    "stat_labels_th": {
+      "armor": "armor",
+      "mana_regen": "mana_regen"
     }
   },
   {
@@ -14834,6 +15573,14 @@
         "3": "cleave_distance",
         "4": "cleave_damage_percent_creep"
       }
+    },
+    "name_th": "Battle Fury",
+    "description_th": "เรียกใช้: Chop Tree\nทำลายต้นไม้เป้าหมาย\n\nติดตัว: Quell\nเพิ่มค่าความเสียหายในการโจมตียูนิตที่ไม่ใช่ฮีโร่ 10 หน่วยสำหรับฮีโร่โจมตีระยะประชิด และ 5 หน่วยสำหรับฮีโร่โจมตีระยะไกล\n\nติดตัว: Cleave\nสร้างความเสียหายกายภาพจำนวน 60% ของพลังโจมตีเป็นพื้นที่ทรงกรวยรอบเป้าหมายไกลสูงสุด 650 หน่วย สร้างความเสียหายต่อครีป 40% (เฉพาะการโจมตีระยะประชิด)",
+    "lore_th": "ผู้ที่ถือขวานอันทรงพลังนี้สามารถจัดการข้าศึกนับร้อยด้วยการฟันเพียงครั้งเดียว",
+    "stat_labels_th": {
+      "bonus_damage": "damage",
+      "bonus_health_regen": "hp_regen",
+      "bonus_mana_regen": "mana_regen"
     }
   },
   {
@@ -15024,6 +15771,15 @@
         "2": "movement_speed_damage_multiplier",
         "3": "debuff_immune_duration"
       }
+    },
+    "name_th": "Minotaur Horn",
+    "description_th": "เรียกใช้: Stampede\nพุ่งเข้าหายูนิตศัตรูด้วยความเร็วในการเคลื่อนที่เพิ่มเติม 900 หน่วย และสตันเป้าหมายเป็นเวลา 1.5 วินาทีเมื่อไปถึง ศัตรูที่คุณพุ่งผ่านจะถูกกระแทกกระเด็นไปด้านข้างและได้รับความเสียหายเวทมนตร์ 25% ของความเร็วในการเคลื่อนที่ของคุณ คุณจะป้องกันดีบัฟได้ระหว่างพุ่งและหลังจากนั้นอีก 3 วินาที",
+    "stat_labels_th": {
+      "bonus_strength": "str",
+      "slow_resistance": "ความต้านทานลดความเร็ว",
+      "bonus_health": "health",
+      "bonus_health_regen": "hp_regen",
+      "bonus_movement_speed": "move_speed"
     }
   },
   {
@@ -15031,10 +15787,10 @@
     "category": "antique",
     "shop_group": "antiques",
     "hidden_from_catalog": true,
-    "name_ru": "Necronomicon (ур. 2)",
+    "name_ru": "Necronomicon",
     "name_en": "Necronomicon (Level 2)",
-    "name_zh": "死灵书（2级）",
-    "name_es": "Necronomicón (nivel 2)",
+    "name_zh": "死灵书",
+    "name_es": "Necronomicón",
     "search_aliases": [],
     "description_ru": "Активное: Demonic Summoning\nПризывает на 60 сек. подконтрольных вам воина и лучника.\n\nВоин:\nКаждой атакой сжигает ману цели и наносит магический урон тому, кто его убьёт. На третьем уровне получает эффект, раскрывающий невидимость врагов.\nЗдоровье: 800 / 1200 / 1600\nУрон: 25 / 45 / 65\nСжигает маны: 30 / 40 / 50\nУрон за убийство: 600 / 700 / 800\n\nЛучник:\nИмеет ауру, увеличивающую скорость атаки и передвижения союзников. На третьем уровне получает способность, развеивающую положительные эффекты противника.\nЗдоровье: 800 / 1200 / 1600\nУрон: 37 / 57 / 75\nДоп. скорость передвижения: 5 / 7 / 9\nРадиус ауры: 1200",
     "description_en": "Active: Demonic Summoning\nSummons a Warrior and an Archer to fight for you for 60 seconds.\n\nWarrior:\nBurns mana every hit, and deals magical damage to whoever kills it. Gains True Sight at level 3.\nHealth: 800 / 1200 / 1600\nDamage: 25 / 45 / 65\nMana Break Damage: 30 / 40 / 50\nLast Will Damage: 600 / 700 / 800\n\nArcher:\nHas a passive movement and attack speed aura. Gains Purge at Level 3.\nHealth: 800 / 1200 / 1600\nDamage: 37 / 57 / 75\nAura Move Speed: 5 / 7 / 9\nAura Radius: 1200",
@@ -15277,6 +16033,13 @@
         "22": "archer_move_speed",
         "23": "archer_move_speed"
       }
+    },
+    "name_th": "Necronomicon",
+    "description_th": "เรียกใช้: Demonic Summoning\nอัญเชิญ Warrior และ Archer ออกมาสู้เคียงข้างคุณเป็นระยะเวลา 60 วินาที\n\nWarrior:\nเผาผลาญมานาในแต่ละครั้งที่โจมตี และสร้างความเสียหายเวทมนตร์ต่อใครก็ตามที่สังหารมัน นอกจากนี้จะได้รับสกิล True Sight เมื่อถึงเลเวล 3\nพลังชีวิต: 800 / 1200 / 1600\nพลังโจมตี: 25 / 45 / 65\nความเสียหาย Mana Break: 30 / 40 / 50\nความเสียหาย Last Will: 600 / 700 / 800\n\nArcher:\nมีออราความเร็วในการเคลื่อนที่และโจมตีติดตัว ได้รับสกิล Purge เมื่อถึงเลเวล 3\nพลังชีวิต: 800 / 1200 / 1600\nพลังโจมตี: 37 / 57 / 75\nออราความเร็วในการเคลื่อนที่: 5 / 7 / 9\nรัศมีออรา: 1200",
+    "lore_th": "พลังชั่วร้ายมหาศาลถูกกักขังอยู่ในหน้าหนังสือเล่มนี้ มันถูกนับเป็นเหมือนสุดยอดแห่งศาสตร์ด้านความตายและปีศาจ",
+    "stat_labels_th": {
+      "bonus_strength": "str",
+      "bonus_intellect": "int"
     }
   },
   {
@@ -15440,6 +16203,17 @@
       "spell_amp": "de amplificação arcana",
       "hp_regen_amp": "restoration_amp",
       "manacost_reduction": "de redução de custo/perda de mana"
+    },
+    "name_th": "Kaya and Sange",
+    "lore_th": "ไอเท็มสองในสามชิ้นซึ่งเป็นที่รู้จักว่ามีพลังเหนือจินตนาการ หลายคนเชื่อว่าถูกสร้างขึ้นจากการหล่อหลอมของจอมเวทคนเดียวกัน",
+    "stat_labels_th": {
+      "bonus_strength": "str",
+      "bonus_intellect": "int",
+      "slow_resistance": "ความต้านทานลดความเร็ว",
+      "mana_regen_multiplier": "เพิ่มอัตราฟื้นฟูมานา",
+      "spell_amp": "เพิ่มความเสียหายสกิล",
+      "hp_regen_amp": "restoration_amp",
+      "manacost_reduction": "ลดมานาที่ใช้/การสูญเสียมานา"
     }
   },
   {
@@ -15566,6 +16340,13 @@
         "0": "consumed_bonus",
         "1": "consumed_bonus_night_vision"
       }
+    },
+    "name_th": "Moon Shard",
+    "description_th": "ใช้: Consume\nกิน Moon Shard เพื่อรับความเร็วในการโจมตี 60 หน่วย และเพิ่มระยะการมองเห็นในตอนกลางคืน 200 หน่วยอย่างถาวร ใช้ได้สูงสุด 1 ครั้ง\n\nติดตัว: Shade Sight\nเพิ่มระยะการมองเห็นในตอนกลางคืน",
+    "lore_th": "กล่าวกันว่าเป็นหยดน้ำตาของเทพีดวงจันทร์ Selemene",
+    "stat_labels_th": {
+      "bonus_attack_speed": "attack",
+      "bonus_night_vision": "เพิ่มระยะการมองเห็นตอนกลางคืน"
     }
   },
   {
@@ -15731,6 +16512,17 @@
       "movement_speed_percent_bonus": "de velocidade de movimento",
       "hp_regen_amp": "restoration_amp",
       "slow_resistance": "de resistência a retardos"
+    },
+    "name_th": "Sange and Yasha",
+    "lore_th": "เมื่อ Sange และ Yasha ถูกปรับให้สอดคล้องโดยแสงจันทร์และใช้ร่วมกัน มันจะกลายเป็นการผสมผสานที่ทรงพลังมาก",
+    "stat_labels_th": {
+      "bonus_strength": "str",
+      "bonus_agility": "agi",
+      "status_resistance": "ความต้านทานสถานะ",
+      "bonus_attack_speed": "attack",
+      "movement_speed_percent_bonus": "ความเร็วในการเคลื่อนที่",
+      "hp_regen_amp": "restoration_amp",
+      "slow_resistance": "ความต้านทานลดความเร็ว"
     }
   },
   {
@@ -15894,6 +16686,17 @@
       "movement_speed_percent_bonus": "de velocidade de movimento",
       "spell_amp": "de amplificação arcana",
       "cast_speed_pct": "de velocidade de lançamento adicional"
+    },
+    "name_th": "Yasha and Kaya",
+    "lore_th": "Yasha และ Kaya เมื่อนำมาคู่กันแล้วต่างก็แบ่งปันพลังกังวานตามธรรมชาติ",
+    "stat_labels_th": {
+      "bonus_agility": "agi",
+      "bonus_intellect": "int",
+      "bonus_attack_speed": "attack",
+      "mana_regen_multiplier": "เพิ่มอัตราฟื้นฟูมานา",
+      "movement_speed_percent_bonus": "ความเร็วในการเคลื่อนที่",
+      "spell_amp": "เพิ่มความเสียหายสกิล",
+      "cast_speed_pct": "เพิ่มความเร็วการร่าย"
     }
   },
   {
@@ -16056,6 +16859,13 @@
         "2": "duration",
         "3": "duration"
       }
+    },
+    "name_th": "Black King Bar",
+    "description_th": "เรียกใช้: Avatar\nทำการลบล้างพื้นฐาน มอบความต้านทานเวทมนตร์ 60% และป้องกันความเสียหาย​สะท้อนและความเสียหายโดยตรง​โดย​สมบูรณ์ โดยในช่วงระยะเวลาใช้งาน เอฟเฟกต์ด้านลบจากสกิลศัตรูจะไม่มีผลใด ๆ ต่อผู้ใช้\n\nระยะเวลา: 9 / 8 / 7 วินาที\nชนิดการลบล้าง: การลบล้างพื้นฐาน",
+    "lore_th": "คทาอันทรงพลังที่เต็มไปด้วยพละกำลังของยักษ์",
+    "stat_labels_th": {
+      "bonus_strength": "str",
+      "bonus_damage": "damage"
     }
   },
   {
@@ -16063,10 +16873,10 @@
     "category": "normal",
     "shop_group": "magics",
     "hidden_from_catalog": true,
-    "name_ru": "Dagon (ур. 2)",
+    "name_ru": "Dagon",
     "name_en": "Dagon (Level 2)",
-    "name_zh": "达贡之神力（2级）",
-    "name_es": "Dagón (nivel 2)",
+    "name_zh": "达贡之神力",
+    "name_es": "Dagón",
     "search_aliases": [
       "dagon 2",
       "дагон 2",
@@ -16219,6 +17029,15 @@
         "3": "damage",
         "4": "damage"
       }
+    },
+    "name_th": "Dagon",
+    "description_th": "เรียกใช้: Energy Burst\nปล่อยพลังอันแสนรุนแรงพุ่งไปยังศัตรูเป้าหมาย เพื่อสร้างความเสียหายเวทมนตร์ สามารถอัปเกรดได้\n\nความเสียหาย: 400 / 500 / 600 / 700 / 800\nมานาที่ใช้: 120 / 140 / 160 / 180 / 200",
+    "lore_th": "คทาเล็กๆ ที่ถูกใช้และสะสมพลังงานมายาวนาน พลังวิเศษนั้นง่ายเพียงปลายนิ้วสำหรับผู้ที่ใช้มัน",
+    "stat_labels_th": {
+      "bonus_all_stats": "all",
+      "bonus_health": "health",
+      "bonus_mana": "mana",
+      "cast_range_bonus": "cast_range"
     }
   },
   {
@@ -16352,6 +17171,14 @@
     "description_pt": "Passiva: Aprimoramento de Habilidade\nAprimora a Ultimate e algumas outras habilidades de todos os heróis.\nEm inglês: Aghanim's Scepter",
     "lore_pt": "O cetro de um mago com poderes de semideus.",
     "stat_labels_pt": {
+      "bonus_all_stats": "all",
+      "bonus_health": "health",
+      "bonus_mana": "mana"
+    },
+    "name_th": "Aghanim's Scepter",
+    "description_th": "ติดตัว: Ability Upgrade\nอัปเกรดสกิลอัลติเมทและสกิลบางอย่างของฮีโร่ทุกตัว",
+    "lore_th": "คทาของจอมเวทซึ่งมีพลังเข้าใกล้พลังของเทพเจ้า",
+    "stat_labels_th": {
       "bonus_all_stats": "all",
       "bonus_health": "health",
       "bonus_mana": "mana"
@@ -16572,6 +17399,14 @@
         "8": "aura_health_regen",
         "9": "radius"
       }
+    },
+    "name_th": "Boots of Bearing",
+    "description_th": "เรียกใช้: Endurance\nเพิ่มความเร็วในการโจมตี +50 หน่วยและความเร็วในการเคลื่อนที่ +15% ให้แก่เพื่อนร่วมทีมในบริเวณใกล้เคียงเป็นเวลา 6 วินาที โดยในระหว่าง 1.5 วินาทีแรกเพื่อนร่วมทีมจะไม่ได้รับผลจากการลดความเร็วใด ๆ และยังรักษาคุณ 400 หน่วยตลอด 8 วินาทีด้วย\n\nรัศมี: 1200\n\nติดตัว: Swiftness Aura\nเพิ่มความเร็วในการเคลื่อนที่ 15 หน่วย และอัตราฟื้นฟูพลังชีวิต 2.5 หน่วยแก่เพื่อนร่วมทีม\n\nรัศมี: 1200\nโบนัสความเร็วในการเคลื่อนที่จากรองเท้าหลายคู่จะไม่ซ้อนทับกัน\n\nEndurance จาก Boots of Bearing ของฮีโร่คนละตัวสามารถซ้อนทับกันได้",
+    "stat_labels_th": {
+      "bonus_str": "str",
+      "bonus_int": "int",
+      "bonus_movement_speed": "move_speed",
+      "bonus_health_regen": "hp_regen"
     }
   },
   {
@@ -16778,6 +17613,15 @@
         "4": "aura_mana_regen",
         "5": "aura_radius"
       }
+    },
+    "name_th": "Guardian Greaves",
+    "description_th": "เรียกใช้: Mend\nฟื้นฟูพลังชีวิต 325 หน่วยและฟื้นฟูมานา 200 หน่วยแก่เพื่อนร่วมทีมที่อยู่ใกล้เคียง และลบล้างเอฟเฟกต์ด้านลบส่วนใหญ่ออกจากผู้ร่าย\n\nรัศมี: 1200\nชนิดการลบล้าง: การลบล้างพื้นฐาน\n\nติดตัว: Guardian Aura\nมอบอัตราฟื้นฟูพลังชีวิต 2.5 หน่วยและอัตราฟื้นฟูมานา 1.5 หน่วยให้แก่ยูนิตเพื่อนร่วมทีม\n\nรัศมี: 1200\nโบนัสความเร็วในการเคลื่อนที่จากรองเท้าหลายคู่จะไม่ซ้อนทับกัน\n\nการรักษาของ Mend จาก Guardian Greaves ของฮีโร่คนละตัวสามารถซ้อนทับกันได้",
+    "lore_th": "หนึ่งในเกราะป้องกันที่สร้างมาเพื่อเป็นเกียรติแก่ Omniscience",
+    "stat_labels_th": {
+      "bonus_movement": "move_speed",
+      "bonus_armor": "armor",
+      "bonus_mana": "mana",
+      "mana_regen": "mana_regen"
     }
   },
   {
@@ -16969,6 +17813,14 @@
         "4": "aura_attack_speed",
         "5": "aura_radius"
       }
+    },
+    "name_th": "Shiva's Guard",
+    "description_th": "เรียกใช้: Arctic Blast\nปล่อยคลื่นพลังเยือกแข็งที่สร้างความเสียหายทางเวทมนตร์ 225 หน่วยแก่ศัตรู และลดความเร็วในการเคลื่อนที่ -30% เป็นระยะเวลา 4.0 วินาที\n\nรัศมี: 840\n\nติดตัว: Freezing Aura\nลดความเร็วในการโจมตีของศัตรูทั้งหมด -40 หน่วย\n\nรัศมี: 1200",
+    "lore_th": "ร่ำลือกันว่าเคยเป็นของเทพธิดา ทุกวันนี้มันก็ยังทรงพลังอยู่เช่นเดิม",
+    "stat_labels_th": {
+      "bonus_hp_regen": "hp_regen",
+      "bonus_armor": "armor",
+      "bonus_aoe": "aoe_bonus"
     }
   },
   {
@@ -17172,6 +18024,16 @@
         "4": "push_length",
         "5": "cast_range_enemy"
       }
+    },
+    "name_th": "Hurricane Pike",
+    "description_th": "เรียกใช้: Hurricane Thrust\nผลักคุณและศัตรูออกจากกัน 425 หน่วย และทำให้คุณสามารถโจมตีเป้าหมายโดยไม่จำกัดระยะการโจมตี ได้เป็นจำนวน 5 ครั้งเป็นเวลาสูงสุด 5 วินาที ด้วยความเร็วในการโจมตีเพิ่มขึ้น 100 หน่วย\n\nสามารถร่ายใส่ตนเองหรือเพื่อนร่วมทีมเพื่อผลักยูนิตเป้าหมาย ไปในทิศทางที่ยูนิตนั้นหันหน้าอยู่เป็นระยะทาง 600 หน่วย\nระยะร่ายใส่ศัตรู: 425",
+    "lore_th": "หอกในตำนานที่ครั้งหนึ่งเคยเป็นเครื่องหมายของนักขี่ไวเวิร์นโบราณ",
+    "stat_labels_th": {
+      "bonus_intellect": "int",
+      "bonus_health": "health",
+      "bonus_agility": "agi",
+      "bonus_strength": "str",
+      "base_attack_range": "attack_range"
     }
   },
   {
@@ -17346,6 +18208,16 @@
         "1": "illusion_duration",
         "5": "illusion_effectiveness"
       }
+    },
+    "name_th": "Manta Style",
+    "description_th": "เรียกใช้: Mirror Image\nสร้างร่างเงาฮีโร่ของคุณออกมา 2 ร่าง เป็นระยะเวลา 18 วินาที\n\nร่างเงาที่โจมตีระยะประชิดจะสร้างความเสียหาย 33% ในขณะที่ร่างเงาที่โจมตีระยะไกลจะสร้างความเสียหาย 25% ร่างเงาได้รับความเสียหาย 300% และมีประสิทธิภาพไอเท็ม 35%\n\nชนิดการลบล้าง: การลบล้างพื้นฐาน",
+    "lore_th": "ขวานที่ถูกสร้างมาจากวัตถุสะท้อนแสงที่สามารถทำให้กองทัพศัตรูสับสนได้",
+    "stat_labels_th": {
+      "bonus_strength": "str",
+      "bonus_agility": "agi",
+      "bonus_intellect": "int",
+      "bonus_attack_speed": "attack",
+      "bonus_movement_speed": "move_speed"
     }
   },
   {
@@ -17498,6 +18370,14 @@
         "2": "crit_chance",
         "3": "crit_multiplier"
       }
+    },
+    "name_th": "Khanda",
+    "description_th": "ติดตัว: Empower Spell\nสกิลสร้างความเสียหายแบบเป้าหมายเดียวจะสร้างความเสียหายเวทมนตร์เพิ่มเติม 150 หน่วย + 60% ของพลังโจมตีของคุณ ส่วนที่มาจากพลังโจมตีมีโอกาส 30% ที่จะติดคริติคอล 200%",
+    "stat_labels_th": {
+      "bonus_all_stats": "all",
+      "bonus_health_regen": "hp_regen",
+      "bonus_mana_regen": "mana_regen",
+      "bonus_damage": "damage"
     }
   },
   {
@@ -17546,7 +18426,7 @@
     },
     "used_in": [],
     "behavior": "DOTA_ABILITY_BEHAVIOR_POINT | DOTA_ABILITY_BEHAVIOR_AOE",
-    "cooldown": "17",
+    "cooldown": "10",
     "mana_cost": "150",
     "texture": null,
     "values": {
@@ -17666,6 +18546,15 @@
         "0": "duration",
         "2": "active_damage"
       }
+    },
+    "name_th": "Gleipnir",
+    "description_th": "เรียกใช้: Eternal Chains\nทำให้ศัตรูทั้งหมดในพื้นที่เป้าหมาย​ติดราก​เป็นเวลา 2.0 วินาที\n\nรัศมี: 400",
+    "lore_th": "พันธนาการที่สร้างวิธีที่เป็นไปไม่ได้เพื่อผูกรั้งปีศาจโบราณ",
+    "stat_labels_th": {
+      "bonus_hp": "health",
+      "bonus_mana": "mana",
+      "bonus_intellect": "int",
+      "bonus_aoe": "aoe_bonus"
     }
   },
   {
@@ -17795,6 +18684,15 @@
       "bonus_health": "health",
       "bonus_intellect": "int",
       "spell_amp": "de amplificação arcana",
+      "debuff_amp": "debuff_amp",
+      "manacost_reduction": "manacost_reduction"
+    },
+    "name_th": "Timeless Relic",
+    "lore_th": "วัตถุไร้รอยตำหนิที่ค้นพบจากการขุดค้นซากปรักหักพังของสถาบันนักเวทโบราณ",
+    "stat_labels_th": {
+      "bonus_health": "health",
+      "bonus_intellect": "int",
+      "spell_amp": "เพิ่มความเสียหายสกิล",
       "debuff_amp": "debuff_amp",
       "manacost_reduction": "manacost_reduction"
     }
@@ -17979,6 +18877,16 @@
         "2": "aura_spell_vulnerability",
         "3": "aura_radius"
       }
+    },
+    "name_th": "Bloodstone",
+    "description_th": "เรียกใช้: Bloodpact\nเพิ่มสกิลดูดพลังชีวิตของ Bloodstone เป็น 70% มีผล 5 วินาที\n\nติดตัว: Spell Weakness Aura\nยูนิตศัตรูได้รับความเสียหายจากสกิลเพิ่มขึ้น 8%\n\nรัศมี: 1200",
+    "lore_th": "แสงสว่างสีทับทิมสุกสกาวจาก Bloodstone แม้อยู่ในสนามรบก็ไม่สามารถทำให้มีตำหนิได้ เฉกเช่นเดียวกับเจ้าของซึ่งดูจะมีพลังกายและพลังใจอันไร้ขีดจำกัด",
+    "stat_labels_th": {
+      "bonus_health": "health",
+      "bonus_mana": "mana",
+      "bonus_hp_regen": "hp_regen",
+      "bonus_intellect": "int",
+      "spell_lifesteal": "spell_lifesteal"
     }
   },
   {
@@ -18163,6 +19071,16 @@
         "1": "movement_slow",
         "2": "slow_duration"
       }
+    },
+    "name_th": "Harpoon",
+    "description_th": "เรียกใช้: Draw Forth\nเมื่อใช้ใส่ศัตรูจะยิงฉมวกใส่เป้าหมาย ดึงคุณและเป้าหมายเข้ามาใกล้กันสูงสุด 35% ของระยะทางระหว่างคุณและเป้าหมาย หากผู้ร่ายเป็นฮีโร่โจมตีประชิด จะดึงทั้งสองเข้ามาให้อยู่ในระยะประชิดเสมอ การเล็งเป้าหมายไปที่ต้นไม้จะดึงคุณไปจนถึงต้นไม้ต้นนั้นเสมอ\n\nติดตัว: Echo Strike\nทำให้การโจมตีระยะประชิดโจมตี 2 ครั้งติดต่อกันอย่างรวดเร็ว การโจมตีซ้อนนี้จะลดความเร็วในการเคลื่อนที่ 100% เป็นเวลา 1.0 วินาทีในการโจมตีครั้งแรก คูลดาวน์ Echo Strike: 5 วินาที",
+    "lore_th": "คำตอบที่สมบูรณ์แบบต่อศัตรูผู้พยายามล่าถอย",
+    "stat_labels_th": {
+      "bonus_damage": "damage",
+      "bonus_strength": "str",
+      "bonus_agility": "agi",
+      "base_attack_range_melee": "attack_range_melee",
+      "bonus_mana_regen": "mana_regen"
     }
   },
   {
@@ -18183,10 +19101,10 @@
       "sheep",
       "羊刀"
     ],
-    "description_ru": "Пассивная: Hex\nСледующая атака превращает цель в зверька на 1.5 сек. Если эта атака поражает сразу нескольких врагов (способностью или несколькими выстрелами), эффект действует на всех. Враги, которых нельзя вывести из строя, вместо этого получают 200 магического урона.\n\nПассивная: Mage Slayer\nАтаки поджигают врагов, нанося 35 магического урона в секунду в течение 3 сек. Атаки также наносят 35 физического урона в секунду и уменьшают урон от заклинаний цели на 40% на 3 сек.",
-    "description_en": "Passive: Hex\nYour next attack hexes its target for 1.5 seconds. If that attack strikes multiple enemies at once, from a spell or from multiple attacks, every enemy struck is hexed. Enemies that cannot be disabled take 200 magical damage instead.\n\nPassive: Mage Slayer\nAttacks burn enemies for 35 magical damage per second for 3 seconds. Attacks also deal 35 physical damage per second and cause enemies to deal 40% less spell damage for 3 seconds.",
-    "description_zh": "被动：妖术\n下一次攻击会使目标受到妖术作用，持续1.5秒。如果该攻击同时命中多个敌人（来自技能或多重攻击），每个被击中的敌人都会受到妖术作用。无法被控制的敌人则会受到200点魔法伤害。\n\n被动：法师克星\n攻击会灼烧敌人，每秒造成35点魔法伤害，持续3秒。攻击还会在3秒内每秒造成35点物理伤害，并使目标造成的技能伤害降低40%。",
-    "description_es": "Pasiva: Maleficio\nTu próximo ataque transforma al objetivo en rana durante 1.5 segundos. Si ese ataque golpea a varios enemigos a la vez (por un hechizo o ataques múltiples), todos los enemigos alcanzados sufren el maleficio. Los enemigos inmunes al control reciben 200 de daño mágico en su lugar.\n\nPasiva: Matamagos\nLos ataques queman a los enemigos infligiendo 35 de daño mágico por segundo durante 3 segundos. Los ataques también infligen 35 de daño físico por segundo y reducen el daño por hechizos del objetivo un 40% durante 3 segundos.",
+    "description_ru": "Пассивная: Hex\nСледующая атака превращает цель в зверька на 1.5 сек. Если эта атака поражает сразу нескольких врагов (способностью или несколькими выстрелами), эффект действует на всех. Враги, которых нельзя вывести из строя, вместо этого получают 200 магического урона.\n\nПассивная: Mage Slayer\nАтаки поджигают врагов, нанося 35 магического урона в секунду в течение 3 сек. Атаки также наносят 35 физического урона в секунду и уменьшают урон от заклинаний цели на 40% на 3 сек.\n\nПримечание: снижение урона от заклинаний не действует на финальных боссов (Кольяччи и Аганима).",
+    "description_en": "Passive: Hex\nYour next attack hexes its target for 1.5 seconds. If that attack strikes multiple enemies at once, from a spell or from multiple attacks, every enemy struck is hexed. Enemies that cannot be disabled take 200 magical damage instead.\n\nPassive: Mage Slayer\nAttacks burn enemies for 35 magical damage per second for 3 seconds. Attacks also deal 35 physical damage per second and cause enemies to deal 40% less spell damage for 3 seconds.\n\nNote: spell damage reduction does not affect final bosses (Cogliacci and Aghanim).",
+    "description_zh": "被动：妖术\n下一次攻击会使目标受到妖术作用，持续1.5秒。如果该攻击同时命中多个敌人（来自技能或多重攻击），每个被击中的敌人都会受到妖术作用。无法被控制的敌人则会受到200点魔法伤害。\n\n被动：法师克星\n攻击会灼烧敌人，每秒造成35点魔法伤害，持续3秒。攻击还会在3秒内每秒造成35点物理伤害，并使目标造成的技能伤害降低40%。\n\n注意：法术伤害降低效果对最终首领（科利亚奇和阿哈利姆）无效。",
+    "description_es": "Pasiva: Maleficio\nTu próximo ataque transforma al objetivo en rana durante 1.5 segundos. Si ese ataque golpea a varios enemigos a la vez (por un hechizo o ataques múltiples), todos los enemigos alcanzados sufren el maleficio. Los enemigos inmunes al control reciben 200 de daño mágico en su lugar.\n\nPasiva: Matamagos\nLos ataques queman a los enemigos infligiendo 35 de daño mágico por segundo durante 3 segundos. Los ataques también infligen 35 de daño físico por segundo y reducen el daño por hechizos del objetivo un 40% durante 3 segundos.\n\nNota: la reducción de daño de hechizos no afecta a los jefes finales (Cogliacci y Aghanim).",
     "lore_ru": null,
     "lore_en": null,
     "lore_zh": null,
@@ -18311,8 +19229,8 @@
     ],
     "sockets": 8,
     "name_pt": "Faca do Príncipe",
-    "description_html_pt": "<h1>Efeito passivo: Hex</h1> O teu próximo ataque transforma o alvo num animal inofensivo durante 1.5s. Se esse ataque atingir vários inimigos ao mesmo tempo, de um feitiço ou de vários ataques, cada inimigo atingido será transformado. Se um inimigo válido não puder ser incapacitado, este irá sofrer 200 de dano mágico em vez de ser transformado.\n\n<h1>Efeito passivo: Mage Slayer</h1> Os ataques causam 35 de dano mágico por segundo, ao longo de 3 segundos.",
-    "description_pt": "Efeito passivo: Hex\nO teu próximo ataque transforma o alvo num animal inofensivo durante 1.5s. Se esse ataque atingir vários inimigos ao mesmo tempo, de um feitiço ou de vários ataques, cada inimigo atingido será transformado. Se um inimigo válido não puder ser incapacitado, este irá sofrer 200 de dano mágico em vez de ser transformado.\n\nEfeito passivo: Mage Slayer\nOs ataques causam 35 de dano mágico por segundo, ao longo de 3 segundos. Os ataques também causam 35 de dano físico por segundo e reduzem em 40% o dano de habilidades causado pelo alvo por 3 segundos.",
+    "description_html_pt": "<h1>Efeito passivo: Hex</h1> O teu próximo ataque transforma o alvo num animal inofensivo durante 1.5s. Se esse ataque atingir vários inimigos ao mesmo tempo, de um feitiço ou de vários ataques, cada inimigo atingido será transformado. Se um inimigo válido não puder ser incapacitado, este irá sofrer 200 de dano mágico em vez de ser transformado.\n\n<h1>Efeito passivo: Mage Slayer</h1> Os ataques causam 35 de dano mágico por segundo, ao longo de 3 segundos.<br><br>Nota: a redução de dano de feitiços não afeta os chefes finais (Cogliacci e Aghanim).",
+    "description_pt": "Efeito passivo: Hex\nO teu próximo ataque transforma o alvo num animal inofensivo durante 1.5s. Se esse ataque atingir vários inimigos ao mesmo tempo, de um feitiço ou de vários ataques, cada inimigo atingido será transformado. Se um inimigo válido não puder ser incapacitado, este irá sofrer 200 de dano mágico em vez de ser transformado.\n\nEfeito passivo: Mage Slayer\nOs ataques causam 35 de dano mágico por segundo, ao longo de 3 segundos. Os ataques também causam 35 de dano físico por segundo e reduzem em 40% o dano de habilidades causado pelo alvo por 3 segundos.\n\nNota: a redução de dano de feitiços não afeta os chefes finais (Cogliacci e Aghanim).",
     "stat_labels_pt": {
       "bonus_health": "health",
       "bonus_magical_armor": "spell_resist",
@@ -18366,6 +19284,15 @@
         "5": "spell_amp_debuff",
         "6": "mage_slayer_duration"
       }
+    },
+    "name_th": "Prince's Knife",
+    "description_th": "ติดตัว: Hex\nการโจมตีครั้งถัดไปของคุณจะสาปเป้าหมายด้วย Hex เป็นเวลา 1.5 วินาที หากการโจมตีนั้นโดนศัตรูหลายตัวพร้อมกัน ไม่ว่าจะจากสกิลหรือจากการโจมตีหลายครั้ง ศัตรูทุกตัวที่โดนจะถูก Hex ศัตรูที่ไม่สามารถถูกหยุดได้จะได้รับความเสียหายเวทมนตร์ 200 หน่วยแทน\n\nติดตัว: Mage Slayer\nการโจมตีจะเผาไหม้ศัตรู สร้างความเสียหายเวทมนตร์ 35 หน่วยต่อวินาทีเป็นเวลา 3 วินาที\n\nหมายเหตุ: การลดความเสียหายเวทไม่มีผลกับบอสสุดท้าย (Cogliacci และ Aghanim)",
+    "stat_labels_th": {
+      "bonus_health": "health",
+      "bonus_magical_armor": "spell_resist",
+      "bonus_health_regen": "hp_regen",
+      "bonus_mana_regen": "mana_regen",
+      "bonus_damage": "damage"
     }
   },
   {
@@ -18518,6 +19445,13 @@
         "0": "aura_damage",
         "1": "aura_damage_illusions"
       }
+    },
+    "name_th": "Radiance",
+    "description_th": "เปิด/ปิด: Burn\nเมื่อเปิดใช้งาน เผาไหม้ศัตรูที่อยู่ใกล้เคียงด้วยความเสียหายเวทมนตร์ 60 หน่วยต่อวินาที ร่างเงาสร้างความเสียหายเวทมนตร์ 35 หน่วยต่อวินาที\n\nรัศมี: 650\n\nBurn จาก Radiance ของฮีโร่คนละตัวสามารถซ้อนทับกันได้",
+    "lore_th": "อาวุธศักดิ์สิทธิ์ที่สร้างความเสียหายจากการเผาไหม้อันเจิดจ้า กวาดล้างศัตรูทุกคนที่อยู่รอบๆ",
+    "stat_labels_th": {
+      "bonus_damage": "damage",
+      "evasion": "evasion"
     }
   },
   {
@@ -18698,6 +19632,13 @@
         "6": "health_steal",
         "7": "radius"
       }
+    },
+    "name_th": "Crella's Crozier",
+    "description_th": "เรียกใช้: Rite of Rumusque\nคุณเข้าสู่ร่างวิญญาณเป็นเวลา 4.0 วินาที ป้องกันความเสียหายทางกายภาพโดยสมบูรณ์ แต่จะไม่สามารถโจมตีได้และได้รับความเสียหายเวทมนตร์เพิ่มขึ้น -30%\n\nขโมยความเร็วในการเคลื่อนที่ 6% จากฮีโร่ศัตรูในระยะ 900 หน่วยทุกวินาที ความเร็วในการเคลื่อนที่ที่ขโมยมาจะมีผล 2.0 วินาที\n\nผลของ Putrefaction Aura จะเพิ่มขึ้นเป็น 90% โดยอัตราเติมคืนพลังชีวิตที่สูญเสียไปทั้งหมดจะถูกโอนย้ายมาให้คุณในทุกวินาที\n\nติดตัว: Putrefaction Aura\nลดอัตราเติมคืนพลังชีวิตของฮีโร่ศัตรูในบริเวณใกล้เคียงลง 30%\n\nรัศมี: 900",
+    "stat_labels_th": {
+      "bonus_all_stats": "all",
+      "bonus_health": "health",
+      "bonus_mana": "mana"
     }
   },
   {
@@ -18864,6 +19805,16 @@
         "0": "push_length",
         "1": "cast_range_bonus"
       }
+    },
+    "name_th": "Force Boots",
+    "description_th": "เรียกใช้: Force\nผลักเป้าหมายไปในทิศทางที่หันหน้าอยู่เป็นระยะทาง 750 หน่วย และลบล้างดีบัฟหากร่ายใส่เพื่อนร่วมทีม\n\nติดตัว: Aether\nเพิ่มระยะร่ายของสกิลและไอเท็มของคุณ 200 หน่วย",
+    "stat_labels_th": {
+      "bonus_movement_speed": "move_speed",
+      "hp_regen": "hp_regen",
+      "bonus_health": "health",
+      "bonus_intellect": "int",
+      "bonus_mana": "mana",
+      "bonus_mana_regen": "mana_regen"
     }
   },
   {
@@ -19006,6 +19957,15 @@
       "hp_regen_amp": "restoration_amp",
       "attack_lifesteal": "lifesteal",
       "spell_lifesteal": "spell_lifesteal"
+    },
+    "name_th": "Paladin Sword",
+    "stat_labels_th": {
+      "bonus_damage": "damage",
+      "bonus_strength": "str",
+      "slow_resistance": "ความต้านทานลดความเร็ว",
+      "hp_regen_amp": "restoration_amp",
+      "attack_lifesteal": "lifesteal",
+      "spell_lifesteal": "spell_lifesteal"
     }
   },
   {
@@ -19122,6 +20082,14 @@
     "lore_pt": "Apenas os mais poderosos e experientes guerreiros podem usar a Borboleta, que concede uma incrível destreza em combate.",
     "note_pt": "Acumula reduzidamente com outras fontes de esquiva.",
     "stat_labels_pt": {
+      "bonus_agility": "agi",
+      "bonus_evasion": "evasion",
+      "bonus_attack_speed": "attack",
+      "bonus_damage": "damage"
+    },
+    "name_th": "Butterfly",
+    "lore_th": "เฉพาะนักรบที่แข็งแกร่งและมากประสบการณ์ที่สุดเท่านั้นที่สามารถใช้ Butterfly ได้ โดยอาวุธนี้จะเพิ่มความคล่องแคล่วในการต่อสู้อย่างยิ่งยวด",
+    "stat_labels_th": {
       "bonus_agility": "agi",
       "bonus_evasion": "evasion",
       "bonus_attack_speed": "attack",
@@ -19263,6 +20231,13 @@
         "1": "bonus_chance_damage",
         "2": "bonus_chance_damage_illu"
       }
+    },
+    "name_th": "Monkey King Bar",
+    "description_th": "ติดตัว: Pierce\nทำให้การโจมตีแต่ละครั้งมีโอกาส 80% ที่จะเจาะทะลุผ่านการหลบหลีก และสร้างความเสียหายเวทมนตร์เพิ่มเติม 70 หน่วยหากผู้โจมตีเป็นฮีโร่ หรือ 30 หน่วยหากผู้โจมตีเป็นร่างเงา",
+    "lore_th": "พลองอันทรงพลังที่ถูกใช้โดยนักรบระดับปรมาจารย์",
+    "stat_labels_th": {
+      "bonus_damage": "damage",
+      "bonus_attack_speed": "attack"
     }
   },
   {
@@ -19359,6 +20334,14 @@
     "description_pt": "Ativa: Zerar Intervalos\nZera o intervalo entre usos de todas as suas habilidades. Compartilha o intervalo entre usos com o Fragmento Restaurador, que só é reduzido enquanto este item estiver no inventário principal do seu herói.\nEm inglês: Refresher Orb",
     "lore_pt": "Um poderoso artefato criado por magos.",
     "stat_labels_pt": {
+      "bonus_health_regen": "hp_regen",
+      "bonus_mana_regen": "mana_regen",
+      "bonus_damage": "damage"
+    },
+    "name_th": "Refresher Orb",
+    "description_th": "เรียกใช้: Reset Cooldowns\nล้างคูลดาวน์ของสกิลของคุณทั้งหมด โดยจะมีคูลดาวน์ร่วมกับ Refresher Shard คูลดาวน์ของไอเท็มนี้จะนับถอยหลังเมื่อถือในช่องเก็บของหลักของฮีโร่เท่านั้น",
+    "lore_th": "วัตถุทรงพลังที่ถูกสร้างมาเพื่อนักเวท",
+    "stat_labels_th": {
       "bonus_health_regen": "hp_regen",
       "bonus_mana_regen": "mana_regen",
       "bonus_damage": "damage"
@@ -19503,6 +20486,14 @@
       "pt": {
         "1": "unholy_duration"
       }
+    },
+    "name_th": "Satanic",
+    "description_th": "เรียกใช้: Unholy Rage\nเพิ่มอัตราการดูดพลังชีวิตเป็น 175% เป็นระยะเวลา 6.0 วินาที\n\nชนิดการลบล้าง: การลบล้างพื้นฐาน\n\nติดตัว: Lifesteal\nฟื้นฟูพลังชีวิตผู้โจมตีเป็นเปอร์เซ็นต์ของความเสียหาย​กายภาพ​ที่สร้าง",
+    "lore_th": "พลังอันมหาศาล แลกมาด้วยวิญญาณของคุณ",
+    "stat_labels_th": {
+      "bonus_strength": "str",
+      "bonus_damage": "damage",
+      "lifesteal_percent": "lifesteal"
     }
   },
   {
@@ -19630,6 +20621,14 @@
     "name_pt": "Núcleo Octarina",
     "lore_pt": "No centro da feitiçaria estão espectros que apenas os mais talentosos podem perceber.",
     "stat_labels_pt": {
+      "bonus_health": "health",
+      "bonus_mana": "mana",
+      "bonus_cooldown": "cooldown_reduction",
+      "bonus_mana_regen": "mana_regen"
+    },
+    "name_th": "Octarine Core",
+    "lore_th": "ตรงใจกลางของวัตถุเวทนี้มีการแยกสีของแสง เฉพาะผู้วิเศษเท่านั้นถึงจะสัมผัสได้",
+    "stat_labels_th": {
       "bonus_health": "health",
       "bonus_mana": "mana",
       "bonus_cooldown": "cooldown_reduction",
@@ -19783,6 +20782,13 @@
         "2": "aura_negative_armor",
         "3": "aura_radius"
       }
+    },
+    "name_th": "Assault Cuirass",
+    "description_th": "ติดตัว: Assault Aura\nเพิ่มความเร็วในการโจมตี 30 หน่วยและเกราะป้องกัน 5 หน่วยแก่ยูนิตและสิ่งก่อสร้างฝ่ายเดียวกันที่อยู่ใกล้เคียง และลดเกราะป้องกันของศัตรูที่อยู่ใกล้เคียง -5 หน่วย\n\nรัศมี: 1200",
+    "lore_th": "ถูกหลอมขึ้นในขุมนรกที่ยากจะหยั่งถึง เกราะจากนรกโลกันตร์นี้สามารถมอบพลังป้องกันและความเร็วในการโจมตีให้กับทั้งกองทัพได้",
+    "stat_labels_th": {
+      "bonus_attack_speed": "attack",
+      "bonus_armor": "armor"
     }
   },
   {
@@ -19915,6 +20921,12 @@
         "0": "crit_chance",
         "1": "crit_multiplier"
       }
+    },
+    "name_th": "Daedalus",
+    "description_th": "ติดตัว: Critical Strike\nทำให้การโจมตีแต่ละครั้งมีโอกาส 30% ที่จะสร้างความเสียหาย 225%",
+    "lore_th": "อาวุธทรงพลังที่ยากต่อการควบคุมถึงแม้จะเป็นนักรบที่แข็งแกร่งที่สุดก็ตาม",
+    "stat_labels_th": {
+      "bonus_damage": "damage"
     }
   },
   {
@@ -19922,10 +20934,10 @@
     "category": "normal",
     "shop_group": "magics",
     "hidden_from_catalog": true,
-    "name_ru": "Dagon (ур. 3)",
+    "name_ru": "Dagon",
     "name_en": "Dagon (Level 3)",
-    "name_zh": "达贡之神力（3级）",
-    "name_es": "Dagón (nivel 3)",
+    "name_zh": "达贡之神力",
+    "name_es": "Dagón",
     "search_aliases": [
       "dagon 3",
       "дагон 3",
@@ -20078,6 +21090,15 @@
         "3": "damage",
         "4": "damage"
       }
+    },
+    "name_th": "Dagon",
+    "description_th": "เรียกใช้: Energy Burst\nปล่อยพลังอันแสนรุนแรงพุ่งไปยังศัตรูเป้าหมาย เพื่อสร้างความเสียหายเวทมนตร์ สามารถอัปเกรดได้\n\nความเสียหาย: 400 / 500 / 600 / 700 / 800\nมานาที่ใช้: 120 / 140 / 160 / 180 / 200",
+    "lore_th": "คทาเล็ก ๆ ที่ถูกใช้และสะสมพลังงานมายาวนาน พลังวิเศษนั้นง่ายเพียงปลายนิ้วสำหรับผู้ที่ใช้มัน",
+    "stat_labels_th": {
+      "bonus_all_stats": "all",
+      "bonus_health": "health",
+      "bonus_mana": "mana",
+      "cast_range_bonus": "cast_range"
     }
   },
   {
@@ -20245,6 +21266,12 @@
         "3": "blast_damage_base",
         "4": "duration"
       }
+    },
+    "name_th": "Ethereal Blade",
+    "description_th": "เรียกใช้: Ether Blast\nเปลี่ยนเป้าหมายให้เป็นร่าง Ethereal ทำให้ไม่ได้รับความเสียหายทางกายภาพ แต่จะไม่สามารถโจมตีได้ และได้รับความเสียหายทางเวทมนตร์เพิ่มขึ้น -30%\n\nเป้าหมายที่เป็นศัตรูจะเคลื่อนที่ช้าลง -80% และได้รับความเสียหายเวทมนตร์ 50 หน่วย + 1.0 เท่าของค่าสถานะรวมทั้งหมดของคุณ\nระยะเวลา: 4.0 วินาที",
+    "lore_th": "ดาบที่ส่องประกายแห่งความสยดสยอง สามารถสร้างความเสียหายได้ทั้งในโลกเวทมนตร์และโลกกายภาพ",
+    "stat_labels_th": {
+      "bonus_agility": "all"
     }
   },
   {
@@ -20252,10 +21279,10 @@
     "category": "antique",
     "shop_group": "antiques",
     "hidden_from_catalog": true,
-    "name_ru": "Necronomicon (ур. 3)",
+    "name_ru": "Necronomicon",
     "name_en": "Necronomicon (Level 3)",
-    "name_zh": "死灵书（3级）",
-    "name_es": "Necronomicón (nivel 3)",
+    "name_zh": "死灵书",
+    "name_es": "Necronomicón",
     "search_aliases": [],
     "description_ru": "Активное: Demonic Summoning\nПризывает на 60 сек. подконтрольных вам воина и лучника.\n\nВоин:\nКаждой атакой сжигает ману цели и наносит магический урон тому, кто его убьёт. На третьем уровне получает эффект, раскрывающий невидимость врагов.\nЗдоровье: 800 / 1200 / 1600\nУрон: 25 / 45 / 65\nСжигает маны: 30 / 40 / 50\nУрон за убийство: 600 / 700 / 800\n\nЛучник:\nИмеет ауру, увеличивающую скорость атаки и передвижения союзников. На третьем уровне получает способность, развеивающую положительные эффекты противника.\nЗдоровье: 800 / 1200 / 1600\nУрон: 37 / 57 / 75\nДоп. скорость передвижения: 5 / 7 / 9\nРадиус ауры: 1200",
     "description_en": "Active: Demonic Summoning\nSummons a Warrior and an Archer to fight for you for 60 seconds.\n\nWarrior:\nBurns mana every hit, and deals magical damage to whoever kills it. Gains True Sight at level 3.\nHealth: 800 / 1200 / 1600\nDamage: 25 / 45 / 65\nMana Break Damage: 30 / 40 / 50\nLast Will Damage: 600 / 700 / 800\n\nArcher:\nHas a passive movement and attack speed aura. Gains Purge at Level 3.\nHealth: 800 / 1200 / 1600\nDamage: 37 / 57 / 75\nAura Move Speed: 5 / 7 / 9\nAura Radius: 1200",
@@ -20498,6 +21525,13 @@
         "22": "archer_move_speed",
         "23": "archer_move_speed"
       }
+    },
+    "name_th": "Necronomicon",
+    "description_th": "เรียกใช้: Demonic Summoning\nอัญเชิญ Warrior และ Archer ออกมาสู้เคียงข้างคุณเป็นระยะเวลา 60 วินาที\n\nWarrior:\nเผาผลาญมานาในแต่ละครั้งที่โจมตี และสร้างความเสียหายเวทมนตร์ต่อใครก็ตามที่สังหารมัน นอกจากนี้จะได้รับสกิล True Sight เมื่อถึงเลเวล 3\nพลังชีวิต: 800 / 1200 / 1600\nพลังโจมตี: 25 / 45 / 65\nความเสียหาย Mana Break: 30 / 40 / 50\nความเสียหาย Last Will: 600 / 700 / 800\n\nArcher:\nมีออราความเร็วในการเคลื่อนที่และโจมตีติดตัว ได้รับสกิล Purge เมื่อถึงเลเวล 3\nพลังชีวิต: 800 / 1200 / 1600\nพลังโจมตี: 37 / 57 / 75\nออราความเร็วในการเคลื่อนที่: 5 / 7 / 9\nรัศมีออรา: 1200",
+    "lore_th": "พลังชั่วร้ายมหาศาลถูกกักขังอยู่ในหน้าหนังสือเล่มนี้ มันถูกนับเป็นเหมือนสุดยอดแห่งศาสตร์ด้านความตายและปีศาจ",
+    "stat_labels_th": {
+      "bonus_strength": "str",
+      "bonus_intellect": "int"
     }
   },
   {
@@ -20664,6 +21698,13 @@
         "3": "nuke_base_dmg",
         "4": "nuke_str_dmg"
       }
+    },
+    "name_th": "Havoc Hammer",
+    "description_th": "เรียกใช้: Havoc\nดึงศัตรูในระยะ 400 หน่วยรอบตัวเข้ามาหาคุณ ลดความเร็วศัตรูที่โดน 55% เป็นเวลา 3 วินาที และสร้างความเสียหายเวทมนตร์ 195 + 1.65 เท่าของค่า Str ของคุณ",
+    "stat_labels_th": {
+      "bonus_damage": "damage",
+      "bonus_strength": "str",
+      "aoe_bonus": "aoe_bonus"
     }
   },
   {
@@ -20879,6 +21920,16 @@
         "5": "haste",
         "6": "haste_duration"
       }
+    },
+    "name_th": "Caduceus",
+    "description_th": "เรียกใช้: Force\nผลักยูนิตเป้าหมายไปในทิศทางที่ยูนิตนั้นหันหน้าอยู่ เป็นระยะทาง 600 หน่วย และส่งผล Empower Spell ใส่เป้าหมาย 1 ครั้ง\nติดตัว: Empower Spell\nสกิลกำหนดเป้าหมายที่คุณร่ายใส่ศัตรูครั้งถัดไป จะสร้างความเสียหายเพิ่มเติม 175 หน่วยแก่เป้าหมายแยกต่างหาก และลดความเร็ว 40% เป็นเวลา 2 วินาที\n\nสกิลกำหนดเป้าหมายที่คุณร่ายใส่เพื่อนร่วมทีมครั้งถัดไป จะรักษาพลังชีวิตเป้าหมาย 200 หน่วย และเพิ่มความเร็วในการเคลื่อนที่ 20% เป็นเวลา 2 วินาที",
+    "stat_labels_th": {
+      "bonus_strength": "str",
+      "bonus_agility": "agi",
+      "bonus_intellect": "int",
+      "bonus_health": "health",
+      "bonus_health_regen": "hp_regen",
+      "bonus_mana_regen": "mana_regen"
     }
   },
   {
@@ -21010,6 +22061,15 @@
       "bonus_cooldown": "cooldown_reduction",
       "bonus_health_regen": "hp_regen",
       "bonus_mana_regen": "mana_regen"
+    },
+    "name_th": "Spell Prism",
+    "description_th": "ติดตัว: Cooldown Reduction\nลดระยะเวลาคูลดาวน์ของสกิลและไอเท็มทุกชนิด ซ้อนทับกับ Octarine Core ได้",
+    "lore_th": "ยางไม้ดรูอิดจากเครื่องรางเขียวชอุ่มชั่วนิรันดร ตกผลึกรอบลูกแก้วแห่งศักยภาพอันบริสุทธิ์",
+    "stat_labels_th": {
+      "bonus_all_stats": "all",
+      "bonus_cooldown": "cooldown_reduction",
+      "bonus_health_regen": "hp_regen",
+      "bonus_mana_regen": "mana_regen"
     }
   },
   {
@@ -21061,25 +22121,25 @@
     "stat_labels_ru": {
       "bonus_movement_speed": "к скорости передвижения",
       "bonus_attack_speed": "к скорости атаки",
-      "bonus_all_stats": "ко всем атрибутам",
+      "bonus_all_stats": "к двум другим атрибутам",
       "bonus_selected_stat": "к выбранному атрибуту"
     },
     "stat_labels_en": {
       "bonus_movement_speed": "Movement Speed",
       "bonus_attack_speed": "Attack Speed",
-      "bonus_all_stats": "All Attributes",
+      "bonus_all_stats": "Other Two Attributes",
       "bonus_selected_stat": "Selected Attribute"
     },
     "stat_labels_zh": {
       "bonus_movement_speed": "移动速度",
       "bonus_attack_speed": "攻击速度",
-      "bonus_all_stats": "全属性",
+      "bonus_all_stats": "其他两种属性",
       "bonus_selected_stat": "所选属性"
     },
     "stat_labels_es": {
       "bonus_movement_speed": "de velocidad de movimiento",
       "bonus_attack_speed": "de velocidad de ataque",
-      "bonus_all_stats": "de todos los atributos",
+      "bonus_all_stats": "a los otros dos atributos",
       "bonus_selected_stat": "del atributo seleccionado"
     },
     "stat_pct_keys": [],
@@ -21149,7 +22209,7 @@
     "stat_labels_pt": {
       "bonus_movement_speed": "move_speed",
       "bonus_attack_speed": "attack",
-      "bonus_all_stats": "all",
+      "bonus_all_stats": "aos outros dois atributos",
       "bonus_selected_stat": "selected_attrib"
     },
     "description_stat_keys": {
@@ -21211,6 +22271,15 @@
         "8": "bonus_selected_max_mana_percentage",
         "9": "bonus_selected_mana_regen"
       }
+    },
+    "name_th": "Treads of Ermacor",
+    "description_th": "เรียกใช้: Switch Attribute\nสลับระหว่าง Strength +30 หน่วย Agility +30 หน่วย หรือ Intelligence +30 หน่วย ค่าสถานะอื่นจะได้รับ +12 หน่วย\nโบนัสความเร็วในการเคลื่อนที่จากรองเท้าหลายคู่จะไม่ซ้อนทับกัน\n\nStrength: พลังชีวิต +275 หน่วย และอัตราฟื้นฟูพลังชีวิต +5 หน่วย\nAgility: เกราะป้องกัน +8 หน่วย และความเร็วในการโจมตี +40 หน่วย\nIntelligence: มานาสูงสุด +12% และอัตราฟื้นฟูมานา +5 หน่วย",
+    "lore_th": "ด้วยพรแห่ง Pathfinder เราจะได้พบหนทางเดินต่อไป",
+    "stat_labels_th": {
+      "bonus_movement_speed": "move_speed",
+      "bonus_attack_speed": "attack",
+      "bonus_all_stats": "อีก 2 ค่าสถานะ",
+      "bonus_selected_stat": "selected_attrib"
     }
   },
   {
@@ -21317,6 +22386,14 @@
     "name_pt": "Túnica Élfica",
     "lore_pt": "Até mesmo os mais simples itens élficos parecem imbuídos com uma eficiência inexplicável.",
     "stat_labels_pt": {
+      "bonus_armor": "armor",
+      "bonus_move_speed": "move_speed",
+      "bonus_evasion": "evasion",
+      "bonus_attack_speed": "attack"
+    },
+    "name_th": "Elven Tunic",
+    "lore_th": "แม้ว่าเป็นไอเท็มเอลฟ์ธรรมดาก็ดูเหมือนจะเต็มเปี่ยมไปด้วยประสิทธิผลเกินบรรยาย",
+    "stat_labels_th": {
       "bonus_armor": "armor",
       "bonus_move_speed": "move_speed",
       "bonus_evasion": "evasion",
@@ -21539,6 +22616,13 @@
         "6": "chain_radius",
         "7": "chain_damage"
       }
+    },
+    "name_th": "Mjollnir",
+    "description_th": "เรียกใช้: Static Charge\nใส่เกราะสายฟ้าให้กับยูนิตเป้าหมายเป็นเวลา 12.0 วินาที ทำให้มีโอกาส 20% ที่จะช็อตผู้ที่โจมตีและศัตรูอื่นอีก 4 ตัวในบริเวณใกล้เคียงด้วยความเสียหายเวทมนตร์ 225 หน่วย\n\nติดตัว: Chain Lightning\nทำให้การโจมตีมีโอกาส 25% ที่จะปล่อยกระแสไฟฟ้าที่สามารถชิ่งไปยังเป้าหมาย 12 ตัวในรัศมี 650 หน่วย สร้างความเสียหายเวทมนตร์ 180 หน่วยแก่เป้าหมายแต่ละตัว การโจมตีที่ติดกระแสไฟฟ้าจะทะลุการหลบหลีก",
+    "lore_th": "ค้อนเวทมนตร์ของ Thor ถูกสร้างเพื่อเขาโดยเฉพาะ โดยคนแคระ Brok และ Eitri",
+    "stat_labels_th": {
+      "bonus_damage": "damage",
+      "bonus_attack_speed": "attack"
     }
   },
   {
@@ -21675,6 +22759,14 @@
         "0": "bubble_duration",
         "1": "bubble_heal_per_tick"
       }
+    },
+    "name_th": "Wand of the Brine",
+    "description_th": "เรียกใช้: Brinefoam\nทำให้ยูนิตฝ่ายเดียวกันอยู่ในฟองรักษาคุ้มกันเป็นระยะเวลา 3.0 วินาที ทำให้เป็นอมตะและรักษาพลังชีวิต 130 หน่วยในทุก 1.0 วินาที",
+    "lore_th": "หากไร้ซึ่งคทาศักดิ์สิทธิ์นี้ คงไม่มีทหาร Conclave นายใดรอดชีวิตจากสงครามแห่ง Stonefish Gate",
+    "stat_labels_th": {
+      "bonus_intellect": "int",
+      "spell_amp": "เพิ่มความเสียหายสกิล",
+      "mana_regen_multiplier": "เพิ่มอัตราฟื้นฟูมานา"
     }
   },
   {
@@ -21842,6 +22934,18 @@
       "pt": {
         "0": "aura_range"
       }
+    },
+    "name_th": "Telescope",
+    "description_th": "ติดตัว: Prescient Aura\nเพิ่มระยะการโจมตี (เฉพาะระยะไกล) และระยะร่ายของเพื่อนร่วมทีมในรัศมี 1200 หน่วย",
+    "stat_labels_th": {
+      "bonus_mana": "mana",
+      "bonus_mana_regen": "mana_regen",
+      "bonus_intellect": "int",
+      "bonus_agility": "agi",
+      "bonus_strength": "str",
+      "self_cast_range": "cast_range",
+      "attack_range": "ออราเพิ่มระยะการโจมตี (เฉพาะระยะไกล)",
+      "cast_range": "ออราเพิ่มระยะร่าย"
     }
   },
   {
@@ -21969,6 +23073,12 @@
       "pt": {
         "0": "pct_str_damage_per_second"
       }
+    },
+    "name_th": "Giant's Ring",
+    "description_th": "ติดตัว: Giant's Foot\nตัวใหญ่ขึ้นและเดินข้ามยูนิตได้ สร้างความเสียหายเวทมนตร์ 100% ของค่า Strength ของคุณต่อวินาทีแก่ศัตรูที่คุณกำลังยืนทับอยู่",
+    "stat_labels_th": {
+      "bonus_strength": "str",
+      "bonus_health_regen": "hp_regen"
     }
   },
   {
@@ -22167,6 +23277,17 @@
         "3": "berserk_slow_resist_melee",
         "4": "phase_movement_speed_range"
       }
+    },
+    "name_th": "Slippers of the Abyss",
+    "description_th": "เรียกใช้: Aqueous Rush\nเคลื่อนที่ทะลุยูนิต และได้รับความเร็วในการเคลื่อนที่เพิ่มเติม 30% ความเร็วในการโจมตี 110 หน่วย และความต้านทานลดความเร็ว 30% เป็นเวลา 4.0 วินาที ฮีโร่โจมตีระยะไกลจะได้รับความเร็วในการเคลื่อนที่เพิ่มเติม 15% และความต้านทานลดความเร็ว 15% แทน",
+    "lore_th": "ในระดับความลึกอันไพศาล ผู้ที่ไม่สามารถเคลื่อนไหวได้อย่างรวดเร็วจะต้องเป็นคนแรกที่ตาย",
+    "stat_labels_th": {
+      "bonus_movement_speed": "move_speed",
+      "bonus_damage_melee": "พลังโจมตี (ระยะประชิด)",
+      "bonus_damage_range": "พลังโจมตี (ระยะไกล)",
+      "bonus_armor": "armor",
+      "lifesteal_percent": "lifesteal",
+      "bonus_evasion": "evasion"
     }
   },
   {
@@ -22343,6 +23464,14 @@
         "3": "restoration_reduction",
         "4": "cold_duration"
       }
+    },
+    "name_th": "Eye of Skadi",
+    "description_th": "ติดตัว: Cold Attack\nการโจมตีจะทำให้ความเร็วในการเคลื่อนที่ของศัตรูลดลง -20% หากศัตรูโจมตีระยะประชิด หรือ -40% หากศัตรูโจมตีระยะไกล พร้อมทั้งลดความเร็วในการโจมตี -25% และลดอัตราเติมคืนพลังชีวิต 50% มีผล 3.0 วินาที",
+    "lore_th": "สิ่งประดิษฐ์ที่หายาก ได้รับการปกป้องโดยเหล่ามังกรฟ้า",
+    "stat_labels_th": {
+      "bonus_all_stats": "all",
+      "bonus_health": "health",
+      "bonus_mana": "mana"
     }
   },
   {
@@ -22539,6 +23668,14 @@
         "7": "proc_dmg_pct",
         "8": "base_proc_dmg"
       }
+    },
+    "name_th": "Hydra's Breath",
+    "description_th": "ติดตัว: Miasma\nการโจมตีจะทำให้ศัตรูติดพิษ สร้างความเสียหายเวทมนตร์ 0% ของพลังชีวิตสูงสุดของเป้าหมายต่อวินาที เป็นเวลา 3 วินาที\n\nติดตัว: Polycephaly\nการโจมตีระยะไกลมีโอกาส 30% ที่จะยิงกระสุนเพิ่มเติมไปยังศัตรูใกล้เคียง สูงสุด 3 ตัว โดยมีระยะเพิ่มเติม 150 หน่วย และอยู่ภายในมุม 120 องศาด้านหน้าผู้โจมตี กระสุนเพิ่มเติมดังกล่าวจะสร้างความเสียหาย 20 + 75% ของการโจมตีปกติ และไม่ทำให้ติดเอฟเฟกต์การโจมตี ยกเว้นเอฟเฟกต์จาก Miasma ส่วนการโจมตีหลักจะสร้างความเสียหาย 20 + 100% ของการโจมตีปกติ",
+    "stat_labels_th": {
+      "strength": "str",
+      "agility": "agi",
+      "damage": "damage",
+      "base_attack_range": "attack_range"
     }
   },
   {
@@ -22729,6 +23866,15 @@
         "4": "duration",
         "6": "active_movement_speed"
       }
+    },
+    "name_th": "Trickster Cloak",
+    "description_th": "เรียกใช้: Glimmering Crest\nมอบเกราะป้องกัน 5.5 หน่วย ความเร็วในการโจมตี 60 หน่วย ความเร็วในการเคลื่อนที่ 25% และบาเรียที่ดูดซับความเสียหายทุกประเภทได้สูงสุด 550 หน่วย ให้ยูนิตฝ่ายเดียวกันเป้าหมายและตัวคุณเองเป็นเวลา 7 วินาที\n\nหลังจากผ่านไป 0.5 วินาที ยูนิตที่ได้รับผลจะล่องหนและได้รับความเร็วในการเคลื่อนที่ 20 หน่วยขณะไม่ถูกมองเห็น\n\nสามารถร่ายได้ขณะยืนร่าย",
+    "stat_labels_th": {
+      "bonus_armor": "armor",
+      "bonus_move_speed": "move_speed",
+      "bonus_magical_armor": "spell_resist",
+      "bonus_health": "health",
+      "bonus_mana": "mana"
     }
   },
   {
@@ -22932,6 +24078,16 @@
         "4": "phase_movement_speed_range",
         "5": "unholy_bonus_slow_resistance"
       }
+    },
+    "name_th": "Sabatons of Mordiggian",
+    "description_th": "เปิด/ปิด: Mordiggian's Oath\nเมื่อเปิดใช้งานจะเพิ่มพลังโจมตี +40 หน่วย, Strength +30 หน่วย และเกราะป้องกัน +5 หน่วย ทั้งยังทำให้สามารถเคลื่อนที่ผ่านยูนิตและหมุนตัวได้เร็วขึ้น พร้อมเพิ่มความเร็วในการเคลื่อนที่ 20% แก่ฮีโร่โจมตีระยะประชิด หรือ 10% หากเป็นฮีโร่โจมตีระยะไกล นอกจากนี้ยังเพิ่มความต้านทานลดความเร็วสูงสุด 40% ซึ่งจะน้อยลงตามเปอร์เซ็นต์พลังชีวิตปัจจุบันของคุณ แต่จะเสียพลังชีวิต 45 หน่วยต่อวินาที\n\nผู้ใช้จะไม่ตายจากการเสียพลังชีวิตในแต่ละวินาที และจากการเสียค่า Strength เมื่อปิดใช้งาน โบนัสความเร็วในการเคลื่อนที่จากรองเท้าหลายคู่จะไม่ซ้อนทับกัน",
+    "stat_labels_th": {
+      "bonus_movement_speed_ranged": "ความเร็วในการเคลื่อนที่ (ฮีโร่โจมตีระยะไกล)",
+      "bonus_movement_speed_melee": "ความเร็วในการเคลื่อนที่ (ฮีโร่โจมตีระยะประชิด)",
+      "bonus_damage": "damage",
+      "bonus_attack_speed": "attack",
+      "bonus_armor": "armor",
+      "bonus_health_regen": "hp_regen"
     }
   },
   {
@@ -23120,6 +24276,16 @@
         "2": "int_damage_multiplier",
         "4": "active_mres_reduction"
       }
+    },
+    "name_th": "Parasma",
+    "description_th": "ติดตัว: Witch Blade\nทำให้การโจมตีครั้งถัดไปของคุณส่งผลพิษเป็นเวลา 4 วินาที ลดความเร็ว 25% และสร้างความเสียหายจำนวน 0.85 เท่าของค่า Intelligence ของคุณในทุกวินาที การโจมตีนี้เป็น True Strike และส่งผลต่อสิ่งก่อสร้างได้ โดยสร้างความเสียหายต่อสิ่งก่อสร้าง 40%\n\nติดตัว: Magic Corruption\nการโจมตีของคุณจะลดความต้านทานเวทมนตร์ของศัตรู 15% เป็นเวลา 4 วินาที",
+    "lore_th": "คำเตือน: ไม่มียาแก้พิษหากหยิบผิดด้าน",
+    "stat_labels_th": {
+      "bonus_intellect": "int",
+      "bonus_attack_speed": "attack",
+      "bonus_armor": "armor",
+      "bonus_mana_regen": "mana_regen",
+      "projectile_speed": "projectile_speed"
     }
   },
   {
@@ -23299,6 +24465,14 @@
         "4": "bonus_damage_per_kill",
         "5": "max_damage"
       }
+    },
+    "name_th": "Watcher's Gaze",
+    "description_th": "เรียกใช้: Stone Gaze\nศัตรูที่อยู่เบื้องหน้าของคุณจะถูกสาปให้กลายเป็นหิน และได้รับความเสียหายกายภาพเพิ่มขึ้น 25% เป็นเวลา 4.0 วินาที\n\nติดตัว: Corruption\nการโจมตีของคุณจะลดเกราะป้องกันของเป้าหมาย -8 หน่วยเป็นเวลา 7.0 วินาที\n\nติดตัว: Soul Stealer\nWatcher's Gaze จะได้รับพลังโจมตี +2 หน่วยทุกครั้งที่ฮีโร่ศัตรูตายขณะที่ได้รับผลจาก Corruption สูงสุด 35 หน่วย",
+    "lore_th": "มองไปที่ศัตรูของเจ้า และจะเห็นพวกเขากลายเป็นหินต่อหน้าเจ้าเอง",
+    "stat_labels_th": {
+      "bonus_damage": "damage",
+      "bonus_armor": "armor",
+      "bonus_regen": "hp_regen"
     }
   },
   {
@@ -23555,6 +24729,15 @@
         "11": "slow_pct",
         "12": "passive_debuff_duration"
       }
+    },
+    "name_th": "Starforge",
+    "description_th": "เรียกใช้: Meteor Hammer\nสกิลยืนร่าย - หลังจากยืนร่ายครบ 1 วินาที จะอัญเชิญอุกกาบาตที่ตกลงมาในอีก .5 วินาที ใส่พื้นที่ 400 หน่วย ทำให้ศัตรูติดสตันเป็นเวลา 0.75 วินาที และสร้างความเสียหายตกกระทบ 300 หน่วย จากนั้นสร้างความเสียหายต่อเนื่อง 60 หน่วยต่อวินาทีเป็นเวลา 6 วินาที\n\nยูนิตที่ไม่ใช่สิ่งก่อสร้างจะช้าลง 15% เป็นเวลา 6 วินาที\n\nสร้างความเสียหายต่อสิ่งก่อสร้าง 75%\n\nติดตัว: Celestial Flare\nเมื่อการหยุดใด ๆ ที่คุณใช้กับยูนิตศัตรูสิ้นสุดลง ยูนิตนั้นจะลุกไหม้ ได้รับความเสียหาย 60 หน่วยต่อวินาที และเคลื่อนที่ช้าลง 15% เป็นเวลา 3.0 วินาที\nCelestial Flare ทำงานได้จากสกิลหรือไอเท็มใดก็ได้ของคุณ\nCelestial Flare ซ้อนทับกับการเผาไหม้ของ Meteor Hammer ได้",
+    "stat_labels_th": {
+      "bonus_strength": "str",
+      "bonus_agility": "agi",
+      "bonus_intellect": "int",
+      "spell_amp": "เพิ่มความเสียหายสกิล",
+      "mana_regen_multiplier": "เพิ่มอัตราฟื้นฟูมานา"
     }
   },
   {
@@ -23724,6 +24907,15 @@
         "2": "proc_damage_heroes",
         "3": "proc_damage_creeps"
       }
+    },
+    "name_th": "Bloodthorn",
+    "description_th": "เรียกใช้: Soul Rend\nใบ้เป้าหมายเป็นระยะเวลา 5 วินาที เมื่อสิ้นสุดการใบ้ 60% ของความเสียหายทั้งหมดที่ได้รับขณะถูกใบ้ จะสร้างเป็นความเสียหายเวทมนตร์เพิ่มเติม\n\nการโจมตีทั้งหมดแก่เป้าหมายที่ถูกใบ้ จะสร้างความเสียหายเพิ่มเติมเท่ากับ 50 หน่วยหากผู้โจมตีเป็นฮีโร่ และ 20 หน่วยหากผู้โจมตีเป็นครีป การโจมตีของคุณและยูนิตที่คุณควบคุมต่อเป้าหมายที่ถูกใบ้จะเป็น True Strike",
+    "lore_th": "ใบมีดคมกริบที่กัดลึกขึ้นในแต่ละครั้งที่เหยื่อของมันดิ้นทุรนทุราย",
+    "stat_labels_th": {
+      "bonus_intellect": "int",
+      "bonus_attack_speed": "attack",
+      "bonus_mana_regen": "mana_regen",
+      "bonus_damage": "damage"
     }
   },
   {
@@ -23733,7 +24925,7 @@
     "name_ru": "Vindicator's Axe",
     "name_en": "Vindicator's Axe",
     "name_zh": "正义之斧",
-    "name_es": "Vindicator's Axe",
+    "name_es": "Hacha del Vindicador",
     "search_aliases": [
       "Hacha del Vindicador"
     ],
@@ -23935,6 +25127,16 @@
         "6": "vengeance_bonus_damage",
         "7": "vengeance_bonus_armor"
       }
+    },
+    "name_th": "Vindicator's Axe",
+    "description_th": "เรียกใช้: Berserk\nเพิ่มความเร็วในการโจมตี 100 หน่วย เพิ่มความเร็วในการเคลื่อนที่ 6% / 12% (ระยะไกล/ระยะประชิด) และเพิ่มความต้านทานลดความเร็ว 15% / 30% (ระยะไกล/ระยะประชิด) แต่คุณจะถูกใบ้ มีผล 6.0 วินาที\n\nติดตัว: Vengeance\nมอบพลังโจมตี 30 หน่วยหากฮีโร่ที่สวมใส่ถูกใบ้ และมอบเกราะป้องกัน 20 หน่วยหากฮีโร่ที่สวมใส่ถูกสตัน\n\nติดตัว: Lifesteal\nฟื้นฟูพลังชีวิตผู้โจมตีเป็นเปอร์เซ็นต์ของความเสียหายกายภาพที่สร้าง",
+    "lore_th": "หลอมด้วยความเคียดแค้นและชุบด้วยความคลุ้มคลั่ง ขวานเล่มนี้จะฟาดแรงที่สุดเมื่อผู้ถือถูกสั่งให้หุบปาก",
+    "stat_labels_th": {
+      "bonus_damage": "damage",
+      "bonus_attack_speed": "attack",
+      "lifesteal_percent": "lifesteal",
+      "bonus_agility": "agi",
+      "movement_speed_percent_bonus": "move_speed"
     }
   },
   {
@@ -23942,10 +25144,10 @@
     "category": "normal",
     "shop_group": "magics",
     "hidden_from_catalog": true,
-    "name_ru": "Dagon (ур. 4)",
+    "name_ru": "Dagon",
     "name_en": "Dagon (Level 4)",
-    "name_zh": "达贡之神力（4级）",
-    "name_es": "Dagón (nivel 4)",
+    "name_zh": "达贡之神力",
+    "name_es": "Dagón",
     "search_aliases": [
       "dagon 4",
       "дагон 4",
@@ -24098,6 +25300,15 @@
         "3": "damage",
         "4": "damage"
       }
+    },
+    "name_th": "Dagon",
+    "description_th": "เรียกใช้: Energy Burst\nปล่อยพลังอันแสนรุนแรงพุ่งไปยังศัตรูเป้าหมาย เพื่อสร้างความเสียหายเวทมนตร์ สามารถอัปเกรดได้\n\nความเสียหาย: 400 / 500 / 600 / 700 / 800\nมานาที่ใช้: 120 / 140 / 160 / 180 / 200",
+    "lore_th": "คทาเล็ก ๆ ที่ถูกใช้และสะสมพลังงานมายาวนาน พลังวิเศษนั้นง่ายเพียงปลายนิ้วสำหรับผู้ที่ใช้มัน",
+    "stat_labels_th": {
+      "bonus_all_stats": "all",
+      "bonus_health": "health",
+      "bonus_mana": "mana",
+      "cast_range_bonus": "cast_range"
     }
   },
   {
@@ -24276,6 +25487,13 @@
         "8": "archer_damage_tooltip",
         "9": "archer_move_speed"
       }
+    },
+    "name_th": "Book of the Dead",
+    "description_th": "เรียกใช้: Greater Demonic Summoning\nอัญเชิญ Warrior 2 ตัว และ Archer 2 ตัว ออกมาสู้เคียงข้างคุณเป็นระยะเวลา 65 วินาที\n\nWarrior:\nเผาผลาญมานาในแต่ละครั้งที่โจมตี และสร้างความเสียหายเวทมนตร์ต่อใครก็ตามที่สังหารมัน\nพลังชีวิต: 1600\nพลังโจมตี: 134\nความเสียหาย Mana Break: 50\nความเสียหาย Last Will: 800\n\nArcher:\nมีสกิลลบล้างพื้นฐานที่จะลดความเร็ว พร้อมกับออราความเร็วในการเคลื่อนที่แบบติดตัว\nพลังชีวิต: 1300\nพลังโจมตี: 131\nออราความเร็วในการเคลื่อนที่: 9\nรัศมีออรา: 1200",
+    "lore_th": "การชำระบัญชีครั้งสุดท้าย ถูกคัดลอกไว้อย่างครบถ้วน หน้ากระดาษที่ฉีกขาดถูกพบแล้ว",
+    "stat_labels_th": {
+      "bonus_strength": "str",
+      "bonus_intellect": "int"
     }
   },
   {
@@ -24442,6 +25660,15 @@
         "2": "knockback_distance",
         "3": "bonus_damage"
       }
+    },
+    "name_th": "Ballista",
+    "description_th": "ติดตัว: Certain Strike\nเสริมพลังการโจมตีครั้งถัดไปของคุณ ด้วยโบนัสความเสียหายเวทมนตร์ 250 หน่วย และการโจมตีครั้งนี้จะไม่มีวันพลาด (True Strike) ยูนิตโจมตีระยะไกล มีระยะการโจมตีเพิ่มขึ้น +350 หน่วยสำหรับการโจมตีดังกล่าว\n\nติดตัว: Siege Shot\nการโจมตีจะผลักเป้าหมายให้กระเด็นออกไป 50 หน่วย และสร้างความเสียหายเวทมนตร์ 65 หน่วย",
+    "stat_labels_th": {
+      "bonus_attack_damage": "damage",
+      "bonus_agility": "agi",
+      "bonus_strength": "str",
+      "bonus_intellect": "int",
+      "attack_range_bonus": "attack_range"
     }
   },
   {
@@ -24584,6 +25811,13 @@
         "2": "maim_slow_attack",
         "3": "maim_duration"
       }
+    },
+    "name_th": "Penta-Edged Sword",
+    "description_th": "ติดตัว: Maiming Strike\nเสริมพลังการโจมตีครั้งถัดไปของคุณ ทำให้การโจมตีติดคริติคอลด้วยความเสียหาย 185% และลดความเร็วในการเคลื่อนที่ของเป้าหมาย 40% และความเร็วในการโจมตี 60 หน่วยเป็นเวลา 3 วินาที",
+    "stat_labels_th": {
+      "damage": "damage",
+      "bonus_armor": "armor",
+      "melee_attack_range": "attack_range_melee"
     }
   },
   {
@@ -24730,6 +25964,12 @@
         "1": "heal_amount",
         "2": "mana_amount"
       }
+    },
+    "name_th": "Arcane Blink",
+    "description_th": "เรียกใช้: Arcane Blink\nเทเลพอร์ตไปยังตำแหน่งเป้าหมายได้ไกลสูงสุด 1400 หน่วย\n\nหลังจากเทเลพอร์ต คุณจะฟื้นฟูพลังชีวิต 250 หน่วย และมานา 100 หน่วย\n\nArcane Blink จะไม่สามารถใช้งานได้เป็นเวลา 3.0 วินาทีหลังจากได้รับความเสียหายจากฮีโร่ศัตรูหรือ Roshan",
+    "lore_th": "เครื่องมือฟื้นฟูเพื่อช่วยแบกรับน้ำหนักของการใช้พลังลี้ลับ",
+    "stat_labels_th": {
+      "bonus_intellect": "int"
     }
   },
   {
@@ -24922,6 +26162,12 @@
         "6": "attack_slow",
         "7": "duration"
       }
+    },
+    "name_th": "Overwhelming Blink",
+    "description_th": "เรียกใช้: Overwhelming Blink\nเทเลพอร์ตไปยังตำแหน่งเป้าหมายได้ไกลสูงสุด 1200 หน่วย\n\nหลังจากเทเลพอร์ต ศัตรูทั้งหมดที่อยู่ในพื้นที่ 800 หน่วย จะได้รับความเสียหาย 100 หน่วย + 50% ของค่า Strength ของคุณ และได้รับความเสียหายต่อเนื่อง 100% ของค่า Strength อีกทั้งเคลื่อนที่ช้าลง 35% และโจมตีช้าลง 70 หน่วยเป็นเวลา 4.5 วินาที\n\nOverwhelming Blink จะไม่สามารถใช้งานได้เป็นเวลา 3.0 วินาทีหลังจากได้รับความเสียหายจากฮีโร่ศัตรูหรือ Roshan",
+    "lore_th": "กริชอันน่าสะพรึงกลัวซึ่งถูกหลอมในใจกลางแห่งความโกลาหลและเงื้อมมือมนุษย์แทบจะแตะต้องไม่ได้",
+    "stat_labels_th": {
+      "bonus_strength": "str"
     }
   },
   {
@@ -25074,6 +26320,12 @@
         "2": "bonus_agi_active",
         "3": "duration"
       }
+    },
+    "name_th": "Swift Blink",
+    "description_th": "เรียกใช้: Swift Blink\nเทเลพอร์ตไปยังตำแหน่งเป้าหมายได้ไกลสูงสุด 1200 หน่วย\n\nหลังจากเทเลพอร์ต คุณจะได้รับความเร็วในการเคลื่อนที่ทะลุผ่านยูนิต 40% และค่า Agility +35 หน่วยเป็นเวลา 6 วินาที\n\nSwift Blink จะไม่สามารถใช้งานได้เป็นเวลา 3.0 วินาทีหลังจากได้รับความเสียหายจากฮีโร่ศัตรูหรือ Roshan",
+    "lore_th": "ใบมีดชาญฉลาดที่สามารถคาดการณ์และช่วยเสริมการเคลื่อนไหวของผู้ถือครองได้",
+    "stat_labels_th": {
+      "bonus_agility": "agi"
     }
   },
   {
@@ -25253,6 +26505,14 @@
         "1": "tornado_speed",
         "2": "tooltip_drop_damage"
       }
+    },
+    "name_th": "Wind Waker",
+    "description_th": "เรียกใช้: Cyclone\nพัดยูนิตเป้าหมายขึ้นไปในพายุไซโคลน ทำให้เป้าหมายเป็นอมตะเป็นระยะเวลา 2.5 วินาที สามารถใช้กับตัวคุณเอง ยูนิตศัตรู หรือยูนิตเพื่อนร่วมทีม หากร่ายใส่ตนเอง คุณจะสามารถเคลื่อนตำแหน่งไซโคลนได้ด้วยความเร็ว 300 หน่วย\n\nหากใช้กับศัตรูจะสร้างความเสียหายเวทมนตร์ 50 หน่วยเมื่อลงถึงพื้น\nชนิดการลบล้าง: การลบล้างพื้นฐาน",
+    "lore_th": "เครื่องพิสูจน์สำหรับบางคนว่าในโลกกายภาพนี้อาจจะมีพลังงานบางอย่างซ่อนอยู่ก็เป็นได้",
+    "stat_labels_th": {
+      "bonus_movement_speed": "move_speed",
+      "bonus_mana_regen": "mana_regen",
+      "bonus_intellect": "int"
     }
   },
   {
@@ -25461,6 +26721,22 @@
       "mana_regen_multiplier": "de amplificação de regeneração de mana",
       "manacost_reduction": "de redução de custo/perda de mana",
       "cast_speed_pct": "de velocidade de lançamento adicional"
+    },
+    "name_th": "Trident",
+    "stat_labels_th": {
+      "bonus_strength": "str",
+      "bonus_agility": "agi",
+      "bonus_intellect": "int",
+      "bonus_damage": "damage",
+      "status_resistance": "ความต้านทานสถานะ",
+      "slow_resistance": "ความต้านทานลดความเร็ว",
+      "hp_regen_amp": "restoration_amp",
+      "bonus_attack_speed": "attack",
+      "movement_speed_percent_bonus": "move_speed",
+      "spell_amp": "เพิ่มความเสียหายสกิล",
+      "mana_regen_multiplier": "เพิ่มอัตราฟื้นฟูมานา",
+      "manacost_reduction": "ลดมานาที่ใช้/การสูญเสียมานา",
+      "cast_speed_pct": "เพิ่มความเร็วการร่าย"
     }
   },
   {
@@ -25468,10 +26744,10 @@
     "category": "normal",
     "shop_group": "magics",
     "hidden_from_catalog": true,
-    "name_ru": "Dagon (ур. 5)",
+    "name_ru": "Dagon",
     "name_en": "Dagon (Level 5)",
-    "name_zh": "达贡之神力（5级）",
-    "name_es": "Dagón (nivel 5)",
+    "name_zh": "达贡之神力",
+    "name_es": "Dagón",
     "search_aliases": [
       "dagon 5",
       "дагон 5",
@@ -25624,6 +26900,15 @@
         "3": "damage",
         "4": "damage"
       }
+    },
+    "name_th": "Dagon",
+    "description_th": "เรียกใช้: Energy Burst\nปล่อยพลังอันแสนรุนแรงพุ่งไปยังศัตรูเป้าหมาย เพื่อสร้างความเสียหายเวทมนตร์\n\nความเสียหาย: 400 / 500 / 600 / 700 / 800\nมานาที่ใช้: 120 / 140 / 160 / 180 / 200",
+    "lore_th": "คทาเล็กๆ ที่ถูกใช้และสะสมพลังงานมายาวนาน พลังวิเศษนั้นง่ายเพียงปลายนิ้วสำหรับผู้ที่ใช้มัน",
+    "stat_labels_th": {
+      "bonus_all_stats": "all",
+      "bonus_health": "health",
+      "bonus_mana": "mana",
+      "cast_range_bonus": "cast_range"
     }
   },
   {
@@ -25633,7 +26918,7 @@
     "name_ru": "Apex",
     "name_en": "Apex",
     "name_zh": "极",
-    "name_es": "Apex",
+    "name_es": "Ápice",
     "search_aliases": [
       "Ápice",
       "Apice"
@@ -25685,23 +26970,23 @@
     },
     "stat_labels_ru": {
       "bonus_primary_stat": "к выбранному атрибуту",
-      "bonus_secondary_stat": "ко всем атрибутам",
+      "bonus_secondary_stat": "к двум другим атрибутам",
       "primary_stat": "к основному атрибуту"
     },
     "stat_labels_en": {
       "bonus_primary_stat": "Selected Attribute",
-      "bonus_secondary_stat": "All Attributes",
+      "bonus_secondary_stat": "Other Two Attributes",
       "primary_stat": "Primary Attribute"
     },
     "stat_labels_zh": {
       "bonus_primary_stat": "所选属性",
-      "bonus_secondary_stat": "全属性",
+      "bonus_secondary_stat": "其他两种属性",
       "primary_stat": "主属性"
     },
     "stat_labels_es": {
       "primary_stat": "de atributo principal",
       "bonus_primary_stat": "Atributo seleccionado",
-      "bonus_secondary_stat": "Todos los atributos"
+      "bonus_secondary_stat": "a los otros dos atributos"
     },
     "stat_pct_keys": [],
     "level_scaling_stats": {
@@ -25776,7 +27061,7 @@
     "description_pt": "Habilidade ativa: Switch Attributes\nAlterna o atributo ativo entre Força, Agilidade e Inteligência. Apex concede +15 do atributo selecionado e +10 dos outros dois atributos. O atributo inicial é o mesmo que o do item componente.\n\nForça: +175 de vida e +3 de regeneração de vida.\nAgilidade: +6 de armadura e +20 de rapidez de ataque.\nInteligência: +10% de mana máxima e +3 de regeneração de mana.\n\nEfeito passivo: Apex\nConcede +75 ao teu atributo principal. Se fores um herói Universal, recebes +40 a todos os teus atributos em vez disso.",
     "stat_labels_pt": {
       "bonus_primary_stat": "selected_attrib",
-      "bonus_secondary_stat": "all",
+      "bonus_secondary_stat": "aos outros dois atributos",
       "primary_stat": "Primary Attribute"
     },
     "description_html_ru": "<h1>Активная: переключение атрибута</h1>Переключает активный атрибут между Силой, Ловкостью и Интеллектом. Apex даёт +15 к выбранному атрибуту и +10 к двум остальным. Начальный атрибут совпадает с предметом, из которого он собран.\n\nСила: +175 к здоровью и +3 к восстановлению здоровья.\nЛовкость: +6 к броне и +20 к скорости атаки.\nИнтеллект: +10% к макс. мане и +3 к восстановлению маны.\n\n<h1>Пассивная: Apex</h1>Даёт +75 к основному атрибуту. Универсальные герои вместо этого получают +40 ко всем атрибутам.",
@@ -25842,6 +27127,12 @@
         "8": "primary_stat",
         "9": "primary_stat_universal"
       }
+    },
+    "name_th": "Apex",
+    "description_th": "เรียกใช้: Switch Attributes\nเปิดใช้งานเพื่อสลับค่าสถานะที่ใช้งานระหว่าง Strength, Agility และ Intelligence โดย Apex จะมอบค่าสถานะที่เลือก +15 หน่วย และเพิ่มค่าสถานะของอีกสองค่าที่เหลือ +10 หน่วย ค่าสถานะเริ่มต้นจะตรงกับไอเท็มที่ใช้ประกอบ Apex\n\nStrength: พลังชีวิต +175 หน่วย และอัตราฟื้นฟูพลังชีวิต +3 หน่วย\nAgility: เกราะป้องกัน +6 หน่วย และความเร็วในการโจมตี +20 หน่วย\nIntelligence: มานาสูงสุด +10% และอัตราฟื้นฟูมานา +3 หน่วย\n\nติดตัว: Apex\nเพิ่มค่าสถานะหลักของคุณ +75 หน่วย ส่วนฮีโร่ Universal จะได้รับค่าสถานะทุกค่า +40 หน่วยแทน",
+    "stat_labels_th": {
+      "bonus_primary_stat": "selected_attrib",
+      "bonus_secondary_stat": "อีก 2 ค่าสถานะ"
     }
   },
   {
@@ -25851,7 +27142,7 @@
     "name_ru": "Arcanist's Armor",
     "name_en": "Arcanist's Armor",
     "name_zh": "秘术师铠甲",
-    "name_es": "Arcanist's Armor",
+    "name_es": "Armadura del Arcanista",
     "search_aliases": [
       "Armadura del Arcanista"
     ],
@@ -26071,6 +27362,16 @@
         "6": "bonus_aoe_radius",
         "7": "barrier_per_stack"
       }
+    },
+    "name_th": "Arcanist's Armor",
+    "description_th": "เรียกใช้: Mega Shield\nมอบบาเรียให้ยูนิตฝ่ายเดียวกันที่อยู่ใกล้เคียง ซึ่งจะดูดซับความเสียหายโดยตรง 425 หน่วย และสะท้อนความเสียหายที่ได้รับ 25% กลับไปยังผู้โจมตี มีผล 8.0 วินาที\n\nรัศมี: 1200\n\nติดตัว: Shield\nมอบเกราะป้องกัน +5 หน่วยและความต้านทานเวทมนตร์ +10% แก่เพื่อนร่วมทีมที่อยู่ใกล้เคียง\n\nรัศมี: 1200\n\nติดตัว: Consecrated\nเมื่อคุณได้รับความเสียหาย จะใช้การซ้อนทับทั้งหมดเพื่อสร้างบาเรียที่ดูดซับความเสียหาย 120 หน่วยต่อการซ้อนทับหนึ่งครั้ง เป็นเวลา 5 วินาที การซ้อนทับจะฟื้นคืนทีละหนึ่งครั้งทุก ๆ 4 วินาทีหลังจากที่คุณได้รับความเสียหายครั้งล่าสุด สูงสุด 3 ครั้ง การซ้อนทับที่ฟื้นคืนแต่ละครั้งจะมอบความเร็วในการเคลื่อนที่ 15% เป็นเวลา 5 วินาที",
+    "lore_th": "ยันต์ป้องกันที่ถักทอขึ้นและโล่อันแข็งแกร่ง ผูกรวมเข้าด้วยกันโดยนักเวทผู้ไม่เคยไว้ใจเครื่องป้องกันชิ้นใดเพียงชิ้นเดียว",
+    "stat_labels_th": {
+      "bonus_health": "health",
+      "bonus_all_stats": "all",
+      "armor": "armor",
+      "health_regen": "hp_regen",
+      "magic_resistance": "spell_resist"
     }
   },
   {
@@ -26238,6 +27539,15 @@
         "2": "damage_per_level",
         "3": "cast_range_bonus_per_level"
       }
+    },
+    "name_th": "Devil's Will",
+    "description_th": "เรียกใช้: Energy Burst\nปล่อยพลังอันแสนรุนแรงพุ่งไปยังศัตรูเป้าหมาย เพื่อสร้างความเสียหายเวทมนตร์\n\nความเสียหาย: 900\n\nติดตัว: Profane Power\nกัปตันแต่ละตัวที่ตายภายใน 3 วินาทีหลังโดน Energy Burst จะเพิ่มพลังของ Devil's Will อย่างถาวร แต่ละเลเวลจะเพิ่มความเสียหาย 100 หน่วยและโบนัสระยะร่าย 30 หน่วย แต่เลเวลถัดไปจะต้องสังหารกัปตันมากกว่าเลเวลก่อนหน้า 1 ตัว\n\nเลเวล: 1\nกัปตันที่ต้องสังหารสู่เลเวลถัดไป: 1",
+    "lore_th": "คทาเล็ก ๆ ที่ถูกใช้และสะสมพลังงานมายาวนาน พลังวิเศษนั้นง่ายเพียงปลายนิ้วสำหรับผู้ที่ใช้มัน",
+    "stat_labels_th": {
+      "bonus_all_stats": "all",
+      "bonus_health": "health",
+      "bonus_mana": "mana",
+      "cast_range_bonus": "cast_range"
     }
   },
   {
@@ -26247,7 +27557,7 @@
     "name_ru": "Vermillion Robe",
     "name_en": "Vermillion Robe",
     "name_zh": "朱红长袍",
-    "name_es": "Vermillion Robe",
+    "name_es": "Túnica Bermellón",
     "search_aliases": [],
     "description_ru": "Активная: True Flame\nНа 7 сек. даёт ближайшим союзным героям и постройкам 100% шанс заблокировать урон от каждой входящей атаки в размере 70 + 2.0% от вашего макс. здоровья. Мантия также вспыхивает пламенем, нанося ближайшим врагам 200 + 10% от вашего макс. здоровья в виде магического урона.\n\nРадиус: 1200\n\nПассивная: Burn\nОбжигает ближайших врагов, нанося 75 магического урона в секунду. Иллюзии наносят 35 магического урона в секунду.\n\nРадиус: 650\n\nПассивная: Damage Block\nДаёт 60% шанс заблокировать 75 урона от атак у героев ближнего боя и 50 урона — у героев дальнего боя.\n\nПассивная: Buckler Aura\nДаёт союзным существам +2 к броне.\n\nРадиус: 1200",
     "description_en": "Active: True Flame\nFor 7 seconds, grant nearby allied heroes and buildings a 100% chance to block damage equal to 70 plus 2.0% of your max health from each incoming attack. The robe also erupts in flame, dealing 200 plus 10% of your max health as magical damage to nearby enemies.\n\nRadius: 1200\n\nPassive: Burn\nScorches nearby enemies for 75 magical damage per second. Illusions deal 35 magical damage per second.\n\nRadius: 650\n\nPassive: Damage Block\nGrants a 60% chance to block 75 damage from incoming attacks on melee heroes, and 50 damage on ranged.\n\nPassive: Buckler Aura\nGrants 2 armor to allied player units.\n\nRadius: 1200",
@@ -26513,16 +27823,26 @@
         "12": "block_damage_ranged",
         "14": "armor_aura_radius"
       }
+    },
+    "name_th": "Vermillion Robe",
+    "description_th": "เรียกใช้: True Flame\nฮีโร่และสิ่งก่อสร้างฝ่ายเดียวกันในบริเวณใกล้เคียงมีโอกาส 100% ที่จะบล็อกความเสียหายเมื่อถูกโจมตีในแต่ละครั้งเป็นจำนวน 70 หน่วยบวกกับ 2.0% ของพลังชีวิตสูงสุดของคุณ มีผล 7 วินาที นอกจากนี้เสื้อคลุมยังปะทุเป็นเปลวไฟ สร้างความเสียหายเวทมนตร์ 200 หน่วยบวกกับ 10% ของพลังชีวิตสูงสุดของคุณแก่ศัตรูที่อยู่ใกล้เคียง\n\nรัศมี: 1200\n\nติดตัว: Burn\nเผาไหม้ศัตรูที่อยู่ใกล้เคียงด้วยความเสียหายเวทมนตร์ 75 หน่วยต่อวินาที ร่างเงาสร้างความเสียหายเวทมนตร์ 35 หน่วยต่อวินาที\n\nรัศมี: 650\n\nติดตัว: Damage Block\nทำให้มีโอกาสบล็อกความเสียหายที่ได้รับจากการโจมตี 60% ฮีโร่โจมตีระยะประชิดจะบล็อกความเสียหาย 75 หน่วย ส่วนฮีโร่โจมตีระยะไกลจะบล็อกความเสียหาย 50 หน่วย\n\nติดตัว: Buckler Aura\nเพิ่มเกราะป้องกัน 2 หน่วยให้แก่ยูนิตผู้เล่นเพื่อนร่วมทีม\n\nรัศมี: 1200",
+    "lore_th": "เสื้อคลุมพิธีการที่ถักทอขึ้นเพื่อขับไล่ Year Beast เส้นด้ายของมันยังคงคุกรุ่นด้วยไฟแห่งเทศกาล",
+    "stat_labels_th": {
+      "bonus_health": "health",
+      "bonus_health_regen": "hp_regen",
+      "bonus_armor": "armor",
+      "bonus_damage": "damage",
+      "evasion": "evasion"
     }
   },
   {
     "id": "item_dark_carnival_socket_tool_cleanse",
     "category": "special",
     "shop_group": "special",
-    "name_ru": "Augment Cleanser",
+    "name_ru": "Очиститель примочек",
     "name_en": "Augment Cleanser",
-    "name_zh": "强化净化器",
-    "name_es": "Augment Cleanser",
+    "name_zh": "强化净化工具",
+    "name_es": "Purificador de Aumentos",
     "search_aliases": [
       "очиститель",
       "уничтожитель",
@@ -26556,13 +27876,15 @@
     "in_limited_offer": false,
     "heroes": [],
     "sockets": 0,
-    "name_pt": "Purificador de Aprimoramentos",
+    "name_pt": "Purificador de aperfeiçoamentos",
     "description_html_pt": "<h1>Uso: Purificar</h1>Clique para selecionar um aprimoramento Ancestral para purificar. Um aprimoramento normal perde seu poder Ancestral. Um aprimoramento Ancestral completo é destruído.",
     "description_pt": "Uso: Purificar\nClique para selecionar um aprimoramento Ancestral para purificar. Um aprimoramento normal perde seu poder Ancestral. Um aprimoramento Ancestral completo é destruído.",
     "note_ru": "Можно купить в лавке за кулисами (1 000 зол.) или получить у VIP-гостя Пого. Снимает Жуткое проклятие с обычной примочки или уничтожает полноценную Жуткую примочку.",
     "note_en": "Can be bought at the Backstage Shop (1,000g) or received from VIP guest Pogo. Removes an Eldritch curse from a regular augment or destroys a pure Eldritch augment.",
     "note_zh": "可在后台商店购买（1,000 金），也可从 VIP 宾客波戈处获得。",
     "note_es": "Disponible en la tienda tras bambalinas (1.000 oro) o mediante el invitado VIP Pogo.",
-    "note_pt": "Disponível na loja dos bastidores (1.000 de ouro) ou com o convidado VIP Pogo."
+    "note_pt": "Disponível na loja dos bastidores (1.000 de ouro) ou com o convidado VIP Pogo.",
+    "name_th": "เครื่องชำระล้างส่วนเสริม",
+    "description_th": "ใช้: Cleanse\nคลิกเพื่อเลือกส่วนเสริมอาถรรพ์ที่จะชำระล้าง หากเป็นส่วนเสริมปกติจะสูญเสียพลังอาถรรพ์ หากเป็นส่วนเสริมอาถรรพ์เต็มรูปแบบจะถูกทำลาย"
   }
 ]

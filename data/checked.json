@@ -1,10 +1,10 @@
 {
- "date": "2026-12-13",
- "time": "2026-12-13T10:31:56.541Z",
+ "date": "2026-12-15",
+ "time": "2026-12-15T01:57:47.137Z",
  "source": "https://midway-of-madness-wiki.pages.dev/data/",
  "counts": {
   "items.json": 199,
-  "souvenirs.json": 186,
+  "souvenirs.json": 184,
   "affixes.json": 830,
   "item_winrates.json": 31,
   "winrates.json": 31,
