@@ -23,9 +23,6 @@ sym_*
 # v32: build stats from public event runs, and the item / hero numbers they use
 !/data/run_stats.json
 !/data/dota_ids.json
-# v33: replay results (difficulty, heroes, souvenirs, augments; no names or ids)
-!/data/replay_stats.json
-!/data/replay_seed.jsonl
 /app/
 /archive/
 /Share/
@@ -52,5 +49,3 @@ desktop.ini
 # Test renders
 /*.png
 
-# personal helper (personal page -> shareable page)
-/make-share-page.js

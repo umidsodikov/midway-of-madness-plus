@@ -1,0 +1,90 @@
+Midway of Madness Plus
+======================
+A live helper for the Dota 2 "Midway of Madness" event: target item build, what to
+buy or reroll in each shop, skill order, and a small in-game overlay.
+
+Needs Windows 10/11 with Microsoft Edge WebView2 (already on most PCs).
+
+
+SETUP (once)
+------------
+1. Unzip anywhere and keep the folders together.
+
+2. Add the Dota 2 launch option in Steam (without it Dota sends no game data
+   and the tool shows nothing):
+     a. Open Steam and go to Library.
+     b. Right-click "Dota 2" and choose Properties...
+     c. On the General tab, find the "Launch Options" box at the bottom.
+     d. Type:   -gamestateintegration
+        If the box already has other options, add it at the end with a
+        space before it, for example:   -novid -gamestateintegration
+     e. Close the window (it saves by itself).
+
+3. Double-click "Midway of Madness Plus.exe".
+   On first start it finds Dota 2 and copies the game-data file into Dota for you,
+   and a Setup panel checks every step (green = done). If Dota was already running,
+   restart Dota once. The Setup button at the top opens the panel again.
+
+4. In Dota, set Display Mode to "Borderless Window" (Settings > Video) so the
+   overlay can show on top of the game.
+
+
+EVERY TIME
+----------
+Start "Midway of Madness Plus.exe" (before or after Dota), pick your hero in its
+window and play. The overlay shows while you shop and pops up when you have a skill
+point to spend. Right-click the tray icon (circus tent) for options or to quit.
+
+Shop plan: once a shop is read and planned (about a second after it opens), every
+card keeps its label (BUY 1, BUY 2, PIN, MAYBE, skip) until you re-roll or open the
+next shop. A card you buy shows DONE; when a finished item's column is replaced by
+a new one, only the new column gets labels (new buys are numbered after the old
+ones) and nothing else changes. Settings > "Freeze the shop plan" turns this off.
+PIN means: pin that column so the card stays next round, and keep the gold for it.
+Pins are read from the shop's pin buttons.
+The main window shows the shop as a small map (each card badged BUY 1, PIN, MAYBE or
+skip where it sits); the overlay shows the same map in a compact form.
+
+
+WHAT IT DOES
+------------
+- Pick a hero: the five best heroes for the allies already chosen.
+- Target build: what to aim for, how far along each item is, what it still needs.
+- Shop advice: BUY, PIN, MAYBE or skip on every card, and when to re-roll. The same
+  labels are drawn on Dota's own shop; clicks go through to the game.
+- Augments: which to buy and which item to socket them into.
+- Reward screens: which reward to take from the event's NPCs.
+- Skills: a pop-up when you have a skill point to spend.
+- Team: strengths and weaknesses. Click a teammate in the game and their items are
+  read from the screen, so aura items they carry are not suggested to you.
+- Collection: antiques and souvenirs are marked as soon as you get them.
+- Antiques, My stats and Runs tabs: recipes, your own results and past runs.
+
+Settings turns each feature on or off. Overlay size: S / M / L at the top of the
+window or in the tray menu.
+Hotkeys: Ctrl+Alt+O hides or shows the overlay, Ctrl+Alt+R reads the shop again.
+
+To update: unzip the new version and copy your "data" folder across.
+What changed in each version: see the Releases page on GitHub.
+
+
+IF IT SHOWS NO GAME DATA
+------------------------
+- Check the launch option from step 2 is there, then restart Dota.
+- Check this file exists (the tool copies it automatically):
+    ...\steamapps\common\dota 2 beta\game\dota\cfg\gamestate_integration\
+        gamestate_integration_mom_advisor.cfg
+  If it is missing (for example Dota is in an unusual place), create the folder
+  "gamestate_integration" there and copy the file from this tool's "app" folder
+  into it. Then restart Dota.
+- Allow the app if Windows Firewall asks (it only talks to Dota on this PC,
+  port 3000).
+
+
+FOLDERS
+-------
+  Midway of Madness Plus.exe   the app (start this)
+  app\          the page and the game-data file for Dota
+  data\         item and hero data (updated automatically) and your settings
+  logs\         match logs (created while you play)
+  screenshots\  overlay screenshots (created on demand)
