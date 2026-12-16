@@ -14,13 +14,13 @@ run `Midway of Madness Plus.exe`. Windows 10/11 only.
 
 **Before the run**
 - **Pick a hero**: the five best heroes for the allies already chosen, with the reason for each.
-- **Hero tips**: skill order, souvenirs and augments to look for.
+- **Hero tips**: skill order, souvenirs and augments to look for, and which of them go together.
 
 **In the shop**
 - **Shop advice**: every card marked BUY, PIN, MAYBE or skip, within your gold budget, and when a re-roll is worth it.
   The plan stays put until you re-roll or open the next shop.
 - **Stars on Dota's own shop**: the same labels drawn right on the cards. Clicks go through to the game.
-- **Augments**: which ones to buy and which item to socket them into.
+- **Augments**: which ones to buy, which fit the souvenirs you have, and which item to socket them into.
 - **Reward screens**: which reward to take from the event's NPCs.
 
 **During the run**

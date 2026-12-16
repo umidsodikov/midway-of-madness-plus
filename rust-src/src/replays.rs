@@ -123,13 +123,87 @@ fn line(run: &Value, r: &crate::replay::ReplayOut) -> Value {
 }
 
 #[derive(Default)]
-struct Agg { item: HashMap<(i64, String), [f64; 6]>, n: u64, diff: HashMap<i64, (u64, u64)>, heroes: HashMap<i64, (f64, f64, u64)>, souv: HashMap<(i64, String), (f64, f64, u64)>, aug: HashMap<(i64, String), (f64, f64, u64)> }
+struct Agg { rows: Vec<PRow>, item: HashMap<(i64, String), [f64; 6]>, n: u64, diff: HashMap<i64, (u64, u64)>, heroes: HashMap<i64, (f64, f64, u64)>, souv: HashMap<(i64, String), (f64, f64, u64)>, aug: HashMap<(i64, String), (f64, f64, u64)> }
+
+// ---- v38.3: souvenir + augment pairs ----
+// A pair's own effect is what is left of a player's result after everything else in the run is taken out: the hero,
+// difficulty, length, how many augments and souvenirs they had, each souvenir and each ability's augments by themselves.
+// Pairs: a souvenir with its own augments ("self"), and with augments on an ability the souvenir changes (its
+// description names it). The page shrinks these hard: with few runs a single pair can't be told from chance.
+struct PRow { w: f64, y: f64, f: Vec<String>, pairs: Vec<String> }
+struct PairMap { aug: HashMap<String, (bool, String)>, abil: HashMap<(String, String), Vec<String>>, hero: HashMap<i64, String> }
+fn pair_map() -> Option<&'static PairMap> {
+    static M: std::sync::OnceLock<Option<PairMap>> = std::sync::OnceLock::new();
+    M.get_or_init(|| {
+        let rd = |n: &str| std::fs::read_to_string(crate::data_dir().join(n)).ok().and_then(|t| serde_json::from_str::<Value>(&t).ok());
+        let (aff, sv, ids) = (rd("affixes.json")?, rd("souvenirs.json")?, rd("dota_ids.json")?);
+        let (mut aug, mut names) = (HashMap::new(), HashSet::new());
+        for a in aff.as_array()? {
+            let (id, pool, t) = (a["id"].as_str().unwrap_or(""), a["pool"].as_str().unwrap_or(""), a["target_id"].as_str().unwrap_or(""));
+            let key = id.trim_start_matches("item_dark_carnival_affix_").to_string();
+            if pool == "Souvenir" { aug.insert(key, (true, t.trim_start_matches("item_dark_carnival_relic_").to_string())); }
+            else if matches!(pool, "Ability" | "Shard" | "Scepter") { aug.insert(key, (false, t.to_string()));
+                if let (Some(h), Some(n)) = (a["target_hero"].as_str(), a["target_name_en"].as_str()) { names.insert((h.to_string(), n.to_string(), t.to_string())); } }
+        }
+        let mut abil: HashMap<(String, String), Vec<String>> = HashMap::new();
+        for v in sv.as_array()? { let (id, d) = (v["id"].as_str().unwrap_or("").trim_start_matches("item_dark_carnival_relic_"), v["description_en"].as_str().unwrap_or(""));
+            for (h, n, t) in &names { if names_it(d, n) { let e = abil.entry((id.to_string(), h.clone())).or_default(); if !e.contains(t) { e.push(t.clone()); } } } }
+        let hero = ids["heroes"].as_object()?.iter().filter_map(|(k, v)| Some((k.parse().ok()?, v.as_str()?.to_string()))).collect();
+        Some(PairMap { aug, abil, hero })
+    }).as_ref()
+}
+/// the description names this ability: whole words, starting with a capital ("leap into the treetops" isn't Mirana's Leap)
+fn names_it(d: &str, n: &str) -> bool {
+    let (dl, nl) = (d.to_ascii_lowercase(), n.to_ascii_lowercase()); let b = d.as_bytes(); let mut i = 0;
+    while let Some(p) = dl[i..].find(&nl) { let (s, e) = (i + p, i + p + nl.len());
+        if b[s].is_ascii_uppercase() && (s == 0 || !b[s - 1].is_ascii_alphabetic()) && (e >= b.len() || !b[e].is_ascii_alphabetic()) { return true; }
+        i = s + 1; while !dl.is_char_boundary(i) { i += 1; } if i >= dl.len() { break; } }
+    false
+}
+fn pair_rows(a: &mut Agg, l: &Value, d: i64, w: f64) {
+    let Some(m) = pair_map() else { return };
+    let ps: Vec<&Value> = l["p"].as_array().into_iter().flatten().collect();
+    let ys: Vec<f64> = ps.iter().map(|p| p["y"].as_f64().unwrap_or(0.0)).collect();
+    if ys.len() < 2 || ys.iter().all(|y| *y == ys[0]) { return; }   // no per-player result: says nothing about a pair
+    for p in ps {
+        let h = p["h"].as_i64().unwrap_or(0); let Some(hn) = m.hero.get(&h) else { continue };
+        let (mut own, mut ab, mut n): (HashSet<&str>, HashMap<&str, u64>, u64) = (HashSet::new(), HashMap::new(), 0);
+        for (k, c) in p["a"].as_object().into_iter().flatten() { let c = c.as_u64().unwrap_or(1); if !k.starts_with("eldritch") { n += c; }
+            if let Some((sv, t)) = m.aug.get(k) { if *sv { own.insert(t); } else { *ab.entry(t).or_default() += c; } } }
+        let sv: std::collections::BTreeSet<&str> = p["s"].as_array().into_iter().flatten().filter_map(|s| s.as_str()).collect();
+        let mut f = vec![format!("h{}", h), format!("d{}", d.min(8)), format!("n{}", (n / 3).min(30)), format!("c{}", sv.len()), format!("t{}", (l["dur"].as_u64().unwrap_or(0) / 360).min(14))];
+        let mut pairs = Vec::new();
+        for s in &sv { f.push(format!("s{}", s)); if own.contains(s) { pairs.push(format!("{}|self", s)); }
+            for t in m.abil.get(&(s.to_string(), hn.clone())).into_iter().flatten() { if ab.contains_key(t.as_str()) { pairs.push(format!("{}|{}", s, t)); } } }
+        for (t, c) in &ab { f.push(format!("a{}", t)); if *c >= 3 { f.push(format!("b{}", t)); } }
+        a.rows.push(PRow { w, y: 100.0 * p["y"].as_f64().unwrap_or(0.0), f, pairs });
+    }
+}
+/// pair -> [runs, points left over]
+fn pair_fit(rows: &[PRow]) -> Map<String, Value> {
+    let mut ix: std::collections::BTreeMap<&str, Vec<usize>> = Default::default();
+    for (i, r) in rows.iter().enumerate() { for f in &r.f { ix.entry(f).or_default().push(i); } }
+    let wt: f64 = rows.iter().map(|r| r.w).sum(); if wt <= 0.0 { return Map::new(); }
+    let mean = rows.iter().map(|r| r.w * r.y).sum::<f64>() / wt;
+    let mut left: Vec<f64> = rows.iter().map(|r| r.y - mean).collect();
+    let mut b: HashMap<&str, f64> = HashMap::new();
+    for _ in 0..30 { for (f, l) in &ix {
+        let k = 2.3 * match f.as_bytes()[0] { b'h' | b'd' => 5.0, b'n' | b'c' | b't' => 10.0, _ => 25.0 };   // few runs: close to zero
+        let o = b.get(f).copied().unwrap_or(0.0); let (mut s, mut w) = (0.0, k);
+        for &i in l { s += rows[i].w * (left[i] + o); w += rows[i].w; }
+        let v = s / w; for &i in l { left[i] += o - v; } b.insert(f, v);
+    } }
+    let mut p: std::collections::BTreeMap<&str, (f64, f64, u64)> = Default::default();
+    for (i, r) in rows.iter().enumerate() { for k in &r.pairs { let e = p.entry(k).or_default(); e.0 += r.w; e.1 += r.w * left[i]; e.2 += 1; } }
+    p.into_iter().filter(|(_, v)| v.2 >= 3).map(|(k, v)| (k.to_string(), json!([v.2, r1(v.1 / v.0)]))).collect()
+}
 fn agg_add(a: &mut Agg, l: &Value) {
     let d = l["diff"].as_i64().unwrap_or(0); if d <= 0 { return; }
     let win = l["win"].as_bool().unwrap_or(false);
     a.n += 1; let e = a.diff.entry(d).or_default(); e.0 += 1; if win { e.1 += 1; }
     if l["dur"].as_u64().unwrap_or(0) < 1200 { return; }
     let w = diff_weight(d);
+    pair_rows(a, l, d, w);
     for p in l["p"].as_array().into_iter().flatten() {
         let h = p["h"].as_i64().unwrap_or(0); let y = p["y"].as_f64().unwrap_or(0.0);
         let e = a.heroes.entry(h).or_default(); e.0 += w; e.1 += w * y; e.2 += 1;
@@ -160,7 +234,7 @@ fn agg_write(a: &Agg) {
         heroes.insert(hn.into(), json!({"wn": r1(*wn), "wy": r1(*wy), "g": g, "souv": pick(&a.souv, "item_dark_carnival_relic_"), "aug": pick(&a.aug, "item_dark_carnival_affix_"), "items": items}));
     }
     let diff: Map<String, Value> = a.diff.iter().map(|(d, (g, w))| (d.to_string(), json!([g, w]))).collect();
-    let _ = std::fs::write(crate::data_dir().join("replay_stats.json"), json!({"v": 1, "replays": a.n, "updated": crate::collector::day(), "diff": diff, "heroes": heroes}).to_string());
+    let _ = std::fs::write(crate::data_dir().join("replay_stats.json"), json!({"v": 1, "replays": a.n, "updated": crate::collector::day(), "diff": diff, "heroes": heroes, "pair": pair_fit(&a.rows)}).to_string());
 }
 fn replay_files() -> Vec<std::path::PathBuf> {
     let mut f: Vec<_> = std::fs::read_dir(dir()).map(|r| r.filter_map(|e| e.ok()).map(|e| e.path())

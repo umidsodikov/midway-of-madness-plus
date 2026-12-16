@@ -3,7 +3,7 @@
 use serde_json::{Map, Value};
 use std::sync::Mutex;
 
-pub const DEFAULTS: [(&str, bool); 19] = [
+pub const DEFAULTS: [(&str, bool); 20] = [
     ("pick_suggest", true),
     // v38: hero suggestion on the pick screen (reads the heroes your allies chose)
     ("local_replays", false), // read replays you download in Dota; off unless app_settings.json turns it on
@@ -19,6 +19,7 @@ pub const DEFAULTS: [(&str, bool); 19] = [
     ("daily_data", true),     // refresh item and hero data every day
     ("team_bars", true),      // team-strength bars in Hero & team
     ("why_tips", true),       // hover a suggestion for its reason
+    ("pair_tips", true),      // souvenirs and augments that go together
     ("gold_note", true),      // what to keep gold for at the next shop
     ("hero_tips", true),      // hero tips card when a run starts
     ("hotkeys", true),        // Ctrl+Alt+O overlay on/off, Ctrl+Alt+R rescan the shop

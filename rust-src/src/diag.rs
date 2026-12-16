@@ -7,7 +7,7 @@ use windows::Win32::Foundation::*;
 use windows::Win32::System::Diagnostics::Debug::*;
 use windows::Win32::System::LibraryLoader::*;
 
-pub const BUILD: &str = "v38.2";
+pub const BUILD: &str = "v38.3";
 
 unsafe fn rd32(p: usize) -> u32 { unsafe { std::ptr::read_unaligned(p as *const u32) } }
 unsafe fn rd16(p: usize) -> u16 { unsafe { std::ptr::read_unaligned(p as *const u16) } }

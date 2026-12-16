@@ -893,6 +893,7 @@ function renderBuild(H, have){
       title: `${nm(t.id)}: ${t.why.join(" · ")}${sub?` · upgrades your ${nm(sub)}`:""}${t.pct<1?` · ${t.remaining} gold to go`:""} (right-click to drop it from the plan)`}); });
   let h = tiles(tl);
   h += goldNote(H, have);
+  try { h += pairHtml(H, 5, true); } catch(e) { console.error(e); }
   // v17: rounds left vs gold the open items still need
   if (B.budget != null && B.open.length) h += `<div class="small">${B.shopsLeft ? `${B.shopsLeft} more shop${B.shopsLeft===1?"":"s"} after this` : "Last shop"} · about ${kGold(B.budget)} gold to spend · open items need ${kGold(B.open.reduce((s,t)=>s+t.remaining,0))}`
     + (B.dropped.length ? ` · <b>no time for ${B.dropped.map(nm).map(esc).join(", ")}</b>: finish the rest first` : "") + (B.open.some(t=>t.fitIn) ? ` · ${B.open.filter(t=>t.fitIn).map(t=>esc(nm(t.id))).join(", ")} fits the gold left` : "") + `</div>`;
@@ -1338,6 +1339,53 @@ function replayStat(kind, id, H){
   const v = h[kind] && h[kind][id]; if (!v || v[2] < 15 || !v[0]) return null;
   return {lift: 100*(v[1]/v[0] - h.wy/h.wn), g: v[2]};
 }
+// ===== v38.3: souvenirs and augments that belong together =====
+// A pair is a souvenir with its own augments, or with augments on an ability the souvenir changes (its description names the
+// ability). Stacking is what helps, so the bonus grows with every matching augment. The rule leads; a pair's own measured result
+// only counts as its runs grow (n / (n + 60)).
+const relKey = id => id.replace("item_dark_carnival_relic_","");
+const _sa = {}, svName = id => (SV[id] && SV[id].name_en) || nm(id);
+function souvAbils(id, H){   // [{id, name}] of this hero's abilities the souvenir changes
+  const k = H.npc + id; if (_sa[k]) return _sa[k];
+  const d = (SV[id] && SV[id].description_en) || "", out = [], seen = new Set();
+  (H.augs||[]).forEach(a=>{ if (!/^(Ability|Shard|Scepter)$/.test(a.pool) || !a.target_name_en || seen.has(a.target_id)) return; seen.add(a.target_id);
+    const m = new RegExp("(^|[^A-Za-z])(" + a.target_name_en.replace(/[^\w ]/g, ".") + ")(?![A-Za-z])", "gi"); let x;
+    while ((x = m.exec(d))) if (/[A-Z]/.test(x[2][0])) { out.push({id:a.target_id, name:a.target_name_en}); break; } });
+  return _sa[k] = out;
+}
+function pairRuns(souv, target){ const p = D.rp && D.rp.pair && D.rp.pair[relKey(souv) + "|" + target]; return p ? {n:p[0], adj: Math.max(-1.5, Math.min(1.5, p[1] * p[0] / (p[0] + 60) * 0.5))} : null; }
+// bonus for an augment because of souvenirs you own
+function augPair(a, H){
+  if (!/^(Ability|Shard|Scepter|Souvenir)$/.test(a.pool)) return null;
+  const own = [...curSouvs()], A = affById(), n = ownAugs().filter(x=>A[x.id] && A[x.id].target_id===a.target_id).length;
+  if (a.pool === "Souvenir") { if (!own.includes(a.target_id)) return null; const p = pairRuns(a.target_id, "self"); return {adj: p ? p.adj : 0, why: ""}; }
+  const hit = own.filter(id=>souvAbils(id, H).some(x=>x.id===a.target_id)); if (!hit.length) return null;
+  const adj = 1.5 + 0.5*Math.min(3, n) + hit.reduce((s, id)=>{ const p = pairRuns(id, a.target_id); return s + (p ? p.adj : 0); }, 0);
+  return {adj, why: `+ with your ${hit.map(svName).join(" and ")}`};
+}
+// bonus for a souvenir because of augments you own
+function souvPair(id, H){
+  const A = affById(), mine = ownAugs().map(x=>A[x.id]).filter(Boolean), ab = souvAbils(id, H);
+  const self = mine.filter(a=>a.target_id===id).length, by = ab.map(x=>({...x, n: mine.filter(a=>a.target_id===x.id).length})).filter(x=>x.n);
+  if (!self && !by.length) return null;
+  let adj = Math.min(3, self*1.5) + Math.min(4, by.reduce((s, x)=>s + x.n, 0)*0.8);
+  if (self) { const p = pairRuns(id, "self"); if (p) adj += p.adj; } by.forEach(x=>{ const p = pairRuns(id, x.id); if (p) adj += p.adj; });
+  return {adj, why: "+ with your " + [...by.map(x=>`${x.n} ${x.name} augment${x.n>1?"s":""}`), ...(self ? [`${self} augment${self>1?"s":""} for it`] : [])].join(" and ")};
+}
+// the pairs to aim for: your souvenirs this run, else the best ones for this hero
+function pairList(H, max){
+  const own = [...curSouvs()].filter(id=>SV[id]), src = own.length ? own : (H.souvs||[]).map(v=>({id:v.id, s:souvScore(v, H).s})).sort((a,b)=>b.s-a.s).map(x=>x.id);
+  const A = affById(), mine = ownAugs().map(x=>A[x.id]).filter(Boolean), out = [];
+  for (const id of src) { const ab = souvAbils(id, H), self = (D.aff||[]).filter(a=>a.pool==="Souvenir" && a.target_id===id && id !== "item_dark_carnival_relic_lightning_hands"); if (!ab.length && !(own.length && self.length)) continue;
+    out.push({id, ab: ab.map(x=>({...x, n: mine.filter(a=>a.target_id===x.id).length, runs: (pairRuns(id, x.id)||{}).n||0})), self: self.length ? {n: mine.filter(a=>a.target_id===id).length, runs: (pairRuns(id, "self")||{}).n||0} : null});
+    if (out.length >= max) break; }
+  return {own: own.length > 0, list: out};
+}
+function pairHtml(H, max, ownOnly){
+  if (!feat("pair_tips")) return ""; const P = pairList(H, max); if (!P.list.length || (ownOnly && !P.own)) return "";
+  const cnt = x => [x.n ? `you have ${x.n}` : "", x.runs ? `seen in ${x.runs} runs` : ""].filter(Boolean).join(", "), par = x => { const c = cnt(x); return c ? ` <span class="small">(${c})</span>` : ""; };
+  return `<div class="lab">${P.own ? "Stack augments for your souvenirs" : "Souvenir + augments that go together"}</div><ul class="small" style="margin:2px 0 0 16px;padding:0">${P.list.map(p=>`<li><b>${esc(svName(p.id))}</b> + ${[...p.ab.map(x=>esc(x.name) + par(x)), ...(p.self ? ["its own augments" + par(p.self)] : [])].join(", ")}</li>`).join("")}</ul>`;
+}
 // v34: which item to socket an augment into. Ability, souvenir and event augments work the same in any item,
 // so they go where they don't take a slot an item augment needs. Item augments only work on matching items: base
 // stats on the item with the most stats, active/charge augments on an item with an active ability. Augment Amplifier
@@ -1404,6 +1452,7 @@ function augScore(a, H){
   { const r = replayStat("aug", a.id, H);
     if (r && (!dc || r.g >= dc[1])) { const l = Math.round(r.lift*10)/10; s += l*0.8*Math.min(1, r.g/40); why = `event runs: ${sign(l)} points with it (${r.g} runs, harder ones count more) · ` + why; }
     else if (dc) { s += dc[3]*0.8; why = `measured ${sign(dc[3])}% win lift (${dc[1]} runs) · ` + why; } }
+  if (feat("pair_tips")) { const p = augPair(a, H); if (p) { s += p.adj; if (p.why) why = p.why + " · " + why; } }
   const bo = augBossBonus(a); if (bo) { s += bo.adj; why = bo.why + " · " + why; }
   return {s, why, dc};
 }
@@ -1648,6 +1697,7 @@ function souvScore(v, H){
   if (/can be learned at level 1/i.test(v.desc)) { s += 1.5; why += " · ult at level 1"; }
   { const e = econBonus(v.id); if (e) { s += e.adj; why = e.why + " · " + why; } }
   { const S = myStats(H); let g=0,w=0,gw=0,ww=0; S.all.forEach(h=>{ if ((h.souvs||[]).includes(v.id)) { const k = diffWeight(h); g++; gw += k; if (h.win) { w++; ww += k; } } }); if (g >= 2 && gw >= 1) { const a = Math.max(-3, Math.min(3, (100*ww/gw - S.base)*0.08*gw/(gw+4))); if (Math.abs(a) >= 0.5) { s += a; why = `you won ${w}/${g} runs with it · ` + why; } } }
+  if (feat("pair_tips")) { const p = souvPair(v.id, H); if (p) { s += p.adj; why = p.why + " · " + why; } }
   if (curSouvs().has(v.id)) { s -= 6; why = "you already have it this run · " + why; }
   if (collS()) { if (!coll[v.id]) { s += 12; why = "NEW for your collection · " + why; } else { s -= 3; why = "already collected · " + why; } }
   return {s, why, dc};
@@ -2716,13 +2766,14 @@ fetch("/overlay-scale").then(r=>r.ok?r.text():"").then(t=>{ if (t) markOvSize(+t
 document.querySelectorAll("#ovSize button").forEach(b=>b.onclick=()=>{ fetch("/overlay-scale",{method:"POST", body:b.dataset.s}).catch(()=>{}); markOvSize(+b.dataset.s); });
 // ===== v28: settings (each feature on or off), kept by the exe in data/app_settings.json =====
 const FEAT_DEF = {freeze_plan:true, marks:true, overlay_map:true, skill_popup:true, icon_match:true, auto_collect:true, run_collector:true, auto_exit:true, update_check:true,
-  daily_data:true, team_bars:true, why_tips:true, gold_note:true, hero_tips:true, pick_suggest:true, local_replays:false, hotkeys:true, compact:false, replay_reader:false};
+  daily_data:true, team_bars:true, why_tips:true, gold_note:true, pair_tips:true, hero_tips:true, pick_suggest:true, local_replays:false, hotkeys:true, compact:false, replay_reader:false};
 const FEAT_INFO = [
   ["In the shop", [
     ["marks", "Stars on Dota's shop", "Draws BUY / PIN / MAYBE frames and a star right on the shop cards and the free-pick screens. Clicks go through to Dota."],
     ["overlay_map", "Overlay shop map", "The small overlay window with the shop laid out and what to buy. You can turn it off if the stars are enough."],
     ["icon_match", "Item picture matching", "When the text reader misses an item name, the item's picture is matched instead."],
     ["freeze_plan", "Freeze the shop plan", "Once a shop is planned, BUY 1/2/3, PIN and the rest stay as they are until you re-roll or open the next shop. Bought cards show DONE; a new column only gets its own labels. Off: the plan is redone after every purchase."],
+    ["pair_tips", "Souvenir + augment pairs", "Rank augments higher when they fit a souvenir you have, and souvenirs higher when they fit your augments. Lists the pairs in Hero tips and Target build."],
     ["gold_note", "Gold note", "Under Target build: how much gold to keep for the next part at the next shop."],
     ["why_tips", "Why tooltips", "Hover a tile to see why it is suggested."]]],
   ["During the run", [
@@ -2910,6 +2961,7 @@ function renderTips(H){
   if (sk.length) h += `<div class="lab">Skill order (max first)${H.skills.data ? "" : ' <span class="guess">(guess)</span>'}</div>` + tiles(sk.map((s, i)=>tile(abIdByName(s), {sq:true, small:true, name:cap(s), rank:i+1, title:H.skills.note || s})));
   const sv = (H.souvs||[]).map(v=>({v, sc:souvScore(v, H)})).sort((a, b)=>b.sc.s - a.sc.s).slice(0, 4);
   if (sv.length) h += `<div class="lab">Souvenirs to take</div>` + tiles(sv.map(x=>tile(x.v.id, {small:true, name:x.v.name, title:x.sc.why})));
+  if (!curSouvs().size) h += pairHtml(H, 4, false);   // once you have one, Target build lists yours
   const seen = new Set(), ag = (H.augs||[]).filter(a=>/^(Ability|Item)$/.test(a.pool)).map(a=>({a, sc:augScore(a, H)})).filter(x=>x.sc.s > 2)
     .sort((a, b)=>b.sc.s - a.sc.s).filter(x=>{ const k = augLabel(x.a); if (seen.has(k)) return false; seen.add(k); return true; }).slice(0, 4);
   if (ag.length) h += `<div class="lab">Augments to look for</div><ul class="small" style="margin:2px 0 0 16px;padding:0">${ag.map(x=>`<li>${esc(augLabel(x.a))}${x.sc.why ? ` <span style="color:#9a8fab">(${esc(String(x.sc.why).replace(/<[^>]+>/g,""))})</span>` : ""}</li>`).join("")}</ul>`;
