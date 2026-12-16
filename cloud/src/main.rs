@@ -134,6 +134,8 @@ fn fetch_read(url: &str) -> Result<replay::ReplayOut, String> {
 }
 
 // ---------- done list: match ids already tried, by anyone ----------
+/// cloud/seed: replays read before the cloud reader existed (by the advisor on the project owner's PC), kept in the repository
+fn seed_dir() -> PathBuf { PathBuf::from(arg("--seed").unwrap_or_else(|| "cloud/seed".into())) }
 fn load_ids(p: &Path) -> HashSet<u64> { std::fs::read_to_string(p).unwrap_or_default().lines().filter_map(|l| l.trim().parse().ok()).collect() }
 fn save_ids(p: &Path, ids: &HashSet<u64>, keep_above: u64) {
     let mut v: Vec<u64> = ids.iter().copied().filter(|i| *i > keep_above).collect(); v.sort();
@@ -197,7 +199,7 @@ fn run() {
     let sp = data.join("state.json");
     let mut state: Value = std::fs::read_to_string(&sp).ok().and_then(|t| serde_json::from_str(&t).ok()).unwrap_or(json!({}));
     let mut done = load_ids(&data.join("done.txt"));
-    for f in jsonl_files(&data.join("replays")) { for v in read_lines(&f) { if let Some(id) = v["id"].as_u64() { done.insert(id); } } }
+    for f in jsonl_files(&data.join("replays")).into_iter().chain(jsonl_files(&seed_dir())) { for v in read_lines(&f) { if let Some(id) = v["id"].as_u64() { done.insert(id); } } }
     // a fork skips what the main project already tried
     if repo != UPSTREAM { if let Some(t) = raw_get(UPSTREAM, "done.txt") { let n = done.len(); done.extend(t.lines().filter_map(|l| l.trim().parse::<u64>().ok())); log(&format!("main project's done list: {} ids", done.len() - n)); } }
     let mut od = Od::new();
@@ -326,6 +328,7 @@ fn merge() {
     let mut fs: Map<String, Value> = std::fs::read_to_string(&fp).ok().and_then(|t| serde_json::from_str(&t).ok()).unwrap_or_default();
     let mut have: HashSet<u64> = HashSet::new();
     for d in ["replays", "merged"] { for f in jsonl_files(&data.join(d)) { for v in read_lines(&f) { if let Some(id) = v["id"].as_u64() { have.insert(id); } } } }
+    for f in jsonl_files(&seed_dir()) { for v in read_lines(&f) { if let Some(id) = v["id"].as_u64() { have.insert(id); } } }
     let mut done = load_ids(&data.join("done.txt"));
     let mut od = Od::new(); let mut rng = Rng(rnd_seed());
     let day = day_of(now());
@@ -443,11 +446,11 @@ fn publish() {
     let blocked: HashSet<String> = load_lines_set(&data.join("blocked.txt")).into_iter().map(|f| format!("fork:{}", f.split('/').next().unwrap_or(""))).collect();
     let mut seen = HashSet::new(); let mut all = String::new(); let mut a = Agg::default();
     let mut by_day: std::collections::BTreeMap<String, (u64, u64)> = Default::default();
-    for d in ["replays", "merged"] { for f in jsonl_files(&data.join(d)) { for v in read_lines(&f) {
+    for d in ["replays", "merged", "seed"] { for f in if d == "seed" { jsonl_files(&seed_dir()) } else { jsonl_files(&data.join(d)) } { for v in read_lines(&f) {
         let Some(id) = v["id"].as_u64() else { continue };
         if v["src"].as_str().map(|s| blocked.contains(s)).unwrap_or(false) || !seen.insert(id) { continue; }
         agg_add(&mut a, &v); all.push_str(&v.to_string()); all.push('\n');
-        let e = by_day.entry(day_of(v["t"].as_u64().unwrap_or(0))).or_default(); if d == "replays" { e.0 += 1 } else { e.1 += 1 }
+        let e = by_day.entry(day_of(v["t"].as_u64().unwrap_or(0))).or_default(); if d == "merged" { e.1 += 1 } else { e.0 += 1 }
     } } }
     let _ = std::fs::write(out.join("replays.jsonl"), &all);
     let _ = std::fs::write(out.join("replay_stats.json"), agg_json(&a, &ids).to_string());
