@@ -2443,14 +2443,20 @@ function runsLine(){ const r = runsSt; if (!r) return "";
   if (!r.key) return `<li>Own run collector: off. Put your free Steam Web API key in data\\steam_key.txt to collect event runs on this PC.</li>`;
   if (!r.on) return `<li>Own run collector: starting…</li>`;
   return `<li>Own run collector: ${r.runs.toLocaleString()} event runs this session (${r.scanned.toLocaleString()} matches scanned, ${r.calls.toLocaleString()} calls)${r.catching_up?", catching up":", up to date"}${r.err?` · ${esc(r.err)}`:""}.</li>`; }
-async function pollRuns(){ try { runsSt = await (await fetch("/runs", {cache:"no-store"})).json(); renderSources(); } catch(e) {} }
+async function pollRuns(){ try { runsSt = await (await fetch("/runs", {cache:"no-store"})).json(); } catch(e) {} try { replSt = await (await fetch("/replays", {cache:"no-store"})).json(); } catch(e) {} renderSources(); if (view === "settings") renderSettings(); }
+// v39.1: the replay data the project reads online (GitHub), downloaded by the app every few hours
+var replSt = null;
+function agoText(t){ const m = Math.max(0, Math.round((Date.now()/1000 - t) / 60)); return m < 2 ? "just now" : m < 90 ? m + " min ago" : m < 36*60 ? Math.round(m/60) + " h ago" : Math.round(m/1440) + " days ago"; }
+function cloudLine(){ const r = replSt; if (!r) return "Online replay data: checking…";
+  if (!r.cloud) return feat("daily_data") ? "Online replay data: not downloaded yet (it downloads a few seconds after start, then every 3 hours)." : "Online replay data: off (turn on Daily data refresh).";
+  return `Online replay data: ${r.cloud.toLocaleString()} replays, downloaded ${agoText(r.cloudAt)}${r.total ? ` · ${r.total.toLocaleString()} replays in your advice in total` : ""}.`; }
 setTimeout(pollRuns, 3000); setInterval(pollRuns, 60000);
 function renderSources(){
   const od = D.od ? (D.od.err ? `OpenDota live: not available right now (stored stats are used)` : `OpenDota live: ${D.od.n.toLocaleString()} recent runs, ${pct(D.od.base)} average win`) : "OpenDota live: loading…";
   $("srcBody").innerHTML = `<ul>
    <li>Hero win rates, skill orders, late items, augment and souvenir lifts: dotacounterpick.com (${D.dcp?(D.dcp.runs/1e6).toFixed(1)+"M runs, snapshot "+D.dcp.updated.slice(0,10):"not loaded"}; augment/souvenir lifts from ${D.dcp?D.dcp.parsedRuns:"?"} parsed runs).</li>
    <li>Antique and item win rates per hero, recipes, hero pools, augments, souvenirs: Steam Web API sample via midwaywiki.com (${D.iw?D.iw.sample_matches.toLocaleString()+" runs, refreshed when the advisor starts":"not loaded"}).</li>
-   <li>${od}.</li>${runsLine()}</ul>`;
+   <li>${od}.</li><li>${cloudLine()}</li>${runsLine()}</ul>`;
   if (D.dcp && $("teamBody")) $("teamBody").innerHTML = "";
 }
 
@@ -2839,6 +2845,7 @@ function renderSettings(){
   FEAT_INFO.forEach(([g, list])=>{ h += `<h3>${g}</h3>` + list.map(([k, t, d])=>`<label><input type="checkbox" data-k="${k}" ${feat(k)?"checked":""}><span><b>${t}</b><span class="small">${d}</span></span></label>`).join(""); });
   h += `</div><p class="small" style="margin-top:12px">Defaults: everything on except compact mode. The overlay shop map stays on next to the stars, since the stars are new; turn it off here if you only want the stars.`
     + ` Overlay size is in the header (S / M / L) and in the tray icon menu.</p>`;
+  h += `<p class="small">${cloudLine()}</p>`;
   h += `<p class="small">Version ${esc((updInfo && updInfo.current) || "?")}${updInfo && updInfo.latest ? ` · latest release ${esc(updInfo.latest)}` : ""}${checkedInfo && checkedInfo.date ? ` · event data checked on ${esc(checkedInfo.date)}` : ""}.</p>`;
   $("settingsBody").innerHTML = h;
   $("settingsBody").querySelectorAll("input[data-k]").forEach(c=>c.onchange = ()=>setFeat(c.dataset.k, c.checked));

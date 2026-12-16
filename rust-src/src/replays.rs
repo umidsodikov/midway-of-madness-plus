@@ -40,7 +40,15 @@ fn call_add(req: bool) { let mut g = CALLS.lock().unwrap_or_else(|e| e.into_inne
 struct Status { on: bool, today: u64, total: u64, pending: usize, err: String, cap: u64, key: bool, local: u64, local_dir: String, local_last: String }
 static ST: Mutex<Option<Status>> = Mutex::new(None);
 fn with<R>(f: impl FnOnce(&mut Status) -> R) -> R { let mut g = ST.lock().unwrap_or_else(|e| e.into_inner()); f(g.get_or_insert_with(Status::default)) }
-pub fn summary() -> String { let n_calls = cost(calls()); let od_left = OD_LEFT.lock().unwrap_or_else(|e| e.into_inner()).map(|x| x.0); with(|s| json!({"on": s.on, "today": s.today, "total": s.total, "pending": s.pending, "err": s.err, "cap": s.cap, "key": s.key, "local": s.local, "localDir": s.local_dir, "localLast": s.local_last, "calls": n_calls, "odLeft": od_left}).to_string()) }
+pub fn summary() -> String { let n_calls = cost(calls()); let od_left = OD_LEFT.lock().unwrap_or_else(|e| e.into_inner()).map(|x| x.0); let (cn, ct) = cloud_info(); with(|s| json!({"on": s.on, "today": s.today, "total": s.total, "pending": s.pending, "err": s.err, "cap": s.cap, "key": s.key, "local": s.local, "localDir": s.local_dir, "localLast": s.local_last, "calls": n_calls, "odLeft": od_left, "cloud": cn, "cloudAt": ct}).to_string()) }
+/// v39.1: replays in the cloud file and when it was downloaded (unix seconds), for the Settings and Data sources lines
+static CLOUD_INFO: Mutex<Option<(u64, u64)>> = Mutex::new(None);
+fn cloud_info() -> (u64, u64) {
+    let mut g = CLOUD_INFO.lock().unwrap_or_else(|e| e.into_inner());
+    *g.get_or_insert_with(|| { let p = dir().join("rp_cloud.jsonl");
+        let at = std::fs::metadata(&p).and_then(|m| m.modified()).ok().and_then(|m| m.duration_since(std::time::UNIX_EPOCH).ok()).map(|d| d.as_secs()).unwrap_or(0);
+        let n = std::fs::read_to_string(&p).map(|t| t.lines().count() as u64).unwrap_or(0); (n, at) })
+}
 
 fn dir() -> std::path::PathBuf { let d = crate::data_dir().join("replays"); let _ = std::fs::create_dir_all(&d); d }
 
@@ -90,6 +98,8 @@ pub fn cloud_update() {
     let tmp = dir().join("rp_cloud.tmp");
     if std::fs::write(&tmp, keep).is_ok() && std::fs::rename(&tmp, dir().join("rp_cloud.jsonl")).is_ok() {
         log(&format!("cloud replay data: {} replays", n));
+        let at = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_secs()).unwrap_or(0);
+        *CLOUD_INFO.lock().unwrap_or_else(|e| e.into_inner()) = Some((n, at));
         CLOUD_NEW.store(true, std::sync::atomic::Ordering::Relaxed);
     }
 }
