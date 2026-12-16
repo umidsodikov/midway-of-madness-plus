@@ -123,7 +123,7 @@ fn line(run: &Value, r: &crate::replay::ReplayOut) -> Value {
 }
 
 #[derive(Default)]
-struct Agg { rows: Vec<PRow>, item: HashMap<(i64, String), [f64; 6]>, n: u64, diff: HashMap<i64, (u64, u64)>, heroes: HashMap<i64, (f64, f64, u64)>, souv: HashMap<(i64, String), (f64, f64, u64)>, aug: HashMap<(i64, String), (f64, f64, u64)> }
+struct Agg { rows: Vec<PRow>, sock: HashMap<(&'static str, String), [f64; 4]>, item: HashMap<(i64, String), [f64; 6]>, n: u64, diff: HashMap<i64, (u64, u64)>, heroes: HashMap<i64, (f64, f64, u64)>, souv: HashMap<(i64, String), (f64, f64, u64)>, aug: HashMap<(i64, String), (f64, f64, u64)> }
 
 // ---- v38.3: souvenir + augment pairs ----
 // A pair's own effect is what is left of a player's result after everything else in the run is taken out: the hero,
@@ -131,12 +131,13 @@ struct Agg { rows: Vec<PRow>, item: HashMap<(i64, String), [f64; 6]>, n: u64, di
 // Pairs: a souvenir with its own augments ("self"), and with augments on an ability the souvenir changes (its
 // description names it). The page shrinks these hard: with few runs a single pair can't be told from chance.
 struct PRow { w: f64, y: f64, f: Vec<String>, pairs: Vec<String> }
-struct PairMap { aug: HashMap<String, (bool, String)>, abil: HashMap<(String, String), Vec<String>>, hero: HashMap<i64, String> }
+struct PairMap { aug: HashMap<String, (bool, String)>, abil: HashMap<(String, String), Vec<String>>, hero: HashMap<i64, String>, sockets: HashSet<String> }
 fn pair_map() -> Option<&'static PairMap> {
     static M: std::sync::OnceLock<Option<PairMap>> = std::sync::OnceLock::new();
     M.get_or_init(|| {
         let rd = |n: &str| std::fs::read_to_string(crate::data_dir().join(n)).ok().and_then(|t| serde_json::from_str::<Value>(&t).ok());
-        let (aff, sv, ids) = (rd("affixes.json")?, rd("souvenirs.json")?, rd("dota_ids.json")?);
+        let (aff, sv, ids, items) = (rd("affixes.json")?, rd("souvenirs.json")?, rd("dota_ids.json")?, rd("items.json")?);
+        let sockets = items.as_array()?.iter().filter(|i| i["sockets"].as_f64().unwrap_or(0.0) > 0.0).filter_map(|i| i["id"].as_str().map(String::from)).collect();
         let (mut aug, mut names) = (HashMap::new(), HashSet::new());
         for a in aff.as_array()? {
             let (id, pool, t) = (a["id"].as_str().unwrap_or(""), a["pool"].as_str().unwrap_or(""), a["target_id"].as_str().unwrap_or(""));
@@ -149,7 +150,7 @@ fn pair_map() -> Option<&'static PairMap> {
         for v in sv.as_array()? { let (id, d) = (v["id"].as_str().unwrap_or("").trim_start_matches("item_dark_carnival_relic_"), v["description_en"].as_str().unwrap_or(""));
             for (h, n, t) in &names { if names_it(d, n) { let e = abil.entry((id.to_string(), h.clone())).or_default(); if !e.contains(t) { e.push(t.clone()); } } } }
         let hero = ids["heroes"].as_object()?.iter().filter_map(|(k, v)| Some((k.parse().ok()?, v.as_str()?.to_string()))).collect();
-        Some(PairMap { aug, abil, hero })
+        Some(PairMap { aug, abil, hero, sockets })
     }).as_ref()
 }
 /// the description names this ability: whole words, starting with a capital ("leap into the treetops" isn't Mirana's Leap)
@@ -179,6 +180,29 @@ fn pair_rows(a: &mut Agg, l: &Value, d: i64, w: f64) {
         a.rows.push(PRow { w, y: 100.0 * p["y"].as_f64().unwrap_or(0.0), f, pairs });
     }
 }
+// ---- v38.4: which item an item augment goes into ----
+// Of the players who had the augment and the item, how many socketed it there (hard and well-played runs count more).
+const SOCK: [&str; 5] = ["item_stat_bonus", "item_active_bonus", "item_extra_charge", "support_all", "support_adjacent"];
+fn sock_rows(a: &mut Agg, l: &Value, w: f64) {
+    let Some(m) = pair_map() else { return };
+    for p in l["p"].as_array().into_iter().flatten() {
+        let Some(its) = p["i"].as_object() else { continue };
+        let w = w * (0.5 + p["y"].as_f64().unwrap_or(0.0));
+        let its: Vec<(&String, Vec<&str>)> = its.iter().filter(|(k, _)| m.sockets.contains(*k)).map(|(k, v)| (k, v.as_array().into_iter().flatten().filter_map(|x| x.as_str()).collect())).collect();
+        for x in SOCK { if !its.iter().any(|(_, v)| v.contains(&x)) { continue; }
+            for (k, v) in &its { let e = a.sock.entry((x, k.to_string())).or_default(); e[0] += 1.0; e[2] += w; if v.contains(&x) { e[1] += 1.0; e[3] += w; } } }
+    }
+}
+/// augment -> {"base": usual share, "items": {item: [players, put it there, weighted share]}}
+fn sock_out(s: &HashMap<(&'static str, String), [f64; 4]>) -> Map<String, Value> {
+    let r3 = |x: f64| (x * 1000.0).round() / 1000.0;
+    SOCK.iter().filter_map(|x| {
+        let l: Vec<_> = s.iter().filter(|((a, _), _)| a == x).collect();
+        let (n, h) = l.iter().fold((0.0, 0.0), |t, (_, v)| (t.0 + v[2], t.1 + v[3])); if n <= 0.0 || h <= 0.0 { return None; }
+        let items: Map<String, Value> = l.iter().filter(|(_, v)| v[0] >= 5.0).map(|((_, i), v)| (i.clone(), json!([v[0], v[1], r3(v[3] / v[2])]))).collect();
+        Some((x.to_string(), json!({"base": r3(h / n), "items": items})))
+    }).collect()
+}
 /// pair -> [runs, points left over]
 fn pair_fit(rows: &[PRow]) -> Map<String, Value> {
     let mut ix: std::collections::BTreeMap<&str, Vec<usize>> = Default::default();
@@ -203,7 +227,7 @@ fn agg_add(a: &mut Agg, l: &Value) {
     a.n += 1; let e = a.diff.entry(d).or_default(); e.0 += 1; if win { e.1 += 1; }
     if l["dur"].as_u64().unwrap_or(0) < 1200 { return; }
     let w = diff_weight(d);
-    pair_rows(a, l, d, w);
+    pair_rows(a, l, d, w); sock_rows(a, l, w);
     for p in l["p"].as_array().into_iter().flatten() {
         let h = p["h"].as_i64().unwrap_or(0); let y = p["y"].as_f64().unwrap_or(0.0);
         let e = a.heroes.entry(h).or_default(); e.0 += w; e.1 += w * y; e.2 += 1;
@@ -234,7 +258,7 @@ fn agg_write(a: &Agg) {
         heroes.insert(hn.into(), json!({"wn": r1(*wn), "wy": r1(*wy), "g": g, "souv": pick(&a.souv, "item_dark_carnival_relic_"), "aug": pick(&a.aug, "item_dark_carnival_affix_"), "items": items}));
     }
     let diff: Map<String, Value> = a.diff.iter().map(|(d, (g, w))| (d.to_string(), json!([g, w]))).collect();
-    let _ = std::fs::write(crate::data_dir().join("replay_stats.json"), json!({"v": 1, "replays": a.n, "updated": crate::collector::day(), "diff": diff, "heroes": heroes, "pair": pair_fit(&a.rows)}).to_string());
+    let _ = std::fs::write(crate::data_dir().join("replay_stats.json"), json!({"v": 1, "replays": a.n, "updated": crate::collector::day(), "diff": diff, "heroes": heroes, "pair": pair_fit(&a.rows), "sock": sock_out(&a.sock)}).to_string());
 }
 fn replay_files() -> Vec<std::path::PathBuf> {
     let mut f: Vec<_> = std::fs::read_dir(dir()).map(|r| r.filter_map(|e| e.ok()).map(|e| e.path())

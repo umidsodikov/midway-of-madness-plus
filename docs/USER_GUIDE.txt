@@ -52,12 +52,15 @@ WHAT IT DOES
 - Target build: what to aim for, how far along each item is, what it still needs.
 - Shop advice: BUY, PIN, MAYBE or skip on every card, and when to re-roll. The same
   labels are drawn on Dota's own shop; clicks go through to the game.
-- Augments: which to buy, which fit your souvenirs, and which item to socket them into.
+- Augments: which to buy, which fit your souvenirs and items, and which item to socket
+  them into.
 - Reward screens: which reward to take from the event's NPCs.
 - Skills: a pop-up when you have a skill point to spend.
 - Team: strengths and weaknesses. Click a teammate in the game and their items are
   read from the screen, so aura items they carry are not suggested to you.
 - Collection: antiques and souvenirs are marked as soon as you get them.
+- Level 5+ with every hero: which heroes you still need for this achievement. Wins are
+  ticked by themselves, and you can click a hero to change it.
 - Antiques, My stats and Runs tabs: recipes, your own results and past runs.
 
 Settings turns each feature on or off. Overlay size: S / M / L at the top of the

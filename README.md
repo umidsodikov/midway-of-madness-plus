@@ -20,7 +20,7 @@ run `Midway of Madness Plus.exe`. Windows 10/11 only.
 - **Shop advice**: every card marked BUY, PIN, MAYBE or skip, within your gold budget, and when a re-roll is worth it.
   The plan stays put until you re-roll or open the next shop.
 - **Stars on Dota's own shop**: the same labels drawn right on the cards. Clicks go through to the game.
-- **Augments**: which ones to buy, which fit the souvenirs you have, and which item to socket them into.
+- **Augments**: which ones to buy, which fit your souvenirs and items, and which item to socket them into.
 - **Reward screens**: which reward to take from the event's NPCs.
 
 **During the run**
@@ -32,6 +32,7 @@ run `Midway of Madness Plus.exe`. Windows 10/11 only.
 
 **After the run**
 - **Collection**: antiques and souvenirs are marked as soon as you get them.
+- **Level 5+ with every hero**: which heroes you still need for this achievement. Those heroes go up in the pick suggestions.
 - **Run history** and **My stats**: your own results, shown only to you.
 - **Antiques** tab with every recipe.
 

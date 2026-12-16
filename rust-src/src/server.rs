@@ -39,7 +39,7 @@ fn serve(srv: Server) {
                 Response::from_string(t).with_header(header("Content-Type", "application/json; charset=utf-8")).with_header(header("Cache-Control", "no-store"))
             }
             (_, "/ping") => text("ok"),
-            (_, "/my-matches") => json(crate::collect::json()),   // v28: your event matches (ids) for My stats
+            (_, "/my-matches") => json(crate::collect::json_diffs()),   // v28: your event matches (ids) for My stats
             (_, "/collected") => json(crate::collect::json()),   // v27: items and souvenirs Dota has shown on your hero
             (_, "/setup") => json(crate::jobs::setup_status()),  // v27: first-run checks
             (Method::Post, "/setup/install") => text(&crate::jobs::install_now()),

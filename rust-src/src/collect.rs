@@ -125,6 +125,15 @@ pub fn json() -> String {
     Value::Object(st.data.clone()).to_string()
 }
 
+/// the same, with the difficulty ("d", 1 = Clown) of every match whose replay was read (v38.4, for the level 5+ achievement)
+pub fn json_diffs() -> String {
+    let d = crate::replays::known_diffs();
+    let mut v: Value = serde_json::from_str(&json()).unwrap_or(Value::Null);
+    if let Some(m) = v["matches"].as_object_mut() {
+        for (id, e) in m.iter_mut() { if let (Some(x), Some(o)) = (id.parse::<u64>().ok().and_then(|i| d.get(&i)), e.as_object_mut()) { o.insert("d".into(), Value::from(*x)); } }
+    }
+    v.to_string()
+}
 /// v28: your Steam account id as Dota reported it (for My stats) and match ids found elsewhere (Steam match history)
 pub fn acct() -> Option<String> { let mut st = S.lock().unwrap_or_else(|e| e.into_inner()); load(&mut st); st.data.get("acct").and_then(|v| v.as_str()).map(|s| s.to_string()) }
 pub fn add_matches(ids: &[(String, u64)]) {

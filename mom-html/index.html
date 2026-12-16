@@ -227,6 +227,7 @@
     <details><summary>Tick by hand</summary><div class="tiles" id="ownChips"></div></details>
   </section>
   <section class="card" id="runCard"><h2>This run</h2><div id="runBody"></div></section>
+  <section class="card"><details id="achDet"><summary id="achSum">Level 5+ with every hero</summary><div id="achBody"></div></details></section>
   <section class="card"><details id="collDet"><summary id="collSum">Collection</summary><div id="collBody"></div></details>
 <details><summary>Hero stats</summary><div id="heroStats"></div></details>
     <details><summary>Run reminders</summary>
@@ -246,7 +247,7 @@
 <script>
 // Keep settings and collection in a file next to the advisor, so they survive any browser or window change.
 (function(){
-  const KEYS=["teamAura","myOD","tipsHide","svIcons","runSouvs","pins","coll","diff","heroNpc2","manualHero2","mates","mode","offerCards","offers2","augOffers","owned2","shopTab","souvOffers2","collSeed","runAugs","runLog","history","histSeed","recipePrices","collAuto","setupDone"];
+  const KEYS=["teamAura","myOD","tipsHide","svIcons","runSouvs","pins","coll","diff","heroNpc2","manualHero2","mates","mode","offerCards","offers2","augOffers","owned2","shopTab","souvOffers2","collSeed","runAugs","runLog","history","histSeed","recipePrices","collAuto","setupDone","achMan","achAuto"];
   let ok=false;   // only the .exe advisor keeps settings (the old script version does not)
   try{
     const x=new XMLHttpRequest(); x.open("GET","/settings",false); x.send();
@@ -482,7 +483,7 @@ async function loadData(){
   if (D.dcp) parts.push(`${(D.dcp.runs/1e6).toFixed(1)}M hero runs`);
   if (D.rs && D.rs.runs) parts.push(`${Math.round(D.rs.runs/1000)}k full runs judged player by player`);
   $("dataInfo").textContent = parts.length ? parts.join(" · ") : "Match data not loaded (restart the advisor)";
-  buildHeroSelect(); render(); liveOpenDota(); liveTeam(); setView(view); syncCollected();
+  buildHeroSelect(); render(); liveOpenDota(); liveTeam(); setView(view); syncCollected(); achLoad();
 }
 // Live hero win rates straight from OpenDota (public matches of this event mode: game_mode 19)
 // Only Midway of Madness runs: event game mode 19, event lobby 12, 4 players all on one side, no opponents,
@@ -893,7 +894,7 @@ function renderBuild(H, have){
       title: `${nm(t.id)}: ${t.why.join(" · ")}${sub?` · upgrades your ${nm(sub)}`:""}${t.pct<1?` · ${t.remaining} gold to go`:""} (right-click to drop it from the plan)`}); });
   let h = tiles(tl);
   h += goldNote(H, have);
-  try { h += pairHtml(H, 5, true); } catch(e) { console.error(e); }
+  try { h += itemAugHtml(B.items.map(t=>t.id)) + pairHtml(H, 5, true); } catch(e) { console.error(e); }
   // v17: rounds left vs gold the open items still need
   if (B.budget != null && B.open.length) h += `<div class="small">${B.shopsLeft ? `${B.shopsLeft} more shop${B.shopsLeft===1?"":"s"} after this` : "Last shop"} · about ${kGold(B.budget)} gold to spend · open items need ${kGold(B.open.reduce((s,t)=>s+t.remaining,0))}`
     + (B.dropped.length ? ` · <b>no time for ${B.dropped.map(nm).map(esc).join(", ")}</b>: finish the rest first` : "") + (B.open.some(t=>t.fitIn) ? ` · ${B.open.filter(t=>t.fitIn).map(t=>esc(nm(t.id))).join(", ")} fits the gold left` : "") + `</div>`;
@@ -962,7 +963,7 @@ function render(){
   if (live && live.hero && live.hero.level !== undefined) $("lvl").textContent = "Lvl " + live.hero.level;
   { const sl = slots(); if (sl.known) $("lvl").textContent += ` · slots ${sl.main}/6 · bag ${sl.bag}/3`; }
   renderSources();
-  try { renderPick(); } catch(e) { console.error(e); }
+  try { renderPick(); renderAch(); } catch(e) { console.error(e); }
   if (!heroNpc || !D.items) { $("heroBody").innerHTML = `<p>Pick your hero at the top, or start a game and it will be detected automatically.</p>`; renderOwned(null); return; }
   const H = heroModel(heroNpc), have = ownedSet();
   autoCollect(); buildMates(); try { renderRun(H, have); } catch(e) { console.error(e); } try { renderBuild(H, have); } catch(e) { console.error(e); } renderHero(H); const so = shopOpen() || showAnyway;
@@ -1393,6 +1394,32 @@ function pairHtml(H, max, ownOnly){
 // item you will sell first. Sockets per item come from the item data; used sockets from the augments you own.
 function itemActive(id){ const b = IT[id] && IT[id].behavior || ""; return !!b && !/^DOTA_ABILITY_BEHAVIOR_PASSIVE/.test(b); }
 function itemStats(id){ const l = IT[id] && IT[id].stat_labels_en; return l ? (Array.isArray(l) ? l.length : Object.keys(l).length) : 0; }
+// ===== v38.4: item augments that are really good on some items =====
+// Only item augments depend on the item they sit in. How well one suits an item = how often players who had both put it there,
+// against the usual share (1 = average, 3 = three times as often), leaning on a rule from the item itself while there is little data.
+const augKey = id => id.replace("item_dark_carnival_affix_",""), isItemAug = id => /affix_item_(stat_bonus|active_bonus|extra_charge)$/.test(id);
+function sockData(aug, item){ const x = D.rp && D.rp.sock && D.rp.sock[augKey(aug)], v = x && x.items[item]; return v && x.base ? {n:v[0], hit:v[1], share:v[2], lift:v[2]/x.base} : null; }
+function sockFit(aug, item){
+  const k = augKey(aug), d = feat("item_augs") ? sockData(aug, item) : null;
+  const prior = k === "item_stat_bonus" ? Math.min(1.6, 0.4 + 0.25*itemStats(item)) : /^item_/.test(k) ? (itemActive(item) ? 1.2 : 0.3) : 1;
+  return d ? (d.lift*d.n + prior*20) / (d.n + 20) : prior;
+}
+// does the augment do anything there? Extra charges and active bonuses also work on some passives with a cooldown (Echo Sabre, Ballista): players' choice tells
+function sockWorks(aug, item){
+  const k = augKey(aug); if (k === "item_stat_bonus") return itemStats(item) > 0; if (!/^item_/.test(k) || itemActive(item)) return true;
+  const d = feat("item_augs") && sockData(aug, item); return !!d && d.hit >= 5 && d.lift >= 1.5;
+}
+function sockNote(aug, item){ const d = sockData(aug, item); return d && d.n >= 12 && d.lift >= 1.3 ? `${Math.round(100*d.hit/d.n)}% of players with both put it there` : ""; }
+// the item augments to put in this item, best first
+function itemAugs(item){
+  if (!IT[item] || !(IT[item].sockets > 0)) return [];
+  return ["item_stat_bonus","item_active_bonus","item_extra_charge","support_all"].map(k=>"item_dark_carnival_affix_"+k).filter(id=>AFF[id] && sockWorks(id, item))
+    .map(id=>({id, fit:sockFit(id, item), d:sockData(id, item)})).filter(x=>x.fit >= 1.4 && x.d && x.d.n >= 12).sort((a,b)=>b.fit-a.fit).slice(0, 2);
+}
+function itemAugHtml(ids){
+  if (!feat("item_augs")) return ""; const L = ids.map(id=>({id, a:itemAugs(id)})).filter(x=>x.a.length); if (!L.length) return "";
+  return `<div class="lab">Best item augments for these items</div><ul class="small" style="margin:2px 0 0 16px;padding:0">${L.map(x=>`<li><b>${esc(nm(x.id))}</b>: ${x.a.map(y=>`${esc(AFF[y.id].name_en)} <span class="small">(${Math.round(100*y.d.hit/y.d.n)}% put it here)</span>`).join(", ")}</li>`).join("")}</ul>`;
+}
 function augTarget(a, H){
   if (!a || !H) return null;
   const used = {}; ownAugs().forEach(x=>{ if (x.on) used[x.on] = (used[x.on]||0) + 1; });
@@ -1403,19 +1430,19 @@ function augTarget(a, H){
     try { c.keep = c.keep || coreBuild(H, ownedSet()).items.some(x=>x.id===c.id); } catch(e) {} });
   const open = C.filter(c=>c.free > 0); if (!open.length) return null;
   const id = a.id, lab = augLabel(a).toLowerCase(); let f, why;
-  if (/support_(all|adjacent)$/.test(id)) { f = c=>(used[c.id]||0)*10 + c.free + (c.keep?3:0) + (c.owned?6:0); why = "boosts the other augments in that item"; }
+  if (/support_(all|adjacent)$/.test(id)) { f = c=>(used[c.id]||0)*10 + c.free + (c.keep?3:0) + (c.owned?6:0) + (feat("item_augs") ? 4*Math.log2(sockFit(id, c.id)) : 0); why = "boosts the other augments in that item"; }
   else if (a.pool === "Eldritch") { f = c=>-(c.keep?20:0) - c.cost/1000 + (c.owned?2:0); why = "weakens you: put it in the item you'll sell or replace first"; }
   else if (a.pool === "Item" && /active|charge|cooldown/.test(id + " " + lab)) {
-    const act = open.filter(c=>itemActive(c.id)); if (!act.length) return {none:true, why:"needs an item with an active ability, and you have none with a free socket"};
-    f = c=>(itemActive(c.id)?100:0) + c.cost/1000 + (c.keep?5:0) + (c.owned?3:0); why = "works on the item's active ability"; }
-  else if (a.pool === "Item") { f = c=>itemStats(c.id)*3 + c.cost/1000 + (c.keep?5:0) + (c.owned?9:0); why = "raises that item's own stats, so the item with the most stats gets the most"; }
+    const act = open.filter(c=>sockWorks(id, c.id)); if (!act.length) return {none:true, why:"needs an item with an active ability, and you have none with a free socket"};
+    f = feat("item_augs") ? c=>(sockWorks(id, c.id)?100:0) + 10*Math.log2(sockFit(id, c.id)) + c.cost/3000 + (c.keep?5:0) + (c.owned?8:0) : c=>(itemActive(c.id)?100:0) + c.cost/1000 + (c.keep?5:0) + (c.owned?3:0); why = c=>sockNote(id, c.id) || (itemActive(c.id) ? "works on the item's active ability" : "works on this item's effect"); }
+  else if (a.pool === "Item") { f = feat("item_augs") ? c=>10*Math.log2(sockFit(id, c.id)) + c.cost/1000 + (c.keep?5:0) + (c.owned?12:0) : c=>itemStats(c.id)*3 + c.cost/1000 + (c.keep?5:0) + (c.owned?9:0); why = c=>sockNote(id, c.id) || "raises that item's own stats and passive effects"; }
   else { // works the same anywhere: a kept item, preferably one with few stats and no active, so item augments keep the good slots
     f = c=>(c.keep?20:0) + (c.owned?6:0) - itemStats(c.id) - (itemActive(c.id)?3:0) + c.free*0.5; why = "works the same in any item; this keeps your best item slots for item augments"; }
   const best = open.slice().sort((x,y)=>f(y)-f(x))[0];
-  return {id: best.id, name: nm(best.id), owned: best.owned, free: best.free, why: (best.owned ? "" : "once you have it · ") + why};
+  return {id: best.id, name: nm(best.id), owned: best.owned, free: best.free, why: (best.owned ? "" : "once you have it · ") + (typeof why === "function" ? why(best) : why)};
 }
 function augTargetTxt(t){ return !t ? "" : t.none ? t.why : `socket into ${t.name}${t.owned ? "" : " (planned)"}: ${t.why}`; }
-function augScore(a, H){
+function augScore(a, H, inItem){   // inItem: the augment comes already socketed in this item
   const dc = a.target_name_en && H.d && H.d.parsed && H.d.parsed.aug.find(x=>norm(x[0])===augDcpKey(a));
   const lab = augLabel(a).toLowerCase();
   let s = 0, why = "";
@@ -1437,6 +1464,11 @@ function augScore(a, H){
     const big = liveItems().filter(i=>IT[i.id] && (IT[i.id].cost||0) >= 2000).length;
     s = big ? 3 + Math.min(big,3)*0.5 : 1; why = big ? `socket into one of your ${big} big items` : "you have no big item to socket it into yet";
   } else if (a.pool === "Eldritch") { s = -9; why = "eldritch: weakens you while socketed"; }
+  if (feat("item_augs") && isItemAug(a.id)) {
+    const t = inItem ? (sockWorks(a.id, inItem) ? {id:inItem, name:nm(inItem), owned:true} : {none:true}) : augTarget(a, H);
+    if (t && t.none) { s = -3; why = inItem ? `does nothing in ${nm(inItem)}` : "you have no item it works on"; }
+    else if (t) { const l = Math.log2(sockFit(a.id, t.id)), v = Math.max(-2, Math.min(3, l*1.5)) * (t.owned ? 1 : 0.5); s += v; if (l >= 0.4) why = `+ ${inItem ? "suits" : t.owned ? "on your" : "on your planned"} ${t.name} · ` + why; }
+  }
   // what you already own: stacking on one ability is how the strong builds win (community: Kunkka crit, Ghostship stacks)
   const mineA = ownAugs();
   if (/^item_dark_carnival_affix_support_(all|adjacent)$/.test(a.id)) {
@@ -1791,7 +1823,7 @@ function shopOffers0(H, have){
       let s = x.s, why = [x.why];
       const ref = c.base || list, pr = c.price || ref;
       let augTxt = "";
-      if (c.aug && AFF[c.aug]) { const a = AFF[c.aug], as = augScore(a, H), worth = Math.max(0, m(as.s) - 30) * 0.5 * (TIER[c.tier]||1);
+      if (c.aug && AFF[c.aug]) { const a = AFF[c.aug], as = augScore(a, H, id), worth = Math.max(0, m(as.s) - 30) * 0.5 * (TIER[c.tier]||1);
         augTxt = `${augLabel(a)}${c.tier?` (${c.tier})`:""}`; if (x.s >= WEAK) s += worth; why.unshift(`comes with ${augTxt}: worth ${Math.round(worth)}`);
         if (c.pen) { s -= 6; why.unshift(`its augment has a downside: ${c.pen}`); }
         // the same augment sold on its own in this shop: paying more than that for the bundle is a bad deal
@@ -1805,6 +1837,9 @@ function shopOffers0(H, have){
         if (ch > 0.01) why.unshift(`${Math.round(ch*100)}% off (item ${itemPr} instead of ${iref})`); else if (ch < -0.03) why.unshift(`item costs ${iref ? itemPr - iref : 0} more than normal`); }
       // augment premium well above the usual for its tier: overpriced bundle
       if (c.aug && c.tier && AUG_PREM[c.tier] && augPart > AUG_PREM[c.tier]*1.4) { s -= Math.min(15, (augPart - AUG_PREM[c.tier]*1.4)/50); why.unshift(`augment premium ${augPart} is high for ${c.tier} (usually ~${AUG_PREM[c.tier]})`); }
+      // v38.4: you hold an item augment that isn't in an item yet, and this is a good home for it
+      if (feat("item_augs") && x.s >= WEAK && IT[id] && IT[id].sockets > 0) { const f = ownAugs().filter(o=>!o.on && isItemAug(o.id) && sockWorks(o.id, id)).map(o=>({o, f:sockFit(o.id, id)})).sort((p, q)=>q.f - p.f)[0];
+        if (f && f.f >= 1.5 && !liveItems().some(i=>IT[i.id] && IT[i.id].sockets > 0 && sockWorks(f.o.id, i.id) && sockFit(f.o.id, i.id) >= f.f*0.8)) { s += Math.min(6, 3*Math.log2(f.f)); why.unshift(`+ with your ${AFF[f.o.id] ? AFF[f.o.id].name_en : "item"} augment`); } }
       const rl = planRole(id, H, have);
       r.push({k:"i", id, icon:id, name:nm(id), s, why:why.join(" · "), cost:pr, off: ref && pr < ref ? Math.round((ref-pr)/ref*100) : 0, aug:!!c.aug, augTxt, col:c.col, onPlan: !!(rl && (rl.step==="item" || rl.step==="part")), lto: !!c.lto});
     });
@@ -2511,6 +2546,8 @@ function readShop(lines, H){
     if (!stats.length) return;
     let best = null, bs = 0;
     augBy[key].forEach(a=>{ const labs = (a.stats||[]).map(s=>norm(s.stat_label_en)); const sc = stats.filter(x=>labs.some(lb=>lb===x || lev(lb,x,2)<=2)).length - Math.abs(labs.length - stats.length)*0.1; if (sc > bs) { bs = sc; best = a; } });
+    // v38.4: item augments: their stat line reads differently in the shop than in the game files ("ACTIVE ABILITY BONUSES"), and the name is unique, so it is enough
+    if (bs < 0.9 && augBy[key].length === 1 && augBy[key][0].pool === "Item") { best = augBy[key][0]; bs = 1; }
     if (best && bs >= 0.9) {
       const own = (best.stats||[]).map(s=>norm(s.stat_label_en));
       const pen = L.filter(s=>s!==l && s.y > l.y && s.y < l.y + 0.12 && Math.abs(s.x - l.x) < 0.03 && /:\s*[-\u2212]\s*\d/.test(s.s) && !own.some(lb=>lev(lb, norm(s.s.split(":")[0]), 2) <= 2)).map(s=>s.s.replace(/\s+/g," ").trim());
@@ -2766,18 +2803,20 @@ fetch("/overlay-scale").then(r=>r.ok?r.text():"").then(t=>{ if (t) markOvSize(+t
 document.querySelectorAll("#ovSize button").forEach(b=>b.onclick=()=>{ fetch("/overlay-scale",{method:"POST", body:b.dataset.s}).catch(()=>{}); markOvSize(+b.dataset.s); });
 // ===== v28: settings (each feature on or off), kept by the exe in data/app_settings.json =====
 const FEAT_DEF = {freeze_plan:true, marks:true, overlay_map:true, skill_popup:true, icon_match:true, auto_collect:true, run_collector:true, auto_exit:true, update_check:true,
-  daily_data:true, team_bars:true, why_tips:true, gold_note:true, pair_tips:true, hero_tips:true, pick_suggest:true, local_replays:false, hotkeys:true, compact:false, replay_reader:false};
+  daily_data:true, team_bars:true, why_tips:true, gold_note:true, item_augs:true, pair_tips:true, hero_tips:true, pick_suggest:true, ach_pick:true, local_replays:false, hotkeys:true, compact:false, replay_reader:false};
 const FEAT_INFO = [
   ["In the shop", [
     ["marks", "Stars on Dota's shop", "Draws BUY / PIN / MAYBE frames and a star right on the shop cards and the free-pick screens. Clicks go through to Dota."],
     ["overlay_map", "Overlay shop map", "The small overlay window with the shop laid out and what to buy. You can turn it off if the stars are enough."],
     ["icon_match", "Item picture matching", "When the text reader misses an item name, the item's picture is matched instead."],
     ["freeze_plan", "Freeze the shop plan", "Once a shop is planned, BUY 1/2/3, PIN and the rest stay as they are until you re-roll or open the next shop. Bought cards show DONE; a new column only gets its own labels. Off: the plan is redone after every purchase."],
+    ["item_augs", "Item + augment pairs", "Pick the best item for each item augment, rank those augments higher when you have or plan that item, and list the best ones under Target build."],
     ["pair_tips", "Souvenir + augment pairs", "Rank augments higher when they fit a souvenir you have, and souvenirs higher when they fit your augments. Lists the pairs in Hero tips and Target build."],
     ["gold_note", "Gold note", "Under Target build: how much gold to keep for the next part at the next shop."],
     ["why_tips", "Why tooltips", "Hover a tile to see why it is suggested."]]],
   ["During the run", [
     ["skill_popup", "Skill point pop-up", "The overlay pops up outside the shop when a skill point can be spent."],
+    ["ach_pick", "Achievement heroes first", "On Puppet King (level 5) or higher, heroes you still need for the \"win with every hero\" achievement go up in the pick suggestions."],
     ["pick_suggest", "Hero suggestion on the pick screen", "While heroes are being picked: the 5 heroes that do best with the allies already chosen (read from the pick screen's top bar, or click them in by hand), from event runs (hard difficulties count more), the last 2 days and your own runs. Also in the overlay."],
     ["hero_tips", "Hero tips at run start", "Skill order, souvenirs and augments that win for your hero, shown until level 6."],
     ["team_bars", "Team strength bars", "Wave clear, boss damage, control and sustain of your team, in Hero & team."],
@@ -2883,6 +2922,7 @@ function pickRank(allies){
   const N = k => "npc_dota_hero_" + k, pool = Object.keys(STRENGTH).filter(k=>NAMES[k] && R[N(k)]);
   let tw = 0, ty = 0; pool.forEach(k=>{ const p = R[N(k)].pick; if (p) { tw += p[0]; ty += p[1]; } });
   const M = tw ? ty / tw : null;
+  const need = feat("ach_pick") && diff >= 4 ? (d=>k=>!d[k])(achDone()) : null;   // v38.4
   const S = myStats(null), roles = allies.map(a=>ROLE[a]), sum = [0,0,0,0];
   allies.forEach(a=>(STRENGTH[a] || [1,1,1,1]).forEach((x, i)=>sum[i] += x));
   const lv = sum.map(x=>allies.length ? x / (allies.length * 3) : 1), low = lv.indexOf(Math.min(...lv));
@@ -2899,10 +2939,11 @@ function pickRank(allies){
       if (!roles.includes("front") && ROLE[k] === "front") { sc += 1.5; why.push({v:1.5, t:"team has no frontliner"}); }
       if (!roles.includes("heal") && ROLE[k] === "heal") { sc += 1.5; why.push({v:1.5, t:"team has no healer"}); }
     }
+    if (need && need(k)) { sc += 3; why.push({v:3, t:"needed for achievement", ach:1}); }
     const mine = S.all.filter(x=>x.hero === N(k));
     if (mine.length >= 2) { const g = mine.reduce((a,x)=>a + diffWeight(x), 0), w = mine.reduce((a,x)=>a + (x.win ? diffWeight(x) : 0), 0);
       const v = Math.max(-3, Math.min(3, (100 * w / g - S.base) * 0.08 * g / (g + 4))); sc += v; if (Math.abs(v) >= 0.3) why.push({v, t:`you won ${mine.filter(x=>x.win).length}/${mine.length}`}); }
-    return {k, sc, why: why.sort((a,b)=>Math.abs(b.v) - Math.abs(a.v))};
+    return {k, sc, why: why.sort((a,b)=>(b.ach||0) - (a.ach||0) || Math.abs(b.v) - Math.abs(a.v)), need: !!(need && need(k))};
   }).sort((a,b)=>b.sc - a.sc);
 }
 function renderPick(){
@@ -2928,8 +2969,43 @@ function pickOverlay(){
   if (!feat("pick_suggest") || !pickPhase() || !D.rs || !D.man) return null;
   const allies = mates.filter(Boolean), top = pickRank(allies).slice(0, 5);
   if (!top.length) return null;
-  const rows = [{l: allies.length ? "Best with your team" : "Best picks", items: top.map((x, i)=>({n:NAMES[x.k], i:iconPath(N38(x.k)), b: i === 0 ? "PICK" : String(i + 1), d: i > 0}))}];
+  const rows = [{l: allies.length ? "Best with your team" : "Best picks", items: top.map((x, i)=>({n:NAMES[x.k] + (x.need ? " (5+)" : ""), i:iconPath(N38(x.k)), b: i === 0 ? "PICK" : String(i + 1), d: i > 0}))}];
   return {title: allies.length ? `Pick a hero · with ${allies.map(a=>NAMES[a]).join(", ")}` : "Pick a hero · no allies picked yet", rows, heropick: true};
+}
+// ===== v38.4: achievement "Defeat Cogliacci on Puppet King Difficulty or higher with every hero" =====
+// Done = a win on level 5+ with the hero. Level from the replay when it was read, else from the screen during the run. Click a hero to change it by hand.
+let achMan = JSON.parse(localStorage.achMan || "{}"), achAuto = JSON.parse(localStorage.achAuto || "{}");
+const ACH_HEROES = () => Object.keys(STRENGTH).filter(k=>NAMES[k]);
+function achRuns(){   // every finished run with a known result: {m, hero, win, lv (1 = Clown, null = unknown), t}
+  const by = {};
+  Object.entries(myOD).forEach(([m, r])=>{ if (!r.err) by[m] = {m, hero:r.hero, win:!!r.win, t:r.t*1000, lv:null}; });
+  history.forEach(h=>{ if (h.win == null || !h.m) return; const x = by[h.m] = by[h.m] || {m:String(h.m), hero:short(h.hero||""), win:!!h.win, t:h.t, lv:null}; if (h.diff != null) x.lv = h.diff + 1; });
+  Object.values(by).forEach(x=>{ const d = myMatches[x.m] && myMatches[x.m].d; if (d) x.lv = d; });
+  return Object.values(by).sort((a, b)=>a.t - b.t);
+}
+function achSync(){
+  const runs = achRuns(), lv = Object.fromEntries(runs.map(r=>[r.m, r.lv])), old = JSON.stringify(achAuto);
+  Object.keys(achAuto).forEach(k=>{ const l = lv[achAuto[k].m]; if (l != null && l < 5) delete achAuto[k]; });   // the replay showed a lower level than the screen read
+  runs.forEach(r=>{ if (r.win && r.lv >= 5 && !achAuto[r.hero]) achAuto[r.hero] = {m:r.m, t:r.t, lv:r.lv}; });
+  if (JSON.stringify(achAuto) !== old) localStorage.achAuto = JSON.stringify(achAuto);
+  return runs;
+}
+function achDone(){ achSync(); const o = {}; ACH_HEROES().forEach(k=>{ if (achMan[k] != null ? achMan[k] : achAuto[k]) o[k] = true; }); return o; }
+async function achLoad(){ try { myMatches = (await (await fetch("/my-matches", {cache:"no-store"})).json()).matches || {}; } catch(e) {} renderAch(); }
+function renderAch(){
+  if (!$("achBody") || !D.man) return;
+  const runs = achSync(), done = achDone(), all = ACH_HEROES().sort((a, b)=>NAMES[a].localeCompare(NAMES[b])), n = all.filter(k=>done[k]).length;
+  $("achSum").textContent = `Level 5+ with every hero · ${n}/${all.length}`;
+  const day = t => new Date(t).toLocaleDateString([], {month:"short", day:"numeric"}), lvn = l => DIFFS[l-1] ? DIFFS[l-1].n.replace(/ \(6\)/, "") : "level " + l;
+  const tl = k => tile(N38(k), {name:NAMES[k], small:true, cls:"click " + (done[k] ? "on" : ""), data:k, tip:NAMES[k],
+    title: achMan[k] != null ? (done[k] ? "ticked by hand" : "unticked by hand") : achAuto[k] ? `won on ${lvn(achAuto[k].lv)}, ${day(achAuto[k].t)}` : "still needed"});
+  const sec = (t, l) => l.length ? `<div class="lab">${t} (${l.length})</div><div class="tiles">${l.map(tl).join("")}</div>` : "";
+  let h = `<p class="small">Achievement: defeat Cogliacci on Puppet King (level 5) or higher with every hero. Wins are ticked by themselves; click a hero to change it.</p>`;
+  h += sec("Still needed", all.filter(k=>!done[k])) + sec("Done", all.filter(k=>done[k]));
+  const unk = {}; runs.forEach(r=>{ if (r.win && r.lv == null && !done[r.hero] && achMan[r.hero] == null && NAMES[r.hero]) unk[r.hero] = r.t; });
+  if (Object.keys(unk).length) h += `<p class="small">Wins with an unknown level, not counted: ${Object.entries(unk).map(([k, t])=>`${esc(NAMES[k])} (${day(t)})`).join(", ")}. Click the hero above if one was level 5 or higher.</p>`;
+  $("achBody").innerHTML = h;
+  $("achBody").querySelectorAll(".tile.click").forEach(t=>t.onclick = ()=>{ const k = t.dataset.n, v = !done[k]; if (v === !!achAuto[k]) delete achMan[k]; else achMan[k] = v; localStorage.achMan = JSON.stringify(achMan); renderAch(); try { renderPick(); } catch(e) {} });
 }
 // ===== v28: team strength bars. Per hero, 0-3: wave clear, boss damage, control (stuns, slows, roots), sustain (heals, lifesteal, saves) =====
 const STRENGTH = { legion_commander:[1,3,2,2], largo:[2,1,2,3], marci:[1,3,2,1], venomancer:[3,2,1,1], shredder:[3,2,1,2], mars:[2,2,3,1], windrunner:[2,3,2,0],
