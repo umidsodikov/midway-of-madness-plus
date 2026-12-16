@@ -1,0 +1,92 @@
+name: Cloud replay reader
+
+# Finds public Midway of Madness runs, downloads their replays and reads them (cloud/src/main.rs), so the
+# replay data no longer depends on anyone's PC. Results live on the "cloud-data" branch, which the advisor downloads.
+#
+# Want to help? Fork this repository, open the Actions tab of your fork and enable workflows. Your copy then reads
+# replays too (with its own free OpenDota allowance) and the main project takes your results in, after checking them.
+
+on:
+  schedule:
+    - cron: "41 */3 * * *"   # every 3 hours
+  push:
+    branches: [main]
+    paths: ["cloud/**", "rust-src/src/replay.rs", ".github/workflows/cloud-replays.yml"]
+  workflow_dispatch:
+    inputs:
+      minutes:
+        description: "Minutes to spend reading replays"
+        default: "90"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: cloud-replays
+  cancel-in-progress: false
+
+jobs:
+  read:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    env:
+      MAIN: umidsodikov/midway-of-madness-plus
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Get the cloud-data branch
+        run: |
+          url="https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git"
+          if git ls-remote --exit-code --heads origin cloud-data >/dev/null; then
+            git clone -q --depth 1 -b cloud-data "$url" cdata
+          else
+            mkdir cdata && git -C cdata init -q -b cloud-data
+          fi
+
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            cloud/target
+          key: cloud-${{ runner.os }}-${{ hashFiles('cloud/Cargo.lock', 'rust-src/src/replay.rs', 'cloud/src/main.rs') }}
+          restore-keys: cloud-${{ runner.os }}-
+
+      - name: Build the replay reader
+        run: cargo build --release --manifest-path cloud/Cargo.toml
+
+      - name: Read replays
+        env:
+          OPENDOTA_KEY: ${{ secrets.OPENDOTA_KEY }}
+        run: cloud/target/release/mom-cloud run --data cdata --minutes "${{ github.event.inputs.minutes || '90' }}" --repo "${{ github.repository }}"
+
+      - name: Take in results from forks
+        if: github.repository == env.MAIN
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          : > forks.txt
+          for page in 1 2 3 4 5 6 7 8 9 10; do
+            n=$(gh api "repos/${MAIN}/forks?per_page=100&page=${page}" --jq '.[].full_name' | tee -a forks.txt | wc -l)
+            [ "$n" -lt 100 ] && break
+          done
+          echo "$(wc -l < forks.txt) forks"
+          cloud/target/release/mom-cloud merge --data cdata --forks forks.txt --event-data data
+
+      - name: Publish the combined results
+        if: github.repository == env.MAIN
+        run: |
+          cloud/target/release/mom-cloud publish --data cdata --event-data data --out cdata/pub
+          zstd -q -19 -f cdata/pub/replays.jsonl -o cdata/pub/replays.jsonl.zst
+          rm cdata/pub/replays.jsonl
+
+      - name: Save to the cloud-data branch
+        run: |
+          cd cdata
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          # one commit only, replaced each time, so the repository doesn't grow with every run
+          git checkout -q --orphan fresh 2>/dev/null || true
+          git add -A
+          git commit -q -m "Cloud replay data $(date -u +%Y-%m-%dT%H:%MZ)"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" HEAD:cloud-data
