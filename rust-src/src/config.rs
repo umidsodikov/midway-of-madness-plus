@@ -3,8 +3,9 @@
 use serde_json::{Map, Value};
 use std::sync::Mutex;
 
-pub const DEFAULTS: [(&str, bool); 22] = [
+pub const DEFAULTS: [(&str, bool); 23] = [
     ("pick_suggest", true),
+    ("ach_read", true),       // read your progress from Dota's achievement tooltips
     ("ach_pick", true),       // pick screen: heroes still needed for the level 5+ achievement go up
     // v38: hero suggestion on the pick screen (reads the heroes your allies chose)
     ("local_replays", false), // read replays you download in Dota; off unless app_settings.json turns it on

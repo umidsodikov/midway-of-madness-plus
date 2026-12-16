@@ -7,7 +7,7 @@ use std::sync::{Mutex, OnceLock};
 const GX: usize = 6; const GY: usize = 4;
 type Fp = [f32; GX * GY * 3];
 static FPS: OnceLock<Mutex<Vec<(String, Fp)>>> = OnceLock::new();
-const ICON_BASE: &str = "https://midway-of-madness-wiki.pages.dev/";
+pub const ICON_BASE: &str = "https://midway-of-madness-wiki.pages.dev/";
 
 /// colour grid of a picture: the inner part only (frame, gem marks and the bottom edge left out)
 fn grid(px: impl Fn(f64, f64) -> (f32, f32, f32)) -> Fp {

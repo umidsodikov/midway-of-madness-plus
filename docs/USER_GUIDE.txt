@@ -59,8 +59,12 @@ WHAT IT DOES
 - Team: strengths and weaknesses. Click a teammate in the game and their items are
   read from the screen, so aura items they carry are not suggested to you.
 - Collection: antiques and souvenirs are marked as soon as you get them.
-- Level 5+ with every hero: which heroes you still need for this achievement. Wins are
-  ticked by themselves, and you can click a hero to change it.
+- Achievements: which heroes you still need for "level 5+ with every hero". To copy the
+  progress you already have, open the event's Achievements screen in Dota and hold the
+  mouse for 2 seconds over each of these achievements: the one for winning with every
+  hero, "Build 22 different antiques" and "Collect every souvenir". After that new wins
+  are ticked by themselves, and you can click a hero to change it.
+- This run: click its title to fold or open the card.
 - Antiques, My stats and Runs tabs: recipes, your own results and past runs.
 - Replay data: souvenir and augment advice learns from event replays that the project
   reads online every few hours. The app downloads the newest results by itself.

@@ -17,6 +17,7 @@ mod replays;
 mod config;
 mod marks;
 mod iconmatch;
+mod achread;
 
 use std::path::PathBuf;
 

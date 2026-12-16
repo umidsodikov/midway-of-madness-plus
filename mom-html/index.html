@@ -226,8 +226,8 @@
     <div id="liveItems"></div>
     <details><summary>Tick by hand</summary><div class="tiles" id="ownChips"></div></details>
   </section>
-  <section class="card" id="runCard"><h2>This run</h2><div id="runBody"></div></section>
-  <section class="card"><details id="achDet"><summary id="achSum">Level 5+ with every hero</summary><div id="achBody"></div></details></section>
+  <section class="card" id="runCard"><details id="runDet" open><summary id="runSum">This run</summary><div id="runBody"></div></details></section>
+  <section class="card"><details id="achDet"><summary id="achSum">Achievements</summary><div id="achBody"></div></details></section>
   <section class="card"><details id="collDet"><summary id="collSum">Collection</summary><div id="collBody"></div></details>
 <details><summary>Hero stats</summary><div id="heroStats"></div></details>
     <details><summary>Run reminders</summary>
@@ -247,7 +247,7 @@
 <script>
 // Keep settings and collection in a file next to the advisor, so they survive any browser or window change.
 (function(){
-  const KEYS=["teamAura","myOD","tipsHide","svIcons","runSouvs","pins","coll","diff","heroNpc2","manualHero2","mates","mode","offerCards","offers2","augOffers","owned2","shopTab","souvOffers2","collSeed","runAugs","runLog","history","histSeed","recipePrices","collAuto","setupDone","achMan","achAuto"];
+  const KEYS=["teamAura","myOD","tipsHide","svIcons","runSouvs","pins","coll","diff","heroNpc2","manualHero2","mates","mode","offerCards","offers2","augOffers","owned2","shopTab","souvOffers2","collSeed","runAugs","runLog","history","histSeed","recipePrices","collAuto","setupDone","achMan","achAuto","achGame","runOpen"];
   let ok=false;   // only the .exe advisor keeps settings (the old script version does not)
   try{
     const x=new XMLHttpRequest(); x.open("GET","/settings",false); x.send();
@@ -1646,8 +1646,14 @@ function finishRun(win){
   saveRun(); render();
 }
 // ----- cards -----
+$("runDet").open = localStorage.runOpen !== "0";   // v39.2: click the title to fold the card; it stays that way
+$("runDet").addEventListener("toggle", ()=>{ localStorage.runOpen = $("runDet").open ? "1" : "0"; runSum(); });
+function runSum(){   // folded: the round and the next boss stay readable in the title
+  const r = curRound(), on = runLog && runLog.m === matchId() && !runLog.done, up = on && BOSSES.find(b=>b.r >= r);
+  $("runSum").textContent = "This run" + (on && !$("runDet").open ? ` · round ${r}${up ? ` · boss in round ${up.r}` : ""}` : "");
+}
 function renderRun(H, have){
-  const el = $("runBody"); if (!el) return;
+  const el = $("runBody"); if (!el) return; runSum();
   let h = "";
   const r = curRound(), nb = nextBoss(), inMatch = runLog && runLog.m === matchId() && !runLog.done;
   if (inMatch) {
@@ -2766,6 +2772,7 @@ async function poll(){
     $("rawInfo").textContent = `${j.posts} updates received · last ${j.ageMs<0?"never":Math.round(j.ageMs/1000)+"s ago"} · sections: ${Object.keys(live).join(", ")||"none"}`;
     if (!manualHero && live.hero && live.hero.name && NAMES[short(live.hero.name)] && live.hero.name !== heroNpc) { heroNpc = live.hero.name; save(); liveTeam(); }
     const sig = JSON.stringify([live.hero, live.items, live.abilities, live.player && live.player.gold]);
+    try { applyAch(j.ocr); } catch(e) { console.error(e); }
     const shopChanged = passive() ? false : applyOcr(j.ocr, j.ocrAgeMs);
     { const o = shopOpen(); if (o !== shopWasOpen) { shopWasOpen = o; if (o) showAnyway = false; render(); } }
     if (!passive()) try { runTick(); setTimeout(pushOverlay, 0); setTimeout(pushMarks, 0); } catch(e) { console.error(e); }
@@ -2809,7 +2816,7 @@ fetch("/overlay-scale").then(r=>r.ok?r.text():"").then(t=>{ if (t) markOvSize(+t
 document.querySelectorAll("#ovSize button").forEach(b=>b.onclick=()=>{ fetch("/overlay-scale",{method:"POST", body:b.dataset.s}).catch(()=>{}); markOvSize(+b.dataset.s); });
 // ===== v28: settings (each feature on or off), kept by the exe in data/app_settings.json =====
 const FEAT_DEF = {freeze_plan:true, marks:true, overlay_map:true, skill_popup:true, icon_match:true, auto_collect:true, run_collector:true, auto_exit:true, update_check:true,
-  daily_data:true, team_bars:true, why_tips:true, gold_note:true, item_augs:true, pair_tips:true, hero_tips:true, pick_suggest:true, ach_pick:true, local_replays:false, hotkeys:true, compact:false, replay_reader:false};
+  daily_data:true, team_bars:true, why_tips:true, gold_note:true, item_augs:true, pair_tips:true, hero_tips:true, pick_suggest:true, ach_pick:true, ach_read:true, local_replays:false, hotkeys:true, compact:false, replay_reader:false};
 const FEAT_INFO = [
   ["In the shop", [
     ["marks", "Stars on Dota's shop", "Draws BUY / PIN / MAYBE frames and a star right on the shop cards and the free-pick screens. Clicks go through to Dota."],
@@ -2822,6 +2829,7 @@ const FEAT_INFO = [
     ["why_tips", "Why tooltips", "Hover a tile to see why it is suggested."]]],
   ["During the run", [
     ["skill_popup", "Skill point pop-up", "The overlay pops up outside the shop when a skill point can be spent."],
+    ["ach_read", "Read achievement progress", "Hold the mouse over an achievement in Dota's event screen and the advisor copies its progress: heroes, antiques and souvenirs."],
     ["ach_pick", "Achievement heroes first", "On Puppet King (level 5) or higher, heroes you still need for the \"win with every hero\" achievement go up in the pick suggestions."],
     ["pick_suggest", "Hero suggestion on the pick screen", "While heroes are being picked: the 5 heroes that do best with the allies already chosen (read from the pick screen's top bar, or click them in by hand), from event runs (hard difficulties count more), the last 2 days and your own runs. Also in the overlay."],
     ["hero_tips", "Hero tips at run start", "Skill order, souvenirs and augments that win for your hero, shown until level 6."],
@@ -2997,22 +3005,53 @@ function achSync(){
   if (JSON.stringify(achAuto) !== old) localStorage.achAuto = JSON.stringify(achAuto);
   return runs;
 }
-function achDone(){ achSync(); const o = {}; ACH_HEROES().forEach(k=>{ if (achMan[k] != null ? achMan[k] : achAuto[k]) o[k] = true; }); return o; }
+// v39.2: progress read from Dota's own achievement tooltips (Steam has no Dota achievements). Title -> {n, m, at, k, done, todo, list}
+let achGame = JSON.parse(localStorage.achGame || "{}");
+const ACH_NAME = {heroes:"Puppet King or higher with every hero", antiques:"Different antiques built", souvenirs:"Souvenirs collected", all:"All achievements"};
+const achKind = k => Object.values(achGame).filter(x=>x.k === k).sort((a, b)=>b.at - a.at)[0];
+function achWhole(a, min){ if (!a.done || a.done.length + a.todo.length < min) return false; const d = a.n - a.done.length; return d < 0 ? a.n === a.m : d <= (a.k === "souvenirs" ? 8 : 0); }   // the whole list was recognised and adds up to Dota's own number (a few souvenirs share a picture)
+function applyAch(o){
+  if (!o || !o.ach || !feat("ach_read") || !D.items) return;
+  let ch = false, cc = false;
+  for (const a of o.ach) {
+    const key = a.k || a.t.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim(), old = achGame[key]; if (old && old.at >= a.at) continue;
+    const keep = {n:a.n, m:a.m, at:a.at, t:ACH_NAME[a.k] || a.t};
+    if (a.k === "heroes" && achWhole(a, ACH_HEROES().length - 2)) {
+      keep.k = a.k; keep.done = a.done.map(short); achMan = {}; localStorage.achMan = "{}";   // Dota knows better than old hand ticks
+    } else if ((a.k === "antiques" && achWhole(a, ANT_GOAL)) || (a.k === "souvenirs" && achWhole(a, 170))) {
+      keep.k = a.k;
+      a.done.forEach(id=>{ if (!coll[id]) { coll[id] = true; cc = true; } });
+      if (a.done.length >= a.n) a.todo.forEach(id=>{ if (coll[id]) { delete coll[id]; cc = true; } });
+    } else if (a.k === "all" && a.list && a.list.length) { keep.k = a.k; keep.list = a.list.map(([s, b])=>[s, b > 200]); }
+    else if (a.k) { if (old && old.k) { keep.k = old.k; if (old.done) { keep.done = old.done; keep.part = 1; } } }   // the list wasn't readable: only the number is new
+    achGame[key] = keep; ch = true;
+  }
+  if (!ch) return;
+  localStorage.achGame = JSON.stringify(achGame); if (cc) saveColl();
+  renderAch(); render(); try { renderPick(); } catch(e) {}
+}
+// a win counts by itself when Dota's list is older than the win (or was never read)
+function achHero(k){ if (achMan[k] != null) return achMan[k]; const g = achKind("heroes"), a = achAuto[k]; if (g && g.done) return g.done.includes(k) || !!a && (g.part || a.t > g.at - 3 * 3600e3); return !!a; }
+function achDone(){ achSync(); const o = {}; ACH_HEROES().forEach(k=>{ if (achHero(k)) o[k] = true; }); return o; }
 async function achLoad(){ try { myMatches = (await (await fetch("/my-matches", {cache:"no-store"})).json()).matches || {}; } catch(e) {} renderAch(); }
 function renderAch(){
   if (!$("achBody") || !D.man) return;
   const runs = achSync(), done = achDone(), all = ACH_HEROES().sort((a, b)=>NAMES[a].localeCompare(NAMES[b])), n = all.filter(k=>done[k]).length;
-  $("achSum").textContent = `Level 5+ with every hero · ${n}/${all.length}`;
+  $("achSum").textContent = `Achievements · level 5+ with every hero ${n}/${all.length}`;
   const day = t => new Date(t).toLocaleDateString([], {month:"short", day:"numeric"}), lvn = l => DIFFS[l-1] ? DIFFS[l-1].n.replace(/ \(6\)/, "") : "level " + l;
   const tl = k => tile(N38(k), {name:NAMES[k], small:true, cls:"click " + (done[k] ? "on" : ""), data:k, tip:NAMES[k],
-    title: achMan[k] != null ? (done[k] ? "ticked by hand" : "unticked by hand") : achAuto[k] ? `won on ${lvn(achAuto[k].lv)}, ${day(achAuto[k].t)}` : "still needed"});
+    title: achMan[k] == null && done[k] && !achAuto[k] ? "done, read from Dota" : achMan[k] == null && !done[k] ? "still needed" : achMan[k] != null ? (done[k] ? "ticked by hand" : "unticked by hand") : achAuto[k] ? `won on ${lvn(achAuto[k].lv)}, ${day(achAuto[k].t)}` : "still needed"});
   const sec = (t, l) => l.length ? `<div class="lab">${t} (${l.length})</div><div class="tiles">${l.map(tl).join("")}</div>` : "";
-  let h = `<p class="small">Achievement: defeat Cogliacci on Puppet King (level 5) or higher with every hero. Wins are ticked by themselves; click a hero to change it.</p>`;
+  const gh = achKind("heroes"), got = Object.entries(achGame), when = t => new Date(t).toLocaleString([], {month:"short", day:"numeric", hour:"2-digit", minute:"2-digit"});
+  let h = feat("ach_read") ? `<p class="small"><b>Copy your progress from Dota:</b> open the event's Achievements screen and hold the mouse for 2 seconds over each of these: the one for winning with every hero, "Build 22 different antiques" and "Collect every souvenir". ${got.length ? `Last read ${when(Math.max(...got.map(x=>x[1].at)))}.` : "Nothing read yet."}</p>` : "";
+  if (got.length) h += `<div class="small">${got.map(([t, x])=>`${x.n >= x.m ? "✓ " : ""}${esc(x.t || t)}: <b>${x.n.toLocaleString("en-US")} / ${x.m.toLocaleString("en-US")}</b>`).join("<br>")}</div>`;
+  const al = achKind("all"); if (al && al.list) { const rest = al.list.filter(x=>!x[1]).map(x=>esc(x[0])); if (rest.length) h += `<details class="small"><summary>Achievements left (${rest.length})</summary>${rest.join("<br>")}</details>`; }
+  h += `<div class="lab">Level 5+ with every hero</div><p class="small">Defeat Cogliacci on Puppet King (level 5) or higher with every hero. New wins are ticked by themselves; click a hero to change it.</p>`;
   h += sec("Still needed", all.filter(k=>!done[k])) + sec("Done", all.filter(k=>done[k]));
   const unk = {}; runs.forEach(r=>{ if (r.win && r.lv == null && !done[r.hero] && achMan[r.hero] == null && NAMES[r.hero]) unk[r.hero] = r.t; });
   if (Object.keys(unk).length) h += `<p class="small">Wins with an unknown level, not counted: ${Object.entries(unk).map(([k, t])=>`${esc(NAMES[k])} (${day(t)})`).join(", ")}. Click the hero above if one was level 5 or higher.</p>`;
   $("achBody").innerHTML = h;
-  $("achBody").querySelectorAll(".tile.click").forEach(t=>t.onclick = ()=>{ const k = t.dataset.n, v = !done[k]; if (v === !!achAuto[k]) delete achMan[k]; else achMan[k] = v; localStorage.achMan = JSON.stringify(achMan); renderAch(); try { renderPick(); } catch(e) {} });
+  $("achBody").querySelectorAll(".tile.click").forEach(t=>t.onclick = ()=>{ const k = t.dataset.n, v = !done[k]; delete achMan[k]; if (v !== achHero(k)) achMan[k] = v; localStorage.achMan = JSON.stringify(achMan); renderAch(); try { renderPick(); } catch(e) {} });
 }
 // ===== v28: team strength bars. Per hero, 0-3: wave clear, boss damage, control (stuns, slows, roots), sustain (heals, lifesteal, saves) =====
 const STRENGTH = { legion_commander:[1,3,2,2], largo:[2,1,2,3], marci:[1,3,2,1], venomancer:[3,2,1,1], shredder:[3,2,1,2], mars:[2,2,3,1], windrunner:[2,3,2,0],

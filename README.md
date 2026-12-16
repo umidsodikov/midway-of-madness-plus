@@ -32,7 +32,8 @@ run `Midway of Madness Plus.exe`. Windows 10/11 only.
 
 **After the run**
 - **Collection**: antiques and souvenirs are marked as soon as you get them.
-- **Level 5+ with every hero**: which heroes you still need for this achievement. Those heroes go up in the pick suggestions.
+- **Achievements**: hold the mouse over an achievement on the event's Achievements screen and the app copies your progress:
+  heroes won with on level 5+, antiques built, souvenirs collected. Heroes you still need go up in the pick suggestions.
 - **Run history** and **My stats**: your own results, shown only to you.
 - **Antiques** tab with every recipe.
 

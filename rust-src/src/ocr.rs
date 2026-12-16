@@ -278,7 +278,9 @@ pub fn start_reader() {
                               if gs != last_gs { log(&format!("game state seen by the reader: {} (pick reader {})", gs, if picking { "on" } else { "off" })); last_gs = gs; } }
                             if picking && last_pick_log.map(|t: Instant| t.elapsed() > Duration::from_secs(10)).unwrap_or(true) { last_pick_log = Some(Instant::now()); log(&format!("pick screen: {}", crate::iconmatch::pick_debug(&shot))); }
                             let al = if picking { crate::iconmatch::pick_slots(&shot).map(|v| format!(",\"allies\":{}", v)).unwrap_or_default() } else { String::new() };
-                            let body = format!("{{\"n\":{},\"ms\":{},\"shop\":{},\"ar\":{:.4},\"lines\":[{}]{}{}{}{}{}}}", n, ms, shop, ar, json, sv, pn, ic, inv, al);
+                            // v39.2: the event's achievement tooltips
+                            let ach = if !shop && crate::config::on("ach_read") { crate::achread::seen(&shot, &boxes).map(|v| format!(",\"ach\":{}", v)).unwrap_or_default() } else { String::new() };
+                            let body = format!("{{\"n\":{},\"ms\":{},\"shop\":{},\"ar\":{:.4},\"lines\":[{}]{}{}{}{}{}{}}}", n, ms, shop, ar, json, sv, pn, ic, inv, al, ach);
                             shared::with(|s| {
                                 s.ocr = body; s.ocr_time = Some(Instant::now()); s.ocr_mon = (r.left, r.top, r.right, r.bottom);
                                 if shop { miss = 0; s.shop_until = Some(Instant::now() + Duration::from_millis(2500)); } else { miss += if fast { 2 } else { 1 }; if miss >= 2 && s.shop_until.is_some() { s.shop_until = None; s.marks.clear(); } }
@@ -490,5 +492,6 @@ pub fn icon_test(spec: &str) {
     for y in 0..shg { for x in 0..swd { let q = img.get_pixel((sx + x) as u32, (sy + y) as u32); let o = ((y * swd + x) * 4) as usize; sb[o] = q[2]; sb[o + 1] = q[1]; sb[o + 2] = q[0]; sb[o + 3] = 255; } }
     let sd = sign_dist(&Shot { w: swd, h: shg, bgra: sb });
     let dbg = crate::iconmatch::pick_debug(&shot);
-    let _ = std::fs::write(p[1], format!("{{\"dbg\":\"{}\",\"sign\":{:.1},\"inv\":{},\"allies\":{},\"lines\":[{}],\"icons\":{}}}", dbg, sd, inv, al, json, ic));
+    crate::achread::warm_blocking(); let ach = crate::achread::scan(&shot, &boxes).map(|v| format!("[{}]", v.into_iter().map(|e| format!("{{{}}}", e.1)).collect::<Vec<_>>().join(","))).unwrap_or_else(|| "null".into());
+    let _ = std::fs::write(p[1], format!("{{\"ach\":{},\"dbg\":\"{}\",\"sign\":{:.1},\"inv\":{},\"allies\":{},\"lines\":[{}],\"icons\":{}}}", ach, dbg, sd, inv, al, json, ic));
 }
