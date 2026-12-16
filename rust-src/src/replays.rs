@@ -68,6 +68,32 @@ fn download(url: &str) -> Result<Vec<u8>, String> {
     Ok(v)
 }
 
+// ---- v39: the cloud reader ----
+// A GitHub Actions job in the project's repository (cloud/src/main.rs) finds public event runs, reads their replays
+// with this same reader and publishes the results every few hours, so nobody's PC has to download replays.
+// The advisor fetches that file a few times a day into data/replays/rp_cloud.jsonl; your own results count first.
+const CLOUD: &str = "https://raw.githubusercontent.com/umidsodikov/midway-of-madness-plus/cloud-data/pub/replays.jsonl.zst";
+static CLOUD_NEW: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+pub fn cloud_update() {
+    let r = match ureq::get(CLOUD).set("User-Agent", "midway-of-madness-plus").timeout(Duration::from_secs(300)).call() {
+        Ok(r) => r, Err(e) => { log(&format!("cloud replay data: {}", e)); return; }
+    };
+    let mut raw = Vec::new();
+    if std::io::Read::read_to_end(&mut std::io::Read::take(r.into_reader(), 300 << 20), &mut raw).is_err() { return; }
+    let mut text = Vec::new();
+    let ok = ruzstd::decoding::StreamingDecoder::new(&raw[..]).map_err(|e| e.to_string()).and_then(|mut d| std::io::Read::read_to_end(&mut d, &mut text).map_err(|e| e.to_string()));
+    if let Err(e) = ok { log(&format!("cloud replay data: could not unpack ({})", e)); return; }
+    let text = String::from_utf8_lossy(&text);
+    let mut keep = String::new(); let mut n = 0;
+    for l in text.lines() { if serde_json::from_str::<Value>(l).ok().and_then(|v| v["id"].as_u64()).is_some() { keep.push_str(l); keep.push('\n'); n += 1; } }
+    if n == 0 { return; }
+    let tmp = dir().join("rp_cloud.tmp");
+    if std::fs::write(&tmp, keep).is_ok() && std::fs::rename(&tmp, dir().join("rp_cloud.jsonl")).is_ok() {
+        log(&format!("cloud replay data: {} replays", n));
+        CLOUD_NEW.store(true, std::sync::atomic::Ordering::Relaxed);
+    }
+}
+
 /// difficulty weight: Clown 0.9 ... Puppet King 2.5, Insanity and up 2.9-3.3
 pub fn diff_weight(d: i64) -> f64 { 0.5 + 0.4 * (d.clamp(1, 7) as f64) }
 
@@ -315,6 +341,11 @@ fn run(batch: Option<u64>) {
         let mut stop = false; let base = today;
         loop {
             if batch.is_none() && crate::shared::with(|s| s.quit) { break; }
+            // v39: new cloud results: count them in, and don't read those replays again here
+            if CLOUD_NEW.swap(false, std::sync::atomic::Ordering::Relaxed) {
+                agg = agg_rebuild(); agg_write(&agg); with(|s| s.total = agg.n);
+                for l in std::fs::read_to_string(dir().join("rp_cloud.jsonl")).unwrap_or_default().lines() { if let Some(id) = serde_json::from_str::<Value>(l).ok().and_then(|v| v["id"].as_u64()) { done.insert(id); } }
+            }
             let on = batch.is_some() || (crate::config::on("replay_reader") && crate::config::on("run_collector"));
             with(|s| s.on = on);
             if !on { std::thread::sleep(Duration::from_secs(30)); continue; }

@@ -80,6 +80,8 @@ pub fn update_data() {
     // the project's daily check (GitHub Action): when it last checked the data, and a checked copy if the wiki was down
     if daily { if let Some(b) = fetch(&format!("{}data/checked.json", RAW)) { let _ = std::fs::write(dir.join("checked.json"), &b); } }
     for f in failed { if !dir.join(f).exists() { if let Some(b) = fetch(&format!("{}data/{}", RAW, f)) { let _ = std::fs::write(dir.join(f), &b); log(&format!("{} taken from the checked copy on GitHub", f)); } } }
+    // v39: replays the project's cloud reader read (GitHub Actions, see cloud/ in the repository), joined with your own
+    if daily && !fresh(&dir.join("replays").join("rp_cloud.jsonl"), 3) { crate::replays::cloud_update(); }
 }
 
 const RAW: &str = "https://raw.githubusercontent.com/umidsodikov/midway-of-madness-plus/main/";

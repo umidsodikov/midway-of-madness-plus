@@ -62,6 +62,8 @@ WHAT IT DOES
 - Level 5+ with every hero: which heroes you still need for this achievement. Wins are
   ticked by themselves, and you can click a hero to change it.
 - Antiques, My stats and Runs tabs: recipes, your own results and past runs.
+- Replay data: souvenir and augment advice learns from event replays that the project
+  reads online every few hours. The app downloads the newest results by itself.
 
 Settings turns each feature on or off. Overlay size: S / M / L at the top of the
 window or in the tray menu.

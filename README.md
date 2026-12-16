@@ -38,6 +38,9 @@ run `Midway of Madness Plus.exe`. Windows 10/11 only.
 
 Every feature can be turned on or off in **Settings**.
 
+**Learns from real runs**: souvenir and augment advice comes from event replays. A job in this repository reads new
+public event replays every few hours, and the app downloads the results by itself, so the advice keeps improving.
+
 ## Screenshots
 
 ### Pick a hero
@@ -86,6 +89,16 @@ Then just play: your hero is detected from the game. Right-click the tray icon f
 | Ctrl+Alt+O | show or hide the overlay |
 | Ctrl+Alt+R | read the shop again |
 
+## Help collect replay data
+
+Anyone with a GitHub account can help the advice get better, at no cost and without leaving a PC on:
+
+1. **Fork** this repository.
+2. In your fork, open the **Actions** tab and enable workflows.
+
+Your copy then reads event replays every few hours as well, and the main project adds your results after checking them.
+That's all: nothing to install and no keys needed.
+
 ## FAQ
 
 **Is it safe to use?** It uses only what Dota 2 sends through Valve's official
@@ -110,6 +123,7 @@ your `data` folder across.
 rust-src/    the Windows app (Rust)
 mom-html/    the advisor page (embedded in the exe) and the Dota config file
 data/        event data, refreshed by a daily GitHub Action
+cloud/       the replay reader that runs on GitHub Actions (results on the cloud-data branch)
 docs/        the player guide that ships in the zip, and screenshots
 tools/       the daily data update script
 logo/        logo files
