@@ -522,7 +522,7 @@ function buildMates(){
     tile("npc_dota_hero_"+k, {name:v, small:true, cls: k===me ? "dim" : picked.includes(k) ? "on" : "", data: k===me ? "" : k, badge: best[k] ? Math.round(best[k])+"%" : null, bcls:"p", title: k===me ? `${v} (you)` : best[k] ? `${v}: ${pct(best[k])} win together` : v})).join("");
   const toggle = k=>{
     if (k === "+") { $("mateDet").open = true; return; }
-    let m = mates.filter(Boolean);
+    let m = mates.filter(Boolean); pickOff = m.includes(k) ? [...pickOff, k] : pickOff.filter(x=>x !== k);
     m = m.includes(k) ? m.filter(x=>x!==k) : [...m, k].slice(-3);
     mates = [m[0]||"", m[1]||"", m[2]||""]; save(); liveTeam(); render();
   };
@@ -1069,6 +1069,8 @@ function readMate(o){
   if (mateSeen.m !== matchId()) mateSeen = {m: matchId(), h: {}};
   const prev = mateSeen.h[who], key = JSON.stringify([items, souvs]);
   let ch = !prev || prev.key !== key;
+  // v38.2: a teammate you click during the run fills a free teammate slot (second read in a row, so a misread name doesn't)
+  if (prev && !mates.includes(who) && mates.filter(Boolean).length < 3 && localStorage.pickM === matchId() && !pickOff.includes(who)) { const m = [...mates.filter(Boolean), who]; mates = [m[0]||"", m[1]||"", m[2]||""]; save(); ch = true; setTimeout(()=>{ liveTeam(); render(); }, 0); }
   mateSeen.h[who] = {items, souvs, key, t: Date.now()}; localStorage.mateSeen = JSON.stringify(mateSeen);
   // tick the aura groups their items cover (a teammate's Vladmir's etc.), same as pressing the button
   const g = teamAuraOn().slice(); TEAM_AURA.forEach(a=>{ if (a.ids.some(x=>items.includes(x)) && !g.includes(a.k)) { g.push(a.k); ch = true; } });
@@ -2796,20 +2798,28 @@ function goldNote(H, have){
 // screen's top bar (portrait matching, "allies" in the read); greyed (only hovered) portraits are left out. You can also
 // click allies in by hand: they are the same teammates Hero & team uses later in the run.
 const pickPhase = () => /HERO_SELECTION|WAIT_FOR_PLAYERS|STRATEGY_TIME/.test(gameState()) && !(live && live.hero && live.hero.id > 0) || /[?&]pick=1/.test(location.search);
-let pickAuto = [], pickT = 0, pickShown = false;
+// v38.2: allies are read until the run starts, also after your own hero is locked: the same top bar stays up then, and allies
+// who choose after you were missed before.
+const allyPhase = () => /HERO_SELECTION|WAIT_FOR_PLAYERS|STRATEGY_TIME/.test(gameState()) || /[?&]pick=1/.test(location.search);
+let pickAuto = [], pickT = 0, pickShown = false, pickSlot = {}, pickN = -1, pickOff = [];   // pickSlot: slot -> {h, n reads in a row, ok}
 function pickStart(){   // a new pick screen: last game's teammates are gone
   const k = matchId();
-  if (k ? localStorage.pickM !== k : !pickShown) { localStorage.pickM = k; mates = ["","",""]; pickAuto = []; save(); }
+  if (k ? localStorage.pickM !== k : !pickShown) { localStorage.pickM = k; mates = ["","",""]; pickAuto = []; pickSlot = {}; pickOff = []; save(); }
 }
 function readAllies(o){
-  if (!o || !feat("pick_suggest") || !pickPhase()) return;
+  if (!o || !feat("pick_suggest") || !allyPhase()) return;
   pickStart();
-  const me = live && live.hero && live.hero.name;
-  const got = (Array.isArray(o.allies) ? o.allies : []).filter(a=>!a.g && a.h && a.h !== me && NAMES[short(a.h)]).map(a=>short(a.h));
-  if (!got.length || got.join() === pickAuto.join()) return;
-  const manual = mates.filter(m=>m && !pickAuto.includes(m) && !got.includes(m));
+  if (o.n === pickN) return; pickN = o.n;
+  const me = live && live.hero && live.hero.name, locked = /STRATEGY_TIME/.test(gameState());   // everyone has chosen by then
+  // a hero counts after two reads in a row in the same slot, and then stays: one unreadable frame no longer drops it
+  (Array.isArray(o.allies) ? o.allies : []).forEach(a=>{ if (!a.h || (a.g && !locked) || !NAMES[short(a.h)]) return;
+    const p = pickSlot[a.s] = pickSlot[a.s] || {}; if (p.c === a.h) p.n++; else { p.c = a.h; p.n = 1; } if (p.n >= 2) p.h = a.h; });
+  const got = [...new Set(Object.keys(pickSlot).sort().map(s=>pickSlot[s].h).filter(h=>h && h !== me).map(short))].filter(k=>!pickOff.includes(k));
+  const mine = me && mates.includes(short(me));
+  if (!mine && (!got.length || got.join() === pickAuto.join())) return;
+  const manual = mates.filter(m=>m && m !== (me && short(me)) && !pickAuto.includes(m) && !got.includes(m));
   pickAuto = got; pickT = Date.now();
-  const m = [...got, ...manual].slice(0, 3); mates = [m[0]||"", m[1]||"", m[2]||""]; save(); setTimeout(render, 0);
+  const m = [...got, ...manual].slice(0, 3); mates = [m[0]||"", m[1]||"", m[2]||""]; save(); setTimeout(()=>{ if (heroNpc) liveTeam(); render(); }, 0);
 }
 // score per candidate, in points of event success (about 1 point = 1% win):
 //  event: hard-weighted success of the hero in collected runs vs the average hero (shrunk when few runs)
@@ -2859,7 +2869,7 @@ function renderPick(){
   h += top.map((x, i)=>`<div class="pk ${i === 0 ? "top" : ""}">${tile(N38(x.k), {name:NAMES[x.k], small:true, rank:i+1})}<b class="sc">${sign(x.sc)}</b><div class="why">${x.why.filter(w=>Math.abs(w.v) >= 0.5 || w.base).slice(0, 4).map(w=>`<span class="${w.v >= 0 ? "pos" : "neg"}">${esc(w.t)}</span>`).join(" <i>·</i> ")}</div></div>`).join("");
   h += `<div class="small">Score: points above an average pick, from ${D.rs.pick_runs ? Math.round(D.rs.pick_runs / 1000) + "k" : "collected"} event runs (hard difficulties count more), the last 2 days, how each hero did next to your allies, team strength and your own runs.</div>`;
   el.querySelector("#pickBody").innerHTML = h;
-  const toggle = k=>{ if (!k) return; let m = mates.filter(Boolean); m = m.includes(k) ? m.filter(x=>x !== k) : [...m, k].slice(-3); pickAuto = pickAuto.filter(x=>m.includes(x)); mates = [m[0]||"", m[1]||"", m[2]||""]; save(); render(); };
+  const toggle = k=>{ if (!k) return; let m = mates.filter(Boolean); pickOff = m.includes(k) ? [...pickOff, k] : pickOff.filter(x=>x !== k); m = m.includes(k) ? m.filter(x=>x !== k) : [...m, k].slice(-3); pickAuto = pickAuto.filter(x=>m.includes(x)); mates = [m[0]||"", m[1]||"", m[2]||""]; save(); render(); };
   el.querySelectorAll(".tile.click").forEach(t=>t.onclick = ()=>toggle(t.dataset.n));
 }
 const N38 = k => "npc_dota_hero_" + k;

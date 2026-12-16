@@ -76,6 +76,7 @@ fn main() {
     };
     if !first && std::env::var("MOM_TEST_PORT").is_err() { ui::show_existing(); return; }
     migrate_layout();
+    let _ = std::fs::rename(logs_dir().join("advisor_log.txt"), logs_dir().join("advisor_log_prev.txt"));   // v38.2: keep the last session's log
     let _ = std::fs::write(logs_dir().join("advisor_log.txt"), b"");
     std::panic::set_hook(Box::new(|info| {
         let msg = info.payload().downcast_ref::<&str>().map(|s| s.to_string()).or_else(|| info.payload().downcast_ref::<String>().cloned()).unwrap_or_default();

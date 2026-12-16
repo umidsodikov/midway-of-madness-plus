@@ -215,6 +215,25 @@ fn load_heroes() -> Vec<(String, Vec<Hp>, Vec<Hp>)> {
 pub fn warm_heroes() { std::thread::spawn(|| { let v = load_heroes(); crate::log(&format!("pick screen reader ready ({} heroes)", v.len())); let _ = HEROES.set(v); }); }
 pub fn warm_heroes_blocking() { let _ = HEROES.set(load_heroes()); }
 
+/// best hero for one slot's fingerprint: (hero, distance, second distance, only hovered, accepted).
+/// v38.2: colour first, for every slot. A hovered (not locked) portrait is drawn much darker, so it has far less contrast than
+/// the hero's own picture; how colourful it is says little (Sniper, Invoker, Mirana, Ursa are dull even when locked).
+fn pick_match<'a>(f: &Hp, heroes: &'a [(String, Vec<Hp>, Vec<Hp>)]) -> (&'a str, f32, &'a str, f32, bool, bool) {
+    let find = |probe: &Hp, lum: bool| {
+        let (mut b, mut s) = ((f32::MAX, "", 1f32), (f32::MAX, ""));
+        for (n, col, lu) in heroes {
+            let (mut d, mut sd) = (f32::MAX, 1f32);
+            for (i, g) in (if lum { lu } else { col }).iter().enumerate() { let x = hdist(probe, g); if x < d { d = x; sd = col[i][HN]; } }
+            if d < b.0 { s = (b.0, b.1); b = (d, n.as_str(), sd); } else if d < s.0 { s = (d, n.as_str()); }
+        }
+        (b, s)
+    };
+    let (b, s) = find(f, false);
+    if b.0 < 0.47 && s.0 - b.0 > 0.10 { return (b.1, b.0, s.1, s.0, f[HN] < 0.5 * b.2 || sat(f) < 15.0, true); }
+    let (b, s) = find(&luma(f), true);
+    (b.1, b.0, s.1, s.0, true, b.0 < 0.45 && s.0 - b.0 > 0.15)
+}
+
 /// heroes in the pick screen's top-bar slots: [{"s":slot,"h":npc,"d":distance,"g":greyed}] (unread slots left out)
 pub fn pick_slots(shot: &Shot) -> Option<String> {
     if !crate::config::on("pick_suggest") { return None; }
@@ -228,15 +247,8 @@ pub fn pick_slots(shot: &Shot) -> Option<String> {
         let Some(f) = hgrid(&|u, v| { let (px, py) = ((x0 + u * SLOT_W * k) as i32, (v * SLOT_H * k) as i32); let o = ((py * shot.w + px) * 4) as usize;
             Some((shot.bgra[o + 2] as f32, shot.bgra[o + 1] as f32, shot.bgra[o] as f32)) }) else { continue };
         if f[HN] < 8.0 { continue; }   // flat: nothing there
-        let grey = sat(&f) < 70.0;
-        let probe = if grey { luma(&f) } else { f };
-        let mut best = (f32::MAX, ""); let mut second = f32::MAX;
-        for (n, col, lum) in heroes {
-            let d = (if grey { lum } else { col }).iter().map(|g| hdist(&probe, g)).fold(f32::MAX, f32::min);
-            if d < best.0 { second = best.0; best = (d, n); } else if d < second { second = d; }
-        }
-        let ok = if grey { best.0 < 0.45 && second - best.0 > 0.15 } else { best.0 < 0.47 && second - best.0 > 0.10 };
-        if ok { parts.push(format!("{{\"s\":{},\"h\":\"{}\",\"d\":{:.2},\"g\":{}}}", i, best.1, best.0, grey)); }
+        let (h, d, _, _, grey, ok) = pick_match(&f, heroes);
+        if ok { parts.push(format!("{{\"s\":{},\"h\":\"{}\",\"d\":{:.2},\"g\":{}}}", i, h, d, grey)); }
     }
     if parts.is_empty() { None } else { Some(format!("[{}]", parts.join(","))) }
 }
@@ -251,11 +263,9 @@ pub fn pick_debug(shot: &Shot) -> String {
         if x0 + SLOT_W * k >= shot.w as f64 { break; }
         let Some(f) = hgrid(&|u, v| { let (px, py) = ((x0 + u * SLOT_W * k) as i32, (v * SLOT_H * k) as i32); let o = ((py * shot.w + px) * 4) as usize;
             Some((shot.bgra[o + 2] as f32, shot.bgra[o + 1] as f32, shot.bgra[o] as f32)) }) else { continue };
-        let grey = sat(&f) < 70.0;
-        let probe = if grey { luma(&f) } else { f.clone() };
-        let mut sc: Vec<(f32, &str)> = heroes.iter().map(|(n, col, lum)| ((if grey { lum } else { col }).iter().map(|g| hdist(&probe, g)).fold(f32::MAX, f32::min), n.trim_start_matches("npc_dota_hero_"))).collect();
-        sc.sort_by(|a, b| a.0.partial_cmp(&b.0).unwrap_or(std::cmp::Ordering::Equal));
-        out.push(format!("slot{} spread {:.0} sat {:.0}{} {} {:.2} / {} {:.2}", i, f[HN], sat(&f), if grey { " grey" } else { "" }, sc[0].1, sc[0].0, sc[1].1, sc[1].0));
+        let (h, d, h2, d2, grey, ok) = pick_match(&f, heroes);
+        let t = |n: &str| n.trim_start_matches("npc_dota_hero_").to_string();
+        out.push(format!("slot{} {}{} spread {:.0} sat {:.0} {} {:.2} / {} {:.2}", i, if ok { "OK" } else { "no" }, if grey { " hover" } else { "" }, f[HN], sat(&f), t(h), d, t(h2), d2));
     }
     out.join(" | ")
 }

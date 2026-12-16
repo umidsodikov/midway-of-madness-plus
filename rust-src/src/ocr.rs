@@ -489,5 +489,6 @@ pub fn icon_test(spec: &str) {
     let mut sb = vec![0u8; (swd * shg * 4) as usize];
     for y in 0..shg { for x in 0..swd { let q = img.get_pixel((sx + x) as u32, (sy + y) as u32); let o = ((y * swd + x) * 4) as usize; sb[o] = q[2]; sb[o + 1] = q[1]; sb[o + 2] = q[0]; sb[o + 3] = 255; } }
     let sd = sign_dist(&Shot { w: swd, h: shg, bgra: sb });
-    let _ = std::fs::write(p[1], format!("{{\"sign\":{:.1},\"inv\":{},\"allies\":{},\"lines\":[{}],\"icons\":{}}}", sd, inv, al, json, ic));
+    let dbg = crate::iconmatch::pick_debug(&shot);
+    let _ = std::fs::write(p[1], format!("{{\"dbg\":\"{}\",\"sign\":{:.1},\"inv\":{},\"allies\":{},\"lines\":[{}],\"icons\":{}}}", dbg, sd, inv, al, json, ic));
 }
