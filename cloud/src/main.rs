@@ -139,9 +139,9 @@ fn line(run: &Value, r: &replay::ReplayOut) -> Value {
         for (n, _) in &p.augs { let k = n.trim_start_matches("item_dark_carnival_affix_"); let e = augs.entry(k.to_string()).or_insert(json!(0)); *e = json!(e.as_u64().unwrap_or(0) + 1); }
         let souvs: Vec<String> = p.souvs.iter().map(|s| s.trim_start_matches("item_dark_carnival_relic_").to_string()).collect();
         let items: Map<String, Value> = p.items.iter().map(|(i, a)| (i.clone(), json!(a.iter().map(|x| x.trim_start_matches("item_dark_carnival_affix_").to_string()).collect::<Vec<_>>()))).collect();
-        json!({"h": p.hero, "y": (y * 100.0).round() / 100.0, "s": souvs, "a": augs, "i": items})
+        json!({"h": p.hero, "y": (y * 100.0).round() / 100.0, "s": souvs, "a": augs, "i": items, "md": p.md, "bd": p.bd})
     }).collect();
-    let mut l = json!({"id": run["id"], "t": run["t"], "dur": run["dur"], "win": run["win"], "diff": r.diff, "round": r.round, "p": ps});
+    let mut l = json!({"id": run["id"], "t": run["t"], "dur": run["dur"], "win": run["win"], "diff": r.diff, "round": r.round, "rt": r.rt, "p": ps});
     put_raw(&mut l, run); l
 }
 
@@ -248,6 +248,7 @@ fn run() {
         match res.1 { Ok(l) => { append(&out_file, &l); *read += 1; } Err(e) => { *failed += 1; log(&format!("match {}: {}", res.0, e)); } }
     };
     backfill(&mut od, &data, arg("--backfill").and_then(|s| s.parse().ok()).unwrap_or(250));
+    reread(&mut od, &data, arg("--reread").and_then(|s| s.parse().ok()).unwrap_or(120));
     let mut queue: Vec<Cand> = Vec::new();
     let mut refills = 0;
     'outer: while Instant::now() < end {
@@ -312,6 +313,38 @@ fn backfill(od: &mut Od, data: &Path, n: u64) {
     log(&format!("raw player numbers: {} matches added, {} still to do", got, need.len() as u64 - got));
 }
 
+/// monster damage, boss-round damage and round times for results read before the reader kept them: reads those replays
+/// again, newest first (Valve keeps replays about two weeks), up to `n` a run. Kept in raw/md.jsonl, added when publishing.
+fn has_md(l: &Value) -> bool { !l["rt"].is_null() }
+fn reread(od: &mut Od, data: &Path, n: u64) {
+    if n == 0 { return; }
+    let rp = data.join("raw").join("md.jsonl");
+    let mut have: HashSet<u64> = read_lines(&rp).iter().filter_map(|v| v["id"].as_u64()).collect();
+    let cut = now().saturating_sub(13 * 86400);
+    let mut need: Vec<u64> = Vec::new();
+    let mut add = |v: &Value| { if !has_md(v) && v["t"].as_u64().unwrap_or(0) >= cut { if let Some(id) = v["id"].as_u64() { need.push(id); } } };
+    for d in ["replays", "merged"] { for f in jsonl_files(&data.join(d)) { for v in read_lines(&f) { add(&v); } } }
+    for f in jsonl_files(&seed_dir()) { for v in read_lines(&f) { add(&v); } }
+    need.sort(); need.dedup(); need.retain(|id| !have.contains(id)); need.reverse();
+    let (mut got, mut tries) = (0u64, 0u64);
+    let started = Instant::now();
+    for id in need.iter().copied() {
+        if tries >= n || started.elapsed() > Duration::from_secs(25 * 60) || od.left.map(|l| l < 300).unwrap_or(false) { break; }
+        tries += 1;
+        let m = match od.get(&format!("/matches/{}", id)) { Ok(m) => m, Err(e) => { if e.contains("429") { break; } continue; } };
+        let Some(url) = m["replay_url"].as_str().filter(|u| u.starts_with("http://replay") || u.starts_with("https://replay")) else {
+            append(&rp, &json!({"id": id, "gone": true})); have.insert(id); continue };
+        match fetch_read(url) {
+            Ok(o) => {
+                let ps: Vec<Value> = o.players.iter().filter(|p| p.hero > 0).map(|p| json!({"h": p.hero, "md": p.md, "bd": p.bd})).collect();
+                append(&rp, &json!({"id": id, "rt": o.rt, "p": ps})); have.insert(id); got += 1;
+            }
+            Err(e) => { if e.contains("404") || e.contains("410") { append(&rp, &json!({"id": id, "gone": true})); have.insert(id); } else { log(&format!("re-read {}: {}", id, e)); } }
+        }
+    }
+    log(&format!("monster damage re-read: {} replays added, {} tried, {} still to do", got, tries, need.len() as u64 - tries.min(need.len() as u64)));
+}
+
 /// recent.jsonl: this copy's own results from the last 10 days, for the main project to merge
 fn write_recent(data: &Path) {
     let cut = now().saturating_sub(10 * 86400);
@@ -336,6 +369,7 @@ fn sane(l: &Value, souv: &HashSet<String>, aug: &HashSet<String>) -> Result<(), 
     let (mut known, mut all) = (0, 0);
     for p in ps {
         if !POOL.contains(&p["h"].as_i64().unwrap_or(0)) { return Err("hero".into()); }
+        for k in ["md", "bd"] { if p[k].as_f64().map(|x| !(0.0..=5e7).contains(&x)).unwrap_or(false) { return Err("monster damage".into()); } }
         let y = p["y"].as_f64().unwrap_or(-1.0); if !(0.0..=1.0).contains(&y) { return Err("result".into()); }
         let s = p["s"].as_array().ok_or("souvenirs")?; if s.len() > 16 { return Err("too many souvenirs".into()); }
         for x in s { let x = x.as_str().ok_or("souvenir")?; if !ok_name(x) { return Err("souvenir name".into()); } all += 1; if souv.contains(x) { known += 1; } }
@@ -486,6 +520,7 @@ fn publish() {
     let _ = std::fs::create_dir_all(&out);
     let ids: Value = std::fs::read_to_string(ev.join("dota_ids.json")).ok().and_then(|t| serde_json::from_str(&t).ok()).unwrap_or(json!({}));
     let blocked: HashSet<String> = load_lines_set(&data.join("blocked.txt")).into_iter().map(|f| format!("fork:{}", f.split('/').next().unwrap_or(""))).collect();
+    let mdr: HashMap<u64, Value> = read_lines(&data.join("raw").join("md.jsonl")).into_iter().filter_map(|v| Some((v["id"].as_u64()?, v))).collect();
     let raw: HashMap<u64, Value> = read_lines(&data.join("raw").join("stats.jsonl")).into_iter().filter_map(|v| Some((v["id"].as_u64()?, v))).collect();
     let mut seen = HashSet::new(); let mut all = String::new(); let mut a = Agg::default();
     let mut by_day: std::collections::BTreeMap<String, (u64, u64)> = Default::default();
@@ -493,6 +528,8 @@ fn publish() {
         let Some(id) = v["id"].as_u64() else { continue };
         if v["src"].as_str().map(|s| blocked.contains(s)).unwrap_or(false) || !seen.insert(id) { continue; }
         let mut v = v; if !has_raw(&v) { if let Some(r) = raw.get(&id) { put_raw(&mut v, r); } }
+        if !has_md(&v) { if let Some(r) = mdr.get(&id).filter(|r| !r["rt"].is_null()) { v["rt"] = r["rt"].clone();
+            if let Some(ps) = v["p"].as_array_mut() { for p in ps { if let Some(q) = r["p"].as_array().and_then(|a| a.iter().find(|q| q["h"] == p["h"])) { p["md"] = q["md"].clone(); p["bd"] = q["bd"].clone(); } } } } }
         agg_add(&mut a, &v); all.push_str(&v.to_string()); all.push('\n');
         let e = by_day.entry(day_of(v["t"].as_u64().unwrap_or(0))).or_default(); if d == "merged" { e.1 += 1 } else { e.0 += 1 }
     } } }
@@ -510,7 +547,7 @@ fn read_files() {
     for p in std::env::args().skip(2) {
         let t = Instant::now();
         match std::fs::read(&p).map_err(|e| e.to_string()).and_then(|raw| replay::read(&raw)) {
-            Ok(o) => log(&format!("{}: difficulty {} round {} winner {} {} s, {} players, read in {:.1} s", p, o.diff, o.round, o.winner, o.dur, o.players.len(), t.elapsed().as_secs_f64())),
+            Ok(o) => log(&(format!("{}: difficulty {} round {} winner {} {} s, {} players, read in {:.1} s", p, o.diff, o.round, o.winner, o.dur, o.players.len(), t.elapsed().as_secs_f64()) + &format!(", monster damage {:?}, rounds {:?}", o.players.iter().map(|p| (p.hero, p.md, p.bd)).collect::<Vec<_>>(), o.rt))),
             Err(e) => log(&format!("{}: {}", p, e)),
         }
     }
