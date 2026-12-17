@@ -27,6 +27,12 @@ sym_*
 /archive/
 /Share/
 settings.json
+
+# Local only: assistant notes and private guard patterns
+/CLAUDE.md
+/.claude/
+/dev/checks/private-patterns.json
+
 overlay_pos.txt
 overlay_scale.txt
 overlay_mode.txt
