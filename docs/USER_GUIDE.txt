@@ -48,7 +48,8 @@ skip where it sits); the overlay shows the same map in a compact form.
 
 WHAT IT DOES
 ------------
-- Pick a hero: the five best heroes for the allies already chosen.
+- Pick a hero: the five best heroes for the allies already chosen, and a small
+  pop-up with the top three while you pick (Settings turns it off).
 - Target build: what to aim for, how far along each item is, what it still needs.
 - Shop advice: BUY, PIN, MAYBE or skip on every card, and when to re-roll. The same
   labels are drawn on Dota's own shop; clicks go through to the game.

@@ -236,7 +236,7 @@ fn pick_match<'a>(f: &Hp, heroes: &'a [(String, Vec<Hp>, Vec<Hp>)]) -> (&'a str,
 
 /// heroes in the pick screen's top-bar slots: [{"s":slot,"h":npc,"d":distance,"g":greyed}] (unread slots left out)
 pub fn pick_slots(shot: &Shot) -> Option<String> {
-    if !crate::config::on("pick_suggest") { return None; }
+    if !crate::config::on("pick_suggest") && !crate::config::on("pick_popup") { return None; }
     let heroes = HEROES.get()?;
     if heroes.is_empty() { return None; }
     let k = shot.h as f64 / 2160.0;

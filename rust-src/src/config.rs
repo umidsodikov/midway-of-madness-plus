@@ -3,8 +3,9 @@
 use serde_json::{Map, Value};
 use std::sync::Mutex;
 
-pub const DEFAULTS: [(&str, bool); 24] = [
+pub const DEFAULTS: [(&str, bool); 25] = [
     ("pick_suggest", true),
+    ("pick_popup", true),     // v39.4: small pop-up with the 3 best heroes on the pick screen
     ("ach_read", true),       // read your progress from Dota's achievement tooltips
     ("ach_pick", true),       // pick screen: heroes still needed for the level 5+ achievement go up
     // v38: hero suggestion on the pick screen (reads the heroes your allies chose)

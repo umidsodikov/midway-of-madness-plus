@@ -73,10 +73,14 @@ fn icon(rel: &str) -> Option<Arc<Icon>> {
         std::thread::spawn(move || {
             let dir = root_dir().join("data").join("icons");
             let _ = std::fs::create_dir_all(&dir);
-            let file = dir.join(rel.trim_start_matches("icons/").replace(['/', '\\'], "_"));
+            // v39.4: the event site's hero pictures are .webp, which this program can't read (they stayed blank);
+            // Valve's .png portraits, the same files the pick screen reader keeps, are used instead
+            let hero = rel.strip_prefix("icons/heroes/npc_dota_hero_").and_then(|n| n.strip_suffix(".webp"));
+            let file = match hero { Some(h) => dir.join(format!("heroes_{}.png", h)), None => dir.join(rel.trim_start_matches("icons/").replace(['/', '\\'], "_")) };
+            let url = match hero { Some(h) => format!("https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react/heroes/{}.png", h), None => format!("{}{}", ICON_BASE, rel) };
             let mut bytes = std::fs::read(&file).ok();
             if bytes.is_none() {
-                if let Ok(r) = ureq::get(&format!("{}{}", ICON_BASE, rel)).timeout(Duration::from_secs(20)).call() {
+                if let Ok(r) = ureq::get(&url).timeout(Duration::from_secs(20)).call() {
                     let mut b = Vec::new();
                     if std::io::Read::read_to_end(&mut r.into_reader(), &mut b).is_ok() && !b.is_empty() { let _ = std::fs::write(&file, &b); bytes = Some(b); }
                 }
@@ -414,7 +418,7 @@ fn refresh(force: bool) {
         let preview = st.preview_until.map(|t| Instant::now() < t).unwrap_or(false);
         // v18: the advisor can ask for a pop-up outside the shop ("pop":true, e.g. a skill point to spend)
         // v28: Settings can turn off the shop map in the overlay (the marks on the real shop replace it) or the skill pop-up
-        let pop = (st.last_json.contains("\"pop\":true") && crate::config::on("skill_popup")) || st.last_json.contains("\"choice\":true") || (st.last_json.contains("\"heropick\":true") && crate::config::on("pick_suggest"));   // v38: hero pick screen   // v29: NPC reward pick screens
+        let pop = (st.last_json.contains("\"pop\":true") && crate::config::on("skill_popup")) || st.last_json.contains("\"choice\":true") || (st.last_json.contains("\"heropick\":true") && crate::config::on("pick_popup"));   // v38: hero pick screen (v39.4: own switch)   // v29: NPC reward pick screens
         let map_on = crate::config::on("overlay_map");
         let want = preview || (!HIDDEN.load(Ordering::Relaxed) && ((FORCE_ALWAYS.load(Ordering::Relaxed) && st.mode != Mode::Off) || match st.mode { Mode::Always => true, Mode::Shop => (shop && map_on) || pop, Mode::Off => false }));
         unsafe {
