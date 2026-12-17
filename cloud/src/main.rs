@@ -108,9 +108,27 @@ fn perf(c: &Value) -> Vec<f64> {
 /// the run as the advisor's collector keeps it, from an OpenDota match (no names or ids of players)
 fn run_of(m: &Value) -> Value {
     let ps: Vec<Value> = m["players"].as_array().map(|a| a.iter().filter(|p| p["player_slot"].as_i64().unwrap_or(255) < 128 && p["hero_id"].as_i64().unwrap_or(0) > 0)
-        .map(|p| json!({"h": p["hero_id"], "d": p["deaths"], "lh": p["last_hits"], "hd": p["hero_damage"], "hh": p["hero_healing"]})).collect()).unwrap_or_default();
+        .map(|p| raw_stats(p)).collect()).unwrap_or_default();
     json!({"id": m["match_id"], "t": m["start_time"], "dur": m["duration"], "win": m["radiant_win"], "p": ps})
 }
+
+/// a player's own numbers from an OpenDota match (no name or account): kills, deaths, assists, last hits, hero damage,
+/// healing, tower damage, and damage taken when OpenDota parsed the match
+const RAW: [&str; 8] = ["k", "d", "as", "lh", "hd", "hh", "td", "dt"];
+fn raw_stats(p: &Value) -> Value {
+    let dt: Option<f64> = p["damage_taken"].as_object().map(|m| m.values().filter_map(|v| v.as_f64()).sum());
+    let mut o = json!({"h": p["hero_id"], "k": p["kills"], "d": p["deaths"], "as": p["assists"], "lh": p["last_hits"], "hd": p["hero_damage"], "hh": p["hero_healing"], "td": p["tower_damage"]});
+    if let Some(dt) = dt { o["dt"] = json!(dt.round() as i64); }
+    if let Some(m) = o.as_object_mut() { m.retain(|_, v| !v.is_null()); }
+    o
+}
+/// copies the raw numbers of each hero from a run onto a result line's players
+fn put_raw(l: &mut Value, run: &Value) {
+    let Some(ps) = l["p"].as_array_mut() else { return };
+    for p in ps { let h = p["h"].as_i64();
+        if let Some(q) = run["p"].as_array().and_then(|a| a.iter().find(|q| q["h"].as_i64() == h)) { for k in RAW { if !q[k].is_null() { p[k] = q[k].clone(); } } } }
+}
+fn has_raw(l: &Value) -> bool { l["p"].as_array().map(|a| a.iter().all(|p| !p["k"].is_null())).unwrap_or(true) }
 
 /// one replay read, in the same line format as the advisor's data/replays/rp_*.jsonl
 fn line(run: &Value, r: &replay::ReplayOut) -> Value {
@@ -123,7 +141,8 @@ fn line(run: &Value, r: &replay::ReplayOut) -> Value {
         let items: Map<String, Value> = p.items.iter().map(|(i, a)| (i.clone(), json!(a.iter().map(|x| x.trim_start_matches("item_dark_carnival_affix_").to_string()).collect::<Vec<_>>()))).collect();
         json!({"h": p.hero, "y": (y * 100.0).round() / 100.0, "s": souvs, "a": augs, "i": items})
     }).collect();
-    json!({"id": run["id"], "t": run["t"], "dur": run["dur"], "win": run["win"], "diff": r.diff, "round": r.round, "p": ps})
+    let mut l = json!({"id": run["id"], "t": run["t"], "dur": run["dur"], "win": run["win"], "diff": r.diff, "round": r.round, "p": ps});
+    put_raw(&mut l, run); l
 }
 
 /// downloads and reads one replay; China-region hosts often time out, Valve serves the same file on replayNNN.valve.net
@@ -228,6 +247,7 @@ fn run() {
     let take = |res: (u64, Result<Value, String>), read: &mut u64, failed: &mut u64| {
         match res.1 { Ok(l) => { append(&out_file, &l); *read += 1; } Err(e) => { *failed += 1; log(&format!("match {}: {}", res.0, e)); } }
     };
+    backfill(&mut od, &data, arg("--backfill").and_then(|s| s.parse().ok()).unwrap_or(250));
     let mut queue: Vec<Cand> = Vec::new();
     let mut refills = 0;
     'outer: while Instant::now() < end {
@@ -268,6 +288,28 @@ fn run() {
     let _ = std::fs::write(&sp, serde_json::to_string_pretty(&state).unwrap_or_default());
     write_recent(&data);
     log(&format!("done: looked up {}, with a replay link {}, read {}, failed {}, OpenDota calls {}", looked, linked, read, failed, od.calls));
+}
+
+/// raw player numbers for results read before they were kept: up to `n` OpenDota calls a run, newest matches first.
+/// Kept in raw/stats.jsonl (one line per match: id and per hero the numbers) and added to the lines when publishing.
+fn backfill(od: &mut Od, data: &Path, n: u64) {
+    if n == 0 { return; }
+    let rp = data.join("raw").join("stats.jsonl");
+    let mut have: HashSet<u64> = read_lines(&rp).iter().filter_map(|v| v["id"].as_u64()).collect();
+    let mut need: Vec<u64> = Vec::new();
+    for d in ["replays", "merged"] { for f in jsonl_files(&data.join(d)) { for v in read_lines(&f) { if !has_raw(&v) { if let Some(id) = v["id"].as_u64() { need.push(id); } } } } }
+    for f in jsonl_files(&seed_dir()) { for v in read_lines(&f) { if !has_raw(&v) { if let Some(id) = v["id"].as_u64() { need.push(id); } } } }
+    need.sort(); need.dedup(); need.retain(|id| !have.contains(id)); need.reverse();
+    let (mut got, mut calls) = (0, 0);
+    for id in need.iter().copied() {
+        if calls >= n || od.left.map(|l| l < 300).unwrap_or(false) { break; }
+        calls += 1;
+        match od.get(&format!("/matches/{}", id)) {
+            Ok(m) => { let r = run_of(&m); if r["p"].as_array().map(|a| !a.is_empty()).unwrap_or(false) { append(&rp, &json!({"id": id, "p": r["p"]})); have.insert(id); got += 1; } }
+            Err(e) => { log(&format!("backfill {}: {}", id, e)); if e.contains("429") { break; } }
+        }
+    }
+    log(&format!("raw player numbers: {} matches added, {} still to do", got, need.len() as u64 - got));
 }
 
 /// recent.jsonl: this copy's own results from the last 10 days, for the main project to merge
@@ -444,11 +486,13 @@ fn publish() {
     let _ = std::fs::create_dir_all(&out);
     let ids: Value = std::fs::read_to_string(ev.join("dota_ids.json")).ok().and_then(|t| serde_json::from_str(&t).ok()).unwrap_or(json!({}));
     let blocked: HashSet<String> = load_lines_set(&data.join("blocked.txt")).into_iter().map(|f| format!("fork:{}", f.split('/').next().unwrap_or(""))).collect();
+    let raw: HashMap<u64, Value> = read_lines(&data.join("raw").join("stats.jsonl")).into_iter().filter_map(|v| Some((v["id"].as_u64()?, v))).collect();
     let mut seen = HashSet::new(); let mut all = String::new(); let mut a = Agg::default();
     let mut by_day: std::collections::BTreeMap<String, (u64, u64)> = Default::default();
     for d in ["replays", "merged", "seed"] { for f in if d == "seed" { jsonl_files(&seed_dir()) } else { jsonl_files(&data.join(d)) } { for v in read_lines(&f) {
         let Some(id) = v["id"].as_u64() else { continue };
         if v["src"].as_str().map(|s| blocked.contains(s)).unwrap_or(false) || !seen.insert(id) { continue; }
+        let mut v = v; if !has_raw(&v) { if let Some(r) = raw.get(&id) { put_raw(&mut v, r); } }
         agg_add(&mut a, &v); all.push_str(&v.to_string()); all.push('\n');
         let e = by_day.entry(day_of(v["t"].as_u64().unwrap_or(0))).or_default(); if d == "merged" { e.1 += 1 } else { e.0 += 1 }
     } } }
