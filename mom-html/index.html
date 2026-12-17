@@ -2413,7 +2413,8 @@ function overlayData(){
   if (!heroNpc || !D.items) return {title:"Pick a hero or start a game", rows:[]};
   if (choiceLive()) { const c = npcChoice;   // v29: an NPC reward pick is on screen
     return {title: `${c.npc ? c.npc + ": " : ""}take ${c.best.name}`, rows: [{l:"Reward pick", items: c.opts.map(x=>({n: x.name, i: x.icon || "", b: x === c.best ? "PICK" : "", d: x !== c.best}))}], choice: true}; }
-  if (!shopOpen()) {
+  // v39.4: with the shop map switched off, the skill pop-up also shows while the shop is open (the map has its own "Level up" row)
+  if (!shopOpen() || (!feat("overlay_map") && inLiveMatch())) {
     // v18: with the shop closed, pop up only when a skill point can go into a skill; hide again once it's spent
     const H0 = heroModel(heroNpc), sp = skillPointNow(H0), cap0 = s => s.replace(/\b\w/g,c=>c.toUpperCase());
     if (!sp) return {title:"Shop closed", rows:[], hide:true};
@@ -2838,7 +2839,7 @@ const FEAT_INFO = [
     ["gold_note", "Gold note", "Under Target build: how much gold to keep for the next part at the next shop."],
     ["why_tips", "Why tooltips", "Hover a tile to see why it is suggested."]]],
   ["During the run", [
-    ["skill_popup", "Skill point pop-up", "The overlay pops up outside the shop when a skill point can be spent."],
+    ["skill_popup", "Skill point pop-up", "A small pop-up with the skill to learn whenever a skill point is free. In the shop too when the overlay shop map is off (the map shows it itself)."],
     ["ach_read", "Read achievement progress", "Hold the mouse over an achievement in Dota's event screen and the advisor copies its progress: heroes, antiques and souvenirs."],
     ["ach_pick", "Achievement heroes first", "On Puppet King (level 5) or higher, heroes you still need for the \"win with every hero\" achievement go up in the pick suggestions."],
     ["pick_suggest", "Hero suggestion on the pick screen", "While heroes are being picked: the 5 heroes that do best with the allies already chosen (read from the pick screen's top bar, or click them in by hand), from event runs (hard difficulties count more), the last 2 days and your own runs. Also in the overlay."],
