@@ -1,0 +1,3 @@
+#!/bin/sh
+# Personal-data guard on every commit (enable once per clone: git config core.hooksPath .githooks)
+exec node "$(git rev-parse --show-toplevel)/dev/checks/guard.mjs" --staged

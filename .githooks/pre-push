@@ -1,0 +1,14 @@
+#!/bin/sh
+# Personal-data guard on everything being pushed. stdin lines: <local ref> <local sha> <remote ref> <remote sha>
+root="$(git rev-parse --show-toplevel)"
+zero=0000000000000000000000000000000000000000
+while read lref lsha rref rsha; do
+  [ "$lsha" = "$zero" ] && continue
+  if [ "$rsha" = "$zero" ]; then base="$(git merge-base "$lsha" origin/main 2>/dev/null || git rev-list --max-parents=0 "$lsha" | tail -1)"; else base="$rsha"; fi
+  files="$(git log -m --format= --name-only "$base..$lsha")" || { echo "pre-push: cannot list the commits being pushed (git fetch first)" >&2; exit 1; }
+  if printf '%s\n' "$files" | grep -qE '^(CLAUDE\.md$|\.claude/)'; then
+    echo "BLOCKED: a commit being pushed touches CLAUDE.md or .claude/ (local only)" >&2; exit 1
+  fi
+  node "$root/dev/checks/guard.mjs" --range "$base..$lsha" || exit 1
+done
+exit 0
