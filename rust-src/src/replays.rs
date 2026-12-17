@@ -147,15 +147,19 @@ fn done_add(id: u64) {
 fn line(run: &Value, r: &crate::replay::ReplayOut) -> Value {
     let (_, ys) = crate::collector::perf(run);
     let ps: Vec<Value> = r.players.iter().filter(|p| p.hero > 0).map(|p| {
-        let y = run["p"].as_array().and_then(|a| a.iter().position(|q| q["h"].as_i64() == Some(p.hero))).and_then(|i| ys.get(i).copied()).unwrap_or(0.0);
+        let pos = run["p"].as_array().and_then(|a| a.iter().position(|q| q["h"].as_i64() == Some(p.hero)));
+        let y = pos.and_then(|i| ys.get(i).copied()).unwrap_or(0.0);
         let mut augs = Map::new();
         for (n, _) in &p.augs { let k = n.trim_start_matches("item_dark_carnival_affix_"); let e = augs.entry(k.to_string()).or_insert(json!(0)); *e = json!(e.as_u64().unwrap_or(0) + 1); }
         let souvs: Vec<String> = p.souvs.iter().map(|s| s.trim_start_matches("item_dark_carnival_relic_").to_string()).collect();
         // v34: each item with the augments socketed in it
         let items: Map<String, Value> = p.items.iter().map(|(i, a)| (i.clone(), json!(a.iter().map(|x| x.trim_start_matches("item_dark_carnival_affix_").to_string()).collect::<Vec<_>>()))).collect();
-        json!({"h": p.hero, "y": (y * 100.0).round() / 100.0, "s": souvs, "a": augs, "i": items})
+        let mut o = json!({"h": p.hero, "y": (y * 100.0).round() / 100.0, "s": souvs, "a": augs, "i": items, "md": p.md, "bd": p.bd});
+        // v39.5: the player's own numbers (same keys as the cloud lines), so each role can be judged on what it does
+        if let Some(q) = pos.and_then(|i| run["p"].get(i)) { for k in ["k", "d", "as", "lh", "hd", "hh", "td", "dt"] { if let Some(v) = q[k].as_f64() { o[k] = json!(v); } } }
+        o
     }).collect();
-    json!({"id": run["id"], "t": run["t"], "dur": run["dur"], "win": run["win"], "diff": r.diff, "round": r.round, "p": ps})
+    json!({"id": run["id"], "t": run["t"], "dur": run["dur"], "win": run["win"], "diff": r.diff, "round": r.round, "rt": r.rt, "p": ps})
 }
 
 #[derive(Default)]
@@ -287,43 +291,95 @@ fn agg_add(a: &mut Agg, l: &Value) {
 // augments and souvenirs they had taken out, so an item isn't credited for the souvenir that came with it. Every
 // choice has an overall effect plus one for this hero; both are pulled hard to zero, so a choice seen in a few runs
 // stays near zero.
-struct FRow { w: f64, y: f64, h: i64, f: Vec<String> }
+// v39.5: rows also keep the player's own numbers and their share of the team's total, the teammates, plus the run's
+// length and rounds, for the role-fair result below.
+struct FRow { w: f64, rank: f64, h: i64, f: Vec<String>, band: u8, sk: (i64, i64), ldur: f64,
+    // v39.5: per minute, log scale: last hits, healing, damage taken, damage (to monsters when the replay has it), and deaths per minute
+    raw: Option<([f64; 4], f64)>, share: [f64; 4] }
 fn fit_rows(a: &mut Agg, l: &Value, d: i64) {
     let ps: Vec<&Value> = l["p"].as_array().into_iter().flatten().collect();
     let ys: Vec<f64> = ps.iter().map(|p| p["y"].as_f64().unwrap_or(0.0)).collect();
     if !l["win"].as_bool().unwrap_or(false) || ys.len() < 2 || ys.iter().all(|y| *y == ys[0]) { return; }
-    let dur = l["dur"].as_u64().unwrap_or(0);
-    for p in ps {
+    let dur = l["dur"].as_u64().unwrap_or(0); let mins = (dur as f64 / 60.0).max(1.0);
+    let dmg = |p: &Value| p["md"].as_f64().filter(|x| *x > 0.0).or_else(|| p["hd"].as_f64()).unwrap_or(0.0);
+    let stat = |p: &Value, k: usize| match k { 0 => p["lh"].as_f64().unwrap_or(0.0), 1 => p["hh"].as_f64().unwrap_or(0.0), 2 => p["dt"].as_f64().unwrap_or(0.0), _ => dmg(p) };
+    let has = ps.iter().all(|p| p["lh"].as_f64().is_some() && p["d"].as_f64().is_some());
+    let tot: Vec<f64> = (0..4).map(|k| ps.iter().map(|p| stat(p, k)).sum()).collect();
+    let heroes: Vec<i64> = ps.iter().map(|p| p["h"].as_i64().unwrap_or(0)).collect();
+    for p in &ps {
         let h = p["h"].as_i64().unwrap_or(0); if h <= 0 { continue; }
         let items: Vec<&String> = p["i"].as_object().map(|m| m.keys().collect()).unwrap_or_default();
         let sv: std::collections::BTreeSet<&str> = p["s"].as_array().into_iter().flatten().filter_map(|s| s.as_str()).collect();
         let au: Vec<(&String, u64)> = p["a"].as_object().map(|m| m.iter().map(|(k, c)| (k, c.as_u64().unwrap_or(1))).collect()).unwrap_or_default();
         let na: u64 = au.iter().filter(|(k, _)| !k.starts_with("eldritch")).map(|(_, c)| c).sum();
+        let band: u8 = if d <= 4 { 0 } else if d == 5 { 1 } else { 2 };
         let mut f = vec![format!("ch{}", h), format!("cd{}", d.min(8)), format!("ca{}", (na / 4).min(8)), format!("cs{}", sv.len()),
-            format!("ci{}", items.len().min(8)), format!("ct{}", (dur / 360).min(12))];
+            format!("ci{}", items.len().min(8)), format!("ct{}", (dur / 360).min(12)), format!("cb{}_{}", h, band)];
+        // teammates: a support next to three carries does differently from one next to another support
+        for m in heroes.iter().filter(|m| **m != h && **m > 0) { f.push(format!("m{}", m)); f.push(format!("q{}_{}", h, m)); }
         for i in &items { f.push(format!("gitem|{}", i)); f.push(format!("hitem|{}", i)); }
         for s in &sv { f.push(format!("gsouv|{}", s)); f.push(format!("hsouv|{}", s));
             if au.iter().any(|(k, _)| k.starts_with(&format!("relic_{}", s))) { f.push(format!("gpair|{}", s)); } }
         for (k, _) in &au { f.push(format!("gaug|{}", k)); f.push(format!("haug|{}", k)); }
-        a.fit.push(FRow { w: 0.5 + d.clamp(1, 10) as f64, y: (ys_of(p) - 0.6) / 0.4, h, f });
+        let raw = has.then(|| ([0, 1, 2, 3].map(|k| (stat(p, k) / mins).ln_1p()), p["d"].as_f64().unwrap_or(0.0) / mins));
+        let share = [0, 1, 2, 3].map(|k| if tot[k] > 0.0 { stat(p, k) / tot[k] } else { 0.25 });
+        a.fit.push(FRow { w: 0.5 + d.clamp(1, 10) as f64, rank: (ys_of(p) - 0.6) / 0.4, h, f, band,
+            sk: (d.min(8), l["round"].as_i64().unwrap_or(0)), ldur: (dur.max(1) as f64).ln(), raw, share });
     }
 }
 fn ys_of(p: &Value) -> f64 { p["y"].as_f64().unwrap_or(0.6) }
+fn mean_sd(v: &[f64]) -> (f64, f64) { let n = v.len().max(1) as f64; let m = v.iter().sum::<f64>() / n; (m, (v.iter().map(|x| (x - m).powi(2)).sum::<f64>() / n).sqrt() + 1e-6) }
+/// v39.5: what each player is judged on, fair to every role. With the player's own numbers: each stat compared
+/// only with other runs of the same hero at the same difficulty band, weighted by how much of the team's total that hero
+/// usually makes (supports heal, tanks soak damage, carries farm and deal damage), deaths always counting against.
+/// Without them (older lines): their rank in the team. Plus run speed: clearing faster than usual for the difficulty
+/// and rounds reached, shared by the whole team.
+fn fit_targets(rows: &[FRow]) -> Vec<f64> {
+    let mut by: HashMap<(i64, u8), Vec<usize>> = HashMap::new(); let mut byh: HashMap<i64, Vec<usize>> = HashMap::new();
+    for (i, r) in rows.iter().enumerate() { if r.raw.is_some() { by.entry((r.h, r.band)).or_default().push(i); byh.entry(r.h).or_default().push(i); } }
+    let mut zs: HashMap<(i64, u8, bool), ([(f64, f64); 4], (f64, f64))> = HashMap::new();
+    let wts: HashMap<i64, [f64; 4]> = byh.iter().map(|(h, ix)| (*h, [0, 1, 2, 3].map(|k| 4.0 * ix.iter().map(|&i| rows[i].share[k]).sum::<f64>() / ix.len() as f64))).collect();
+    let mut sp: HashMap<(i64, i64), Vec<f64>> = HashMap::new(); let mut spd: HashMap<i64, Vec<f64>> = HashMap::new();
+    for r in rows { sp.entry(r.sk).or_default().push(r.ldur); spd.entry(r.sk.0).or_default().push(r.ldur); }
+    let spm: HashMap<(i64, i64), (f64, f64)> = sp.iter().filter(|(_, v)| v.len() >= 20).map(|(k, v)| (*k, mean_sd(v))).collect();
+    let spdm: HashMap<i64, (f64, f64)> = spd.iter().filter(|(_, v)| v.len() >= 10).map(|(k, v)| (*k, mean_sd(v))).collect();
+    rows.iter().map(|r| {
+        let speed = spm.get(&r.sk).or_else(|| spdm.get(&r.sk.0)).map(|(m, s)| -(r.ldur - m) / s).unwrap_or(0.0);
+        let own = match r.raw {
+            Some((st, dpm)) => {
+                let wide = by.get(&(r.h, r.band)).map(|v| v.len() < 8).unwrap_or(true);
+                let ix = if wide { byh.get(&r.h) } else { by.get(&(r.h, r.band)) };
+                match ix.filter(|v| v.len() >= 5) {
+                    None => (r.rank - 0.5) / 0.37,
+                    Some(ix) => {
+                        let e = zs.entry((r.h, r.band, wide)).or_insert_with(|| ([0, 1, 2, 3].map(|k| mean_sd(&ix.iter().map(|&i| rows[i].raw.unwrap().0[k]).collect::<Vec<_>>())),
+                            mean_sd(&ix.iter().map(|&i| rows[i].raw.unwrap().1).collect::<Vec<_>>())));
+                        let w = wts.get(&r.h).copied().unwrap_or([1.0; 4]); let ws: f64 = w.iter().sum::<f64>().max(1e-6);
+                        let z: f64 = (0..4).map(|k| w[k] * (st[k] - e.0[k].0) / e.0[k].1).sum();
+                        z / ws * 2.0 - 0.5 * (dpm - e.1.0) / e.1.1
+                    }
+                }
+            }
+            None => (r.rank - 0.5) / 0.37,
+        };
+        own + 0.5 * speed
+    }).collect()
+}
 /// hero npc name -> {choice id: [points, runs]}; points are on the same scale as the old lifts (100 x result)
 fn fit_out(rows: &[FRow], ids: &Value) -> Map<String, Value> {
     if rows.len() < 200 { return Map::new(); }
-    // hero features get the hero in their key; everything else is shared
+    let ys = fit_targets(rows); let ysd = mean_sd(&ys).1;
     let key = |r: &FRow, f: &str| if f.starts_with('h') && !f.starts_with("ch") { format!("{}|{}", r.h, f) } else { f.to_string() };
     let mut ix: HashMap<String, Vec<usize>> = HashMap::new();
     for (i, r) in rows.iter().enumerate() { for f in &r.f { ix.entry(key(r, f)).or_default().push(i); } }
     let wm = rows.iter().map(|r| r.w).sum::<f64>() / rows.len() as f64;
     let w: Vec<f64> = rows.iter().map(|r| r.w / wm).collect();
-    let mean = rows.iter().zip(&w).map(|(r, w)| w * r.y).sum::<f64>() / w.iter().sum::<f64>();
-    let mut left: Vec<f64> = rows.iter().map(|r| r.y - mean).collect();
+    let mean = ys.iter().zip(&w).map(|(y, w)| w * y).sum::<f64>() / w.iter().sum::<f64>();
+    let mut left: Vec<f64> = ys.iter().map(|y| y - mean).collect();
     let mut keys: Vec<&String> = ix.keys().collect(); keys.sort();
     let mut b: HashMap<&str, f64> = HashMap::new();
     for _ in 0..150 { for k in &keys {
-        let l = &ix[*k]; let pen = if k.starts_with('c') { 3.0 } else { 160.0 };
+        let l = &ix[*k]; let pen = if k.starts_with('c') { 3.0 } else if k.starts_with('m') || k.starts_with('q') { 20.0 } else { 160.0 };
         let o = b.get(k.as_str()).copied().unwrap_or(0.0); let (mut s, mut ws) = (0.0, pen);
         for &i in l { s += w[i] * (left[i] + o); ws += w[i]; }
         let v = s / ws; for &i in l { left[i] += o - v; } b.insert(k.as_str(), v);
@@ -335,7 +391,7 @@ fn fit_out(rows: &[FRow], ids: &Value) -> Map<String, Value> {
         let (kind, id) = f[1..].split_once('|').unwrap_or(("", ""));
         let v = b.get(format!("g{}|{}", kind, id).as_str()).copied().unwrap_or(0.0) + b.get(format!("{}|{}", h, f).as_str()).copied().unwrap_or(0.0);
         let full = match kind { "souv" => format!("item_dark_carnival_relic_{}", id), "aug" => format!("item_dark_carnival_affix_{}", id), _ => id.to_string() };
-        out.entry(h).or_default().insert(full, json!([(v * 400.0).round() / 10.0, c]));
+        out.entry(h).or_default().insert(full, json!([(v * 150.0 / ysd).round() / 10.0, c]));   // one target sd = 15 points
     }
     out.into_iter().filter_map(|(h, m)| Some((ids["heroes"][h.to_string()].as_str()?.to_string(), Value::Object(m)))).collect()
 }

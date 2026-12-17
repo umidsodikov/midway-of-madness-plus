@@ -139,9 +139,10 @@ fn line(run: &Value, r: &replay::ReplayOut) -> Value {
         for (n, _) in &p.augs { let k = n.trim_start_matches("item_dark_carnival_affix_"); let e = augs.entry(k.to_string()).or_insert(json!(0)); *e = json!(e.as_u64().unwrap_or(0) + 1); }
         let souvs: Vec<String> = p.souvs.iter().map(|s| s.trim_start_matches("item_dark_carnival_relic_").to_string()).collect();
         let items: Map<String, Value> = p.items.iter().map(|(i, a)| (i.clone(), json!(a.iter().map(|x| x.trim_start_matches("item_dark_carnival_affix_").to_string()).collect::<Vec<_>>()))).collect();
-        json!({"h": p.hero, "y": (y * 100.0).round() / 100.0, "s": souvs, "a": augs, "i": items})
+        // v39.5: damage to monsters (all rounds / boss rounds) and each round's length, for the next model update
+        json!({"h": p.hero, "y": (y * 100.0).round() / 100.0, "s": souvs, "a": augs, "i": items, "md": p.md, "bd": p.bd})
     }).collect();
-    let mut l = json!({"id": run["id"], "t": run["t"], "dur": run["dur"], "win": run["win"], "diff": r.diff, "round": r.round, "p": ps});
+    let mut l = json!({"id": run["id"], "t": run["t"], "dur": run["dur"], "win": run["win"], "diff": r.diff, "round": r.round, "rt": r.rt, "p": ps});
     put_raw(&mut l, run); l
 }
 

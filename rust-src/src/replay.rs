@@ -3,9 +3,13 @@
 use source2_demo::prelude::*;
 
 #[derive(Default, Debug, Clone)]
-pub struct PlayerOut { pub hero: i64, pub souvs: Vec<String>, pub augs: Vec<(String, i64)>, pub items: Vec<(String, Vec<String>)> }
+pub struct PlayerOut { pub hero: i64, pub souvs: Vec<String>, pub augs: Vec<(String, i64)>, pub items: Vec<(String, Vec<String>)>,
+    /// v39.5: damage to monsters (all rounds) and during boss rounds (4, 9, 14 and later), from the combat log
+    pub md: u64, pub bd: u64 }
 #[derive(Default, Debug, Clone)]
-pub struct ReplayOut { pub diff: i64, pub round: i64, pub players: Vec<PlayerOut>, pub winner: i64, pub dur: i64 }   // v38: winner 2 = the players (Radiant), dur in seconds
+pub struct ReplayOut { pub diff: i64, pub round: i64, pub players: Vec<PlayerOut>, pub winner: i64, pub dur: i64,
+    /// v39.5: seconds each round took, round 1 first (the last one runs to the end of the replay)
+    pub rt: Vec<i64> }   // v38: winner 2 = the players (Radiant), dur in seconds
 
 fn flt(e: &Entity, name: &str) -> Option<f64> { match e.get_property(name).ok()? { FieldValue::Float(v) => Some(*v as f64), _ => None } }
 fn num(e: &Entity, name: &str) -> Option<i64> {
@@ -19,9 +23,14 @@ fn num(e: &Entity, name: &str) -> Option<i64> {
 }
 
 #[derive(Default)]
-struct Reader { out: Option<ReplayOut>, ever: Vec<(i64, String)> }
+struct Reader { out: Option<ReplayOut>, ever: Vec<(i64, String)>,
+    // v39.5: round starts (round, tick), current round, damage by hero unit name: [all, in boss rounds]
+    starts: Vec<(i64, u32)>, round: i64, dmg: std::collections::HashMap<String, [u64; 2]> }
+
+const BOSS_ROUND: [i64; 3] = [4, 9, 14];
 
 #[observer]
+#[uses_combat_log]
 #[uses_entities]
 #[uses_string_tables]
 impl Reader {
@@ -32,6 +41,29 @@ impl Reader {
         let n = match (num(e, "m_pEntity.m_nameStringTableIndex"), ctx.string_tables().get_by_name("EntityNames").ok()) {
             (Some(i), Some(t)) if i >= 0 => t.get_row_by_index(i as usize).map(|r| r.key().to_string()).unwrap_or_default(), _ => String::new() };
         if let Some(pid) = num(e, "m_iPlayerOwnerID") { if !n.is_empty() { self.ever.push((pid, n)); } }
+        Ok(())
+    }
+    #[on_tick_end]
+    fn tick(&mut self, ctx: &Context) -> ObserverResult {
+        if ctx.tick() % 15 != 0 { return Ok(()); }
+        if let Ok(g) = ctx.entities().get_by_class_name("CDOTA_DarkCarnival_GameMode") {
+            let r = num(g, "m_nCurrentRoundNumber").unwrap_or(0);
+            if r > 0 && r != self.round { self.round = r; self.starts.push((r, ctx.tick())); }
+        }
+        Ok(())
+    }
+    // damage heroes (and their summons, credited to the hero) deal to monsters; damage to other heroes isn't counted
+    #[on_combat_log]
+    fn combat(&mut self, cle: &CombatLogEntry) -> ObserverResult {
+        if cle.r#type() != source2_demo::proto::DotaCombatlogTypes::DotaCombatlogDamage { return Ok(()); }
+        let tgt = cle.target_name().unwrap_or("");
+        if tgt.starts_with("npc_dota_hero") || tgt.is_empty() { return Ok(()); }
+        let src = cle.damage_source_name().ok().filter(|x| x.starts_with("npc_dota_hero"))
+            .or_else(|| cle.attacker_name().ok().filter(|x| x.starts_with("npc_dota_hero")));
+        let Some(src) = src else { return Ok(()) };
+        let v = cle.value().unwrap_or(0) as u64;
+        let e = self.dmg.entry(src.to_string()).or_default(); e[0] += v;
+        if self.round >= 14 || BOSS_ROUND.contains(&self.round) { e[1] += v; }
         Ok(())
     }
     #[on_stop]
@@ -86,6 +118,15 @@ impl Reader {
             }
         }
         for (pid, n) in &self.ever { if let Some(p) = o.players.get_mut((*pid / 2) as usize) { if !p.souvs.contains(n) { p.souvs.push(n.clone()); } } }
+        // v39.5: hero unit name -> player, from the hero entities' own player ids
+        let mut hero_of: std::collections::HashMap<String, usize> = Default::default();
+        for e in ents.iter() { if !e.class().name().starts_with("CDOTA_Unit_Hero_") { continue; }
+            let (n, pid) = (name_of(e), num(e, "m_iPlayerID").unwrap_or(-1));
+            if n.starts_with("npc_dota_hero") && pid >= 0 && (pid / 2) < 4 { hero_of.entry(n).or_insert((pid / 2) as usize); } }
+        for (n, d) in &self.dmg { if let Some(p) = hero_of.get(n).and_then(|i| o.players.get_mut(*i)) { p.md += d[0]; p.bd += d[1]; } }
+        let end = ctx.tick();
+        o.rt = self.starts.iter().enumerate().map(|(i, (_, t))| {
+            let next = self.starts.get(i + 1).map(|x| x.1).unwrap_or(end); (next.saturating_sub(*t) / 30) as i64 }).collect();
         self.out = Some(o);
         Ok(())
     }
