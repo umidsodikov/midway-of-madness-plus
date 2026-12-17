@@ -1140,6 +1140,9 @@ function itemScore(id, H, have){
     if (r && best.s > 0) { const gap = r.with - r.bare;
       if (gap > 4) { best.s -= Math.min(12, gap * 0.6); best.why = `event runs: ${r.bareG} runs without augments in it did ${Math.round(gap)} points worse than with, so much of its strength is the augments · ` + best.why; }
       else if (gap < 1) best.why = `event runs: strong on its own, augments in it add little (${r.bareG} bare runs) · ` + best.why; } }
+  // v39.3: the replay model's own result for this item on this hero (each player's rank in their team, harder runs count more)
+  { const f = feat("replay_model") && best.s > 0 && IT[id] && (IT[id].cost||0) >= 1500 ? replayFit(id, H) : null;
+    if (f && Math.abs(f.lift) >= 0.3) { const l = Math.round(f.lift*10)/10; best.s += Math.max(-8, Math.min(8, l*2.5)); best.why = rpWhy(f, l) + " · " + best.why; } }
   return best;
 }
 function replayItem(id, H){
@@ -1335,7 +1338,13 @@ function augLabel(a){ const stats=(a.stats||[]).map(s=>s.stat_label_en.toLowerCa
 function augDcpKey(a){ let suf = a.id.replace("item_dark_carnival_affix_","").replace(a.target_id+"_",""); suf = suf.replace(/^dc_/,""); suf = suf==="AbilityCooldown_AbilityManaCost" ? "cooldown & mana cost" : suf.replace(/_/g," ").toLowerCase(); return norm(a.target_name_en+suf); }
 // v33: souvenir and augment results from replays the app read (real difficulty, each player's own result):
 // lift = this hero's weighted result with it minus without, in points. Needs 15+ runs with it.
+// v39.3: the replay model (replays.rs fit_out) fits every choice together and takes the hero, difficulty and the rest of the
+// build out, so it is used first. Its points are already shrunk for few runs, so callers don't scale them down again.
+function replayFit(id, H){ const f = D.rp && D.rp.fit && D.rp.fit[H.npc], v = f && f[id]; return v && v[1] >= 3 ? {lift: v[0], g: v[1], fit: true} : null; }
+const rpWeight = r => r.fit ? 2 : Math.min(1, r.g/40);
+const rpWhy = (r, l) => r.fit ? `replay model: ${sign(l)} points with it (${r.g} runs, harder ones count more)` : `event runs: ${sign(l)} points with it (${r.g} runs, harder ones count more)`;
 function replayStat(kind, id, H){
+  { const f = feat("replay_model") ? replayFit(id, H) : null; if (f) return f; }
   const h = D.rp && D.rp.heroes && D.rp.heroes[H.npc]; if (!h || !h.wn) return null;
   const v = h[kind] && h[kind][id]; if (!v || v[2] < 15 || !v[0]) return null;
   return {lift: 100*(v[1]/v[0] - h.wy/h.wn), g: v[2]};
@@ -1482,7 +1491,7 @@ function augScore(a, H, inItem){   // inItem: the augment comes already socketed
     if (same) why += " · you have this one already; another copy should add on top (guess)";
   }
   { const r = replayStat("aug", a.id, H);
-    if (r && (!dc || r.g >= dc[1])) { const l = Math.round(r.lift*10)/10; s += l*0.8*Math.min(1, r.g/40); why = `event runs: ${sign(l)} points with it (${r.g} runs, harder ones count more) · ` + why; }
+    if (r && (!dc || r.g >= dc[1])) { const l = Math.round(r.lift*10)/10; s += l*0.8*rpWeight(r); why = rpWhy(r, l) + " · " + why; }
     else if (dc) { s += dc[3]*0.8; why = `measured ${sign(dc[3])}% win lift (${dc[1]} runs) · ` + why; } }
   if (feat("pair_tips")) { const p = augPair(a, H); if (p) { s += p.adj; if (p.why) why = p.why + " · " + why; } }
   const bo = augBossBonus(a); if (bo) { s += bo.adj; why = bo.why + " · " + why; }
@@ -1730,7 +1739,7 @@ function souvScore(v, H){
   const dc = H.d && H.d.parsed && H.d.parsed.souv.find(x=>norm(x[0])===norm(v.name));
   let s = v.exclusive ? 3 : v.core ? 1.5 : 0, why = v.exclusive ? "hero-exclusive" : v.core ? "core pool for this hero" : "flex pool";
   { const r = replayStat("souv", v.id, H);
-    if (r && (!dc || r.g >= dc[1])) { const l = Math.round(r.lift*10)/10; s += l*0.6*Math.min(1, r.g/40); why = `event runs: ${sign(l)} points with it (${r.g} runs, harder ones count more) · ` + why; }
+    if (r && (!dc || r.g >= dc[1])) { const l = Math.round(r.lift*10)/10; s += l*0.6*rpWeight(r); why = rpWhy(r, l) + " · " + why; }
     else if (dc) { s += dc[3]*0.6*Math.min(1, dc[1]/30); why = `measured ${sign(dc[3])}% win lift (${dc[1]} runs${dc[1] < 30 ? ", few" : ""}) · ` + why; } }   // v31: a handful of runs counts for little
   if (/can be learned at level 1/i.test(v.desc)) { s += 1.5; why += " · ult at level 1"; }
   { const e = econBonus(v.id); if (e) { s += e.adj; why = e.why + " · " + why; } }
@@ -2816,7 +2825,7 @@ fetch("/overlay-scale").then(r=>r.ok?r.text():"").then(t=>{ if (t) markOvSize(+t
 document.querySelectorAll("#ovSize button").forEach(b=>b.onclick=()=>{ fetch("/overlay-scale",{method:"POST", body:b.dataset.s}).catch(()=>{}); markOvSize(+b.dataset.s); });
 // ===== v28: settings (each feature on or off), kept by the exe in data/app_settings.json =====
 const FEAT_DEF = {freeze_plan:true, marks:true, overlay_map:true, skill_popup:true, icon_match:true, auto_collect:true, run_collector:true, auto_exit:true, update_check:true,
-  daily_data:true, team_bars:true, why_tips:true, gold_note:true, item_augs:true, pair_tips:true, hero_tips:true, pick_suggest:true, ach_pick:true, ach_read:true, local_replays:false, hotkeys:true, compact:false, replay_reader:false};
+  daily_data:true, team_bars:true, why_tips:true, gold_note:true, item_augs:true, pair_tips:true, replay_model:true, hero_tips:true, pick_suggest:true, ach_pick:true, ach_read:true, local_replays:false, hotkeys:true, compact:false, replay_reader:false};
 const FEAT_INFO = [
   ["In the shop", [
     ["marks", "Stars on Dota's shop", "Draws BUY / PIN / MAYBE frames and a star right on the shop cards and the free-pick screens. Clicks go through to Dota."],
@@ -2824,6 +2833,7 @@ const FEAT_INFO = [
     ["icon_match", "Item picture matching", "When the text reader misses an item name, the item's picture is matched instead."],
     ["freeze_plan", "Freeze the shop plan", "Once a shop is planned, BUY 1/2/3, PIN and the rest stay as they are until you re-roll or open the next shop. Bought cards show DONE; a new column only gets its own labels. Off: the plan is redone after every purchase."],
     ["item_augs", "Item + augment pairs", "Pick the best item for each item augment, rank those augments higher when you have or plan that item, and list the best ones under Target build."],
+    ["replay_model", "Replay model", "Rank items, souvenirs and augments with the model trained on event replays: each player's result against their own team, harder runs counting more, with the rest of their build taken out. Off: the older per-choice averages."],
     ["pair_tips", "Souvenir + augment pairs", "Rank augments higher when they fit a souvenir you have, and souvenirs higher when they fit your augments. Lists the pairs in Hero tips and Target build."],
     ["gold_note", "Gold note", "Under Target build: how much gold to keep for the next part at the next shop."],
     ["why_tips", "Why tooltips", "Hover a tile to see why it is suggested."]]],

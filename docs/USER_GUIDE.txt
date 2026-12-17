@@ -68,6 +68,9 @@ WHAT IT DOES
 - Antiques, My stats and Runs tabs: recipes, your own results and past runs.
 - Replay data: souvenir and augment advice learns from event replays that the project
   reads online every few hours. The app downloads the newest results by itself.
+- Replay model: items, souvenirs and augments are ranked by a model trained on event
+  replays. It compares each player with their own team, counts harder runs more and
+  looks at all choices together. Settings > "Replay model" turns it off.
 
 Settings turns each feature on or off. Overlay size: S / M / L at the top of the
 window or in the tray menu.

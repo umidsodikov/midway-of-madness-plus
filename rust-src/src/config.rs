@@ -3,7 +3,7 @@
 use serde_json::{Map, Value};
 use std::sync::Mutex;
 
-pub const DEFAULTS: [(&str, bool); 23] = [
+pub const DEFAULTS: [(&str, bool); 24] = [
     ("pick_suggest", true),
     ("ach_read", true),       // read your progress from Dota's achievement tooltips
     ("ach_pick", true),       // pick screen: heroes still needed for the level 5+ achievement go up
@@ -23,6 +23,7 @@ pub const DEFAULTS: [(&str, bool); 23] = [
     ("why_tips", true),       // hover a suggestion for its reason
     ("item_augs", true),      // which item augments suit which item
     ("pair_tips", true),      // souvenirs and augments that go together
+    ("replay_model", true),   // rank items, souvenirs and augments with the replay model
     ("gold_note", true),      // what to keep gold for at the next shop
     ("hero_tips", true),      // hero tips card when a run starts
     ("hotkeys", true),        // Ctrl+Alt+O overlay on/off, Ctrl+Alt+R rescan the shop

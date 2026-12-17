@@ -159,7 +159,7 @@ fn line(run: &Value, r: &crate::replay::ReplayOut) -> Value {
 }
 
 #[derive(Default)]
-struct Agg { rows: Vec<PRow>, sock: HashMap<(&'static str, String), [f64; 4]>, item: HashMap<(i64, String), [f64; 6]>, n: u64, diff: HashMap<i64, (u64, u64)>, heroes: HashMap<i64, (f64, f64, u64)>, souv: HashMap<(i64, String), (f64, f64, u64)>, aug: HashMap<(i64, String), (f64, f64, u64)> }
+struct Agg { fit: Vec<FRow>, rows: Vec<PRow>, sock: HashMap<(&'static str, String), [f64; 4]>, item: HashMap<(i64, String), [f64; 6]>, n: u64, diff: HashMap<i64, (u64, u64)>, heroes: HashMap<i64, (f64, f64, u64)>, souv: HashMap<(i64, String), (f64, f64, u64)>, aug: HashMap<(i64, String), (f64, f64, u64)> }
 
 // ---- v38.3: souvenir + augment pairs ----
 // A pair's own effect is what is left of a player's result after everything else in the run is taken out: the hero,
@@ -263,7 +263,7 @@ fn agg_add(a: &mut Agg, l: &Value) {
     a.n += 1; let e = a.diff.entry(d).or_default(); e.0 += 1; if win { e.1 += 1; }
     if l["dur"].as_u64().unwrap_or(0) < 1200 { return; }
     let w = diff_weight(d);
-    pair_rows(a, l, d, w); sock_rows(a, l, w);
+    pair_rows(a, l, d, w); sock_rows(a, l, w); fit_rows(a, l, d);
     for p in l["p"].as_array().into_iter().flatten() {
         let h = p["h"].as_i64().unwrap_or(0); let y = p["y"].as_f64().unwrap_or(0.0);
         let e = a.heroes.entry(h).or_default(); e.0 += w; e.1 += w * y; e.2 += 1;
@@ -281,6 +281,64 @@ fn agg_add(a: &mut Agg, l: &Value) {
         if let Some(m) = p["a"].as_object() { for k in m.keys() { let e = a.aug.entry((h, k.clone())).or_default(); e.0 += w; e.1 += w * y; e.2 += 1; } }
     }
 }
+// ---- v39.3: one model for every choice, trained and checked on the replays ----
+// Each player's result is their rank in their own team (last hits, deaths, damage + heal), harder runs count more.
+// All choices are fitted together (a ridge regression), with the hero, difficulty, run length and how many items,
+// augments and souvenirs they had taken out, so an item isn't credited for the souvenir that came with it. Every
+// choice has an overall effect plus one for this hero; both are pulled hard to zero, so a choice seen in a few runs
+// stays near zero.
+struct FRow { w: f64, y: f64, h: i64, f: Vec<String> }
+fn fit_rows(a: &mut Agg, l: &Value, d: i64) {
+    let ps: Vec<&Value> = l["p"].as_array().into_iter().flatten().collect();
+    let ys: Vec<f64> = ps.iter().map(|p| p["y"].as_f64().unwrap_or(0.0)).collect();
+    if !l["win"].as_bool().unwrap_or(false) || ys.len() < 2 || ys.iter().all(|y| *y == ys[0]) { return; }
+    let dur = l["dur"].as_u64().unwrap_or(0);
+    for p in ps {
+        let h = p["h"].as_i64().unwrap_or(0); if h <= 0 { continue; }
+        let items: Vec<&String> = p["i"].as_object().map(|m| m.keys().collect()).unwrap_or_default();
+        let sv: std::collections::BTreeSet<&str> = p["s"].as_array().into_iter().flatten().filter_map(|s| s.as_str()).collect();
+        let au: Vec<(&String, u64)> = p["a"].as_object().map(|m| m.iter().map(|(k, c)| (k, c.as_u64().unwrap_or(1))).collect()).unwrap_or_default();
+        let na: u64 = au.iter().filter(|(k, _)| !k.starts_with("eldritch")).map(|(_, c)| c).sum();
+        let mut f = vec![format!("ch{}", h), format!("cd{}", d.min(8)), format!("ca{}", (na / 4).min(8)), format!("cs{}", sv.len()),
+            format!("ci{}", items.len().min(8)), format!("ct{}", (dur / 360).min(12))];
+        for i in &items { f.push(format!("gitem|{}", i)); f.push(format!("hitem|{}", i)); }
+        for s in &sv { f.push(format!("gsouv|{}", s)); f.push(format!("hsouv|{}", s));
+            if au.iter().any(|(k, _)| k.starts_with(&format!("relic_{}", s))) { f.push(format!("gpair|{}", s)); } }
+        for (k, _) in &au { f.push(format!("gaug|{}", k)); f.push(format!("haug|{}", k)); }
+        a.fit.push(FRow { w: 0.5 + d.clamp(1, 10) as f64, y: (ys_of(p) - 0.6) / 0.4, h, f });
+    }
+}
+fn ys_of(p: &Value) -> f64 { p["y"].as_f64().unwrap_or(0.6) }
+/// hero npc name -> {choice id: [points, runs]}; points are on the same scale as the old lifts (100 x result)
+fn fit_out(rows: &[FRow], ids: &Value) -> Map<String, Value> {
+    if rows.len() < 200 { return Map::new(); }
+    // hero features get the hero in their key; everything else is shared
+    let key = |r: &FRow, f: &str| if f.starts_with('h') && !f.starts_with("ch") { format!("{}|{}", r.h, f) } else { f.to_string() };
+    let mut ix: HashMap<String, Vec<usize>> = HashMap::new();
+    for (i, r) in rows.iter().enumerate() { for f in &r.f { ix.entry(key(r, f)).or_default().push(i); } }
+    let wm = rows.iter().map(|r| r.w).sum::<f64>() / rows.len() as f64;
+    let w: Vec<f64> = rows.iter().map(|r| r.w / wm).collect();
+    let mean = rows.iter().zip(&w).map(|(r, w)| w * r.y).sum::<f64>() / w.iter().sum::<f64>();
+    let mut left: Vec<f64> = rows.iter().map(|r| r.y - mean).collect();
+    let mut keys: Vec<&String> = ix.keys().collect(); keys.sort();
+    let mut b: HashMap<&str, f64> = HashMap::new();
+    for _ in 0..150 { for k in &keys {
+        let l = &ix[*k]; let pen = if k.starts_with('c') { 3.0 } else { 160.0 };
+        let o = b.get(k.as_str()).copied().unwrap_or(0.0); let (mut s, mut ws) = (0.0, pen);
+        for &i in l { s += w[i] * (left[i] + o); ws += w[i]; }
+        let v = s / ws; for &i in l { left[i] += o - v; } b.insert(k.as_str(), v);
+    } }
+    let mut out: HashMap<i64, Map<String, Value>> = HashMap::new();
+    let mut n: HashMap<(i64, String), u64> = HashMap::new();
+    for r in rows { for f in &r.f { if f.starts_with('h') && !f.starts_with("ch") { *n.entry((r.h, f.clone())).or_default() += 1; } } }
+    for ((h, f), c) in n {
+        let (kind, id) = f[1..].split_once('|').unwrap_or(("", ""));
+        let v = b.get(format!("g{}|{}", kind, id).as_str()).copied().unwrap_or(0.0) + b.get(format!("{}|{}", h, f).as_str()).copied().unwrap_or(0.0);
+        let full = match kind { "souv" => format!("item_dark_carnival_relic_{}", id), "aug" => format!("item_dark_carnival_affix_{}", id), _ => id.to_string() };
+        out.entry(h).or_default().insert(full, json!([(v * 400.0).round() / 10.0, c]));
+    }
+    out.into_iter().filter_map(|(h, m)| Some((ids["heroes"][h.to_string()].as_str()?.to_string(), Value::Object(m)))).collect()
+}
 fn r1(x: f64) -> f64 { (x * 10.0).round() / 10.0 }
 fn agg_write(a: &Agg) {
     let ids = std::fs::read_to_string(crate::data_dir().join("dota_ids.json")).ok().and_then(|t| serde_json::from_str::<Value>(&t).ok()).unwrap_or(json!({}));
@@ -294,7 +352,7 @@ fn agg_write(a: &Agg) {
         heroes.insert(hn.into(), json!({"wn": r1(*wn), "wy": r1(*wy), "g": g, "souv": pick(&a.souv, "item_dark_carnival_relic_"), "aug": pick(&a.aug, "item_dark_carnival_affix_"), "items": items}));
     }
     let diff: Map<String, Value> = a.diff.iter().map(|(d, (g, w))| (d.to_string(), json!([g, w]))).collect();
-    let _ = std::fs::write(crate::data_dir().join("replay_stats.json"), json!({"v": 1, "replays": a.n, "updated": crate::collector::day(), "diff": diff, "heroes": heroes, "pair": pair_fit(&a.rows), "sock": sock_out(&a.sock)}).to_string());
+    let _ = std::fs::write(crate::data_dir().join("replay_stats.json"), json!({"v": 1, "replays": a.n, "updated": crate::collector::day(), "diff": diff, "heroes": heroes, "pair": pair_fit(&a.rows), "sock": sock_out(&a.sock), "fit": fit_out(&a.fit, &ids)}).to_string());
 }
 fn replay_files() -> Vec<std::path::PathBuf> {
     let mut f: Vec<_> = std::fs::read_dir(dir()).map(|r| r.filter_map(|e| e.ok()).map(|e| e.path())

@@ -42,6 +42,10 @@ Every feature can be turned on or off in **Settings**.
 **Learns from real runs**: souvenir and augment advice comes from event replays. A job in this repository reads new
 public event replays every few hours, and the app downloads the results by itself, so the advice keeps improving.
 
+**Replay model**: items, souvenirs and augments are ranked by a model trained on those replays. It compares each player
+with their own team, counts harder runs more, and looks at all choices together, so an item isn't credited for the
+souvenir that came with it. You can turn it off in Settings.
+
 ## Screenshots
 
 ### Pick a hero
