@@ -1620,7 +1620,7 @@ function runTick(H){
 function runShopSeen(H, have){
   if (!runLog || runLog.m !== matchId() || runLog.done) return;
   let s = runLog.shops[runLog.shops.length-1];
-  if (!s || (s.end && Date.now() - s.seen > 25000)) { s = {t: Date.now(), seen: Date.now(), gold0: curGold(), bought: [], tops: []}; runLog.shops.push(s); }
+  if (!s || (s.end && Date.now() - s.seen > 25000)) { s = {t: Date.now(), seen: Date.now(), gold0: curGold(), bought: [], tops: [], own0: ownExtras()}; runLog.shops.push(s); }
   if (s.end && Date.now() - s.seen <= 25000) delete s.end;   // the same shop, briefly not read
   s.seen = Date.now(); s.gold = curGold();
   try {
@@ -1632,8 +1632,11 @@ function runShopSeen(H, have){
     s.plan = P ? P.plan.map(x=>x.id) : [];
   } catch(e) { console.warn("runShopSeen", e); }
 }
+const ownExtras = () => [...curSouvs(), ...ownAugs().map(x=>x.id)];
 function closeShop(s){
   s.end = s.seen; s.left = s.gold;
+  // v39.4: souvenirs and augments are not inventory items: new ones since the shop opened count as bought, not as skipped
+  if (s.own0) { const cnt = (l, id)=>l.filter(x=>x===id).length, now = ownExtras(); s.tops.forEach(t=>{ if (t.k !== "i" && !s.bought.includes(t.id) && cnt(now, t.id) > cnt(s.own0, t.id)) s.bought.push(t.id); }); }
   const g = s.left || 0;   // only count picks you could still afford when you walked out
   s.missed = s.tops.filter(t=>!s.bought.includes(t.id) && !isPinned(t.k, t.id) && (t.price||IT[t.id]&&IT[t.id].cost||0) <= g).map(t=>t.id);
 }
@@ -1687,11 +1690,14 @@ function renderRun(H, have){
       + `<div class="small">${R.shopsN} shops · ${R.inShop ? `${R.advised} of ${R.inShop} shop buys were the advisor's top picks` : "no shop buys seen"}`
       + `${R.wastedShops ? ` · <span class="neg">left the shop ${R.wastedShops}× with a top pick affordable (${kGold(R.wastedGold)} gold unspent)</span>` : " · no gold wasted on top picks"}</div>`;
     if (R.items.length) h += `<div class="small">Final build:</div>` + tiles(R.items.map(id=>{ const b = myBonus(id, H); return tile(id,{small:true, title: b ? b.why : nm(id)}); }));
-    if (R.missed.length) h += `<div class="small">Top picks you skipped:</div>` + tiles(R.missed.map(id=>tile(id,{small:true, cls:"dim"})));
+    // v39.4: souvenirs and augments by their in-game name and picture
+    const seen = {}; (done.shops||[]).forEach(s=>(s.tops||[]).forEach(t=>seen[t.id] = t));
+    const look = id => { const a = affById()[id], n = IT[id] ? nm(id) : a ? augLabel(a) : SV[id] ? svName(id) : seen[id] ? seen[id].name : nm(id), ic = IT[id] ? id : a ? augIcon(a) : seen[id] ? seen[id].icon : id; return {name: n, icon: iconUrl(ic)}; };
+    if (R.missed.length) h += `<div class="small">Top picks you skipped:</div>` + tiles(R.missed.map(id=>tile(id,{...look(id), small:true, cls:"dim"})));
     // v27: after-game summary, shop by shop: suggested vs bought
     if (R.shops && R.shops.length) {
       const row = (x, i) => { const sug = new Set(x.sug);
-        return `<tr><td>${i+1}</td><td>${tiles(x.sug.map(id=>tile(id,{small:true, cls: x.bought.includes(id) ? "on" : "dim", title:`${nm(id)}: suggested${x.bought.includes(id)?", you bought it":""}`})))}</td><td>${x.bought.length ? tiles(x.bought.map(id=>tile(id,{small:true, cls: sug.has(id) ? "on" : "", badge: sug.has(id) ? "✓" : null, bcls:"p", title:`${nm(id)}: bought${sug.has(id)?", as suggested":", not one of the suggestions"}`}))) : `<span class="small">nothing</span>`}</td><td class="small">${x.left ? kGold(x.left) : "0"}</td></tr>`; };
+        return `<tr><td>${i+1}</td><td>${tiles(x.sug.map(id=>tile(id,{...look(id), small:true, cls: x.bought.includes(id) ? "on" : "dim", title:`${look(id).name}: suggested${x.bought.includes(id)?", you bought it":""}`})))}</td><td>${x.bought.length ? tiles(x.bought.map(id=>tile(id,{...look(id), small:true, cls: sug.has(id) ? "on" : "", badge: sug.has(id) ? "✓" : null, bcls:"p", title:`${look(id).name}: bought${sug.has(id)?", as suggested":", not one of the suggestions"}`}))) : `<span class="small">nothing</span>`}</td><td class="small">${x.left ? kGold(x.left) : "0"}</td></tr>`; };
       h += `<details class="summary" ${UIopen.sum!==false?"open":""} ontoggle="UIopen.sum=this.open"><summary>After-game summary · ${res}${R.mins?` · ${R.mins} min`:""} · ${R.inShop ? Math.round(100*R.advised/R.inShop)+"% of buys followed the advice" : "no buys seen"}</summary>`
         + `<table class="sumtab"><tr><th>Shop</th><th>Suggested (green = bought)</th><th>Bought (✓ = was suggested)</th><th>Gold left</th></tr>${R.shops.map(row).join("")}</table></details>`;
     }
