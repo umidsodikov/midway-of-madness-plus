@@ -2825,7 +2825,7 @@ fetch("/overlay-scale").then(r=>r.ok?r.text():"").then(t=>{ if (t) markOvSize(+t
 document.querySelectorAll("#ovSize button").forEach(b=>b.onclick=()=>{ fetch("/overlay-scale",{method:"POST", body:b.dataset.s}).catch(()=>{}); markOvSize(+b.dataset.s); });
 // ===== v28: settings (each feature on or off), kept by the exe in data/app_settings.json =====
 const FEAT_DEF = {freeze_plan:true, marks:true, overlay_map:true, skill_popup:true, icon_match:true, auto_collect:true, run_collector:true, auto_exit:true, update_check:true,
-  daily_data:true, team_bars:true, why_tips:true, gold_note:true, item_augs:true, pair_tips:true, replay_model:true, hero_tips:true, pick_suggest:true, ach_pick:true, ach_read:true, local_replays:false, hotkeys:true, compact:false, replay_reader:false};
+  daily_data:true, team_bars:true, why_tips:true, gold_note:true, item_augs:true, pair_tips:true, replay_model:true, hero_tips:true, pick_suggest:true, pick_popup:true, ach_pick:true, ach_read:true, local_replays:false, hotkeys:true, compact:false, replay_reader:false};
 const FEAT_INFO = [
   ["In the shop", [
     ["marks", "Stars on Dota's shop", "Draws BUY / PIN / MAYBE frames and a star right on the shop cards and the free-pick screens. Clicks go through to Dota."],
@@ -2839,9 +2839,10 @@ const FEAT_INFO = [
     ["why_tips", "Why tooltips", "Hover a tile to see why it is suggested."]]],
   ["During the run", [
     ["skill_popup", "Skill point pop-up", "The overlay pops up outside the shop when a skill point can be spent."],
+    ["pick_popup", "Hero pick pop-up", "A small pop-up with the 3 best heroes while heroes are being picked. It follows your allies' picks and hides once you have your hero."],
     ["ach_read", "Read achievement progress", "Hold the mouse over an achievement in Dota's event screen and the advisor copies its progress: heroes, antiques and souvenirs."],
     ["ach_pick", "Achievement heroes first", "On Puppet King (level 5) or higher, heroes you still need for the \"win with every hero\" achievement go up in the pick suggestions."],
-    ["pick_suggest", "Hero suggestion on the pick screen", "While heroes are being picked: the 5 heroes that do best with the allies already chosen (read from the pick screen's top bar, or click them in by hand), from event runs (hard difficulties count more), the last 2 days and your own runs. Also in the overlay."],
+    ["pick_suggest", "Hero suggestion on the pick screen", "While heroes are being picked: the 5 heroes that do best with the allies already chosen (read from the pick screen's top bar, or click them in by hand), from event runs (hard difficulties count more), the last 2 days and your own runs."],
     ["hero_tips", "Hero tips at run start", "Skill order, souvenirs and augments that win for your hero, shown until level 6."],
     ["team_bars", "Team strength bars", "Wave clear, boss damage, control and sustain of your team, in Hero & team."],
     ["hotkeys", "Hotkeys", "Ctrl+Alt+O hides or shows the overlay. Ctrl+Alt+R reads the shop again from scratch."],
@@ -2922,7 +2923,7 @@ function pickStart(){   // a new pick screen: last game's teammates are gone
   if (k ? localStorage.pickM !== k : !pickShown) { localStorage.pickM = k; mates = ["","",""]; pickAuto = []; pickSlot = {}; pickOff = []; save(); }
 }
 function readAllies(o){
-  if (!o || !feat("pick_suggest") || !allyPhase()) return;
+  if (!o || !(feat("pick_suggest") || feat("pick_popup")) || !allyPhase()) return;
   pickStart();
   if (o.n === pickN) return; pickN = o.n;
   const me = live && live.hero && live.hero.name, locked = /STRATEGY_TIME/.test(gameState());   // everyone has chosen by then
@@ -2974,8 +2975,9 @@ function pickRank(allies){
 function renderPick(){
   const el = $("pickCard"), on = feat("pick_suggest") && pickPhase() && !!D.rs;
   el.style.display = on ? "" : "none";
-  if (on && !pickShown) pickStart();
-  pickShown = on; if (!on) return;
+  const any = on || (feat("pick_popup") && pickPhase() && !!D.rs);   // v39.4: the pop-up works without the card
+  if (any && !pickShown) pickStart();
+  pickShown = any; if (!on) return;
   const allies = mates.filter(Boolean), top = pickRank(allies).slice(0, 5);
   $("pickSum").textContent = allies.length ? `· with ${allies.map(a=>NAMES[a]).join(", ")}` : "· no allies picked yet";
   let h = `<div class="lab">Allies ${pickAuto.length ? '<span class="small">(read from the pick screen; click to remove)</span>' : '<span class="small">(read from the pick screen when they choose, or click them in)</span>'}</div>`;
@@ -2990,12 +2992,17 @@ function renderPick(){
   el.querySelectorAll(".tile.click").forEach(t=>t.onclick = ()=>toggle(t.dataset.n));
 }
 const N38 = k => "npc_dota_hero_" + k;
+// v39.4: the small hero pop-up: the card's 3 best heroes, one line each with the main reasons. Its own switch (pick_popup).
 function pickOverlay(){
-  if (!feat("pick_suggest") || !pickPhase() || !D.rs || !D.man) return null;
-  const allies = mates.filter(Boolean), top = pickRank(allies).slice(0, 5);
+  if (!feat("pick_popup") || !pickPhase() || !D.rs || !D.man) return null;
+  if (!pickShown) pickStart();   // the card may be switched off: last game's allies go here too
+  const allies = mates.filter(Boolean), top = pickRank(allies).slice(0, 3);
   if (!top.length) return null;
-  const rows = [{l: allies.length ? "Best with your team" : "Best picks", items: top.map((x, i)=>({n:NAMES[x.k] + (x.need ? " (5+)" : ""), i:iconPath(N38(x.k)), b: i === 0 ? "PICK" : String(i + 1), d: i > 0}))}];
-  return {title: allies.length ? `Pick a hero · with ${allies.map(a=>NAMES[a]).join(", ")}` : "Pick a hero · no allies picked yet", rows, heropick: true};
+  const best = Math.max(1, top[0].sc);
+  // what speaks for the hero, biggest first; with nothing but small numbers the event result stands in
+  const say = x => { const g = x.why.filter(w=>w.v >= 0.5); return (g.length ? g : x.why.slice(0, 1)).slice(0, 2).map(w=>w.t.replace(/^\+[\d.]+ event$/, "strong in event runs").replace(/^\+[\d.]+ last 2 days$/, "winning lately").replace(/^\+[\d.]+ with /, "good with ")).join(" · "); };
+  return {title: allies.length ? `Pick a hero · with ${allies.map(a=>NAMES[a]).join(", ")}` : "Pick a hero",
+    rows: [{l: allies.length ? "Best with your team" : "Best picks", t:"buy", items: top.map(x=>({n:NAMES[x.k], i:iconPath(N38(x.k)), p:sign(x.sc), v:Math.round(100 * Math.max(0, x.sc) / best), w:say(x)}))}], heropick: true};
 }
 // ===== v38.4: achievement "Defeat Cogliacci on Puppet King Difficulty or higher with every hero" =====
 // Done = a win on level 5+ with the hero. Level from the replay when it was read, else from the screen during the run. Click a hero to change it by hand.

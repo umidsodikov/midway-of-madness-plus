@@ -25,7 +25,7 @@ run `Midway of Madness Plus.exe`. Windows 10/11 only.
 
 **During the run**
 - **Target build** for your hero, how far along each item is and what it still needs.
-- **In-game overlay** with the shop plan, and a pop-up when you have a skill point to spend.
+- **In-game overlay** with the shop plan, and small pop-ups for the hero pick and for skill points to spend.
 - **Team view**: team strengths and weaknesses. Click a teammate in the game and their items are read from the screen,
   so aura items they already carry are not suggested to you.
 - **Boss prep** for the next fight.
@@ -49,6 +49,7 @@ souvenir that came with it. You can turn it off in Settings.
 ## Screenshots
 
 ### Pick a hero
+<img src="docs/screenshots/overlay-pick.png" alt="Pop-up with the three best heroes on the pick screen" width="390"><br>
 <img src="docs/screenshots/pick-a-hero.png" alt="Pick a hero card with the top five heroes" width="520">
 
 ### Stars on Dota's shop
