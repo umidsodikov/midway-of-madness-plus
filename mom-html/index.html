@@ -1838,7 +1838,8 @@ function shopOffers0(H, have){
   oI.forEach(id=>{
     const x = itemScore(id, H, have), list = IT[id] && IT[id].cost;
     const cards = cardsOf("i", id);
-    if (!cards.length) { const rl = planRole(id, H, have); r.push({k:"i", id, icon:id, name:nm(id), s:x.s, why:x.why, cost:list, onPlan: !!(rl && (rl.step==="item" || rl.step==="part"))}); return; }
+    // v39.6: no price read for it: the list price is only a guess, so it is never planned as a buy (noPrice)
+    if (!cards.length) { const rl = planRole(id, H, have); r.push({k:"i", id, icon:id, name:nm(id), s:x.s, why:x.why, cost:list, noPrice:true, onPlan: !!(rl && (rl.step==="item" || rl.step==="part"))}); return; }
     cards.forEach(c=>{
       // value for the gold: item value + what the attached augment is worth, minus/plus the price change
       let s = x.s, why = [x.why];
@@ -1902,7 +1903,7 @@ function shopPlanLive(H, have){
   // free pick screens (door prize, Crumpy): choose one, it costs nothing
   const freeOpts = all.filter(x=>x.free);
   const pick = freeOpts.length ? freeOpts[0] : null;
-  const R = all.filter(x=>x.s >= WEAK && x.cost && !x.free && !(x.k==="i" && x.onPlan === false && !NO_SLOT.test(x.id) && x.s < 45));   // off-plan items need to be clearly good
+  const R = all.filter(x=>x.s >= WEAK && x.cost && !x.free && !x.noPrice && !(x.k==="i" && x.onPlan === false && !NO_SLOT.test(x.id) && x.s < 45));   // off-plan items need to be clearly good
   if (!R.length && !rerollInfo && !recipes.length && !recipeSave && !pick) return null;
   const sl = slots(), itemRoom = sl.known ? Math.max(0, sl.free) + 0 : 9;
   // best set you can afford now (value above the "weak" line), at most ~12 cards -> try every combination
@@ -1977,7 +1978,10 @@ const _sameOffer = (a, b) => a === b || (a && b && a.k === b.k && a.id === b.id 
 function offerVerdict(x, P){
   if (x.done) return {t:"skip", b:"DONE", done:true};
   if (FZ && FZ.verd && FZ.gen === shopGen && feat("freeze_plan") && (x.fzNew || FZ.objs.has(fzKey(x)))) {   // once shown in a frozen shop, a card's label never changes until the plan unfreezes
-    const k = fzKey(x); let v = FZ.verd.get(k); if (!v) { v = offerVerdictFz(x, P); FZ.verd.set(k, v); } return v;
+    const k = fzKey(x); let v = FZ.verd.get(k); if (!v) { v = offerVerdictFz(x, P); FZ.verd.set(k, v); }
+    // v39.6: a kept BUY you can no longer pay for (a price was misread, or gold went elsewhere) is never shown as BUY: pin it, or let a limited offer go
+    const g = curGold(); if (v.t === "buy" && v.b !== "PICK" && !x.free && x.cost && g != null && x.cost > g) return x.lto ? {t:"maybe", b:"LIMITED"} : {t:"pin", b:"PIN", need: x.cost - g};
+    return v;
   }
   return offerVerdict0(x, P);
 }
@@ -2531,6 +2535,31 @@ const isFreePick = ls => ls.some(l=>{ const n = l.n != null ? l.n : norm(l.s); r
 // v28: where each card's name sits on the screen (0..1), for the stars drawn on Dota's own shop
 let cardPos = {};
 function atPos(c, l){ if (l && l.x != null) cardPos[c.k+":"+c.id] = {x:l.x, y:l.y, w:l.w, h:l.h, k: c.free ? "f" : c.k==="a" ? "a" : "i", t: Date.now()}; return c; }
+// v39.6: one shop price line -> {price, base, partial}. Dota shows "old ▲ new" (an augment bundled: dearer) or "old ▼ new" (on sale);
+// OCR reads the arrow as A/V/v/^, splits numbers ("47 5", "1 ,020"), reads 1 as I/l/| and 0 as o. price = what you pay now.
+// partial: only the old price was read (the new one is cut off); the card is read again until the full price shows.
+function parseShopPrice(str){
+  let t = " " + String(str||"") + " ";
+  t = t.replace(/[Il|](?=\s?,?\s?\d)/g, "1").replace(/(\d)\s?-\s?(\d)/g, "$1$2").replace(/(\d\s?,\s?)[oO0]{3}/g, "$1000");
+  for (let i = 0; i < 3; i++) t = t.replace(/(\d)[oO]/g, "$10");
+  t = t.replace(/(\d)\.(\d{3})(?!\d)/g, "$1,$2");
+  const toks = t.trim().split(/\s+/), before = [], after = []; let sep = null, cur = before;
+  for (const tk of toks) {
+    if (/^[AVv^\u25B2\u25BC]$/.test(tk)) { if (!sep) { sep = /^[A^\u25B2]$/.test(tk) ? "up" : "down"; cur = after; } continue; }
+    const m = tk.replace(/^[^\d,]+|[^\d,]+$/g, ""); if (!/\d/.test(m)) continue;
+    const last = cur[cur.length-1];
+    // glue pieces of one number: ",020" after "1", or "5" after "47"
+    if (last != null && (/^,/.test(m) || (/^\d{1,2}$/.test(last) && !/,/.test(last)) || /,$/.test(last))) cur[cur.length-1] = last + m; else cur.push(m);
+  }
+  const num = x => { const v = +String(x).replace(/,/g,""); return v >= 50 && v < 100000 ? v : null; };
+  const b = before.map(num).filter(Boolean), a = after.map(num).filter(Boolean);
+  let price, base = null, partial = false;
+  if (sep) { base = b.length ? b[b.length-1] : null; price = a.length ? a[0] : null;
+    if (price == null) { if (base == null) return null; price = base; partial = sep; } }
+  else { if (!b.length) return null; price = b[b.length-1]; base = b.length > 1 ? b[0] : null; }
+  if (base && !(base <= price*4 && base >= price/4)) base = null;   // drop OCR misreads like 2,100 -> 17400
+  return partial ? { price, base: base || price, partial } : { price, base };
+}
 function readShop(lines, H){
   const L = lines.map(l=>({...l, n:norm(l.s)})).filter(l=>l.n.length>=1);
   const idx = nameIndex(), items = [], augs = [], souvs = [], cards = [];
@@ -2546,12 +2575,12 @@ function readShop(lines, H){
     return v < ref0*0.2 || v > ref0*4.5 + extra*1.5 ? null : v; };
   const ownedBelow = l => L.some(x=>x!==l && x.y > l.y && x.y < l.y + 0.03 && Math.abs(x.x - l.x) < 0.02 && /^[o0]wn|wned$/.test(x.n));
   // a price line under a card name: "1,600 v 1,480" (was / now), "500 A 750", "900"
-  const priceNear = (l, dyMax, dxMax) => { const p = L.find(s=>s!==l && s.y > l.y && s.y < l.y + dyMax && s.x > l.x - dxMax && s.x < l.x + dxMax + 0.04 && !/total/i.test(s.s) && (s.s.replace(/[\d,.\s]/g,"").length <= 3) && /\d{2}/.test(s.s));
-    if (!p) return null; const nums = (p.s.match(/\d[\d,]*/g)||[]).map(x=>+x.replace(/,/g,"")).filter(x=>x>=50); if (!nums.length) return null;
-    // "700 A" with the new price cut off: the number is the old price, the real one is higher (augment bundled)
-    if (nums.length === 1 && /\d\s*[A^]\s*$/.test(p.s)) return { price: nums[0], base: nums[0], partial: true };
-    const price = nums[nums.length-1], base = nums.length > 1 ? nums[0] : null;
-    return { price, base: base && base <= price*4 && base >= price/4 ? base : null }; };   // drop OCR misreads like 2,100 -> 17400
+  // v39.6: the price row is often split into pieces ("450 A" + "700", "225 A 47 5", "I ,020"): read the whole row, see parseShopPrice
+  const priceLike = s => !/total/i.test(s.s) && (s.s.replace(/[\d,.\sIl|oO]/g,"").length <= 3) && /\d{2}|\d\s*,|[Il|]\s?,\s?\d/.test(s.s) && !s.s.includes(":");
+  const priceNear = (l, dyMax, dxMax) => { const p = L.find(s=>s!==l && s.y > l.y && s.y < l.y + dyMax && s.x > l.x - dxMax && s.x < l.x + dxMax + 0.04 && priceLike(s));
+    if (!p) return null;
+    const row = L.filter(s=>s!==l && (s === p || (Math.abs(s.y - p.y) < 0.007 && s.x > l.x - dxMax - 0.01 && s.x < l.x + 0.085 && priceLike(s)))).sort((a,b)=>a.x-b.x);
+    return parseShopPrice(row.map(s=>s.s).join(" ")); };
   // the Limited Time Offer box (right column, under its header, above LIVES) can't be pinned: buy now or lose it
   const ltoH = L.find(x=>/limitedtimeoffer/.test(x.n)), livesH = L.find(x=>/^lives$/.test(x.n));
   const isLto = l => !!ltoH && l.y > ltoH.y && l.y < (livesH && livesH.y > ltoH.y ? livesH.y : ltoH.y + 0.2) && Math.abs(l.x - ltoH.x) < 0.07;
@@ -2602,13 +2631,13 @@ function readShop(lines, H){
     // an augment card sitting just under this item belongs to it (bundled, usually at a higher price; under an OWNED part it is the augment socketed in it)
     const ag = augAt.find(a=>!a.owner && a.l.y > l.y && a.l.y < l.y + 0.075 && a.l.x > l.x - 0.06 && a.l.x < l.x + 0.01);
     const prem = ag ? AUG_PREM[ag.tier] || AUG_PREM.rare : 0, p0 = ownedBelow(l) ? null : priceNear(l, 0.045, 0.02);
-    if (p0 && p0.partial) p0.price += prem;   // estimate: old price + the usual augment premium
+    if (p0 && p0.partial === "up") p0.price += prem;   // estimate: old price + the usual augment premium (replaced once the real price is read)
     const price = p0 && sane(it, p0.price, prem);
     // no price: a part you own ("OWNED"), or your own item in the augment panel; not for sale
     if (!price) { if (ag) { ag.owner = "owned"; ag.on = it; ag.row = ownedBelow(l); } return; }
     if (ag) ag.owner = it;
     add(items, it);
-    cards.push(atPos({k:"i", id:it, price, base:p0.base && sane(it, p0.base), aug:ag&&ag.id, tier:ag&&ag.tier, pen:ag&&ag.pen||undefined, lto:isLto(l), col:colOf(l)}, l));
+    cards.push(atPos({k:"i", id:it, price, base:p0.base && sane(it, p0.base), aug:ag&&ag.id, tier:ag&&ag.tier, pen:ag&&ag.pen||undefined, lto:isLto(l), col:colOf(l), est:p0.partial ? 1 : undefined}, l));
   });
   // a lone augment card needs its price: without one it is the hero's own augment list, not the shop
   const loneAugs = [];
@@ -2736,15 +2765,22 @@ function applyOcr(o, age){
   const fresh = Date.now() - shopBuyT < 4000;
   const same1 = (a, b) => a.k===b.k && a.id===b.id && (!a.col || !b.col || a.col===b.col) && (a.aug||"")===(b.aug||"");   // a missed column read matches any
   const nowCards = [...new Map(r.cards.map(c=>[ck(c)+"|"+(c.col||""), c])).values()].filter((c, i, A)=>c.col || !A.some(d=>d!==c && d.col && ck(d)===ck(c)));
-  let merged, cards;
+  let merged, cards, priceFix = false;
   if (same) {
     const out = [], used = new Set();
     nowCards.forEach(c=>{ const i = offerCards.findIndex((o,j)=>!used.has(j) && same1(o, c));
-      if (i >= 0) { used.add(i); out.push(offerCards[i]); delete shopMiss[ck(offerCards[i])]; return; }   // known card: keep it as first read (price misreads flip)
+      if (i >= 0) { used.add(i); const o = offerCards[i]; delete shopMiss[ck(o)];
+        // known card: keeps its price against one-off misreads, but v39.6: a price read only in part (estimated) takes the full read at once,
+        // and a different price read twice in a row replaces the old one (the first read was wrong: the user was told to buy what he couldn't afford)
+        if (c.price && c.price !== o.price) { const pk = "p|" + ck(o) + "|" + (o.col||""), seen = shopPend[pk];
+          if ((o.est && !c.est) || (seen && seen.v === c.price && seen.n >= 1)) { out.push({...o, price: c.price, base: c.base, est: c.est}); delete shopPend[pk]; priceFix = true; }
+          else { shopPend[pk] = {v: c.price, n: seen && seen.v === c.price ? seen.n + 1 : 1}; out.push(o); } }
+        else { delete shopPend["p|" + ck(o) + "|" + (o.col||"")]; out.push(o); }
+        return; }
       const k = ck(c); shopPend[k] = (shopPend[k]||0) + 1;
       if (fresh || shopPend[k] >= 2) { out.push(c); delete shopPend[k]; } });
     const nowK = new Set(nowCards.map(ck));
-    Object.keys(shopPend).forEach(k=>{ if (!nowK.has(k)) delete shopPend[k]; });
+    Object.keys(shopPend).forEach(k=>{ if (!nowK.has(k) && !k.startsWith("p|")) delete shopPend[k]; });
     offerCards.forEach((c, i)=>{ if (used.has(i)) return; const k = ck(c);
       if (!bought && (shopMiss[k] = (shopMiss[k]||0) + 1) < 3) out.push(c); else delete shopMiss[k]; });
     cards = out;
@@ -2771,6 +2807,7 @@ function applyOcr(o, age){
   const pinsCh = JSON.stringify(pins) !== pins0;
   if (JSON.stringify(merged) === JSON.stringify(prev) && JSON.stringify(cards) === JSON.stringify(offerCards) && !pinsCh) return false;
   shopSeen = merged; offerCards = cards;
+  if (priceFix) FZ = null;   // v39.6: a price was corrected: plan the frozen shop again with the real prices and the gold you have now
   offers = merged.filter(x=>x[0]==="i").map(x=>x.slice(2)); augOffers = merged.filter(x=>x[0]==="a").map(x=>x.slice(2)); souvOffers = merged.filter(x=>x[0]==="s").map(x=>x.slice(2));
   save(); try { runShopSeen(heroModel(heroNpc), ownedSet()); } catch(e) {} return true;
 }
