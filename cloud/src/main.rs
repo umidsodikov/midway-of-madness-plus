@@ -48,7 +48,17 @@ impl Od {
     fn url(&self, path: &str) -> String {
         match &self.key { Some(k) => format!("{}{}{}api_key={}", OD, path, if path.contains('?') { "&" } else { "?" }, k), None => format!("{}{}", OD, path) }
     }
+    /// one call; on 429 (too many calls a minute) it waits a minute and tries again, up to 3 times
     fn get(&mut self, path: &str) -> Result<Value, String> {
+        let mut tries = 0;
+        loop {
+            match self.get_once(path) {
+                Err(e) if e.ends_with(" 429") && tries < 3 && self.left.map(|l| l > 0).unwrap_or(true) => { tries += 1; std::thread::sleep(Duration::from_secs(65)); }
+                r => return r,
+            }
+        }
+    }
+    fn get_once(&mut self, path: &str) -> Result<Value, String> {
         let gap = if self.key.is_some() { 250 } else { 1100 };
         let wait = Duration::from_millis(gap).saturating_sub(self.last.elapsed()); std::thread::sleep(wait);
         self.last = Instant::now(); self.calls += 1;
@@ -58,7 +68,8 @@ impl Od {
                 let t = r.into_string().map_err(|e| e.to_string())?; serde_json::from_str(&t).map_err(|e| e.to_string())
             }
             Err(ureq::Error::Status(c, r)) => {
-                if c == 429 { self.left = Some(r.header("X-Rate-Limit-Remaining-Day").and_then(|v| v.trim().parse().ok()).unwrap_or(0)); }
+                // only the day's count says the day is used up; a 429 without it is the per-minute limit
+                if let Some(n) = r.header("X-Rate-Limit-Remaining-Day").and_then(|v| v.trim().parse::<i64>().ok()) { self.left = Some(n); }
                 Err(format!("OpenDota said {}", c))
             }
             Err(e) => Err(format!("network: {}", e.kind())),
@@ -247,8 +258,9 @@ fn run() {
     let take = |res: (u64, Result<Value, String>), read: &mut u64, failed: &mut u64| {
         match res.1 { Ok(l) => { append(&out_file, &l); *read += 1; } Err(e) => { *failed += 1; log(&format!("match {}: {}", res.0, e)); } }
     };
-    backfill(&mut od, &data, arg("--backfill").and_then(|s| s.parse().ok()).unwrap_or(250));
+    // re-reads first: replays older than about two weeks are gone from Valve's servers
     reread(&mut od, &data, arg("--reread").and_then(|s| s.parse().ok()).unwrap_or(120));
+    backfill(&mut od, &data, arg("--backfill").and_then(|s| s.parse().ok()).unwrap_or(250));
     let mut queue: Vec<Cand> = Vec::new();
     let mut refills = 0;
     'outer: while Instant::now() < end {
