@@ -271,12 +271,12 @@
         "stat_label_en": "RADIUS",
         "stat_label_zh": "作用范围：",
         "stat_label_es": "RADIO",
-        "raw_value": "50 75 100 125",
+        "raw_value": "65 100 135 170",
         "tiers": {
-          "common": 50,
-          "uncommon": 75,
-          "rare": 100,
-          "legendary": 125
+          "common": 65,
+          "uncommon": 100,
+          "rare": 135,
+          "legendary": 170
         },
         "is_pct": false,
         "is_penalty": false,
@@ -321,12 +321,12 @@
         "stat_label_en": "TOTAL DAMAGE",
         "stat_label_zh": "总伤害：",
         "stat_label_es": "DAÑO TOTAL",
-        "raw_value": "100 150 200 250",
+        "raw_value": "125 190 255 320",
         "tiers": {
-          "common": 100,
-          "uncommon": 150,
-          "rare": 200,
-          "legendary": 250
+          "common": 125,
+          "uncommon": 190,
+          "rare": 255,
+          "legendary": 320
         },
         "is_pct": false,
         "is_penalty": false,
@@ -371,12 +371,12 @@
         "stat_label_en": "Cooldown",
         "stat_label_zh": "冷却时间",
         "stat_label_es": "Tiempo de recarga",
-        "raw_value": "8 12 16 20",
+        "raw_value": "10 15 20 25",
         "tiers": {
-          "common": 8,
-          "uncommon": 12,
-          "rare": 16,
-          "legendary": 20
+          "common": 10,
+          "uncommon": 15,
+          "rare": 20,
+          "legendary": 25
         },
         "is_pct": true,
         "is_penalty": false,
@@ -391,12 +391,12 @@
         "stat_label_en": "Mana Cost",
         "stat_label_zh": "魔法消耗",
         "stat_label_es": "Coste de maná",
-        "raw_value": "4 6 8 10",
+        "raw_value": "7 10 13 16",
         "tiers": {
-          "common": 4,
-          "uncommon": 6,
-          "rare": 8,
-          "legendary": 10
+          "common": 7,
+          "uncommon": 10,
+          "rare": 13,
+          "legendary": 16
         },
         "is_pct": true,
         "is_penalty": false,
@@ -641,12 +641,12 @@
         "stat_label_en": "MAX DAMAGE",
         "stat_label_zh": "最高伤害：",
         "stat_label_es": "DAÑO MÁXIMO",
-        "raw_value": "350 525 700 875",
+        "raw_value": "440 660 880 1100",
         "tiers": {
-          "common": 350,
-          "uncommon": 525,
-          "rare": 700,
-          "legendary": 875
+          "common": 440,
+          "uncommon": 660,
+          "rare": 880,
+          "legendary": 1100
         },
         "is_pct": false,
         "is_penalty": false,
@@ -691,12 +691,12 @@
         "stat_label_en": "COOLDOWN",
         "stat_label_zh": "冷却时间：",
         "stat_label_es": "TIEMPO DE RECARGA",
-        "raw_value": "8 12 16 20",
+        "raw_value": "10 15 20 25",
         "tiers": {
-          "common": 8,
-          "uncommon": 12,
-          "rare": 16,
-          "legendary": 20
+          "common": 10,
+          "uncommon": 15,
+          "rare": 20,
+          "legendary": 25
         },
         "is_pct": true,
         "is_penalty": false,
@@ -711,12 +711,12 @@
         "stat_label_en": "Mana Cost",
         "stat_label_zh": "魔法消耗",
         "stat_label_es": "Coste de maná",
-        "raw_value": "4 6 8 10",
+        "raw_value": "7 10 13 16",
         "tiers": {
-          "common": 4,
-          "uncommon": 6,
-          "rare": 8,
-          "legendary": 10
+          "common": 7,
+          "uncommon": 10,
+          "rare": 13,
+          "legendary": 16
         },
         "is_pct": true,
         "is_penalty": false,
@@ -1001,12 +1001,12 @@
         "stat_label_en": "Cooldown",
         "stat_label_zh": "冷却时间",
         "stat_label_es": "Tiempo de recarga",
-        "raw_value": "8 12 16 20",
+        "raw_value": "10 15 20 25",
         "tiers": {
-          "common": 8,
-          "uncommon": 12,
-          "rare": 16,
-          "legendary": 20
+          "common": 10,
+          "uncommon": 15,
+          "rare": 20,
+          "legendary": 25
         },
         "is_pct": true,
         "is_penalty": false,
@@ -1021,12 +1021,12 @@
         "stat_label_en": "Mana Cost",
         "stat_label_zh": "魔法消耗",
         "stat_label_es": "Coste de maná",
-        "raw_value": "4 6 8 10",
+        "raw_value": "7 10 13 16",
         "tiers": {
-          "common": 4,
-          "uncommon": 6,
-          "rare": 8,
-          "legendary": 10
+          "common": 7,
+          "uncommon": 10,
+          "rare": 13,
+          "legendary": 16
         },
         "is_pct": true,
         "is_penalty": false,
@@ -1071,12 +1071,12 @@
         "stat_label_en": "SHARPSHOOTER DAMAGE",
         "stat_label_zh": "一箭穿心伤害：",
         "stat_label_es": "DAÑO DE TIRADOR CERTERO",
-        "raw_value": "20 25 30 35",
+        "raw_value": "26 32 38 44",
         "tiers": {
-          "common": 20,
-          "uncommon": 25,
-          "rare": 30,
-          "legendary": 35
+          "common": 26,
+          "uncommon": 32,
+          "rare": 38,
+          "legendary": 44
         },
         "is_pct": true,
         "is_penalty": false,
@@ -1091,12 +1091,12 @@
         "stat_label_en": "BUSHWHACK RADIUS",
         "stat_label_zh": "野地奇袭作用范围：",
         "stat_label_es": "RADIO DE LA EMBOSCADA",
-        "raw_value": "50 75 100 125",
+        "raw_value": "65 100 135 170",
         "tiers": {
-          "common": 50,
-          "uncommon": 75,
-          "rare": 100,
-          "legendary": 125
+          "common": 65,
+          "uncommon": 100,
+          "rare": 135,
+          "legendary": 170
         },
         "is_pct": false,
         "is_penalty": false,
@@ -2096,7 +2096,7 @@
     "target_name_ru": "Spectral Blast",
     "target_name_en": "Spectral Blast",
     "target_name_zh": "幽魂爆弹",
-    "target_name_es": "Explosión Espectral",
+    "target_name_es": "Explosión Espectral",
     "npc_id": null,
     "modifier_name": "modifier_item_dark_carnival_affix_change_ability_value",
     "eldritch_modifier": null,
@@ -2166,7 +2166,7 @@
     "target_name_ru": "Spectral Blast",
     "target_name_en": "Spectral Blast",
     "target_name_zh": "幽魂爆弹",
-    "target_name_es": "Explosión Espectral",
+    "target_name_es": "Explosión Espectral",
     "npc_id": null,
     "modifier_name": "modifier_item_dark_carnival_affix_change_ability_value",
     "eldritch_modifier": null,
@@ -2526,7 +2526,7 @@
     "target_name_ru": "Reactive Tazer",
     "target_name_en": "Reactive Tazer",
     "target_name_zh": "活性电击",
-    "target_name_es": "Táser Reactivo",
+    "target_name_es": "Táser Reactivo",
     "npc_id": null,
     "modifier_name": "modifier_item_dark_carnival_affix_change_ability_value",
     "eldritch_modifier": null,
@@ -2576,7 +2576,7 @@
     "target_name_ru": "Reactive Tazer",
     "target_name_en": "Reactive Tazer",
     "target_name_zh": "活性电击",
-    "target_name_es": "Táser Reactivo",
+    "target_name_es": "Táser Reactivo",
     "npc_id": null,
     "modifier_name": "modifier_item_dark_carnival_affix_change_ability_value",
     "eldritch_modifier": null,
@@ -2626,7 +2626,7 @@
     "target_name_ru": "Reactive Tazer",
     "target_name_en": "Reactive Tazer",
     "target_name_zh": "活性电击",
-    "target_name_es": "Táser Reactivo",
+    "target_name_es": "Táser Reactivo",
     "npc_id": null,
     "modifier_name": "modifier_item_dark_carnival_affix_change_ability_value",
     "eldritch_modifier": null,
@@ -2676,7 +2676,7 @@
     "target_name_ru": "Reactive Tazer",
     "target_name_en": "Reactive Tazer",
     "target_name_zh": "活性电击",
-    "target_name_es": "Táser Reactivo",
+    "target_name_es": "Táser Reactivo",
     "npc_id": null,
     "modifier_name": "modifier_item_dark_carnival_affix_change_ability_value",
     "eldritch_modifier": null,
@@ -2741,12 +2741,12 @@
         "stat_label_en": "EXPLOSION RADIUS",
         "stat_label_zh": "爆炸范围：",
         "stat_label_es": "RADIO DE EXPLOSIÓN",
-        "raw_value": "50 75 100 125",
+        "raw_value": "65 100 135 170",
         "tiers": {
-          "common": 50,
-          "uncommon": 75,
-          "rare": 100,
-          "legendary": 125
+          "common": 65,
+          "uncommon": 100,
+          "rare": 135,
+          "legendary": 170
         },
         "is_pct": false,
         "is_penalty": false,
@@ -2791,12 +2791,12 @@
         "stat_label_en": "FULL DAMAGE",
         "stat_label_zh": "全额伤害：",
         "stat_label_es": "DAÑO COMPLETO",
-        "raw_value": "175 250 325 400",
+        "raw_value": "220 315 410 505",
         "tiers": {
-          "common": 175,
-          "uncommon": 250,
-          "rare": 325,
-          "legendary": 400
+          "common": 220,
+          "uncommon": 315,
+          "rare": 410,
+          "legendary": 505
         },
         "is_pct": false,
         "is_penalty": false,
@@ -2841,12 +2841,12 @@
         "stat_label_en": "Cooldown",
         "stat_label_zh": "冷却时间",
         "stat_label_es": "Tiempo de recarga",
-        "raw_value": "8 12 16 20",
+        "raw_value": "10 15 20 25",
         "tiers": {
-          "common": 8,
-          "uncommon": 12,
-          "rare": 16,
-          "legendary": 20
+          "common": 10,
+          "uncommon": 15,
+          "rare": 20,
+          "legendary": 25
         },
         "is_pct": true,
         "is_penalty": false,
@@ -2861,12 +2861,12 @@
         "stat_label_en": "Mana Cost",
         "stat_label_zh": "魔法消耗",
         "stat_label_es": "Coste de maná",
-        "raw_value": "4 6 8 10",
+        "raw_value": "7 10 13 16",
         "tiers": {
-          "common": 4,
-          "uncommon": 6,
-          "rare": 8,
-          "legendary": 10
+          "common": 7,
+          "uncommon": 10,
+          "rare": 13,
+          "legendary": 16
         },
         "is_pct": true,
         "is_penalty": false,
@@ -3216,7 +3216,7 @@
     "target_name_ru": "Overwhelming Odds",
     "target_name_en": "Overwhelming Odds",
     "target_name_zh": "压倒性优势",
-    "target_name_es": "Probabilidades Adversas",
+    "target_name_es": "Probabilidades Adversas",
     "npc_id": null,
     "modifier_name": "modifier_item_dark_carnival_affix_change_ability_value",
     "eldritch_modifier": null,
@@ -3286,7 +3286,7 @@
     "target_name_ru": "Overwhelming Odds",
     "target_name_en": "Overwhelming Odds",
     "target_name_zh": "压倒性优势",
-    "target_name_es": "Probabilidades Adversas",
+    "target_name_es": "Probabilidades Adversas",
     "npc_id": null,
     "modifier_name": "modifier_item_dark_carnival_affix_change_ability_value",
     "eldritch_modifier": null,
@@ -3356,7 +3356,7 @@
     "target_name_ru": "Overwhelming Odds",
     "target_name_en": "Overwhelming Odds",
     "target_name_zh": "压倒性优势",
-    "target_name_es": "Probabilidades Adversas",
+    "target_name_es": "Probabilidades Adversas",
     "npc_id": null,
     "modifier_name": "modifier_item_dark_carnival_affix_change_ability_value",
     "eldritch_modifier": null,
@@ -3406,7 +3406,7 @@
     "target_name_ru": "Overwhelming Odds",
     "target_name_en": "Overwhelming Odds",
     "target_name_zh": "压倒性优势",
-    "target_name_es": "Probabilidades Adversas",
+    "target_name_es": "Probabilidades Adversas",
     "npc_id": null,
     "modifier_name": "modifier_item_dark_carnival_affix_change_ability_value",
     "eldritch_modifier": null,
@@ -3806,7 +3806,7 @@
     "target_name_ru": "Gladiators, Unite!",
     "target_name_en": "Gladiators, Unite!",
     "target_name_zh": "格斗士集结！",
-    "target_name_es": "¡Gladiadores, uníos!",
+    "target_name_es": "¡Gladiadores, Uníos!",
     "npc_id": null,
     "modifier_name": "modifier_item_dark_carnival_affix_change_ability_value",
     "eldritch_modifier": null,
@@ -3876,7 +3876,7 @@
     "target_name_ru": "Gladiators, Unite!",
     "target_name_en": "Gladiators, Unite!",
     "target_name_zh": "格斗士集结！",
-    "target_name_es": "¡Gladiadores, uníos!",
+    "target_name_es": "¡Gladiadores, Uníos!",
     "npc_id": null,
     "modifier_name": "modifier_item_dark_carnival_affix_change_ability_value",
     "eldritch_modifier": null,
@@ -3966,7 +3966,7 @@
     "target_name_ru": "Gladiators, Unite!",
     "target_name_en": "Gladiators, Unite!",
     "target_name_zh": "格斗士集结！",
-    "target_name_es": "¡Gladiadores, uníos!",
+    "target_name_es": "¡Gladiadores, Uníos!",
     "npc_id": null,
     "modifier_name": "modifier_item_dark_carnival_affix_change_ability_value",
     "eldritch_modifier": null,
@@ -4036,7 +4036,7 @@
     "target_name_ru": "Gladiators, Unite!",
     "target_name_en": "Gladiators, Unite!",
     "target_name_zh": "格斗士集结！",
-    "target_name_es": "¡Gladiadores, uníos!",
+    "target_name_es": "¡Gladiadores, Uníos!",
     "npc_id": null,
     "modifier_name": "modifier_item_dark_carnival_affix_change_ability_value",
     "eldritch_modifier": null,
@@ -4136,7 +4136,7 @@
     "target_name_ru": "Overwhelming Odds",
     "target_name_en": "Overwhelming Odds",
     "target_name_zh": "压倒性优势",
-    "target_name_es": "Probabilidades Adversas",
+    "target_name_es": "Probabilidades Adversas",
     "npc_id": null,
     "modifier_name": "modifier_item_dark_carnival_affix_change_ability_value",
     "eldritch_modifier": null,
@@ -4206,7 +4206,7 @@
     "target_name_ru": "Overwhelming Odds",
     "target_name_en": "Overwhelming Odds",
     "target_name_zh": "压倒性优势",
-    "target_name_es": "Probabilidades Adversas",
+    "target_name_es": "Probabilidades Adversas",
     "npc_id": null,
     "modifier_name": "modifier_item_dark_carnival_affix_change_ability_value",
     "eldritch_modifier": null,
@@ -4771,12 +4771,12 @@
         "stat_label_en": "Cooldown",
         "stat_label_zh": "冷却时间",
         "stat_label_es": "Tiempo de recarga",
-        "raw_value": "8 12 16 20",
+        "raw_value": "10 15 20 25",
         "tiers": {
-          "common": 8,
-          "uncommon": 12,
-          "rare": 16,
-          "legendary": 20
+          "common": 10,
+          "uncommon": 15,
+          "rare": 20,
+          "legendary": 25
         },
         "is_pct": true,
         "is_penalty": false,
@@ -4791,12 +4791,12 @@
         "stat_label_en": "Mana Cost",
         "stat_label_zh": "魔法消耗",
         "stat_label_es": "Coste de maná",
-        "raw_value": "4 6 8 10",
+        "raw_value": "7 10 13 16",
         "tiers": {
-          "common": 4,
-          "uncommon": 6,
-          "rare": 8,
-          "legendary": 10
+          "common": 7,
+          "uncommon": 10,
+          "rare": 13,
+          "legendary": 16
         },
         "is_pct": true,
         "is_penalty": false,
@@ -4811,12 +4811,12 @@
         "stat_label_en": "Cooldown",
         "stat_label_zh": "冷却时间",
         "stat_label_es": "Tiempo de recarga",
-        "raw_value": "8 12 16 20",
+        "raw_value": "10 15 20 25",
         "tiers": {
-          "common": 8,
-          "uncommon": 12,
-          "rare": 16,
-          "legendary": 20
+          "common": 10,
+          "uncommon": 15,
+          "rare": 20,
+          "legendary": 25
         },
         "is_pct": true,
         "is_penalty": false,
@@ -4831,12 +4831,12 @@
         "stat_label_en": "Mana Cost",
         "stat_label_zh": "魔法消耗",
         "stat_label_es": "Coste de maná",
-        "raw_value": "4 6 8 10",
+        "raw_value": "7 10 13 16",
         "tiers": {
-          "common": 4,
-          "uncommon": 6,
-          "rare": 8,
-          "legendary": 10
+          "common": 7,
+          "uncommon": 10,
+          "rare": 13,
+          "legendary": 16
         },
         "is_pct": true,
         "is_penalty": false,
@@ -5450,6 +5450,56 @@
     "target_name_de": "Raptor Dance"
   },
   {
+    "id": "item_dark_carnival_affix_kez_raptor_dance_damage",
+    "source": "ability_or_item",
+    "pool": "Ability",
+    "name_ru": null,
+    "name_en": null,
+    "name_zh": null,
+    "name_es": null,
+    "description_ru": null,
+    "description_en": null,
+    "description_zh": null,
+    "description_es": null,
+    "target_id": "kez_raptor_dance",
+    "target_hero": "npc_dota_hero_kez",
+    "target_name_ru": "Raptor Dance",
+    "target_name_en": "Raptor Dance",
+    "target_name_zh": "猛禽之舞",
+    "target_name_es": "Danza del Ave Rapaz",
+    "npc_id": null,
+    "modifier_name": "modifier_item_dark_carnival_affix_change_ability_value",
+    "eldritch_modifier": null,
+    "support_condition": null,
+    "drop_disabled": false,
+    "gold_costs": null,
+    "stats": [
+      {
+        "target": "kez_raptor_dance",
+        "stat_key": "base_damage",
+        "stat_label_ru": "БАЗОВЫЙ УРОН",
+        "stat_label_en": "BASE DAMAGE",
+        "stat_label_zh": "基础伤害：",
+        "stat_label_es": "DAÑO BASE",
+        "raw_value": "60 80 100 120",
+        "tiers": {
+          "common": 60,
+          "uncommon": 80,
+          "rare": 100,
+          "legendary": 120
+        },
+        "is_pct": false,
+        "is_penalty": false,
+        "stat_label_pt": "DANO BASE",
+        "stat_label_th": "ความเสียหายพื้นฐาน",
+        "stat_label_de": "GRUNDSCHADEN"
+      }
+    ],
+    "target_name_pt": "Dança do Raptor",
+    "target_name_th": "Raptor Dance",
+    "target_name_de": "Raptor Dance"
+  },
+  {
     "id": "item_dark_carnival_affix_kez_ravens_veil_duration_ms",
     "source": "ability_or_item",
     "pool": "Ability",
@@ -5731,12 +5781,12 @@
         "stat_label_en": "Cooldown",
         "stat_label_zh": "冷却时间",
         "stat_label_es": "Tiempo de recarga",
-        "raw_value": "8 12 16 20",
+        "raw_value": "10 15 20 25",
         "tiers": {
-          "common": 8,
-          "uncommon": 12,
-          "rare": 16,
-          "legendary": 20
+          "common": 10,
+          "uncommon": 15,
+          "rare": 20,
+          "legendary": 25
         },
         "is_pct": true,
         "is_penalty": false,
@@ -5751,12 +5801,12 @@
         "stat_label_en": "Mana Cost",
         "stat_label_zh": "魔法消耗",
         "stat_label_es": "Coste de maná",
-        "raw_value": "4 6 8 10",
+        "raw_value": "7 10 13 16",
         "tiers": {
-          "common": 4,
-          "uncommon": 6,
-          "rare": 8,
-          "legendary": 10
+          "common": 7,
+          "uncommon": 10,
+          "rare": 13,
+          "legendary": 16
         },
         "is_pct": true,
         "is_penalty": false,
@@ -5801,12 +5851,12 @@
         "stat_label_en": "Cast Range",
         "stat_label_zh": "施法距离",
         "stat_label_es": "Alcance de lanzamiento",
-        "raw_value": "250 300 350 400",
+        "raw_value": "315 380 445 510",
         "tiers": {
-          "common": 250,
-          "uncommon": 300,
-          "rare": 350,
-          "legendary": 400
+          "common": 315,
+          "uncommon": 380,
+          "rare": 445,
+          "legendary": 510
         },
         "is_pct": false,
         "is_penalty": false,
@@ -5821,12 +5871,12 @@
         "stat_label_en": "PROJECTILE SPEED",
         "stat_label_zh": "弹道速度：",
         "stat_label_es": "VELOCIDAD DEL PROYECTIL",
-        "raw_value": "325 450 525 600",
+        "raw_value": "410 565 660 750",
         "tiers": {
-          "common": 325,
-          "uncommon": 450,
-          "rare": 525,
-          "legendary": 600
+          "common": 410,
+          "uncommon": 565,
+          "rare": 660,
+          "legendary": 750
         },
         "is_pct": false,
         "is_penalty": false,
@@ -5871,12 +5921,12 @@
         "stat_label_en": "INITIAL DAMAGE",
         "stat_label_zh": "初始伤害：",
         "stat_label_es": "DAÑO INICIAL",
-        "raw_value": "75 100 125 150",
+        "raw_value": "100 130 160 190",
         "tiers": {
-          "common": 75,
-          "uncommon": 100,
-          "rare": 125,
-          "legendary": 150
+          "common": 100,
+          "uncommon": 130,
+          "rare": 160,
+          "legendary": 190
         },
         "is_pct": false,
         "is_penalty": false,
@@ -5891,12 +5941,12 @@
         "stat_label_en": "DAMAGE PER TICK",
         "stat_label_zh": "每次伤害：",
         "stat_label_es": "DAÑO POR INSTANCIA",
-        "raw_value": "30 45 60 75",
+        "raw_value": "40 60 80 100",
         "tiers": {
-          "common": 30,
-          "uncommon": 45,
-          "rare": 60,
-          "legendary": 75
+          "common": 40,
+          "uncommon": 60,
+          "rare": 80,
+          "legendary": 100
         },
         "is_pct": false,
         "is_penalty": false,
@@ -5990,7 +6040,7 @@
         "stat_label_ru": "НАЧАЛЬНОЕ ЛЕЧЕНИЕ",
         "stat_label_en": "INITIAL HEAL",
         "stat_label_zh": "初始治疗：",
-        "stat_label_es": "VIDA INICIAL",
+        "stat_label_es": "CURACIÓN INICIAL",
         "raw_value": "20 25 30 35",
         "tiers": {
           "common": 20,
@@ -6231,12 +6281,12 @@
         "stat_label_en": "Cooldown",
         "stat_label_zh": "冷却时间",
         "stat_label_es": "Tiempo de recarga",
-        "raw_value": "8 12 16 20",
+        "raw_value": "10 15 20 25",
         "tiers": {
-          "common": 8,
-          "uncommon": 12,
-          "rare": 16,
-          "legendary": 20
+          "common": 10,
+          "uncommon": 15,
+          "rare": 20,
+          "legendary": 25
         },
         "is_pct": true,
         "is_penalty": false,
@@ -6251,12 +6301,12 @@
         "stat_label_en": "Mana Cost",
         "stat_label_zh": "魔法消耗",
         "stat_label_es": "Coste de maná",
-        "raw_value": "4 6 8 10",
+        "raw_value": "7 10 13 16",
         "tiers": {
-          "common": 4,
-          "uncommon": 6,
-          "rare": 8,
-          "legendary": 10
+          "common": 7,
+          "uncommon": 10,
+          "rare": 13,
+          "legendary": 16
         },
         "is_pct": true,
         "is_penalty": false,
@@ -6301,12 +6351,12 @@
         "stat_label_en": "WARD DAMAGE",
         "stat_label_zh": "守卫攻击力：",
         "stat_label_es": "DAÑO DEL GUARDIÁN",
-        "raw_value": "20 30 40 50",
+        "raw_value": "25 40 55 70",
         "tiers": {
-          "common": 20,
-          "uncommon": 30,
-          "rare": 40,
-          "legendary": 50
+          "common": 25,
+          "uncommon": 40,
+          "rare": 55,
+          "legendary": 70
         },
         "is_pct": false,
         "is_penalty": false,
@@ -6321,12 +6371,12 @@
         "stat_label_en": "WARD HP",
         "stat_label_zh": "守卫生命值：",
         "stat_label_es": "VIDA DEL GUARDIÁN",
-        "raw_value": "50 100 150 200",
+        "raw_value": "65 130 195 260",
         "tiers": {
-          "common": 50,
-          "uncommon": 100,
-          "rare": 150,
-          "legendary": 200
+          "common": 65,
+          "uncommon": 130,
+          "rare": 195,
+          "legendary": 260
         },
         "is_pct": false,
         "is_penalty": false,
@@ -6746,7 +6796,7 @@
     "target_name_ru": "Catchy Lick",
     "target_name_en": "Catchy Lick",
     "target_name_zh": "动人之舐",
-    "target_name_es": "Lamida Pegajosa",
+    "target_name_es": "Lametón Pegajoso",
     "npc_id": null,
     "modifier_name": "modifier_item_dark_carnival_affix_change_ability_value",
     "eldritch_modifier": null,
@@ -6761,12 +6811,12 @@
         "stat_label_en": "BONUS HEALTH REGEN",
         "stat_label_zh": "额外生命恢复：",
         "stat_label_es": "REGENERACIÓN DE VIDA ADICIONAL",
-        "raw_value": "3 4 5 6",
+        "raw_value": "5 6 7 8",
         "tiers": {
-          "common": 3,
-          "uncommon": 4,
-          "rare": 5,
-          "legendary": 6
+          "common": 5,
+          "uncommon": 6,
+          "rare": 7,
+          "legendary": 8
         },
         "is_pct": false,
         "is_penalty": false,
@@ -6781,12 +6831,12 @@
         "stat_label_en": "DAMAGE",
         "stat_label_zh": "伤害：",
         "stat_label_es": "DAÑO",
-        "raw_value": "100 150 200 250",
+        "raw_value": "125 190 255 320",
         "tiers": {
-          "common": 100,
-          "uncommon": 150,
-          "rare": 200,
-          "legendary": 250
+          "common": 125,
+          "uncommon": 190,
+          "rare": 255,
+          "legendary": 320
         },
         "is_pct": false,
         "is_penalty": false,
@@ -6816,7 +6866,7 @@
     "target_name_ru": "Catchy Lick",
     "target_name_en": "Catchy Lick",
     "target_name_zh": "动人之舐",
-    "target_name_es": "Lamida Pegajosa",
+    "target_name_es": "Lametón Pegajoso",
     "npc_id": null,
     "modifier_name": "modifier_item_dark_carnival_affix_change_ability_value",
     "eldritch_modifier": null,
@@ -6831,12 +6881,12 @@
         "stat_label_en": "Cooldown",
         "stat_label_zh": "冷却时间",
         "stat_label_es": "Tiempo de recarga",
-        "raw_value": "8 12 16 20",
+        "raw_value": "10 15 20 25",
         "tiers": {
-          "common": 8,
-          "uncommon": 12,
-          "rare": 16,
-          "legendary": 20
+          "common": 10,
+          "uncommon": 15,
+          "rare": 20,
+          "legendary": 25
         },
         "is_pct": true,
         "is_penalty": false,
@@ -6851,12 +6901,12 @@
         "stat_label_en": "Mana Cost",
         "stat_label_zh": "魔法消耗",
         "stat_label_es": "Coste de maná",
-        "raw_value": "4 6 8 10",
+        "raw_value": "7 10 13 16",
         "tiers": {
-          "common": 4,
-          "uncommon": 6,
-          "rare": 8,
-          "legendary": 10
+          "common": 7,
+          "uncommon": 10,
+          "rare": 13,
+          "legendary": 16
         },
         "is_pct": true,
         "is_penalty": false,
@@ -6886,7 +6936,7 @@
     "target_name_ru": "Catchy Lick",
     "target_name_en": "Catchy Lick",
     "target_name_zh": "动人之舐",
-    "target_name_es": "Lamida Pegajosa",
+    "target_name_es": "Lametón Pegajoso",
     "npc_id": null,
     "modifier_name": "modifier_item_dark_carnival_affix_change_ability_value",
     "eldritch_modifier": null,
@@ -6901,12 +6951,12 @@
         "stat_label_en": "Cast Range",
         "stat_label_zh": "施法距离",
         "stat_label_es": "Alcance de lanzamiento",
-        "raw_value": "100 150 200 250",
+        "raw_value": "125 190 255 320",
         "tiers": {
-          "common": 100,
-          "uncommon": 150,
-          "rare": 200,
-          "legendary": 250
+          "common": 125,
+          "uncommon": 190,
+          "rare": 255,
+          "legendary": 320
         },
         "is_pct": false,
         "is_penalty": false,
@@ -6921,12 +6971,12 @@
         "stat_label_en": "ENEMY PULL DISTANCE",
         "stat_label_zh": "敌人拉回距离：",
         "stat_label_es": "DISTANCIA DE ATRACCIÓN EN ENEMIGOS",
-        "raw_value": "50 75 100 125",
+        "raw_value": "65 100 135 170",
         "tiers": {
-          "common": 50,
-          "uncommon": 75,
-          "rare": 100,
-          "legendary": 125
+          "common": 65,
+          "uncommon": 100,
+          "rare": 135,
+          "legendary": 170
         },
         "is_pct": false,
         "is_penalty": false,
@@ -6941,12 +6991,12 @@
         "stat_label_en": "ALLY PULL DISTANCE",
         "stat_label_zh": "友军拉回距离：",
         "stat_label_es": "DISTANCIA DE ATRACCIÓN EN ALIADOS",
-        "raw_value": "50 75 100 125",
+        "raw_value": "65 100 135 170",
         "tiers": {
-          "common": 50,
-          "uncommon": 75,
-          "rare": 100,
-          "legendary": 125
+          "common": 65,
+          "uncommon": 100,
+          "rare": 135,
+          "legendary": 170
         },
         "is_pct": false,
         "is_penalty": false,
@@ -6976,7 +7026,7 @@
     "target_name_ru": "Catchy Lick",
     "target_name_en": "Catchy Lick",
     "target_name_zh": "动人之舐",
-    "target_name_es": "Lamida Pegajosa",
+    "target_name_es": "Lametón Pegajoso",
     "npc_id": null,
     "modifier_name": "modifier_item_dark_carnival_affix_change_ability_value",
     "eldritch_modifier": null,
@@ -7681,12 +7731,12 @@
         "stat_label_en": "DAMAGE",
         "stat_label_zh": "伤害：",
         "stat_label_es": "DAÑO",
-        "raw_value": "100 150 200 250",
+        "raw_value": "125 190 255 320",
         "tiers": {
-          "common": 100,
-          "uncommon": 150,
-          "rare": 200,
-          "legendary": 250
+          "common": 125,
+          "uncommon": 190,
+          "rare": 255,
+          "legendary": 320
         },
         "is_pct": false,
         "is_penalty": false,
@@ -7731,12 +7781,12 @@
         "stat_label_en": "Cast Range",
         "stat_label_zh": "施法距离",
         "stat_label_es": "Alcance de lanzamiento",
-        "raw_value": "100 125 150 175",
+        "raw_value": "130 160 190 220",
         "tiers": {
-          "common": 100,
-          "uncommon": 125,
-          "rare": 150,
-          "legendary": 175
+          "common": 130,
+          "uncommon": 160,
+          "rare": 190,
+          "legendary": 220
         },
         "is_pct": false,
         "is_penalty": false,
@@ -7751,12 +7801,12 @@
         "stat_label_en": "POINT-BLANK RANGE",
         "stat_label_zh": "平射距离：",
         "stat_label_es": "ALCANCE A BOCAJARRO",
-        "raw_value": "50 75 100 125",
+        "raw_value": "65 100 135 170",
         "tiers": {
-          "common": 50,
-          "uncommon": 75,
-          "rare": 100,
-          "legendary": 125
+          "common": 65,
+          "uncommon": 100,
+          "rare": 135,
+          "legendary": 170
         },
         "is_pct": false,
         "is_penalty": false,
@@ -7771,12 +7821,12 @@
         "stat_label_en": "Final Blast Width",
         "stat_label_zh": "霰弹末端宽度",
         "stat_label_es": "Anchura final del disparo",
-        "raw_value": "50 75 100 125",
+        "raw_value": "65 100 135 170",
         "tiers": {
-          "common": 50,
-          "uncommon": 75,
-          "rare": 100,
-          "legendary": 125
+          "common": 65,
+          "uncommon": 100,
+          "rare": 135,
+          "legendary": 170
         },
         "is_pct": false,
         "is_penalty": false,
@@ -7821,12 +7871,12 @@
         "stat_label_en": "Cooldown",
         "stat_label_zh": "冷却时间",
         "stat_label_es": "Tiempo de recarga",
-        "raw_value": "8 12 16 20",
+        "raw_value": "10 15 20 25",
         "tiers": {
-          "common": 8,
-          "uncommon": 12,
-          "rare": 16,
-          "legendary": 20
+          "common": 10,
+          "uncommon": 15,
+          "rare": 20,
+          "legendary": 25
         },
         "is_pct": true,
         "is_penalty": false,
@@ -7841,12 +7891,12 @@
         "stat_label_en": "Mana Cost",
         "stat_label_zh": "魔法消耗",
         "stat_label_es": "Coste de maná",
-        "raw_value": "4 6 8 10",
+        "raw_value": "7 10 13 16",
         "tiers": {
-          "common": 4,
-          "uncommon": 6,
-          "rare": 8,
-          "legendary": 10
+          "common": 7,
+          "uncommon": 10,
+          "rare": 13,
+          "legendary": 16
         },
         "is_pct": true,
         "is_penalty": false,
@@ -7941,12 +7991,12 @@
         "stat_label_en": "IMPACT DAMAGE",
         "stat_label_zh": "撞击伤害：",
         "stat_label_es": "DAÑO POR IMPACTO",
-        "raw_value": "100 150 200 250",
+        "raw_value": "125 190 255 320",
         "tiers": {
-          "common": 100,
-          "uncommon": 150,
-          "rare": 200,
-          "legendary": 250
+          "common": 125,
+          "uncommon": 190,
+          "rare": 255,
+          "legendary": 320
         },
         "is_pct": false,
         "is_penalty": false,
@@ -7991,12 +8041,12 @@
         "stat_label_en": "IMPACT RADIUS",
         "stat_label_zh": "撞击范围：",
         "stat_label_es": "RADIO DE IMPACTO",
-        "raw_value": "50 75 100 125",
+        "raw_value": "65 100 135 170",
         "tiers": {
-          "common": 50,
-          "uncommon": 75,
-          "rare": 100,
-          "legendary": 125
+          "common": 65,
+          "uncommon": 100,
+          "rare": 135,
+          "legendary": 170
         },
         "is_pct": false,
         "is_penalty": false,
@@ -8041,12 +8091,12 @@
         "stat_label_en": "Cooldown",
         "stat_label_zh": "冷却时间",
         "stat_label_es": "Tiempo de recarga",
-        "raw_value": "8 12 16 20",
+        "raw_value": "10 15 20 25",
         "tiers": {
-          "common": 8,
-          "uncommon": 12,
-          "rare": 16,
-          "legendary": 20
+          "common": 10,
+          "uncommon": 15,
+          "rare": 20,
+          "legendary": 25
         },
         "is_pct": true,
         "is_penalty": false,
@@ -8061,12 +8111,12 @@
         "stat_label_en": "Mana Cost",
         "stat_label_zh": "魔法消耗",
         "stat_label_es": "Coste de maná",
-        "raw_value": "4 6 8 10",
+        "raw_value": "7 10 13 16",
         "tiers": {
-          "common": 4,
-          "uncommon": 6,
-          "rare": 8,
-          "legendary": 10
+          "common": 7,
+          "uncommon": 10,
+          "rare": 13,
+          "legendary": 16
         },
         "is_pct": true,
         "is_penalty": false,
@@ -8401,12 +8451,12 @@
         "stat_label_en": "DAMAGE PER GLOB",
         "stat_label_zh": "火团伤害：",
         "stat_label_es": "DAÑO POR ESCUPITAJO",
-        "raw_value": "80 120 160 200",
+        "raw_value": "100 150 200 250",
         "tiers": {
-          "common": 80,
-          "uncommon": 120,
-          "rare": 160,
-          "legendary": 200
+          "common": 100,
+          "uncommon": 150,
+          "rare": 200,
+          "legendary": 250
         },
         "is_pct": false,
         "is_penalty": false,
@@ -8421,12 +8471,12 @@
         "stat_label_en": "BURN DPS",
         "stat_label_zh": "每秒烧灼：",
         "stat_label_es": "DPS POR QUEMADURA",
-        "raw_value": "35 50 65 80",
+        "raw_value": "45 65 85 105",
         "tiers": {
-          "common": 35,
-          "uncommon": 50,
-          "rare": 65,
-          "legendary": 80
+          "common": 45,
+          "uncommon": 65,
+          "rare": 85,
+          "legendary": 105
         },
         "is_pct": false,
         "is_penalty": false,
@@ -8471,12 +8521,12 @@
         "stat_label_en": "FIRESPIT POOL DURATION",
         "stat_label_zh": "炎洼持续时间：",
         "stat_label_es": "DURACIÓN DEL CHARCO DE FUEGO",
-        "raw_value": "1.25 1.5 1.75 2.0",
+        "raw_value": "1.75 2 2.25 2.5",
         "tiers": {
-          "common": 1.25,
-          "uncommon": 1.5,
-          "rare": 1.75,
-          "legendary": 2
+          "common": 1.75,
+          "uncommon": 2,
+          "rare": 2.25,
+          "legendary": 2.5
         },
         "is_pct": false,
         "is_penalty": false,
@@ -8491,12 +8541,12 @@
         "stat_label_en": "IMPACT RADIUS",
         "stat_label_zh": "冲击范围：",
         "stat_label_es": "RADIO DE IMPACTO",
-        "raw_value": "30 60 90 120",
+        "raw_value": "40 80 120 160",
         "tiers": {
-          "common": 30,
-          "uncommon": 60,
-          "rare": 90,
-          "legendary": 120
+          "common": 40,
+          "uncommon": 80,
+          "rare": 120,
+          "legendary": 160
         },
         "is_pct": false,
         "is_penalty": false,
@@ -8541,12 +8591,12 @@
         "stat_label_en": "GLOB COUNT",
         "stat_label_zh": "火团数量：",
         "stat_label_es": "NÚMERO DE ESCUPITAJOS",
-        "raw_value": "1 2 3 4",
+        "raw_value": "2 3 4 5",
         "tiers": {
-          "common": 1,
-          "uncommon": 2,
-          "rare": 3,
-          "legendary": 4
+          "common": 2,
+          "uncommon": 3,
+          "rare": 4,
+          "legendary": 5
         },
         "is_pct": false,
         "is_penalty": false,
@@ -8591,12 +8641,12 @@
         "stat_label_en": "Cooldown",
         "stat_label_zh": "冷却时间",
         "stat_label_es": "Tiempo de recarga",
-        "raw_value": "8 12 16 20",
+        "raw_value": "10 15 20 25",
         "tiers": {
-          "common": 8,
-          "uncommon": 12,
-          "rare": 16,
-          "legendary": 20
+          "common": 10,
+          "uncommon": 15,
+          "rare": 20,
+          "legendary": 25
         },
         "is_pct": true,
         "is_penalty": false,
@@ -8611,12 +8661,12 @@
         "stat_label_en": "Mana Cost",
         "stat_label_zh": "魔法消耗",
         "stat_label_es": "Coste de maná",
-        "raw_value": "4 6 8 10",
+        "raw_value": "7 10 13 16",
         "tiers": {
-          "common": 4,
-          "uncommon": 6,
-          "rare": 8,
-          "legendary": 10
+          "common": 7,
+          "uncommon": 10,
+          "rare": 13,
+          "legendary": 16
         },
         "is_pct": true,
         "is_penalty": false,
@@ -8696,7 +8746,7 @@
     "target_name_ru": "Celestial Quiver",
     "target_name_en": "Celestial Quiver",
     "target_name_zh": "天界箭袋",
-    "target_name_es": "Carcaj Celestial",
+    "target_name_es": "Carcaj Celestial",
     "npc_id": null,
     "modifier_name": "modifier_item_dark_carnival_affix_change_ability_value",
     "eldritch_modifier": null,
@@ -8766,7 +8816,7 @@
     "target_name_ru": "Starstorm",
     "target_name_en": "Starstorm",
     "target_name_zh": "群星风暴",
-    "target_name_es": "Tormenta Estelar",
+    "target_name_es": "Tormenta Estelar",
     "npc_id": null,
     "modifier_name": "modifier_item_dark_carnival_affix_change_ability_value",
     "eldritch_modifier": null,
@@ -8781,12 +8831,12 @@
         "stat_label_en": "DAMAGE",
         "stat_label_zh": "伤害：",
         "stat_label_es": "DAÑO",
-        "raw_value": "100 150 200 250",
+        "raw_value": "125 190 255 320",
         "tiers": {
-          "common": 100,
-          "uncommon": 150,
-          "rare": 200,
-          "legendary": 250
+          "common": 125,
+          "uncommon": 190,
+          "rare": 255,
+          "legendary": 320
         },
         "is_pct": false,
         "is_penalty": false,
@@ -8816,7 +8866,7 @@
     "target_name_ru": "Starstorm",
     "target_name_en": "Starstorm",
     "target_name_zh": "群星风暴",
-    "target_name_es": "Tormenta Estelar",
+    "target_name_es": "Tormenta Estelar",
     "npc_id": null,
     "modifier_name": "modifier_item_dark_carnival_affix_change_ability_value",
     "eldritch_modifier": null,
@@ -8831,12 +8881,12 @@
         "stat_label_en": "RADIUS",
         "stat_label_zh": "范围：",
         "stat_label_es": "RADIO",
-        "raw_value": "75 100 125 150",
+        "raw_value": "100 130 160 190",
         "tiers": {
-          "common": 75,
-          "uncommon": 100,
-          "rare": 125,
-          "legendary": 150
+          "common": 100,
+          "uncommon": 130,
+          "rare": 160,
+          "legendary": 190
         },
         "is_pct": false,
         "is_penalty": false,
@@ -8851,12 +8901,12 @@
         "stat_label_en": "Secondary Meteor Radius",
         "stat_label_zh": "第二颗流星的范围",
         "stat_label_es": "Radio del segundo meteorito",
-        "raw_value": "75 100 125 150",
+        "raw_value": "100 130 160 190",
         "tiers": {
-          "common": 75,
-          "uncommon": 100,
-          "rare": 125,
-          "legendary": 150
+          "common": 100,
+          "uncommon": 130,
+          "rare": 160,
+          "legendary": 190
         },
         "is_pct": false,
         "is_penalty": false,
@@ -8886,7 +8936,7 @@
     "target_name_ru": "Starstorm",
     "target_name_en": "Starstorm",
     "target_name_zh": "群星风暴",
-    "target_name_es": "Tormenta Estelar",
+    "target_name_es": "Tormenta Estelar",
     "npc_id": null,
     "modifier_name": "modifier_item_dark_carnival_affix_change_ability_value",
     "eldritch_modifier": null,
@@ -8901,12 +8951,12 @@
         "stat_label_en": "Cooldown",
         "stat_label_zh": "冷却时间",
         "stat_label_es": "Tiempo de recarga",
-        "raw_value": "8 12 16 20",
+        "raw_value": "10 15 20 25",
         "tiers": {
-          "common": 8,
-          "uncommon": 12,
-          "rare": 16,
-          "legendary": 20
+          "common": 10,
+          "uncommon": 15,
+          "rare": 20,
+          "legendary": 25
         },
         "is_pct": true,
         "is_penalty": false,
@@ -8921,12 +8971,12 @@
         "stat_label_en": "Mana Cost",
         "stat_label_zh": "魔法消耗",
         "stat_label_es": "Coste de maná",
-        "raw_value": "4 6 8 10",
+        "raw_value": "7 10 13 16",
         "tiers": {
-          "common": 4,
-          "uncommon": 6,
-          "rare": 8,
-          "legendary": 10
+          "common": 7,
+          "uncommon": 10,
+          "rare": 13,
+          "legendary": 16
         },
         "is_pct": true,
         "is_penalty": false,
@@ -8956,7 +9006,7 @@
     "target_name_ru": "Starstorm",
     "target_name_en": "Starstorm",
     "target_name_zh": "群星风暴",
-    "target_name_es": "Tormenta Estelar",
+    "target_name_es": "Tormenta Estelar",
     "npc_id": null,
     "modifier_name": "modifier_item_dark_carnival_affix_change_ability_value",
     "eldritch_modifier": null,
@@ -9021,12 +9071,12 @@
         "stat_label_en": "MAXIMUM BONUS DAMAGE",
         "stat_label_zh": "最大额外伤害：",
         "stat_label_es": "DAÑO ADICIONAL MÁXIMO",
-        "raw_value": "100 150 200 250",
+        "raw_value": "125 190 255 320",
         "tiers": {
-          "common": 100,
-          "uncommon": 150,
-          "rare": 200,
-          "legendary": 250
+          "common": 125,
+          "uncommon": 190,
+          "rare": 255,
+          "legendary": 320
         },
         "is_pct": false,
         "is_penalty": false,
@@ -9071,12 +9121,12 @@
         "stat_label_en": "Cooldown",
         "stat_label_zh": "冷却时间",
         "stat_label_es": "Tiempo de recarga",
-        "raw_value": "8 12 16 20",
+        "raw_value": "10 15 20 25",
         "tiers": {
-          "common": 8,
-          "uncommon": 12,
-          "rare": 16,
-          "legendary": 20
+          "common": 10,
+          "uncommon": 15,
+          "rare": 20,
+          "legendary": 25
         },
         "is_pct": true,
         "is_penalty": false,
@@ -9091,12 +9141,12 @@
         "stat_label_en": "Mana Cost",
         "stat_label_zh": "魔法消耗",
         "stat_label_es": "Coste de maná",
-        "raw_value": "4 6 8 10",
+        "raw_value": "7 10 13 16",
         "tiers": {
-          "common": 4,
-          "uncommon": 6,
-          "rare": 8,
-          "legendary": 10
+          "common": 7,
+          "uncommon": 10,
+          "rare": 13,
+          "legendary": 16
         },
         "is_pct": true,
         "is_penalty": false,
@@ -9636,7 +9686,7 @@
     "target_name_ru": "Dragon Slave",
     "target_name_en": "Dragon Slave",
     "target_name_zh": "龙破斩",
-    "target_name_es": "Esclavo Dracónico",
+    "target_name_es": "Esclavo Dracónico",
     "npc_id": null,
     "modifier_name": "modifier_item_dark_carnival_affix_change_ability_value",
     "eldritch_modifier": null,
@@ -9651,12 +9701,12 @@
         "stat_label_en": "DAMAGE",
         "stat_label_zh": "伤害：",
         "stat_label_es": "DAÑO",
-        "raw_value": "100 150 200 250",
+        "raw_value": "125 190 255 320",
         "tiers": {
-          "common": 100,
-          "uncommon": 150,
-          "rare": 200,
-          "legendary": 250
+          "common": 125,
+          "uncommon": 190,
+          "rare": 255,
+          "legendary": 320
         },
         "is_pct": false,
         "is_penalty": false,
@@ -9686,7 +9736,7 @@
     "target_name_ru": "Dragon Slave",
     "target_name_en": "Dragon Slave",
     "target_name_zh": "龙破斩",
-    "target_name_es": "Esclavo Dracónico",
+    "target_name_es": "Esclavo Dracónico",
     "npc_id": null,
     "modifier_name": "modifier_item_dark_carnival_affix_change_ability_value",
     "eldritch_modifier": null,
@@ -9701,12 +9751,12 @@
         "stat_label_en": "WIDTH",
         "stat_label_zh": "宽度：",
         "stat_label_es": "AMPLITUD",
-        "raw_value": "30 60 90 120",
+        "raw_value": "40 80 120 160",
         "tiers": {
-          "common": 30,
-          "uncommon": 60,
-          "rare": 90,
-          "legendary": 120
+          "common": 40,
+          "uncommon": 80,
+          "rare": 120,
+          "legendary": 160
         },
         "is_pct": false,
         "is_penalty": false,
@@ -9721,12 +9771,12 @@
         "stat_label_en": "Final Wave Width",
         "stat_label_zh": "火焰末端宽度",
         "stat_label_es": "Anchura final de la oleada",
-        "raw_value": "30 60 90 120",
+        "raw_value": "40 80 120 160",
         "tiers": {
-          "common": 30,
-          "uncommon": 60,
-          "rare": 90,
-          "legendary": 120
+          "common": 40,
+          "uncommon": 80,
+          "rare": 120,
+          "legendary": 160
         },
         "is_pct": false,
         "is_penalty": false,
@@ -9756,7 +9806,7 @@
     "target_name_ru": "Dragon Slave",
     "target_name_en": "Dragon Slave",
     "target_name_zh": "龙破斩",
-    "target_name_es": "Esclavo Dracónico",
+    "target_name_es": "Esclavo Dracónico",
     "npc_id": null,
     "modifier_name": "modifier_item_dark_carnival_affix_change_ability_value",
     "eldritch_modifier": null,
@@ -9771,12 +9821,12 @@
         "stat_label_en": "Cooldown",
         "stat_label_zh": "冷却时间",
         "stat_label_es": "Tiempo de recarga",
-        "raw_value": "8 12 16 20",
+        "raw_value": "10 15 20 25",
         "tiers": {
-          "common": 8,
-          "uncommon": 12,
-          "rare": 16,
-          "legendary": 20
+          "common": 10,
+          "uncommon": 15,
+          "rare": 20,
+          "legendary": 25
         },
         "is_pct": true,
         "is_penalty": false,
@@ -9791,12 +9841,12 @@
         "stat_label_en": "Mana Cost",
         "stat_label_zh": "魔法消耗",
         "stat_label_es": "Coste de maná",
-        "raw_value": "4 6 8 10",
+        "raw_value": "7 10 13 16",
         "tiers": {
-          "common": 4,
-          "uncommon": 6,
-          "rare": 8,
-          "legendary": 10
+          "common": 7,
+          "uncommon": 10,
+          "rare": 13,
+          "legendary": 16
         },
         "is_pct": true,
         "is_penalty": false,
@@ -9826,7 +9876,7 @@
     "target_name_ru": "Dragon Slave",
     "target_name_en": "Dragon Slave",
     "target_name_zh": "龙破斩",
-    "target_name_es": "Esclavo Dracónico",
+    "target_name_es": "Esclavo Dracónico",
     "npc_id": null,
     "modifier_name": "modifier_item_dark_carnival_affix_change_ability_value",
     "eldritch_modifier": null,
@@ -11256,7 +11306,7 @@
     "target_name_ru": "Freezing Field",
     "target_name_en": "Freezing Field",
     "target_name_zh": "极寒领域",
-    "target_name_es": "Campo Congelante",
+    "target_name_es": "Campo Congelante",
     "npc_id": null,
     "modifier_name": "modifier_item_dark_carnival_affix_change_ability_value",
     "eldritch_modifier": null,
@@ -11346,7 +11396,7 @@
     "target_name_ru": "Freezing Field",
     "target_name_en": "Freezing Field",
     "target_name_zh": "极寒领域",
-    "target_name_es": "Campo Congelante",
+    "target_name_es": "Campo Congelante",
     "npc_id": null,
     "modifier_name": "modifier_item_dark_carnival_affix_change_ability_value",
     "eldritch_modifier": null,
@@ -11416,7 +11466,7 @@
     "target_name_ru": "Freezing Field",
     "target_name_en": "Freezing Field",
     "target_name_zh": "极寒领域",
-    "target_name_es": "Campo Congelante",
+    "target_name_es": "Campo Congelante",
     "npc_id": null,
     "modifier_name": "modifier_item_dark_carnival_affix_change_ability_value",
     "eldritch_modifier": null,
@@ -11486,7 +11536,7 @@
     "target_name_ru": "Freezing Field",
     "target_name_en": "Freezing Field",
     "target_name_zh": "极寒领域",
-    "target_name_es": "Campo Congelante",
+    "target_name_es": "Campo Congelante",
     "npc_id": null,
     "modifier_name": "modifier_item_dark_carnival_affix_change_ability_value",
     "eldritch_modifier": null,
@@ -11601,12 +11651,12 @@
         "stat_label_en": "DAMAGE",
         "stat_label_zh": "伤害：",
         "stat_label_es": "DAÑO",
-        "raw_value": "20 35 50 65",
+        "raw_value": "25 45 65 85",
         "tiers": {
-          "common": 20,
-          "uncommon": 35,
-          "rare": 50,
-          "legendary": 65
+          "common": 25,
+          "uncommon": 45,
+          "rare": 65,
+          "legendary": 85
         },
         "is_pct": false,
         "is_penalty": false,
@@ -11651,12 +11701,12 @@
         "stat_label_en": "RADIUS",
         "stat_label_zh": "作用范围：",
         "stat_label_es": "RADIO",
-        "raw_value": "50 75 100 125",
+        "raw_value": "65 100 135 170",
         "tiers": {
-          "common": 50,
-          "uncommon": 75,
-          "rare": 100,
-          "legendary": 125
+          "common": 65,
+          "uncommon": 100,
+          "rare": 135,
+          "legendary": 170
         },
         "is_pct": false,
         "is_penalty": false,
@@ -11701,12 +11751,12 @@
         "stat_label_en": "Charge Restore Time",
         "stat_label_zh": "充能时间",
         "stat_label_es": "Tiempo de reposición de carga",
-        "raw_value": "8 12 16 20",
+        "raw_value": "10 15 20 25",
         "tiers": {
-          "common": 8,
-          "uncommon": 12,
-          "rare": 16,
-          "legendary": 20
+          "common": 10,
+          "uncommon": 15,
+          "rare": 20,
+          "legendary": 25
         },
         "is_pct": true,
         "is_penalty": false,
@@ -11721,12 +11771,12 @@
         "stat_label_en": "Mana Cost",
         "stat_label_zh": "魔法消耗",
         "stat_label_es": "Coste de maná",
-        "raw_value": "4 6 8 10",
+        "raw_value": "7 10 13 16",
         "tiers": {
-          "common": 4,
-          "uncommon": 6,
-          "rare": 8,
-          "legendary": 10
+          "common": 7,
+          "uncommon": 10,
+          "rare": 13,
+          "legendary": 16
         },
         "is_pct": true,
         "is_penalty": false,
@@ -12526,7 +12576,7 @@
     "target_name_ru": "Whirling Death",
     "target_name_en": "Whirling Death",
     "target_name_zh": "死亡旋风",
-    "target_name_es": "Muerte Radial",
+    "target_name_es": "Muerte Radial",
     "npc_id": null,
     "modifier_name": "modifier_item_dark_carnival_affix_change_ability_value",
     "eldritch_modifier": null,
@@ -12541,12 +12591,12 @@
         "stat_label_en": "RADIUS",
         "stat_label_zh": "范围：",
         "stat_label_es": "RADIO",
-        "raw_value": "50 75 100 125",
+        "raw_value": "65 100 135 170",
         "tiers": {
-          "common": 50,
-          "uncommon": 75,
-          "rare": 100,
-          "legendary": 125
+          "common": 65,
+          "uncommon": 100,
+          "rare": 135,
+          "legendary": 170
         },
         "is_pct": false,
         "is_penalty": false,
@@ -12561,12 +12611,12 @@
         "stat_label_en": "ATTRIBUTES PER UNIT HIT",
         "stat_label_zh": "每个击中单位提供属性：",
         "stat_label_es": "ATRIBUTOS POR UNIDAD ALCANZADA",
-        "raw_value": "0.25 0.5 0.75 1",
+        "raw_value": "0.35 0.65 0.95 1.25",
         "tiers": {
-          "common": 0.25,
-          "uncommon": 0.5,
-          "rare": 0.75,
-          "legendary": 1
+          "common": 0.35,
+          "uncommon": 0.65,
+          "rare": 0.95,
+          "legendary": 1.25
         },
         "is_pct": false,
         "is_penalty": false,
@@ -12596,7 +12646,7 @@
     "target_name_ru": "Whirling Death",
     "target_name_en": "Whirling Death",
     "target_name_zh": "死亡旋风",
-    "target_name_es": "Muerte Radial",
+    "target_name_es": "Muerte Radial",
     "npc_id": null,
     "modifier_name": "modifier_item_dark_carnival_affix_change_ability_value",
     "eldritch_modifier": null,
@@ -12611,12 +12661,12 @@
         "stat_label_en": "DAMAGE",
         "stat_label_zh": "伤害：",
         "stat_label_es": "DAÑO",
-        "raw_value": "80 120 160 200",
+        "raw_value": "100 150 200 250",
         "tiers": {
-          "common": 80,
-          "uncommon": 120,
-          "rare": 160,
-          "legendary": 200
+          "common": 100,
+          "uncommon": 150,
+          "rare": 200,
+          "legendary": 250
         },
         "is_pct": false,
         "is_penalty": false,
@@ -12631,12 +12681,12 @@
         "stat_label_en": "TREE BONUS DAMAGE",
         "stat_label_zh": "树倒额外伤害：",
         "stat_label_es": "DAÑO ADICIONAL POR ÁRBOL",
-        "raw_value": "6 8 10 12",
+        "raw_value": "8 11 14 17",
         "tiers": {
-          "common": 6,
-          "uncommon": 8,
-          "rare": 10,
-          "legendary": 12
+          "common": 8,
+          "uncommon": 11,
+          "rare": 14,
+          "legendary": 17
         },
         "is_pct": false,
         "is_penalty": false,
@@ -12666,7 +12716,7 @@
     "target_name_ru": "Whirling Death",
     "target_name_en": "Whirling Death",
     "target_name_zh": "死亡旋风",
-    "target_name_es": "Muerte Radial",
+    "target_name_es": "Muerte Radial",
     "npc_id": null,
     "modifier_name": "modifier_item_dark_carnival_affix_change_ability_value",
     "eldritch_modifier": null,
@@ -12681,12 +12731,12 @@
         "stat_label_en": "Cooldown",
         "stat_label_zh": "冷却时间",
         "stat_label_es": "Tiempo de recarga",
-        "raw_value": "8 12 16 20",
+        "raw_value": "10 15 20 25",
         "tiers": {
-          "common": 8,
-          "uncommon": 12,
-          "rare": 16,
-          "legendary": 20
+          "common": 10,
+          "uncommon": 15,
+          "rare": 20,
+          "legendary": 25
         },
         "is_pct": true,
         "is_penalty": false,
@@ -12701,12 +12751,12 @@
         "stat_label_en": "Mana Cost",
         "stat_label_zh": "魔法消耗",
         "stat_label_es": "Coste de maná",
-        "raw_value": "4 6 8 10",
+        "raw_value": "7 10 13 16",
         "tiers": {
-          "common": 4,
-          "uncommon": 6,
-          "rare": 8,
-          "legendary": 10
+          "common": 7,
+          "uncommon": 10,
+          "rare": 13,
+          "legendary": 16
         },
         "is_pct": true,
         "is_penalty": false,
@@ -12736,7 +12786,7 @@
     "target_name_ru": "Whirling Death",
     "target_name_en": "Whirling Death",
     "target_name_zh": "死亡旋风",
-    "target_name_es": "Muerte Radial",
+    "target_name_es": "Muerte Radial",
     "npc_id": null,
     "modifier_name": "modifier_item_dark_carnival_affix_change_ability_value",
     "eldritch_modifier": null,
@@ -12786,7 +12836,7 @@
     "target_name_ru": "Timber Chain",
     "target_name_en": "Timber Chain",
     "target_name_zh": "伐木锯链",
-    "target_name_es": "Cadena Maderera",
+    "target_name_es": "Cadena Maderera",
     "npc_id": null,
     "modifier_name": "modifier_item_dark_carnival_affix_change_ability_value",
     "eldritch_modifier": null,
@@ -12801,12 +12851,12 @@
         "stat_label_en": "Cast Range",
         "stat_label_zh": "施法距离",
         "stat_label_es": "Alcance de lanzamiento",
-        "raw_value": "150 225 300 375",
+        "raw_value": "190 285 380 475",
         "tiers": {
-          "common": 150,
-          "uncommon": 225,
-          "rare": 300,
-          "legendary": 375
+          "common": 190,
+          "uncommon": 285,
+          "rare": 380,
+          "legendary": 475
         },
         "is_pct": false,
         "is_penalty": false,
@@ -12821,12 +12871,12 @@
         "stat_label_en": "SPEED",
         "stat_label_zh": "速度：",
         "stat_label_es": "VELOCIDAD",
-        "raw_value": "300 450 600 750",
+        "raw_value": "375 565 755 945",
         "tiers": {
-          "common": 300,
-          "uncommon": 450,
-          "rare": 600,
-          "legendary": 750
+          "common": 375,
+          "uncommon": 565,
+          "rare": 755,
+          "legendary": 945
         },
         "is_pct": false,
         "is_penalty": false,
@@ -12856,7 +12906,7 @@
     "target_name_ru": "Timber Chain",
     "target_name_en": "Timber Chain",
     "target_name_zh": "伐木锯链",
-    "target_name_es": "Cadena Maderera",
+    "target_name_es": "Cadena Maderera",
     "npc_id": null,
     "modifier_name": "modifier_item_dark_carnival_affix_change_ability_value",
     "eldritch_modifier": null,
@@ -12871,12 +12921,12 @@
         "stat_label_en": "RADIUS",
         "stat_label_zh": "范围：",
         "stat_label_es": "RADIO",
-        "raw_value": "40 60 80 100",
+        "raw_value": "50 75 100 125",
         "tiers": {
-          "common": 40,
-          "uncommon": 60,
-          "rare": 80,
-          "legendary": 100
+          "common": 50,
+          "uncommon": 75,
+          "rare": 100,
+          "legendary": 125
         },
         "is_pct": false,
         "is_penalty": false,
@@ -12891,12 +12941,12 @@
         "stat_label_en": "DAMAGE",
         "stat_label_zh": "伤害：",
         "stat_label_es": "DAÑO",
-        "raw_value": "80 120 160 200",
+        "raw_value": "100 150 200 250",
         "tiers": {
-          "common": 80,
-          "uncommon": 120,
-          "rare": 160,
-          "legendary": 200
+          "common": 100,
+          "uncommon": 150,
+          "rare": 200,
+          "legendary": 250
         },
         "is_pct": false,
         "is_penalty": false,
@@ -12926,7 +12976,7 @@
     "target_name_ru": "Timber Chain",
     "target_name_en": "Timber Chain",
     "target_name_zh": "伐木锯链",
-    "target_name_es": "Cadena Maderera",
+    "target_name_es": "Cadena Maderera",
     "npc_id": null,
     "modifier_name": "modifier_item_dark_carnival_affix_change_ability_value",
     "eldritch_modifier": null,
@@ -12941,12 +12991,12 @@
         "stat_label_en": "Cooldown",
         "stat_label_zh": "冷却时间",
         "stat_label_es": "Tiempo de recarga",
-        "raw_value": "8 12 16 20",
+        "raw_value": "10 15 20 25",
         "tiers": {
-          "common": 8,
-          "uncommon": 12,
-          "rare": 16,
-          "legendary": 20
+          "common": 10,
+          "uncommon": 15,
+          "rare": 20,
+          "legendary": 25
         },
         "is_pct": true,
         "is_penalty": false,
@@ -12961,12 +13011,12 @@
         "stat_label_en": "Mana Cost",
         "stat_label_zh": "魔法消耗",
         "stat_label_es": "Coste de maná",
-        "raw_value": "4 6 8 10",
+        "raw_value": "7 10 13 16",
         "tiers": {
-          "common": 4,
-          "uncommon": 6,
-          "rare": 8,
-          "legendary": 10
+          "common": 7,
+          "uncommon": 10,
+          "rare": 13,
+          "legendary": 16
         },
         "is_pct": true,
         "is_penalty": false,
@@ -12996,7 +13046,7 @@
     "target_name_ru": "Timber Chain",
     "target_name_en": "Timber Chain",
     "target_name_zh": "伐木锯链",
-    "target_name_es": "Cadena Maderera",
+    "target_name_es": "Cadena Maderera",
     "npc_id": null,
     "modifier_name": "modifier_item_dark_carnival_affix_change_ability_value",
     "eldritch_modifier": null,
@@ -13046,7 +13096,7 @@
     "target_name_ru": "Reactive Armor",
     "target_name_en": "Reactive Armor",
     "target_name_zh": "活性护甲",
-    "target_name_es": "Armadura Reactiva",
+    "target_name_es": "Armadura Reactiva",
     "npc_id": null,
     "modifier_name": "modifier_item_dark_carnival_affix_change_ability_value",
     "eldritch_modifier": null,
@@ -13061,12 +13111,12 @@
         "stat_label_en": "BONUS ARMOR",
         "stat_label_zh": "额外护甲：",
         "stat_label_es": "ARMADURA ADICIONAL",
-        "raw_value": "0.1 0.15 0.2 0.25",
+        "raw_value": "0.15 0.25 0.35 0.45",
         "tiers": {
-          "common": 0.1,
-          "uncommon": 0.15,
-          "rare": 0.2,
-          "legendary": 0.25
+          "common": 0.15,
+          "uncommon": 0.25,
+          "rare": 0.35,
+          "legendary": 0.45
         },
         "is_pct": false,
         "is_penalty": false,
@@ -13081,12 +13131,12 @@
         "stat_label_en": "BONUS HP REGEN",
         "stat_label_zh": "额外生命恢复：",
         "stat_label_es": "REGENERACIÓN DE VIDA ADICIONAL",
-        "raw_value": "0.1 0.15 0.2 0.25",
+        "raw_value": "0.15 0.25 0.35 0.45",
         "tiers": {
-          "common": 0.1,
-          "uncommon": 0.15,
-          "rare": 0.2,
-          "legendary": 0.25
+          "common": 0.15,
+          "uncommon": 0.25,
+          "rare": 0.35,
+          "legendary": 0.45
         },
         "is_pct": false,
         "is_penalty": false,
@@ -13116,7 +13166,7 @@
     "target_name_ru": "Reactive Armor",
     "target_name_en": "Reactive Armor",
     "target_name_zh": "活性护甲",
-    "target_name_es": "Armadura Reactiva",
+    "target_name_es": "Armadura Reactiva",
     "npc_id": null,
     "modifier_name": "modifier_item_dark_carnival_affix_change_ability_value",
     "eldritch_modifier": null,
@@ -13131,12 +13181,12 @@
         "stat_label_en": "MAX STACKS",
         "stat_label_zh": "最大叠加层数：",
         "stat_label_es": "ACUMULACIONES MÁXIMAS",
-        "raw_value": "4 6 8 10",
+        "raw_value": "5 8 11 14",
         "tiers": {
-          "common": 4,
-          "uncommon": 6,
-          "rare": 8,
-          "legendary": 10
+          "common": 5,
+          "uncommon": 8,
+          "rare": 11,
+          "legendary": 14
         },
         "is_pct": false,
         "is_penalty": false,
@@ -13166,7 +13216,7 @@
     "target_name_ru": "Reactive Armor",
     "target_name_en": "Reactive Armor",
     "target_name_zh": "活性护甲",
-    "target_name_es": "Armadura Reactiva",
+    "target_name_es": "Armadura Reactiva",
     "npc_id": null,
     "modifier_name": "modifier_item_dark_carnival_affix_change_ability_value",
     "eldritch_modifier": null,
@@ -13181,12 +13231,12 @@
         "stat_label_en": "STACK DURATION",
         "stat_label_zh": "叠加效果持续时间：",
         "stat_label_es": "DURACIÓN DE LA ACUMULACIÓN",
-        "raw_value": "1.25 1.5 1.75 2",
+        "raw_value": "1.75 2 2.25 2.5",
         "tiers": {
-          "common": 1.25,
-          "uncommon": 1.5,
-          "rare": 1.75,
-          "legendary": 2
+          "common": 1.75,
+          "uncommon": 2,
+          "rare": 2.25,
+          "legendary": 2.5
         },
         "is_pct": false,
         "is_penalty": false,
@@ -13216,7 +13266,7 @@
     "target_name_ru": "Reactive Armor",
     "target_name_en": "Reactive Armor",
     "target_name_zh": "活性护甲",
-    "target_name_es": "Armadura Reactiva",
+    "target_name_es": "Armadura Reactiva",
     "npc_id": null,
     "modifier_name": "modifier_item_dark_carnival_affix_change_ability_value",
     "eldritch_modifier": null,
@@ -13866,7 +13916,7 @@
     "target_name_ru": "Homing Missile",
     "target_name_en": "Homing Missile",
     "target_name_zh": "追踪导弹",
-    "target_name_es": "Misil Buscador",
+    "target_name_es": "Misil Buscador",
     "npc_id": null,
     "modifier_name": "modifier_item_dark_carnival_affix_change_ability_value",
     "eldritch_modifier": null,
@@ -13936,7 +13986,7 @@
     "target_name_ru": "Homing Missile",
     "target_name_en": "Homing Missile",
     "target_name_zh": "追踪导弹",
-    "target_name_es": "Misil Buscador",
+    "target_name_es": "Misil Buscador",
     "npc_id": null,
     "modifier_name": "modifier_item_dark_carnival_affix_change_ability_value",
     "eldritch_modifier": null,
@@ -13986,7 +14036,7 @@
     "target_name_ru": "Homing Missile",
     "target_name_en": "Homing Missile",
     "target_name_zh": "追踪导弹",
-    "target_name_es": "Misil Buscador",
+    "target_name_es": "Misil Buscador",
     "npc_id": null,
     "modifier_name": "modifier_item_dark_carnival_affix_change_ability_value",
     "eldritch_modifier": null,
@@ -14056,7 +14106,7 @@
     "target_name_ru": "Homing Missile",
     "target_name_en": "Homing Missile",
     "target_name_zh": "追踪导弹",
-    "target_name_es": "Misil Buscador",
+    "target_name_es": "Misil Buscador",
     "npc_id": null,
     "modifier_name": "modifier_item_dark_carnival_affix_change_ability_value",
     "eldritch_modifier": null,
@@ -14410,7 +14460,7 @@
         "stat_label_ru": "ЧИСЛО УДАРОВ",
         "stat_label_en": "STRIKES",
         "stat_label_zh": "打击次数：",
-        "stat_label_es": "GOLPES",
+        "stat_label_es": "ATAQUES",
         "raw_value": "1 2 3 4",
         "tiers": {
           "common": 1,
@@ -14658,11 +14708,12 @@
           "rare": 15,
           "legendary": 20
         },
-        "is_pct": false,
-        "is_penalty": false,
+        "is_pct": true,
+        "is_penalty": true,
         "stat_label_pt": "INTERVALO ENTRE ATAQUES",
         "stat_label_th": "เวลาเว้นช่วงการโจมตี",
-        "stat_label_de": "ANGRIFFSINTERVALL"
+        "stat_label_de": "ANGRIFFSINTERVALL",
+        "is_percent_reduction": true
       }
     ],
     "target_name_pt": "Artilharia Lateral",
@@ -14820,7 +14871,7 @@
         "stat_label_ru": "ДАЛЬНОСТЬ",
         "stat_label_en": "RANGE",
         "stat_label_zh": "距离：",
-        "stat_label_es": "RANGO",
+        "stat_label_es": "ALCANCE",
         "raw_value": "150 225 300 375",
         "tiers": {
           "common": 150,
@@ -16410,13 +16461,13 @@
         "stat_label_ru": "УРОН ОТ ВОЗВРАЩЕНИЯ",
         "stat_label_en": "RETURN DAMAGE",
         "stat_label_zh": "返回伤害：",
-        "stat_label_es": "DAÑO DEVUELTO",
-        "raw_value": "100 150 200 250",
+        "stat_label_es": "DAÑO AL REGRESAR",
+        "raw_value": "125 190 255 320",
         "tiers": {
-          "common": 100,
-          "uncommon": 150,
-          "rare": 200,
-          "legendary": 250
+          "common": 125,
+          "uncommon": 190,
+          "rare": 255,
+          "legendary": 320
         },
         "is_pct": false,
         "is_penalty": false,
@@ -16461,12 +16512,12 @@
         "stat_label_en": "BONUS MOVEMENT SPEED",
         "stat_label_zh": "移动速度加成：",
         "stat_label_es": "VELOCIDAD DE MOVIMIENTO ADICIONAL",
-        "raw_value": "6 9 12 15",
+        "raw_value": "8 12 16 20",
         "tiers": {
-          "common": 6,
-          "uncommon": 9,
-          "rare": 12,
-          "legendary": 15
+          "common": 8,
+          "uncommon": 12,
+          "rare": 16,
+          "legendary": 20
         },
         "is_pct": true,
         "is_penalty": false,
@@ -16481,12 +16532,12 @@
         "stat_label_en": "BONUS ARMOR",
         "stat_label_zh": "护甲加成：",
         "stat_label_es": "ARMADURA ADICIONAL",
-        "raw_value": "3 4 5 6",
+        "raw_value": "5 6 7 8",
         "tiers": {
-          "common": 3,
-          "uncommon": 4,
-          "rare": 5,
-          "legendary": 6
+          "common": 5,
+          "uncommon": 6,
+          "rare": 7,
+          "legendary": 8
         },
         "is_pct": false,
         "is_penalty": false,
@@ -17486,7 +17537,7 @@
     "target_name_ru": "Surge",
     "target_name_en": "Surge",
     "target_name_zh": "奔腾不息",
-    "target_name_es": "Sobrecarga",
+    "target_name_es": "Subidón",
     "npc_id": null,
     "modifier_name": "modifier_item_dark_carnival_affix_change_ability_value",
     "eldritch_modifier": null,
@@ -17536,7 +17587,7 @@
     "target_name_ru": "Surge",
     "target_name_en": "Surge",
     "target_name_zh": "奔腾不息",
-    "target_name_es": "Sobrecarga",
+    "target_name_es": "Subidón",
     "npc_id": null,
     "modifier_name": "modifier_item_dark_carnival_affix_change_ability_value",
     "eldritch_modifier": null,
@@ -17586,7 +17637,7 @@
     "target_name_ru": "Surge",
     "target_name_en": "Surge",
     "target_name_zh": "奔腾不息",
-    "target_name_es": "Sobrecarga",
+    "target_name_es": "Subidón",
     "npc_id": null,
     "modifier_name": "modifier_item_dark_carnival_affix_change_ability_value",
     "eldritch_modifier": null,
@@ -17656,7 +17707,7 @@
     "target_name_ru": "Surge",
     "target_name_en": "Surge",
     "target_name_zh": "奔腾不息",
-    "target_name_es": "Sobrecarga",
+    "target_name_es": "Subidón",
     "npc_id": null,
     "modifier_name": "modifier_item_dark_carnival_affix_change_ability_value",
     "eldritch_modifier": null,
@@ -17740,7 +17791,7 @@
         "stat_label_ru": "УРОН КОПИЙ",
         "stat_label_en": "REPLICA DAMAGE",
         "stat_label_zh": "复制体攻击力：",
-        "stat_label_es": "DAÑO DE LA RÉPLICA",
+        "stat_label_es": "DAÑO DE LAS RÉPLICAS",
         "raw_value": "10 15 20 25",
         "tiers": {
           "common": 10,
@@ -17986,7 +18037,7 @@
     "target_name_ru": "Surge",
     "target_name_en": "Surge",
     "target_name_zh": "奔腾不息",
-    "target_name_es": "Sobrecarga",
+    "target_name_es": "Subidón",
     "npc_id": null,
     "modifier_name": "modifier_item_dark_carnival_affix_change_ability_value",
     "eldritch_modifier": null,
@@ -18056,7 +18107,7 @@
     "target_name_ru": "Surge",
     "target_name_en": "Surge",
     "target_name_zh": "奔腾不息",
-    "target_name_es": "Sobrecarga",
+    "target_name_es": "Subidón",
     "npc_id": null,
     "modifier_name": "modifier_item_dark_carnival_affix_change_ability_value",
     "eldritch_modifier": null,
@@ -18106,7 +18157,7 @@
     "target_name_ru": "Normal Punch",
     "target_name_en": "Normal Punch",
     "target_name_zh": "普通一拳",
-    "target_name_es": "Puñetazo Normal",
+    "target_name_es": "Puñetazo Normal",
     "npc_id": null,
     "modifier_name": "modifier_item_dark_carnival_affix_change_ability_value",
     "eldritch_modifier": null,
@@ -18120,7 +18171,7 @@
         "stat_label_ru": "МАКСИМАЛЬНЫЙ УРОН",
         "stat_label_en": "MAX DAMAGE",
         "stat_label_zh": "伤害上限：",
-        "stat_label_es": "DAÑO MÁX",
+        "stat_label_es": "DAÑO MÁXIMO",
         "raw_value": "100 175 250 325",
         "tiers": {
           "common": 100,
@@ -18156,7 +18207,7 @@
     "target_name_ru": "Normal Punch",
     "target_name_en": "Normal Punch",
     "target_name_zh": "普通一拳",
-    "target_name_es": "Puñetazo Normal",
+    "target_name_es": "Puñetazo Normal",
     "npc_id": null,
     "modifier_name": "modifier_item_dark_carnival_affix_change_ability_value",
     "eldritch_modifier": null,
@@ -18226,7 +18277,7 @@
     "target_name_ru": "One Man Army",
     "target_name_en": "One Man Army",
     "target_name_zh": "一人之军",
-    "target_name_es": "Ejército de un Solo Hombre",
+    "target_name_es": "Ejército de Un Solo Hombre",
     "npc_id": null,
     "modifier_name": "modifier_item_dark_carnival_affix_change_ability_value",
     "eldritch_modifier": null,
@@ -18291,12 +18342,12 @@
         "stat_label_en": "BONUS ARMOR",
         "stat_label_zh": "护甲提升：",
         "stat_label_es": "ARMADURA ADICIONAL",
-        "raw_value": "6 9 12 15",
+        "raw_value": "8 12 16 20",
         "tiers": {
-          "common": 6,
-          "uncommon": 9,
-          "rare": 12,
-          "legendary": 15
+          "common": 8,
+          "uncommon": 12,
+          "rare": 16,
+          "legendary": 20
         },
         "is_pct": false,
         "is_penalty": false,
@@ -18311,12 +18362,12 @@
         "stat_label_en": "BONUS ATTACK SPEED",
         "stat_label_zh": "额外攻击速度：",
         "stat_label_es": "VELOCIDAD DE ATAQUE ADICIONAL",
-        "raw_value": "15 30 45 60",
+        "raw_value": "20 40 60 80",
         "tiers": {
-          "common": 15,
-          "uncommon": 30,
-          "rare": 45,
-          "legendary": 60
+          "common": 20,
+          "uncommon": 40,
+          "rare": 60,
+          "legendary": 80
         },
         "is_pct": false,
         "is_penalty": false,
@@ -18327,7 +18378,7 @@
     ],
     "target_name_pt": "Grito do Furioso",
     "target_name_th": "Berserker's Call",
-    "target_name_de": "Berserker's Call"
+    "target_name_de": "Berserker’s Call"
   },
   {
     "id": "item_dark_carnival_affix_axe_berserkers_call_bonus_armor",
@@ -18361,12 +18412,12 @@
         "stat_label_en": "RADIUS",
         "stat_label_zh": "范围：",
         "stat_label_es": "RADIO",
-        "raw_value": "50 75 100 125",
+        "raw_value": "65 100 135 170",
         "tiers": {
-          "common": 50,
-          "uncommon": 75,
-          "rare": 100,
-          "legendary": 125
+          "common": 65,
+          "uncommon": 100,
+          "rare": 135,
+          "legendary": 170
         },
         "is_pct": false,
         "is_penalty": false,
@@ -18381,12 +18432,12 @@
         "stat_label_en": "DURATION",
         "stat_label_zh": "持续时间：",
         "stat_label_es": "DURACIÓN",
-        "raw_value": "0.5 0.75 1.0 1.25",
+        "raw_value": "0.7 1 1.3 1.6",
         "tiers": {
-          "common": 0.5,
-          "uncommon": 0.75,
-          "rare": 1,
-          "legendary": 1.25
+          "common": 0.7,
+          "uncommon": 1,
+          "rare": 1.3,
+          "legendary": 1.6
         },
         "is_pct": false,
         "is_penalty": false,
@@ -18397,7 +18448,7 @@
     ],
     "target_name_pt": "Grito do Furioso",
     "target_name_th": "Berserker's Call",
-    "target_name_de": "Berserker's Call"
+    "target_name_de": "Berserker’s Call"
   },
   {
     "id": "item_dark_carnival_affix_axe_berserkers_call_AbilityCooldown_AbilityManaCost",
@@ -18431,12 +18482,12 @@
         "stat_label_en": "Cooldown",
         "stat_label_zh": "冷却时间",
         "stat_label_es": "Tiempo de recarga",
-        "raw_value": "8 12 16 20",
+        "raw_value": "10 15 20 25",
         "tiers": {
-          "common": 8,
-          "uncommon": 12,
-          "rare": 16,
-          "legendary": 20
+          "common": 10,
+          "uncommon": 15,
+          "rare": 20,
+          "legendary": 25
         },
         "is_pct": true,
         "is_penalty": false,
@@ -18451,12 +18502,12 @@
         "stat_label_en": "Mana Cost",
         "stat_label_zh": "魔法消耗",
         "stat_label_es": "Coste de maná",
-        "raw_value": "4 6 8 10",
+        "raw_value": "7 10 13 16",
         "tiers": {
-          "common": 4,
-          "uncommon": 6,
-          "rare": 8,
-          "legendary": 10
+          "common": 7,
+          "uncommon": 10,
+          "rare": 13,
+          "legendary": 16
         },
         "is_pct": true,
         "is_penalty": false,
@@ -18467,7 +18518,7 @@
     ],
     "target_name_pt": "Grito do Furioso",
     "target_name_th": "Berserker's Call",
-    "target_name_de": "Berserker's Call"
+    "target_name_de": "Berserker’s Call"
   },
   {
     "id": "item_dark_carnival_affix_axe_berserkers_call_level",
@@ -18776,7 +18827,7 @@
     "target_name_ru": "Counter Helix",
     "target_name_en": "Counter Helix",
     "target_name_zh": "反击螺旋",
-    "target_name_es": "Contraataque Espiral",
+    "target_name_es": "Contraataque Espiral",
     "npc_id": null,
     "modifier_name": "modifier_item_dark_carnival_affix_change_ability_value",
     "eldritch_modifier": null,
@@ -18826,7 +18877,7 @@
     "target_name_ru": "Counter Helix",
     "target_name_en": "Counter Helix",
     "target_name_zh": "反击螺旋",
-    "target_name_es": "Contraataque Espiral",
+    "target_name_es": "Contraataque Espiral",
     "npc_id": null,
     "modifier_name": "modifier_item_dark_carnival_affix_change_ability_value",
     "eldritch_modifier": null,
@@ -18876,7 +18927,7 @@
     "target_name_ru": "Counter Helix",
     "target_name_en": "Counter Helix",
     "target_name_zh": "反击螺旋",
-    "target_name_es": "Contraataque Espiral",
+    "target_name_es": "Contraataque Espiral",
     "npc_id": null,
     "modifier_name": "modifier_item_dark_carnival_affix_change_ability_value",
     "eldritch_modifier": null,
@@ -18941,12 +18992,12 @@
         "stat_label_en": "LEAP DISTANCE",
         "stat_label_zh": "跳跃距离：",
         "stat_label_es": "DISTANCIA DEL SALTO",
-        "raw_value": "100 175 250 325",
+        "raw_value": "125 220 315 410",
         "tiers": {
-          "common": 100,
-          "uncommon": 175,
-          "rare": 250,
-          "legendary": 325
+          "common": 125,
+          "uncommon": 220,
+          "rare": 315,
+          "legendary": 410
         },
         "is_pct": false,
         "is_penalty": false,
@@ -18961,12 +19012,12 @@
         "stat_label_en": "Cast Range",
         "stat_label_zh": "施法距离",
         "stat_label_es": "Alcance de lanzamiento",
-        "raw_value": "100 175 250 325",
+        "raw_value": "125 220 315 410",
         "tiers": {
-          "common": 100,
-          "uncommon": 175,
-          "rare": 250,
-          "legendary": 325
+          "common": 125,
+          "uncommon": 220,
+          "rare": 315,
+          "legendary": 410
         },
         "is_pct": false,
         "is_penalty": false,
@@ -19011,12 +19062,12 @@
         "stat_label_en": "DAMAGE",
         "stat_label_zh": "伤害：",
         "stat_label_es": "DAÑO",
-        "raw_value": "100 150 200 250",
+        "raw_value": "125 190 255 320",
         "tiers": {
-          "common": 100,
-          "uncommon": 150,
-          "rare": 200,
-          "legendary": 250
+          "common": 125,
+          "uncommon": 190,
+          "rare": 255,
+          "legendary": 320
         },
         "is_pct": false,
         "is_penalty": false,
@@ -19061,12 +19112,12 @@
         "stat_label_en": "SPEED BONUS",
         "stat_label_zh": "速度提升：",
         "stat_label_es": "VELOCIDAD ADICIONAL",
-        "raw_value": "9 12 15 18",
+        "raw_value": "12 16 20 24",
         "tiers": {
-          "common": 9,
-          "uncommon": 12,
-          "rare": 15,
-          "legendary": 18
+          "common": 12,
+          "uncommon": 16,
+          "rare": 20,
+          "legendary": 24
         },
         "is_pct": true,
         "is_penalty": false,
@@ -19081,12 +19132,12 @@
         "stat_label_en": "SPEED DURATION",
         "stat_label_zh": "加速持续时间：",
         "stat_label_es": "DURACIÓN DE LA VELOCIDAD",
-        "raw_value": "1 2 3 4",
+        "raw_value": "2 3 4 5",
         "tiers": {
-          "common": 1,
-          "uncommon": 2,
-          "rare": 3,
-          "legendary": 4
+          "common": 2,
+          "uncommon": 3,
+          "rare": 4,
+          "legendary": 5
         },
         "is_pct": false,
         "is_penalty": false,
@@ -19166,7 +19217,7 @@
     "target_name_ru": "Counter Helix",
     "target_name_en": "Counter Helix",
     "target_name_zh": "反击螺旋",
-    "target_name_es": "Contraataque Espiral",
+    "target_name_es": "Contraataque Espiral",
     "npc_id": null,
     "modifier_name": "modifier_item_dark_carnival_affix_change_ability_value",
     "eldritch_modifier": null,
@@ -19216,7 +19267,7 @@
     "target_name_ru": "Intrinsic Edge",
     "target_name_en": "Intrinsic Edge",
     "target_name_zh": "内在优势",
-    "target_name_es": "Ventaja Intrínseca",
+    "target_name_es": "Ventaja Intrínseca",
     "npc_id": null,
     "modifier_name": "modifier_item_dark_carnival_affix_change_ability_value",
     "eldritch_modifier": null,
@@ -19286,7 +19337,7 @@
     "target_name_ru": "Aether Remnant",
     "target_name_en": "Aether Remnant",
     "target_name_zh": "残阴",
-    "target_name_es": "Remanente Etéreo",
+    "target_name_es": "Remanente Etéreo",
     "npc_id": null,
     "modifier_name": "modifier_item_dark_carnival_affix_change_ability_value",
     "eldritch_modifier": null,
@@ -19336,7 +19387,7 @@
     "target_name_ru": "Aether Remnant",
     "target_name_en": "Aether Remnant",
     "target_name_zh": "残阴",
-    "target_name_es": "Remanente Etéreo",
+    "target_name_es": "Remanente Etéreo",
     "npc_id": null,
     "modifier_name": "modifier_item_dark_carnival_affix_change_ability_value",
     "eldritch_modifier": null,
@@ -19426,7 +19477,7 @@
     "target_name_ru": "Aether Remnant",
     "target_name_en": "Aether Remnant",
     "target_name_zh": "残阴",
-    "target_name_es": "Remanente Etéreo",
+    "target_name_es": "Remanente Etéreo",
     "npc_id": null,
     "modifier_name": "modifier_item_dark_carnival_affix_change_ability_value",
     "eldritch_modifier": null,
@@ -19496,7 +19547,7 @@
     "target_name_ru": "Aether Remnant",
     "target_name_en": "Aether Remnant",
     "target_name_zh": "残阴",
-    "target_name_es": "Remanente Etéreo",
+    "target_name_es": "Remanente Etéreo",
     "npc_id": null,
     "modifier_name": "modifier_item_dark_carnival_affix_change_ability_value",
     "eldritch_modifier": null,
@@ -19561,12 +19612,12 @@
         "stat_label_en": "Damage",
         "stat_label_zh": "伤害",
         "stat_label_es": "Daño",
-        "raw_value": "100 150 200 250",
+        "raw_value": "125 190 255 320",
         "tiers": {
-          "common": 100,
-          "uncommon": 150,
-          "rare": 200,
-          "legendary": 250
+          "common": 125,
+          "uncommon": 190,
+          "rare": 255,
+          "legendary": 320
         },
         "is_pct": false,
         "is_penalty": false,
@@ -19611,12 +19662,12 @@
         "stat_label_en": "Cooldown",
         "stat_label_zh": "冷却时间",
         "stat_label_es": "Tiempo de recarga",
-        "raw_value": "8 12 16 20",
+        "raw_value": "10 15 20 25",
         "tiers": {
-          "common": 8,
-          "uncommon": 12,
-          "rare": 16,
-          "legendary": 20
+          "common": 10,
+          "uncommon": 15,
+          "rare": 20,
+          "legendary": 25
         },
         "is_pct": true,
         "is_penalty": false,
@@ -19631,12 +19682,12 @@
         "stat_label_en": "Mana Cost",
         "stat_label_zh": "魔法消耗",
         "stat_label_es": "Coste de maná",
-        "raw_value": "4 6 8 10",
+        "raw_value": "7 10 13 16",
         "tiers": {
-          "common": 4,
-          "uncommon": 6,
-          "rare": 8,
-          "legendary": 10
+          "common": 7,
+          "uncommon": 10,
+          "rare": 13,
+          "legendary": 16
         },
         "is_pct": true,
         "is_penalty": false,
@@ -19716,7 +19767,7 @@
     "target_name_ru": "Resonant Pulse",
     "target_name_en": "Resonant Pulse",
     "target_name_zh": "共鸣脉冲",
-    "target_name_es": "Pulso Resonante",
+    "target_name_es": "Pulso Resonante",
     "npc_id": null,
     "modifier_name": "modifier_item_dark_carnival_affix_change_ability_value",
     "eldritch_modifier": null,
@@ -19766,7 +19817,7 @@
     "target_name_ru": "Resonant Pulse",
     "target_name_en": "Resonant Pulse",
     "target_name_zh": "共鸣脉冲",
-    "target_name_es": "Pulso Resonante",
+    "target_name_es": "Pulso Resonante",
     "npc_id": null,
     "modifier_name": "modifier_item_dark_carnival_affix_change_ability_value",
     "eldritch_modifier": null,
@@ -19856,7 +19907,7 @@
     "target_name_ru": "Resonant Pulse",
     "target_name_en": "Resonant Pulse",
     "target_name_zh": "共鸣脉冲",
-    "target_name_es": "Pulso Resonante",
+    "target_name_es": "Pulso Resonante",
     "npc_id": null,
     "modifier_name": "modifier_item_dark_carnival_affix_change_ability_value",
     "eldritch_modifier": null,
@@ -19926,7 +19977,7 @@
     "target_name_ru": "Resonant Pulse",
     "target_name_en": "Resonant Pulse",
     "target_name_zh": "共鸣脉冲",
-    "target_name_es": "Pulso Resonante",
+    "target_name_es": "Pulso Resonante",
     "npc_id": null,
     "modifier_name": "modifier_item_dark_carnival_affix_change_ability_value",
     "eldritch_modifier": null,
@@ -19976,7 +20027,7 @@
     "target_name_ru": "Resonant Pulse",
     "target_name_en": "Resonant Pulse",
     "target_name_zh": "共鸣脉冲",
-    "target_name_es": "Pulso Resonante",
+    "target_name_es": "Pulso Resonante",
     "npc_id": null,
     "modifier_name": "modifier_item_dark_carnival_affix_change_ability_value",
     "eldritch_modifier": null,
@@ -20026,7 +20077,7 @@
     "target_name_ru": "Resonant Pulse",
     "target_name_en": "Resonant Pulse",
     "target_name_zh": "共鸣脉冲",
-    "target_name_es": "Pulso Resonante",
+    "target_name_es": "Pulso Resonante",
     "npc_id": null,
     "modifier_name": "modifier_item_dark_carnival_affix_change_ability_value",
     "eldritch_modifier": null,
@@ -20501,12 +20552,12 @@
         "stat_label_en": "Cooldown",
         "stat_label_zh": "冷却时间",
         "stat_label_es": "Tiempo de recarga",
-        "raw_value": "8 12 16 20",
+        "raw_value": "10 15 20 25",
         "tiers": {
-          "common": 8,
-          "uncommon": 12,
-          "rare": 16,
-          "legendary": 20
+          "common": 10,
+          "uncommon": 15,
+          "rare": 20,
+          "legendary": 25
         },
         "is_pct": true,
         "is_penalty": false,
@@ -20571,12 +20622,12 @@
         "stat_label_en": "FREEZE DAMAGE (QUAS)",
         "stat_label_zh": "冷却伤害（冰）：",
         "stat_label_es": "DAÑO POR CONGELACIÓN (QUAS)",
-        "raw_value": "8 16 24 32",
+        "raw_value": "10 20 30 40",
         "tiers": {
-          "common": 8,
-          "uncommon": 16,
-          "rare": 24,
-          "legendary": 32
+          "common": 10,
+          "uncommon": 20,
+          "rare": 30,
+          "legendary": 40
         },
         "is_pct": false,
         "is_penalty": false,
@@ -20591,12 +20642,12 @@
         "stat_label_en": "COLD SNAP DURATION (QUAS)",
         "stat_label_zh": "急速冷却持续时间（冰）：",
         "stat_label_es": "DURACIÓN DE OLA DE FRÍO (QUAS)",
-        "raw_value": "0.35 0.7 1.05 1.4",
+        "raw_value": "0.5 1 1.5 2",
         "tiers": {
-          "common": 0.35,
-          "uncommon": 0.7,
-          "rare": 1.05,
-          "legendary": 1.4
+          "common": 0.5,
+          "uncommon": 1,
+          "rare": 1.5,
+          "legendary": 2
         },
         "is_pct": false,
         "is_penalty": false,
@@ -20641,12 +20692,12 @@
         "stat_label_en": "Cooldown",
         "stat_label_zh": "冷却时间",
         "stat_label_es": "Tiempo de recarga",
-        "raw_value": "8 12 16 20",
+        "raw_value": "10 15 20 25",
         "tiers": {
-          "common": 8,
-          "uncommon": 12,
-          "rare": 16,
-          "legendary": 20
+          "common": 10,
+          "uncommon": 15,
+          "rare": 20,
+          "legendary": 25
         },
         "is_pct": true,
         "is_penalty": false,
@@ -20711,12 +20762,12 @@
         "stat_label_en": "SELF SPEED (WEX)",
         "stat_label_zh": "自身速度变化（雷）：",
         "stat_label_es": "VELOCIDAD PROPIA (WEX)",
-        "raw_value": "4 8 12 16",
+        "raw_value": "5 10 15 20",
         "tiers": {
-          "common": 4,
-          "uncommon": 8,
-          "rare": 12,
-          "legendary": 16
+          "common": 5,
+          "uncommon": 10,
+          "rare": 15,
+          "legendary": 20
         },
         "is_pct": true,
         "is_penalty": false,
@@ -20731,12 +20782,12 @@
         "stat_label_en": "HEALTH REGENERATION (QUAS)",
         "stat_label_zh": "生命恢复（冰）：",
         "stat_label_es": "REGENERACIÓN DE VIDA (QUAS)",
-        "raw_value": "4 6 8 10",
+        "raw_value": "5 8 11 14",
         "tiers": {
-          "common": 4,
-          "uncommon": 6,
-          "rare": 8,
-          "legendary": 10
+          "common": 5,
+          "uncommon": 8,
+          "rare": 11,
+          "legendary": 14
         },
         "is_pct": false,
         "is_penalty": false,
@@ -20781,12 +20832,12 @@
         "stat_label_en": "Cooldown",
         "stat_label_zh": "冷却时间",
         "stat_label_es": "Tiempo de recarga",
-        "raw_value": "8 12 16 20",
+        "raw_value": "10 15 20 25",
         "tiers": {
-          "common": 8,
-          "uncommon": 12,
-          "rare": 16,
-          "legendary": 20
+          "common": 10,
+          "uncommon": 15,
+          "rare": 20,
+          "legendary": 25
         },
         "is_pct": true,
         "is_penalty": false,
@@ -20851,12 +20902,12 @@
         "stat_label_en": "BASE DAMAGE",
         "stat_label_zh": "基础伤害：",
         "stat_label_es": "DAÑO BASE",
-        "raw_value": "100 150 200 250",
+        "raw_value": "125 190 255 320",
         "tiers": {
-          "common": 100,
-          "uncommon": 150,
-          "rare": 200,
-          "legendary": 250
+          "common": 125,
+          "uncommon": 190,
+          "rare": 255,
+          "legendary": 320
         },
         "is_pct": false,
         "is_penalty": false,
@@ -20871,12 +20922,12 @@
         "stat_label_en": "TRAVEL DISTANCE (WEX)",
         "stat_label_zh": "行进距离（雷）：",
         "stat_label_es": "DISTANCIA RECORRIDA (WEX)",
-        "raw_value": "135 255 375 495",
+        "raw_value": "170 320 470 620",
         "tiers": {
-          "common": 135,
-          "uncommon": 255,
-          "rare": 375,
-          "legendary": 495
+          "common": 170,
+          "uncommon": 320,
+          "rare": 470,
+          "legendary": 620
         },
         "is_pct": false,
         "is_penalty": false,
@@ -21380,7 +21431,7 @@
         "stat_label_ru": "УРОН ОТ ОГНЯ (EXORT)",
         "stat_label_en": "BURN DAMAGE PER SECOND (EXORT)",
         "stat_label_zh": "每秒烧灼伤害（火）：",
-        "stat_label_es": "DAÑO POR QUEMADURA POR SEGUNDO (EXORT)",
+        "stat_label_es": "DAÑO POR FUEGO POR SEGUNDO (EXORT)",
         "raw_value": "8 16 32 40",
         "tiers": {
           "common": 8,
@@ -21436,7 +21487,7 @@
     "target_name_ru": "Sun Strike",
     "target_name_en": "Sun Strike",
     "target_name_zh": "阳炎冲击",
-    "target_name_es": "Impacto Solar",
+    "target_name_es": "Impacto Solar",
     "npc_id": null,
     "modifier_name": "modifier_item_dark_carnival_affix_change_ability_value",
     "eldritch_modifier": null,
@@ -21506,7 +21557,7 @@
     "target_name_ru": "Sun Strike",
     "target_name_en": "Sun Strike",
     "target_name_zh": "阳炎冲击",
-    "target_name_es": "Impacto Solar",
+    "target_name_es": "Impacto Solar",
     "npc_id": null,
     "modifier_name": "modifier_item_dark_carnival_affix_change_ability_value",
     "eldritch_modifier": null,
@@ -21801,12 +21852,12 @@
         "stat_label_en": "Cooldown",
         "stat_label_zh": "冷却时间",
         "stat_label_es": "Tiempo de recarga",
-        "raw_value": "8 12 16 20",
+        "raw_value": "10 15 20 25",
         "tiers": {
-          "common": 8,
-          "uncommon": 12,
-          "rare": 16,
-          "legendary": 20
+          "common": 10,
+          "uncommon": 15,
+          "rare": 20,
+          "legendary": 25
         },
         "is_pct": true,
         "is_penalty": false,
@@ -21871,12 +21922,12 @@
         "stat_label_en": "DAMAGE PER SECOND (EXORT)",
         "stat_label_zh": "每秒伤害（火）：",
         "stat_label_es": "DAÑO POR SEGUNDO (EXORT)",
-        "raw_value": "16 24 32 40",
+        "raw_value": "20 30 40 50",
         "tiers": {
-          "common": 16,
-          "uncommon": 24,
-          "rare": 32,
-          "legendary": 40
+          "common": 20,
+          "uncommon": 30,
+          "rare": 40,
+          "legendary": 50
         },
         "is_pct": false,
         "is_penalty": false,
@@ -21891,12 +21942,12 @@
         "stat_label_en": "WALL DURATION (QUAS)",
         "stat_label_zh": "持续时间（冰）：",
         "stat_label_es": "DURACIÓN DEL MURO (QUAS)",
-        "raw_value": "2.5 3.0 3.5 4",
+        "raw_value": "3.5 4 4.5 5",
         "tiers": {
-          "common": 2.5,
-          "uncommon": 3,
-          "rare": 3.5,
-          "legendary": 4
+          "common": 3.5,
+          "uncommon": 4,
+          "rare": 4.5,
+          "legendary": 5
         },
         "is_pct": false,
         "is_penalty": false,
@@ -22080,13 +22131,13 @@
         "stat_label_ru": "УРОН",
         "stat_label_en": "IMPACT DAMAGE",
         "stat_label_zh": "冲击伤害：",
-        "stat_label_es": "DAÑO DE IMPACTO",
-        "raw_value": "100 150 200 250",
+        "stat_label_es": "DAÑO POR IMPACTO",
+        "raw_value": "125 190 255 320",
         "tiers": {
-          "common": 100,
-          "uncommon": 150,
-          "rare": 200,
-          "legendary": 250
+          "common": 125,
+          "uncommon": 190,
+          "rare": 255,
+          "legendary": 320
         },
         "is_pct": false,
         "is_penalty": false,
@@ -22131,12 +22182,12 @@
         "stat_label_en": "SLOW DURATION",
         "stat_label_zh": "减速持续时间：",
         "stat_label_es": "DURACIÓN DE LA RALENTIZACIÓN",
-        "raw_value": "0.5 0.75 1.0 1.25",
+        "raw_value": "0.7 1 1.3 1.6",
         "tiers": {
-          "common": 0.5,
-          "uncommon": 0.75,
-          "rare": 1,
-          "legendary": 1.25
+          "common": 0.7,
+          "uncommon": 1,
+          "rare": 1.3,
+          "legendary": 1.6
         },
         "is_pct": false,
         "is_penalty": false,
@@ -22151,12 +22202,12 @@
         "stat_label_en": "MOVEMENT SLOW",
         "stat_label_zh": "移动速度降低：",
         "stat_label_es": "RALENTIZACIÓN DE MOVIMIENTO",
-        "raw_value": "15 20 25 30",
+        "raw_value": "20 26 32 38",
         "tiers": {
-          "common": 15,
-          "uncommon": 20,
-          "rare": 25,
-          "legendary": 30
+          "common": 20,
+          "uncommon": 26,
+          "rare": 32,
+          "legendary": 38
         },
         "is_pct": true,
         "is_penalty": false,
@@ -22171,12 +22222,12 @@
         "stat_label_en": "RADIUS",
         "stat_label_zh": "范围：",
         "stat_label_es": "RADIO",
-        "raw_value": "50 75 100 125",
+        "raw_value": "65 100 135 170",
         "tiers": {
-          "common": 50,
-          "uncommon": 75,
-          "rare": 100,
-          "legendary": 125
+          "common": 65,
+          "uncommon": 100,
+          "rare": 135,
+          "legendary": 170
         },
         "is_pct": false,
         "is_penalty": false,
@@ -22221,12 +22272,12 @@
         "stat_label_en": "Cooldown",
         "stat_label_zh": "冷却时间",
         "stat_label_es": "Tiempo de recarga",
-        "raw_value": "8 12 16 20",
+        "raw_value": "10 15 20 25",
         "tiers": {
-          "common": 8,
-          "uncommon": 12,
-          "rare": 16,
-          "legendary": 20
+          "common": 10,
+          "uncommon": 15,
+          "rare": 20,
+          "legendary": 25
         },
         "is_pct": true,
         "is_penalty": false,
@@ -22241,12 +22292,12 @@
         "stat_label_en": "Mana Cost",
         "stat_label_zh": "魔法消耗",
         "stat_label_es": "Coste de maná",
-        "raw_value": "4 6 8 10",
+        "raw_value": "7 10 13 16",
         "tiers": {
-          "common": 4,
-          "uncommon": 6,
-          "rare": 8,
-          "legendary": 10
+          "common": 7,
+          "uncommon": 10,
+          "rare": 13,
+          "legendary": 16
         },
         "is_pct": true,
         "is_penalty": false,
@@ -22341,12 +22392,12 @@
         "stat_label_en": "IMPACT DAMAGE",
         "stat_label_zh": "撞击伤害：",
         "stat_label_es": "DAÑO POR IMPACTO",
-        "raw_value": "100 150 200 250",
+        "raw_value": "125 190 255 320",
         "tiers": {
-          "common": 100,
-          "uncommon": 150,
-          "rare": 200,
-          "legendary": 250
+          "common": 125,
+          "uncommon": 190,
+          "rare": 255,
+          "legendary": 320
         },
         "is_pct": false,
         "is_penalty": false,
@@ -22361,12 +22412,12 @@
         "stat_label_en": "STUN DURATION",
         "stat_label_zh": "眩晕时间：",
         "stat_label_es": "DURACIÓN DEL ATURDIMIENTO",
-        "raw_value": "0.5 0.75 1.0 1.25",
+        "raw_value": "0.7 1 1.3 1.6",
         "tiers": {
-          "common": 0.5,
-          "uncommon": 0.75,
-          "rare": 1,
-          "legendary": 1.25
+          "common": 0.7,
+          "uncommon": 1,
+          "rare": 1.3,
+          "legendary": 1.6
         },
         "is_pct": false,
         "is_penalty": false,
@@ -22411,12 +22462,12 @@
         "stat_label_en": "Cast Range",
         "stat_label_zh": "施法距离",
         "stat_label_es": "Alcance de lanzamiento",
-        "raw_value": "100 150 200 250",
+        "raw_value": "125 190 255 320",
         "tiers": {
-          "common": 100,
-          "uncommon": 150,
-          "rare": 200,
-          "legendary": 250
+          "common": 125,
+          "uncommon": 190,
+          "rare": 255,
+          "legendary": 320
         },
         "is_pct": false,
         "is_penalty": false,
@@ -22431,12 +22482,12 @@
         "stat_label_en": "CAST / JUMP RANGE",
         "stat_label_zh": "施法 / 跳跃距离：",
         "stat_label_es": "ALCANCE MÁXIMO DE SALTO",
-        "raw_value": "100 150 200 250",
+        "raw_value": "125 190 255 320",
         "tiers": {
-          "common": 100,
-          "uncommon": 150,
-          "rare": 200,
-          "legendary": 250
+          "common": 125,
+          "uncommon": 190,
+          "rare": 255,
+          "legendary": 320
         },
         "is_pct": false,
         "is_penalty": false,
@@ -22481,12 +22532,12 @@
         "stat_label_en": "Cooldown",
         "stat_label_zh": "冷却时间",
         "stat_label_es": "Tiempo de recarga",
-        "raw_value": "8 12 16 20",
+        "raw_value": "10 15 20 25",
         "tiers": {
-          "common": 8,
-          "uncommon": 12,
-          "rare": 16,
-          "legendary": 20
+          "common": 10,
+          "uncommon": 15,
+          "rare": 20,
+          "legendary": 25
         },
         "is_pct": true,
         "is_penalty": false,
@@ -22501,12 +22552,12 @@
         "stat_label_en": "Mana Cost",
         "stat_label_zh": "魔法消耗",
         "stat_label_es": "Coste de maná",
-        "raw_value": "4 6 8 10",
+        "raw_value": "7 10 13 16",
         "tiers": {
-          "common": 4,
-          "uncommon": 6,
-          "rare": 8,
-          "legendary": 10
+          "common": 7,
+          "uncommon": 10,
+          "rare": 13,
+          "legendary": 16
         },
         "is_pct": true,
         "is_penalty": false,
@@ -24476,7 +24527,7 @@
     "target_name_ru": "Greater Bash",
     "target_name_en": "Greater Bash",
     "target_name_zh": "巨力重击",
-    "target_name_es": "Gran Golpetazo",
+    "target_name_es": "Gran Golpetazo",
     "npc_id": null,
     "modifier_name": "modifier_item_dark_carnival_affix_change_ability_value",
     "eldritch_modifier": null,
@@ -24526,7 +24577,7 @@
     "target_name_ru": "Greater Bash",
     "target_name_en": "Greater Bash",
     "target_name_zh": "巨力重击",
-    "target_name_es": "Gran Golpetazo",
+    "target_name_es": "Gran Golpetazo",
     "npc_id": null,
     "modifier_name": "modifier_item_dark_carnival_affix_change_ability_value",
     "eldritch_modifier": null,
@@ -24576,7 +24627,7 @@
     "target_name_ru": "Greater Bash",
     "target_name_en": "Greater Bash",
     "target_name_zh": "巨力重击",
-    "target_name_es": "Gran Golpetazo",
+    "target_name_es": "Gran Golpetazo",
     "npc_id": null,
     "modifier_name": "modifier_item_dark_carnival_affix_change_ability_value",
     "eldritch_modifier": null,
@@ -24626,7 +24677,7 @@
     "target_name_ru": "Greater Bash",
     "target_name_en": "Greater Bash",
     "target_name_zh": "巨力重击",
-    "target_name_es": "Gran Golpetazo",
+    "target_name_es": "Gran Golpetazo",
     "npc_id": null,
     "modifier_name": "modifier_item_dark_carnival_affix_change_ability_value",
     "eldritch_modifier": null,
@@ -25081,12 +25132,12 @@
         "stat_label_en": "Cooldown",
         "stat_label_zh": "冷却时间",
         "stat_label_es": "Tiempo de recarga",
-        "raw_value": "8 12 16 20",
+        "raw_value": "10 15 20 25",
         "tiers": {
-          "common": 8,
-          "uncommon": 12,
-          "rare": 16,
-          "legendary": 20
+          "common": 10,
+          "uncommon": 15,
+          "rare": 20,
+          "legendary": 25
         },
         "is_pct": true,
         "is_penalty": false,
@@ -25101,12 +25152,12 @@
         "stat_label_en": "Mana Cost",
         "stat_label_zh": "魔法消耗",
         "stat_label_es": "Coste de maná",
-        "raw_value": "4 6 8 10",
+        "raw_value": "7 10 13 16",
         "tiers": {
-          "common": 4,
-          "uncommon": 6,
-          "rare": 8,
-          "legendary": 10
+          "common": 7,
+          "uncommon": 10,
+          "rare": 13,
+          "legendary": 16
         },
         "is_pct": true,
         "is_penalty": false,
@@ -25151,12 +25202,12 @@
         "stat_label_en": "RADIUS",
         "stat_label_zh": "作用范围：",
         "stat_label_es": "RADIO",
-        "raw_value": "50 75 100 125",
+        "raw_value": "65 100 135 170",
         "tiers": {
-          "common": 50,
-          "uncommon": 75,
-          "rare": 100,
-          "legendary": 125
+          "common": 65,
+          "uncommon": 100,
+          "rare": 135,
+          "legendary": 170
         },
         "is_pct": false,
         "is_penalty": false,
@@ -25171,12 +25222,12 @@
         "stat_label_en": "LEAP DISTANCE",
         "stat_label_zh": "跳跃距离：",
         "stat_label_es": "DISTANCIA DE SALTO",
-        "raw_value": "50 75 100 125",
+        "raw_value": "65 100 135 170",
         "tiers": {
-          "common": 50,
-          "uncommon": 75,
-          "rare": 100,
-          "legendary": 125
+          "common": 65,
+          "uncommon": 100,
+          "rare": 135,
+          "legendary": 170
         },
         "is_pct": false,
         "is_penalty": false,
@@ -25191,12 +25242,12 @@
         "stat_label_en": "MOVEMENT SLOW",
         "stat_label_zh": "移动速度减缓：",
         "stat_label_es": "RALENTIZACIÓN DE MOVIMIENTO",
-        "raw_value": "-4 -6 -8 -10",
+        "raw_value": "-5 -8 -11 -14",
         "tiers": {
-          "common": -4,
-          "uncommon": -6,
-          "rare": -8,
-          "legendary": -10
+          "common": -5,
+          "uncommon": -8,
+          "rare": -11,
+          "legendary": -14
         },
         "is_pct": true,
         "is_penalty": false,
@@ -25241,12 +25292,12 @@
         "stat_label_en": "Damage",
         "stat_label_zh": "伤害",
         "stat_label_es": "Daño",
-        "raw_value": "100 150 200 250",
+        "raw_value": "125 190 255 320",
         "tiers": {
-          "common": 100,
-          "uncommon": 150,
-          "rare": 200,
-          "legendary": 250
+          "common": 125,
+          "uncommon": 190,
+          "rare": 255,
+          "legendary": 320
         },
         "is_pct": false,
         "is_penalty": false,
@@ -25291,12 +25342,12 @@
         "stat_label_en": "Cooldown",
         "stat_label_zh": "冷却时间",
         "stat_label_es": "Tiempo de recarga",
-        "raw_value": "8 12 16 20",
+        "raw_value": "10 15 20 25",
         "tiers": {
-          "common": 8,
-          "uncommon": 12,
-          "rare": 16,
-          "legendary": 20
+          "common": 10,
+          "uncommon": 15,
+          "rare": 20,
+          "legendary": 25
         },
         "is_pct": true,
         "is_penalty": false,
@@ -25311,12 +25362,12 @@
         "stat_label_en": "Mana Cost",
         "stat_label_zh": "魔法消耗",
         "stat_label_es": "Coste de maná",
-        "raw_value": "4 6 8 10",
+        "raw_value": "7 10 13 16",
         "tiers": {
-          "common": 4,
-          "uncommon": 6,
-          "rare": 8,
-          "legendary": 10
+          "common": 7,
+          "uncommon": 10,
+          "rare": 13,
+          "legendary": 16
         },
         "is_pct": true,
         "is_penalty": false,
@@ -25411,12 +25462,12 @@
         "stat_label_en": "BONUS ATTACK SPEED",
         "stat_label_zh": "攻击速度提升：",
         "stat_label_es": "VELOCIDAD DE ATAQUE ADICIONAL",
-        "raw_value": "30 45 60 75",
+        "raw_value": "40 60 80 100",
         "tiers": {
-          "common": 30,
-          "uncommon": 45,
-          "rare": 60,
-          "legendary": 75
+          "common": 40,
+          "uncommon": 60,
+          "rare": 80,
+          "legendary": 100
         },
         "is_pct": true,
         "is_penalty": false,
@@ -25446,7 +25497,7 @@
     "target_name_ru": "Fury Swipes",
     "target_name_en": "Fury Swipes",
     "target_name_zh": "怒意狂击",
-    "target_name_es": "Arañazos Furiosos",
+    "target_name_es": "Arañazos Furiosos",
     "npc_id": null,
     "modifier_name": "modifier_item_dark_carnival_affix_change_ability_value",
     "eldritch_modifier": null,
@@ -25496,7 +25547,7 @@
     "target_name_ru": "Fury Swipes",
     "target_name_en": "Fury Swipes",
     "target_name_zh": "怒意狂击",
-    "target_name_es": "Arañazos Furiosos",
+    "target_name_es": "Arañazos Furiosos",
     "npc_id": null,
     "modifier_name": "modifier_item_dark_carnival_affix_change_ability_value",
     "eldritch_modifier": null,
@@ -25510,7 +25561,7 @@
         "stat_label_ru": "МАКСИМУМ ЭФФЕКТОВ",
         "stat_label_en": "MAX STACKS",
         "stat_label_zh": "最大叠加层数：",
-        "stat_label_es": "MÁX. DE ACUMULACIONES",
+        "stat_label_es": "ACUMULACIONES MÁXIMAS",
         "raw_value": "1 2 3 4",
         "tiers": {
           "common": 1,
@@ -25523,44 +25574,14 @@
         "stat_label_pt": "MÁX. DE ACÚMULOS",
         "stat_label_th": "ซ้อนทับสูงสุด",
         "stat_label_de": "MAX. STAPEL"
-      }
-    ],
-    "target_name_pt": "Garras Furiosas",
-    "target_name_th": "Fury Swipes",
-    "target_name_de": "Fury Swipes"
-  },
-  {
-    "id": "item_dark_carnival_affix_ursa_fury_swipes_dc_bonus_reset_time",
-    "source": "ability_or_item",
-    "pool": "Ability",
-    "name_ru": null,
-    "name_en": null,
-    "name_zh": null,
-    "name_es": null,
-    "description_ru": null,
-    "description_en": null,
-    "description_zh": null,
-    "description_es": null,
-    "target_id": "ursa_fury_swipes_dc",
-    "target_hero": "npc_dota_hero_ursa",
-    "target_name_ru": "Fury Swipes",
-    "target_name_en": "Fury Swipes",
-    "target_name_zh": "怒意狂击",
-    "target_name_es": "Arañazos Furiosos",
-    "npc_id": null,
-    "modifier_name": "modifier_item_dark_carnival_affix_change_ability_value",
-    "eldritch_modifier": null,
-    "support_condition": null,
-    "drop_disabled": false,
-    "gold_costs": null,
-    "stats": [
+      },
       {
         "target": "ursa_fury_swipes_dc",
         "stat_key": "bonus_reset_time",
         "stat_label_ru": "ДЛИТЕЛЬНОСТЬ ЭФФЕКТА",
         "stat_label_en": "RESET TIME",
         "stat_label_zh": "重置时间：",
-        "stat_label_es": "TIEMPO DE REINICIO",
+        "stat_label_es": "TIEMPO DE RESTABLECIMIENTO",
         "raw_value": "1 1.5 2 2.5",
         "tiers": {
           "common": 1,
@@ -25572,7 +25593,7 @@
         "is_penalty": false,
         "stat_label_pt": "TEMPO ATÉ REINICIAR",
         "stat_label_th": "เวลารีเซ็ต",
-        "stat_label_de": "ZURÜCKSETZZEIT"
+        "stat_label_de": "RÜCKSETZZEIT"
       },
       {
         "target": "ursa_fury_swipes_dc",
@@ -25580,7 +25601,7 @@
         "stat_label_ru": "ДЛИТЕЛЬНОСТЬ ЭФФЕКТА НА БОССАХ",
         "stat_label_en": "RESET TIME (BOSSES)",
         "stat_label_zh": "重置时间（首领）：",
-        "stat_label_es": "TIEMPO DE REINICIO (JEFES)",
+        "stat_label_es": "TIEMPO DE RESTABLECIMIENTO (JEFES)",
         "raw_value": "1 1.5 2 2.5",
         "tiers": {
           "common": 1,
@@ -25592,7 +25613,7 @@
         "is_penalty": false,
         "stat_label_pt": "TEMPO ATÉ REINICIAR (CHEFES)",
         "stat_label_th": "เวลารีเซ็ต (บอส)",
-        "stat_label_de": "ZURÜCKSETZZEIT (BOSSE)"
+        "stat_label_de": "RÜCKSETZZEIT (BOSSE)"
       }
     ],
     "target_name_pt": "Garras Furiosas",
@@ -26091,7 +26112,7 @@
     "target_name_ru": "Runic Infusion",
     "target_name_en": "Runic Infusion",
     "target_name_zh": "神符灌注",
-    "target_name_es": "Infusión Rúnica",
+    "target_name_es": "Infusión Rúnica",
     "npc_id": null,
     "modifier_name": "modifier_item_dark_carnival_affix_change_ability_value",
     "eldritch_modifier": null,
@@ -26105,7 +26126,7 @@
         "stat_label_ru": "ДЛИТЕЛЬНОСТЬ РУН",
         "stat_label_en": "RUNE BUFF DURATION",
         "stat_label_zh": "神符增益持续时间：",
-        "stat_label_es": "DURACIÓN DEL EF. POSITIVO DE LA RUNA",
+        "stat_label_es": "DURACIÓN DEL EF. POSITIVO DE RUNA",
         "raw_value": "1.5 3.0 4.5 6.0",
         "tiers": {
           "common": 1.5,
@@ -26141,7 +26162,7 @@
     "target_name_ru": "Runic Infusion",
     "target_name_en": "Runic Infusion",
     "target_name_zh": "神符灌注",
-    "target_name_es": "Infusión Rúnica",
+    "target_name_es": "Infusión Rúnica",
     "npc_id": null,
     "modifier_name": "modifier_item_dark_carnival_affix_change_ability_value",
     "eldritch_modifier": null,
@@ -26155,7 +26176,7 @@
         "stat_label_ru": "ЧИСЛО РУН",
         "stat_label_en": "RUNE COUNT",
         "stat_label_zh": "神符数量：",
-        "stat_label_es": "NÚMERO DE RUNAS",
+        "stat_label_es": "CANTIDAD DE RUNAS",
         "raw_value": "0 0 1 2",
         "tiers": {
           "common": 0,
@@ -26411,7 +26432,7 @@
     "target_name_ru": "Magnetic Field",
     "target_name_en": "Magnetic Field",
     "target_name_zh": "磁场",
-    "target_name_es": "Campo Magnético",
+    "target_name_es": "Campo Magnético",
     "npc_id": null,
     "modifier_name": "modifier_item_dark_carnival_affix_change_ability_value",
     "eldritch_modifier": null,
@@ -26425,7 +26446,7 @@
         "stat_label_ru": "ДОП. СКОРОСТЬ АТАКИ",
         "stat_label_en": "ATTACK SPEED BONUS",
         "stat_label_zh": "攻击速度加成：",
-        "stat_label_es": "VELOCIDAD DE ATAQUE ADICIONAL",
+        "stat_label_es": "BONIFICACIÓN DE VELOCIDAD DE ATAQUE",
         "raw_value": "20 40 60 80",
         "tiers": {
           "common": 20,
@@ -26461,7 +26482,7 @@
     "target_name_ru": "Magnetic Field",
     "target_name_en": "Magnetic Field",
     "target_name_zh": "磁场",
-    "target_name_es": "Campo Magnético",
+    "target_name_es": "Campo Magnético",
     "npc_id": null,
     "modifier_name": "modifier_item_dark_carnival_affix_change_ability_value",
     "eldritch_modifier": null,
@@ -26531,7 +26552,7 @@
     "target_name_ru": "Magnetic Field",
     "target_name_en": "Magnetic Field",
     "target_name_zh": "磁场",
-    "target_name_es": "Campo Magnético",
+    "target_name_es": "Campo Magnético",
     "npc_id": null,
     "modifier_name": "modifier_item_dark_carnival_affix_change_ability_value",
     "eldritch_modifier": null,
@@ -26601,7 +26622,7 @@
     "target_name_ru": "Magnetic Field",
     "target_name_en": "Magnetic Field",
     "target_name_zh": "磁场",
-    "target_name_es": "Campo Magnético",
+    "target_name_es": "Campo Magnético",
     "npc_id": null,
     "modifier_name": "modifier_item_dark_carnival_affix_change_ability_value",
     "eldritch_modifier": null,
@@ -26651,7 +26672,7 @@
     "target_name_ru": "Spark Wraith",
     "target_name_en": "Spark Wraith",
     "target_name_zh": "闪光幽魂",
-    "target_name_es": "Espectro Centelleante",
+    "target_name_es": "Espectro Centelleante",
     "npc_id": null,
     "modifier_name": "modifier_item_dark_carnival_affix_change_ability_value",
     "eldritch_modifier": null,
@@ -26701,7 +26722,7 @@
     "target_name_ru": "Spark Wraith",
     "target_name_en": "Spark Wraith",
     "target_name_zh": "闪光幽魂",
-    "target_name_es": "Espectro Centelleante",
+    "target_name_es": "Espectro Centelleante",
     "npc_id": null,
     "modifier_name": "modifier_item_dark_carnival_affix_change_ability_value",
     "eldritch_modifier": null,
@@ -26771,7 +26792,7 @@
     "target_name_ru": "Spark Wraith",
     "target_name_en": "Spark Wraith",
     "target_name_zh": "闪光幽魂",
-    "target_name_es": "Espectro Centelleante",
+    "target_name_es": "Espectro Centelleante",
     "npc_id": null,
     "modifier_name": "modifier_item_dark_carnival_affix_change_ability_value",
     "eldritch_modifier": null,
@@ -26861,7 +26882,7 @@
     "target_name_ru": "Spark Wraith",
     "target_name_en": "Spark Wraith",
     "target_name_zh": "闪光幽魂",
-    "target_name_es": "Espectro Centelleante",
+    "target_name_es": "Espectro Centelleante",
     "npc_id": null,
     "modifier_name": "modifier_item_dark_carnival_affix_change_ability_value",
     "eldritch_modifier": null,
@@ -26911,7 +26932,7 @@
     "target_name_ru": "Spark Wraith",
     "target_name_en": "Spark Wraith",
     "target_name_zh": "闪光幽魂",
-    "target_name_es": "Espectro Centelleante",
+    "target_name_es": "Espectro Centelleante",
     "npc_id": null,
     "modifier_name": "modifier_item_dark_carnival_affix_change_ability_value",
     "eldritch_modifier": null,
@@ -27081,7 +27102,7 @@
     "target_name_ru": "Diviner's Deck",
     "target_name_en": "Diviner's Deck",
     "target_name_zh": "占卜师牌组",
-    "target_name_es": "Baraja del Adivino",
+    "target_name_es": "Baraja del Adivinador",
     "npc_id": null,
     "modifier_name": "modifier_item_dark_carnival_affix_change_ability_value",
     "eldritch_modifier": null,
@@ -27095,7 +27116,7 @@
         "stat_label_ru": "УСИЛЕНИЕ КАРТ",
         "stat_label_en": "TAROT CARD BONUSES",
         "stat_label_zh": "塔罗牌加成：",
-        "stat_label_es": "BONIFICACIONES POR CARTAS DEL TAROT",
+        "stat_label_es": "BONIFICACIONES DE CARTAS DEL TAROT",
         "raw_value": "50 75 100 125",
         "tiers": {
           "common": 50,
@@ -27146,12 +27167,12 @@
         "stat_label_en": "DAMAGE",
         "stat_label_zh": "伤害：",
         "stat_label_es": "DAÑO",
-        "raw_value": "50 100 150 200",
+        "raw_value": "65 130 195 260",
         "tiers": {
-          "common": 50,
-          "uncommon": 100,
-          "rare": 150,
-          "legendary": 200
+          "common": 65,
+          "uncommon": 130,
+          "rare": 195,
+          "legendary": 260
         },
         "is_pct": false,
         "is_penalty": false,
@@ -27196,12 +27217,12 @@
         "stat_label_en": "MIN ROOT DURATION",
         "stat_label_zh": "最短缠绕时间：",
         "stat_label_es": "DURACIÓN MÍNIMA DE LA INMOVILIZACIÓN",
-        "raw_value": "0.25 0.5 0.75 1.0",
+        "raw_value": "0.35 0.65 0.95 1.25",
         "tiers": {
-          "common": 0.25,
-          "uncommon": 0.5,
-          "rare": 0.75,
-          "legendary": 1
+          "common": 0.35,
+          "uncommon": 0.65,
+          "rare": 0.95,
+          "legendary": 1.25
         },
         "is_pct": false,
         "is_penalty": false,
@@ -27216,12 +27237,12 @@
         "stat_label_en": "MAX ROOT DURATION",
         "stat_label_zh": "最长缠绕时间：",
         "stat_label_es": "DURACIÓN MÁXIMA DE LA INMOVILIZACIÓN",
-        "raw_value": "0.25 0.5 0.75 1.0",
+        "raw_value": "0.35 0.65 0.95 1.25",
         "tiers": {
-          "common": 0.25,
-          "uncommon": 0.5,
-          "rare": 0.75,
-          "legendary": 1
+          "common": 0.35,
+          "uncommon": 0.65,
+          "rare": 0.95,
+          "legendary": 1.25
         },
         "is_pct": false,
         "is_penalty": false,
@@ -27236,12 +27257,12 @@
         "stat_label_en": "RADIUS",
         "stat_label_zh": "范围：",
         "stat_label_es": "RADIO",
-        "raw_value": "50 75 100 125",
+        "raw_value": "65 100 135 170",
         "tiers": {
-          "common": 50,
-          "uncommon": 75,
-          "rare": 100,
-          "legendary": 125
+          "common": 65,
+          "uncommon": 100,
+          "rare": 135,
+          "legendary": 170
         },
         "is_pct": false,
         "is_penalty": false,
@@ -27286,12 +27307,12 @@
         "stat_label_en": "Cooldown",
         "stat_label_zh": "冷却时间",
         "stat_label_es": "Tiempo de recarga",
-        "raw_value": "8 12 16 20",
+        "raw_value": "10 15 20 25",
         "tiers": {
-          "common": 8,
-          "uncommon": 12,
-          "rare": 16,
-          "legendary": 20
+          "common": 10,
+          "uncommon": 15,
+          "rare": 20,
+          "legendary": 25
         },
         "is_pct": true,
         "is_penalty": false,
@@ -27306,12 +27327,12 @@
         "stat_label_en": "Mana Cost",
         "stat_label_zh": "魔法消耗",
         "stat_label_es": "Coste de maná",
-        "raw_value": "4 6 8 10",
+        "raw_value": "7 10 13 16",
         "tiers": {
-          "common": 4,
-          "uncommon": 6,
-          "rare": 8,
-          "legendary": 10
+          "common": 7,
+          "uncommon": 10,
+          "rare": 13,
+          "legendary": 16
         },
         "is_pct": true,
         "is_penalty": false,
@@ -27611,7 +27632,7 @@
     "target_name_ru": "Purifying Flames",
     "target_name_en": "Purifying Flames",
     "target_name_zh": "涤罪之焰",
-    "target_name_es": "Llamas Purificadoras",
+    "target_name_es": "Llamas Purificadoras",
     "npc_id": null,
     "modifier_name": "modifier_item_dark_carnival_affix_change_ability_value",
     "eldritch_modifier": null,
@@ -27626,12 +27647,12 @@
         "stat_label_en": "DAMAGE",
         "stat_label_zh": "伤害：",
         "stat_label_es": "DAÑO",
-        "raw_value": "100 150 200 250",
+        "raw_value": "125 190 255 320",
         "tiers": {
-          "common": 100,
-          "uncommon": 150,
-          "rare": 200,
-          "legendary": 250
+          "common": 125,
+          "uncommon": 190,
+          "rare": 255,
+          "legendary": 320
         },
         "is_pct": false,
         "is_penalty": false,
@@ -27661,7 +27682,7 @@
     "target_name_ru": "Purifying Flames",
     "target_name_en": "Purifying Flames",
     "target_name_zh": "涤罪之焰",
-    "target_name_es": "Llamas Purificadoras",
+    "target_name_es": "Llamas Purificadoras",
     "npc_id": null,
     "modifier_name": "modifier_item_dark_carnival_affix_change_ability_value",
     "eldritch_modifier": null,
@@ -27676,12 +27697,12 @@
         "stat_label_en": "HEAL PER SECOND",
         "stat_label_zh": "每秒治疗量：",
         "stat_label_es": "CURACIÓN POR SEGUNDO",
-        "raw_value": "12 16 20 24",
+        "raw_value": "15 20 25 30",
         "tiers": {
-          "common": 12,
-          "uncommon": 16,
-          "rare": 20,
-          "legendary": 24
+          "common": 15,
+          "uncommon": 20,
+          "rare": 25,
+          "legendary": 30
         },
         "is_pct": false,
         "is_penalty": false,
@@ -27696,12 +27717,12 @@
         "stat_label_en": "TOTAL HEAL",
         "stat_label_zh": "治疗生命值总量：",
         "stat_label_es": "CURACIÓN TOTAL",
-        "raw_value": "120 160 200 240",
+        "raw_value": "150 200 250 300",
         "tiers": {
-          "common": 120,
-          "uncommon": 160,
-          "rare": 200,
-          "legendary": 240
+          "common": 150,
+          "uncommon": 200,
+          "rare": 250,
+          "legendary": 300
         },
         "is_pct": false,
         "is_penalty": false,
@@ -27731,7 +27752,7 @@
     "target_name_ru": "Purifying Flames",
     "target_name_en": "Purifying Flames",
     "target_name_zh": "涤罪之焰",
-    "target_name_es": "Llamas Purificadoras",
+    "target_name_es": "Llamas Purificadoras",
     "npc_id": null,
     "modifier_name": "modifier_item_dark_carnival_affix_change_ability_value",
     "eldritch_modifier": null,
@@ -27746,12 +27767,12 @@
         "stat_label_en": "Cooldown",
         "stat_label_zh": "冷却时间",
         "stat_label_es": "Tiempo de recarga",
-        "raw_value": "8 12 16 20",
+        "raw_value": "10 15 20 25",
         "tiers": {
-          "common": 8,
-          "uncommon": 12,
-          "rare": 16,
-          "legendary": 20
+          "common": 10,
+          "uncommon": 15,
+          "rare": 20,
+          "legendary": 25
         },
         "is_pct": true,
         "is_penalty": false,
@@ -27766,12 +27787,12 @@
         "stat_label_en": "Mana Cost",
         "stat_label_zh": "魔法消耗",
         "stat_label_es": "Coste de maná",
-        "raw_value": "4 6 8 10",
+        "raw_value": "7 10 13 16",
         "tiers": {
-          "common": 4,
-          "uncommon": 6,
-          "rare": 8,
-          "legendary": 10
+          "common": 7,
+          "uncommon": 10,
+          "rare": 13,
+          "legendary": 16
         },
         "is_pct": true,
         "is_penalty": false,
@@ -27801,7 +27822,7 @@
     "target_name_ru": "Purifying Flames",
     "target_name_en": "Purifying Flames",
     "target_name_zh": "涤罪之焰",
-    "target_name_es": "Llamas Purificadoras",
+    "target_name_es": "Llamas Purificadoras",
     "npc_id": null,
     "modifier_name": "modifier_item_dark_carnival_affix_change_ability_value",
     "eldritch_modifier": null,
@@ -27851,7 +27872,7 @@
     "target_name_ru": "False Promise",
     "target_name_en": "False Promise",
     "target_name_zh": "虚妄之诺",
-    "target_name_es": "Falsa Promesa",
+    "target_name_es": "Falsa Promesa",
     "npc_id": null,
     "modifier_name": "modifier_item_dark_carnival_affix_change_ability_value",
     "eldritch_modifier": null,
@@ -27901,7 +27922,7 @@
     "target_name_ru": "False Promise",
     "target_name_en": "False Promise",
     "target_name_zh": "虚妄之诺",
-    "target_name_es": "Falsa Promesa",
+    "target_name_es": "Falsa Promesa",
     "npc_id": null,
     "modifier_name": "modifier_item_dark_carnival_affix_change_ability_value",
     "eldritch_modifier": null,
@@ -27951,7 +27972,7 @@
     "target_name_ru": "False Promise",
     "target_name_en": "False Promise",
     "target_name_zh": "虚妄之诺",
-    "target_name_es": "Falsa Promesa",
+    "target_name_es": "Falsa Promesa",
     "npc_id": null,
     "modifier_name": "modifier_item_dark_carnival_affix_change_ability_value",
     "eldritch_modifier": null,
@@ -28021,7 +28042,7 @@
     "target_name_ru": "False Promise",
     "target_name_en": "False Promise",
     "target_name_zh": "虚妄之诺",
-    "target_name_es": "Falsa Promesa",
+    "target_name_es": "Falsa Promesa",
     "npc_id": null,
     "modifier_name": "modifier_item_dark_carnival_affix_change_ability_value",
     "eldritch_modifier": null,
@@ -29125,7 +29146,7 @@
         "stat_label_ru": "ПРИРОСТ УСКОРЕНИЯ ЗА ИНТЕЛЛЕКТ",
         "stat_label_en": "MOVEMENT SPEED BONUS",
         "stat_label_zh": "移动速度加成：",
-        "stat_label_es": "VELOCIDAD DE MOVIMIENTO ADICIONAL",
+        "stat_label_es": "BONIFICACIÓN DE VELOCIDAD DE MOVIMIENTO",
         "raw_value": ".5 0.75 1 1.25",
         "tiers": {
           "common": 0.5,
@@ -29161,7 +29182,7 @@
     "target_name_ru": "Tailwind",
     "target_name_en": "Tailwind",
     "target_name_zh": "一路顺风",
-    "target_name_es": "Viento en Popa",
+    "target_name_es": "Viento de Cola",
     "npc_id": null,
     "modifier_name": "modifier_item_dark_carnival_affix_change_ability_value",
     "eldritch_modifier": null,
@@ -29211,7 +29232,7 @@
     "target_name_ru": "Tailwind",
     "target_name_en": "Tailwind",
     "target_name_zh": "一路顺风",
-    "target_name_es": "Viento en Popa",
+    "target_name_es": "Viento de Cola",
     "npc_id": null,
     "modifier_name": "modifier_item_dark_carnival_affix_change_ability_value",
     "eldritch_modifier": null,
@@ -29281,7 +29302,7 @@
     "target_name_ru": "Shackleshot",
     "target_name_en": "Shackleshot",
     "target_name_zh": "束缚击",
-    "target_name_es": "Disparo Encadenador",
+    "target_name_es": "Disparo Encadenador",
     "npc_id": null,
     "modifier_name": "modifier_item_dark_carnival_affix_change_ability_value",
     "eldritch_modifier": null,
@@ -29296,12 +29317,12 @@
         "stat_label_en": "SHACKLE DURATION",
         "stat_label_zh": "束缚时间：",
         "stat_label_es": "DURACIÓN DEL ENCADENAMIENTO",
-        "raw_value": "0.8 1.2 1.6 2.0",
+        "raw_value": "1 1.5 2 2.5",
         "tiers": {
-          "common": 0.8,
-          "uncommon": 1.2,
-          "rare": 1.6,
-          "legendary": 2
+          "common": 1,
+          "uncommon": 1.5,
+          "rare": 2,
+          "legendary": 2.5
         },
         "is_pct": false,
         "is_penalty": false,
@@ -29331,7 +29352,7 @@
     "target_name_ru": "Shackleshot",
     "target_name_en": "Shackleshot",
     "target_name_zh": "束缚击",
-    "target_name_es": "Disparo Encadenador",
+    "target_name_es": "Disparo Encadenador",
     "npc_id": null,
     "modifier_name": "modifier_item_dark_carnival_affix_change_ability_value",
     "eldritch_modifier": null,
@@ -29346,12 +29367,12 @@
         "stat_label_en": "Cooldown",
         "stat_label_zh": "冷却时间",
         "stat_label_es": "Tiempo de recarga",
-        "raw_value": "8 12 16 20",
+        "raw_value": "10 15 20 25",
         "tiers": {
-          "common": 8,
-          "uncommon": 12,
-          "rare": 16,
-          "legendary": 20
+          "common": 10,
+          "uncommon": 15,
+          "rare": 20,
+          "legendary": 25
         },
         "is_pct": true,
         "is_penalty": false,
@@ -29366,12 +29387,12 @@
         "stat_label_en": "Mana Cost",
         "stat_label_zh": "魔法消耗",
         "stat_label_es": "Coste de maná",
-        "raw_value": "4 6 8 10",
+        "raw_value": "7 10 13 16",
         "tiers": {
-          "common": 4,
-          "uncommon": 6,
-          "rare": 8,
-          "legendary": 10
+          "common": 7,
+          "uncommon": 10,
+          "rare": 13,
+          "legendary": 16
         },
         "is_pct": true,
         "is_penalty": false,
@@ -29401,7 +29422,7 @@
     "target_name_ru": "Shackleshot",
     "target_name_en": "Shackleshot",
     "target_name_zh": "束缚击",
-    "target_name_es": "Disparo Encadenador",
+    "target_name_es": "Disparo Encadenador",
     "npc_id": null,
     "modifier_name": "modifier_item_dark_carnival_affix_change_ability_value",
     "eldritch_modifier": null,
@@ -29416,12 +29437,12 @@
         "stat_label_en": "DAMAGE",
         "stat_label_zh": "伤害：",
         "stat_label_es": "DAÑO",
-        "raw_value": "80 120 160 200",
+        "raw_value": "100 150 200 250",
         "tiers": {
-          "common": 80,
-          "uncommon": 120,
-          "rare": 160,
-          "legendary": 200
+          "common": 100,
+          "uncommon": 150,
+          "rare": 200,
+          "legendary": 250
         },
         "is_pct": false,
         "is_penalty": false,
@@ -29451,7 +29472,7 @@
     "target_name_ru": "Shackleshot",
     "target_name_en": "Shackleshot",
     "target_name_zh": "束缚击",
-    "target_name_es": "Disparo Encadenador",
+    "target_name_es": "Disparo Encadenador",
     "npc_id": null,
     "modifier_name": "modifier_item_dark_carnival_affix_change_ability_value",
     "eldritch_modifier": null,
@@ -29501,7 +29522,7 @@
     "target_name_ru": "Powershot",
     "target_name_en": "Powershot",
     "target_name_zh": "强力击",
-    "target_name_es": "Disparo Potenciado",
+    "target_name_es": "Disparo Potenciado",
     "npc_id": null,
     "modifier_name": "modifier_item_dark_carnival_affix_change_ability_value",
     "eldritch_modifier": null,
@@ -29516,12 +29537,12 @@
         "stat_label_en": "DAMAGE",
         "stat_label_zh": "额外伤害：",
         "stat_label_es": "DAÑO",
-        "raw_value": "100 150 200 250",
+        "raw_value": "125 190 255 320",
         "tiers": {
-          "common": 100,
-          "uncommon": 150,
-          "rare": 200,
-          "legendary": 250
+          "common": 125,
+          "uncommon": 190,
+          "rare": 255,
+          "legendary": 320
         },
         "is_pct": false,
         "is_penalty": false,
@@ -29551,7 +29572,7 @@
     "target_name_ru": "Powershot",
     "target_name_en": "Powershot",
     "target_name_zh": "强力击",
-    "target_name_es": "Disparo Potenciado",
+    "target_name_es": "Disparo Potenciado",
     "npc_id": null,
     "modifier_name": "modifier_item_dark_carnival_affix_change_ability_value",
     "eldritch_modifier": null,
@@ -29566,12 +29587,12 @@
         "stat_label_en": "ARROW WIDTH",
         "stat_label_zh": "弩箭宽度：",
         "stat_label_es": "ANCHO DE LA FLECHA",
-        "raw_value": "10 20 30 40",
+        "raw_value": "13 26 39 52",
         "tiers": {
-          "common": 10,
-          "uncommon": 20,
-          "rare": 30,
-          "legendary": 40
+          "common": 13,
+          "uncommon": 26,
+          "rare": 39,
+          "legendary": 52
         },
         "is_pct": false,
         "is_penalty": false,
@@ -29586,12 +29607,12 @@
         "stat_label_en": "SLOW",
         "stat_label_zh": "移动速度减缓：",
         "stat_label_es": "RALENTIZACIÓN",
-        "raw_value": "10 15 20 25",
+        "raw_value": "13 20 27 34",
         "tiers": {
-          "common": 10,
-          "uncommon": 15,
-          "rare": 20,
-          "legendary": 25
+          "common": 13,
+          "uncommon": 20,
+          "rare": 27,
+          "legendary": 34
         },
         "is_pct": true,
         "is_penalty": false,
@@ -29606,12 +29627,12 @@
         "stat_label_en": "SLOW DURATION",
         "stat_label_zh": "减速持续时间：",
         "stat_label_es": "DURACIÓN DE LA RALENTIZACIÓN",
-        "raw_value": "1 1.5 2 2.5",
+        "raw_value": "1.25 2 2.75 3.5",
         "tiers": {
-          "common": 1,
-          "uncommon": 1.5,
-          "rare": 2,
-          "legendary": 2.5
+          "common": 1.25,
+          "uncommon": 2,
+          "rare": 2.75,
+          "legendary": 3.5
         },
         "is_pct": false,
         "is_penalty": false,
@@ -29641,7 +29662,7 @@
     "target_name_ru": "Powershot",
     "target_name_en": "Powershot",
     "target_name_zh": "强力击",
-    "target_name_es": "Disparo Potenciado",
+    "target_name_es": "Disparo Potenciado",
     "npc_id": null,
     "modifier_name": "modifier_item_dark_carnival_affix_change_ability_value",
     "eldritch_modifier": null,
@@ -29676,12 +29697,12 @@
         "stat_label_en": "Mana Cost",
         "stat_label_zh": "魔法消耗",
         "stat_label_es": "Coste de maná",
-        "raw_value": "4 6 8 10",
+        "raw_value": "7 10 13 16",
         "tiers": {
-          "common": 4,
-          "uncommon": 6,
-          "rare": 8,
-          "legendary": 10
+          "common": 7,
+          "uncommon": 10,
+          "rare": 13,
+          "legendary": 16
         },
         "is_pct": true,
         "is_penalty": false,
@@ -29711,7 +29732,7 @@
     "target_name_ru": "Powershot",
     "target_name_en": "Powershot",
     "target_name_zh": "强力击",
-    "target_name_es": "Disparo Potenciado",
+    "target_name_es": "Disparo Potenciado",
     "npc_id": null,
     "modifier_name": "modifier_item_dark_carnival_affix_change_ability_value",
     "eldritch_modifier": null,
@@ -29981,7 +30002,7 @@
     "target_name_ru": "Focus Fire",
     "target_name_en": "Focus Fire",
     "target_name_zh": "集中火力",
-    "target_name_es": "Fuego Concentrado",
+    "target_name_es": "Fuego Concentrado",
     "npc_id": null,
     "modifier_name": "modifier_item_dark_carnival_affix_change_ability_value",
     "eldritch_modifier": null,
@@ -30031,7 +30052,7 @@
     "target_name_ru": "Focus Fire",
     "target_name_en": "Focus Fire",
     "target_name_zh": "集中火力",
-    "target_name_es": "Fuego Concentrado",
+    "target_name_es": "Fuego Concentrado",
     "npc_id": null,
     "modifier_name": "modifier_item_dark_carnival_affix_change_ability_value",
     "eldritch_modifier": null,
@@ -30081,7 +30102,7 @@
     "target_name_ru": "Focus Fire",
     "target_name_en": "Focus Fire",
     "target_name_zh": "集中火力",
-    "target_name_es": "Fuego Concentrado",
+    "target_name_es": "Fuego Concentrado",
     "npc_id": null,
     "modifier_name": "modifier_item_dark_carnival_affix_change_ability_value",
     "eldritch_modifier": null,
@@ -30151,7 +30172,7 @@
     "target_name_ru": "Focus Fire",
     "target_name_en": "Focus Fire",
     "target_name_zh": "集中火力",
-    "target_name_es": "Fuego Concentrado",
+    "target_name_es": "Fuego Concentrado",
     "npc_id": null,
     "modifier_name": "modifier_item_dark_carnival_affix_change_ability_value",
     "eldritch_modifier": null,
@@ -30441,7 +30462,7 @@
     "target_name_ru": "God's Rebuke",
     "target_name_en": "God's Rebuke",
     "target_name_zh": "神之谴戒",
-    "target_name_es": "Reprimenda Divina",
+    "target_name_es": "Reprimenda Divina",
     "npc_id": null,
     "modifier_name": "modifier_item_dark_carnival_affix_change_ability_value",
     "eldritch_modifier": null,
@@ -30456,12 +30477,12 @@
         "stat_label_en": "CRITICAL DAMAGE",
         "stat_label_zh": "致命一击伤害：",
         "stat_label_es": "DAÑO CRÍTICO",
-        "raw_value": "40 60 80 100",
+        "raw_value": "50 75 100 125",
         "tiers": {
-          "common": 40,
-          "uncommon": 60,
-          "rare": 80,
-          "legendary": 100
+          "common": 50,
+          "uncommon": 75,
+          "rare": 100,
+          "legendary": 125
         },
         "is_pct": true,
         "is_penalty": false,
@@ -30491,7 +30512,7 @@
     "target_name_ru": "God's Rebuke",
     "target_name_en": "God's Rebuke",
     "target_name_zh": "神之谴戒",
-    "target_name_es": "Reprimenda Divina",
+    "target_name_es": "Reprimenda Divina",
     "npc_id": null,
     "modifier_name": "modifier_item_dark_carnival_affix_change_ability_value",
     "eldritch_modifier": null,
@@ -30506,12 +30527,12 @@
         "stat_label_en": "BONUS DAMAGE VS CAPTAINS AND BOSSES",
         "stat_label_zh": "对队长和首领的额外伤害：",
         "stat_label_es": "DAÑO ADICIONAL CONTRA CAPITANES Y JEFES",
-        "raw_value": "25 50 75 100",
+        "raw_value": "35 65 95 125",
         "tiers": {
-          "common": 25,
-          "uncommon": 50,
-          "rare": 75,
-          "legendary": 100
+          "common": 35,
+          "uncommon": 65,
+          "rare": 95,
+          "legendary": 125
         },
         "is_pct": false,
         "is_penalty": false,
@@ -30541,7 +30562,7 @@
     "target_name_ru": "God's Rebuke",
     "target_name_en": "God's Rebuke",
     "target_name_zh": "神之谴戒",
-    "target_name_es": "Reprimenda Divina",
+    "target_name_es": "Reprimenda Divina",
     "npc_id": null,
     "modifier_name": "modifier_item_dark_carnival_affix_change_ability_value",
     "eldritch_modifier": null,
@@ -30556,12 +30577,12 @@
         "stat_label_en": "Cooldown",
         "stat_label_zh": "冷却时间",
         "stat_label_es": "Tiempo de recarga",
-        "raw_value": "8 12 16 20",
+        "raw_value": "10 15 20 25",
         "tiers": {
-          "common": 8,
-          "uncommon": 12,
-          "rare": 16,
-          "legendary": 20
+          "common": 10,
+          "uncommon": 15,
+          "rare": 20,
+          "legendary": 25
         },
         "is_pct": true,
         "is_penalty": false,
@@ -30576,12 +30597,12 @@
         "stat_label_en": "Mana Cost",
         "stat_label_zh": "魔法消耗",
         "stat_label_es": "Coste de maná",
-        "raw_value": "4 6 8 10",
+        "raw_value": "7 10 13 16",
         "tiers": {
-          "common": 4,
-          "uncommon": 6,
-          "rare": 8,
-          "legendary": 10
+          "common": 7,
+          "uncommon": 10,
+          "rare": 13,
+          "legendary": 16
         },
         "is_pct": true,
         "is_penalty": false,
@@ -30611,7 +30632,7 @@
     "target_name_ru": "God's Rebuke",
     "target_name_en": "God's Rebuke",
     "target_name_zh": "神之谴戒",
-    "target_name_es": "Reprimenda Divina",
+    "target_name_es": "Reprimenda Divina",
     "npc_id": null,
     "modifier_name": "modifier_item_dark_carnival_affix_change_ability_value",
     "eldritch_modifier": null,
@@ -30746,12 +30767,12 @@
         "stat_label_en": "SPEED PENALTY WHEN ACTIVE",
         "stat_label_zh": "开启后移速损失：",
         "stat_label_es": "PENALIZACIÓN DE VELOCIDAD CUANDO ESTÁ ACTIVA",
-        "raw_value": "-3 -6 -9 -12",
+        "raw_value": "-4 -8 -12 -16",
         "tiers": {
-          "common": -3,
-          "uncommon": -6,
-          "rare": -9,
-          "legendary": -12
+          "common": -4,
+          "uncommon": -8,
+          "rare": -12,
+          "legendary": -16
         },
         "is_pct": true,
         "is_penalty": false,
@@ -30766,12 +30787,12 @@
         "stat_label_en": "BONUS ARMOR",
         "stat_label_zh": "护甲加成：",
         "stat_label_es": "ARMADURA ADICIONAL",
-        "raw_value": "2 3 4 5",
+        "raw_value": "3 5 7 9",
         "tiers": {
-          "common": 2,
-          "uncommon": 3,
-          "rare": 4,
-          "legendary": 5
+          "common": 3,
+          "uncommon": 5,
+          "rare": 7,
+          "legendary": 9
         },
         "is_pct": false,
         "is_penalty": false,
@@ -31195,7 +31216,7 @@
         "stat_label_ru": "МАКСИМУМ ЦЕЛЕЙ-КАПИТАНОВ",
         "stat_label_en": "MAX CAPTAINS SKEWERED",
         "stat_label_zh": "最多刺中队长数量：",
-        "stat_label_es": "MÁX. DE CAPITANES ENSARTADOS",
+        "stat_label_es": "MÁXIMO DE CAPITANES ENSARTADOS",
         "raw_value": "0 0 1 2",
         "tiers": {
           "common": 0,
@@ -31590,12 +31611,12 @@
         "stat_label_en": "HAMMER DAMAGE",
         "stat_label_zh": "战锤伤害：",
         "stat_label_es": "DAÑO DEL MARTILLO",
-        "raw_value": "50 75 100 125",
+        "raw_value": "65 100 135 170",
         "tiers": {
-          "common": 50,
-          "uncommon": 75,
-          "rare": 100,
-          "legendary": 125
+          "common": 65,
+          "uncommon": 100,
+          "rare": 135,
+          "legendary": 170
         },
         "is_pct": false,
         "is_penalty": false,
@@ -31610,12 +31631,12 @@
         "stat_label_en": "FIRE TRAIL BURN DPS",
         "stat_label_zh": "炽烈之径每秒烧灼：",
         "stat_label_es": "DPS DEL RASTRO DE FUEGO",
-        "raw_value": "16 24 32 40",
+        "raw_value": "20 30 40 50",
         "tiers": {
-          "common": 16,
-          "uncommon": 24,
-          "rare": 32,
-          "legendary": 40
+          "common": 20,
+          "uncommon": 30,
+          "rare": 40,
+          "legendary": 50
         },
         "is_pct": false,
         "is_penalty": false,
@@ -31630,12 +31651,12 @@
         "stat_label_en": "FIRE TRAIL DURATION",
         "stat_label_zh": "炽烈之径持续时间：",
         "stat_label_es": "DURACIÓN DEL RASTRO DE FUEGO",
-        "raw_value": "0.5 0.75 1 1.25",
+        "raw_value": "0.7 1 1.3 1.6",
         "tiers": {
-          "common": 0.5,
-          "uncommon": 0.75,
-          "rare": 1,
-          "legendary": 1.25
+          "common": 0.7,
+          "uncommon": 1,
+          "rare": 1.3,
+          "legendary": 1.6
         },
         "is_pct": false,
         "is_penalty": false,
@@ -31680,12 +31701,12 @@
         "stat_label_en": "CAST RANGE",
         "stat_label_zh": "施法距离：",
         "stat_label_es": "ALCANCE DE LANZAMIENTO",
-        "raw_value": "150 225 300 375",
+        "raw_value": "190 285 380 475",
         "tiers": {
-          "common": 150,
-          "uncommon": 225,
-          "rare": 300,
-          "legendary": 375
+          "common": 190,
+          "uncommon": 285,
+          "rare": 380,
+          "legendary": 475
         },
         "is_pct": false,
         "is_penalty": false,
@@ -31700,12 +31721,12 @@
         "stat_label_en": "FIRE TRAIL RADIUS",
         "stat_label_zh": "炽烈之径作用范围：",
         "stat_label_es": "RADIO DEL RASTRO DE FUEGO",
-        "raw_value": "40 60 80 100",
+        "raw_value": "50 75 100 125",
         "tiers": {
-          "common": 40,
-          "uncommon": 60,
-          "rare": 80,
-          "legendary": 100
+          "common": 50,
+          "uncommon": 75,
+          "rare": 100,
+          "legendary": 125
         },
         "is_pct": false,
         "is_penalty": false,
@@ -31750,12 +31771,12 @@
         "stat_label_en": "Cooldown",
         "stat_label_zh": "冷却时间",
         "stat_label_es": "Tiempo de recarga",
-        "raw_value": "8 12 16 20",
+        "raw_value": "10 15 20 25",
         "tiers": {
-          "common": 8,
-          "uncommon": 12,
-          "rare": 16,
-          "legendary": 20
+          "common": 10,
+          "uncommon": 15,
+          "rare": 20,
+          "legendary": 25
         },
         "is_pct": true,
         "is_penalty": false,
@@ -31770,12 +31791,12 @@
         "stat_label_en": "Mana Cost",
         "stat_label_zh": "魔法消耗",
         "stat_label_es": "Coste de maná",
-        "raw_value": "4 6 8 10",
+        "raw_value": "7 10 13 16",
         "tiers": {
-          "common": 4,
-          "uncommon": 6,
-          "rare": 8,
-          "legendary": 10
+          "common": 7,
+          "uncommon": 10,
+          "rare": 13,
+          "legendary": 16
         },
         "is_pct": true,
         "is_penalty": false,
@@ -32780,12 +32801,12 @@
         "stat_label_en": "DAMAGE PER SECOND",
         "stat_label_zh": "每秒伤害：",
         "stat_label_es": "DAÑO POR SEGUNDO",
-        "raw_value": "10 15 20 25",
+        "raw_value": "13 20 27 34",
         "tiers": {
-          "common": 10,
-          "uncommon": 15,
-          "rare": 20,
-          "legendary": 25
+          "common": 13,
+          "uncommon": 20,
+          "rare": 27,
+          "legendary": 34
         },
         "is_pct": false,
         "is_penalty": false,
@@ -32800,12 +32821,12 @@
         "stat_label_en": "DAMAGE ON PULL",
         "stat_label_zh": "拉拽伤害：",
         "stat_label_es": "DAÑO AL ATRAER",
-        "raw_value": "80 120 160 200",
+        "raw_value": "100 150 200 250",
         "tiers": {
-          "common": 80,
-          "uncommon": 120,
-          "rare": 160,
-          "legendary": 200
+          "common": 100,
+          "uncommon": 150,
+          "rare": 200,
+          "legendary": 250
         },
         "is_pct": false,
         "is_penalty": false,
@@ -32850,12 +32871,12 @@
         "stat_label_en": "RADIUS",
         "stat_label_zh": "作用范围：",
         "stat_label_es": "RADIO",
-        "raw_value": "50 75 100 125",
+        "raw_value": "65 100 135 170",
         "tiers": {
-          "common": 50,
-          "uncommon": 75,
-          "rare": 100,
-          "legendary": 125
+          "common": 65,
+          "uncommon": 100,
+          "rare": 135,
+          "legendary": 170
         },
         "is_pct": false,
         "is_penalty": false,
@@ -32869,13 +32890,13 @@
         "stat_label_ru": "ДАЛЬНОСТЬ ЗАХВАТА",
         "stat_label_en": "LATCH RANGE",
         "stat_label_zh": "抓取范围：",
-        "stat_label_es": "ALCANCE DE INCRUSTACIÓN",
-        "raw_value": "50 75 100 125",
+        "stat_label_es": "ALCANCE DE AGARRE",
+        "raw_value": "65 100 135 170",
         "tiers": {
-          "common": 50,
-          "uncommon": 75,
-          "rare": 100,
-          "legendary": 125
+          "common": 65,
+          "uncommon": 100,
+          "rare": 135,
+          "legendary": 170
         },
         "is_pct": false,
         "is_penalty": false,
@@ -32886,16 +32907,16 @@
       {
         "target": "bex_eldritch_grasp",
         "stat_key": "slow_pct",
-        "stat_label_ru": "Замедление передвижения",
+        "stat_label_ru": "ЗАМЕДЛЕНИЕ ПЕРЕДВИЖЕНИЯ",
         "stat_label_en": "MOVEMENT SLOW",
-        "stat_label_zh": "MOVEMENT SLOW",
+        "stat_label_zh": "移动速度减缓：",
         "stat_label_es": "RALENTIZACIÓN DE MOVIMIENTO",
-        "raw_value": "8 12 16 20",
+        "raw_value": "10 15 20 25",
         "tiers": {
-          "common": 8,
-          "uncommon": 12,
-          "rare": 16,
-          "legendary": 20
+          "common": 10,
+          "uncommon": 15,
+          "rare": 20,
+          "legendary": 25
         },
         "is_pct": true,
         "is_penalty": false,
@@ -32910,12 +32931,12 @@
         "stat_label_en": "SNAP DISTANCE",
         "stat_label_zh": "挣脱距离：",
         "stat_label_es": "DISTANCIA DE RUPTURA",
-        "raw_value": "50 175 100 125",
+        "raw_value": "65 220 125 160",
         "tiers": {
-          "common": 50,
-          "uncommon": 175,
-          "rare": 100,
-          "legendary": 125
+          "common": 65,
+          "uncommon": 220,
+          "rare": 125,
+          "legendary": 160
         },
         "is_pct": false,
         "is_penalty": false,
@@ -32960,12 +32981,12 @@
         "stat_label_en": "Cooldown",
         "stat_label_zh": "冷却时间",
         "stat_label_es": "Tiempo de recarga",
-        "raw_value": "8 12 16 20",
+        "raw_value": "10 15 20 25",
         "tiers": {
-          "common": 8,
-          "uncommon": 12,
-          "rare": 16,
-          "legendary": 20
+          "common": 10,
+          "uncommon": 15,
+          "rare": 20,
+          "legendary": 25
         },
         "is_pct": true,
         "is_penalty": false,
@@ -32980,12 +33001,12 @@
         "stat_label_en": "Mana Cost",
         "stat_label_zh": "魔法消耗",
         "stat_label_es": "Coste de maná",
-        "raw_value": "4 6 8 10",
+        "raw_value": "7 10 13 16",
         "tiers": {
-          "common": 4,
-          "uncommon": 6,
-          "rare": 8,
-          "legendary": 10
+          "common": 7,
+          "uncommon": 10,
+          "rare": 13,
+          "legendary": 16
         },
         "is_pct": true,
         "is_penalty": false,
@@ -33659,7 +33680,7 @@
         "stat_label_ru": "УРОН БАРЬЕРУ ДЛЯ СОЗДАНИЯ УЖАСА",
         "stat_label_en": "BARRIER THRESHOLD",
         "stat_label_zh": "护盾临界值：",
-        "stat_label_es": "UMBRAL DE LA BARRERA",
+        "stat_label_es": "UMBRAL DE BARRERA",
         "raw_value": "8 12 16 20",
         "tiers": {
           "common": 8,
@@ -33667,11 +33688,12 @@
           "rare": 16,
           "legendary": 20
         },
-        "is_pct": false,
-        "is_penalty": false,
+        "is_pct": true,
+        "is_penalty": true,
         "stat_label_pt": "PERDA DE BARREIRA PARA GERAR HORROR",
         "stat_label_th": "เกณฑ์บาเรีย",
-        "stat_label_de": "SCHWELLE (BARRIERENPUNKTE)"
+        "stat_label_de": "SCHWELLE (BARRIERENPUNKTE)",
+        "is_percent_reduction": true
       }
     ],
     "target_name_pt": "Massa Uivante",
@@ -33729,7 +33751,7 @@
         "stat_label_ru": "УРОН ВМЕСТО ПОТЕРИ РАССУДКА",
         "stat_label_en": "BURST DAMAGE",
         "stat_label_zh": "爆发伤害：",
-        "stat_label_es": "DAÑO POR RÁFAGA",
+        "stat_label_es": "DAÑO DE RÁFAGA",
         "raw_value": "80 120 160 200",
         "tiers": {
           "common": 80,
@@ -33807,11 +33829,12 @@
           "rare": 16,
           "legendary": 20
         },
-        "is_pct": false,
-        "is_penalty": false,
+        "is_pct": true,
+        "is_penalty": true,
         "stat_label_pt": "TAXA DE ATAQUE",
         "stat_label_th": "อัตราการโจมตี",
-        "stat_label_de": "ANGRIFFSINTERVALL"
+        "stat_label_de": "ANGRIFFSINTERVALL",
+        "is_percent_reduction": true
       }
     ],
     "target_name_pt": "Tentáculo do Além",
@@ -34590,10 +34613,11 @@
           "legendary": -10
         },
         "is_pct": true,
-        "is_penalty": false,
+        "is_penalty": true,
         "stat_label_pt": "PERDA DE DANO POR REBATIDA",
         "stat_label_th": "ความเสียหายที่ลดลงต่อการชิ่ง",
-        "stat_label_de": "SCHADENSVERLUST PRO SPRUNG"
+        "stat_label_de": "SCHADENSVERLUST PRO SPRUNG",
+        "is_percent_reduction": true
       },
       {
         "target": "item_dark_carnival_relic_moon_glaive",
@@ -34652,12 +34676,12 @@
         "stat_label_en": "MAX HEALTH HEALED ON KILL",
         "stat_label_zh": "击杀时最大生命值治疗：",
         "stat_label_es": "VIDA MÁXIMA CURADA POR VÍCTIMA",
-        "raw_value": "0 0 0.75 1.0",
+        "raw_value": "0 0 1 1.25",
         "tiers": {
           "common": 0,
           "uncommon": 0,
-          "rare": 0.75,
-          "legendary": 1
+          "rare": 1,
+          "legendary": 1.25
         },
         "is_pct": true,
         "is_penalty": false,
@@ -34702,12 +34726,12 @@
         "stat_label_en": "BLOOD RITE DAMAGE",
         "stat_label_zh": "血祭伤害：",
         "stat_label_es": "DAÑO DE RITO DE SANGRE",
-        "raw_value": "0 0 70 100",
+        "raw_value": "0 0 90 125",
         "tiers": {
           "common": 0,
           "uncommon": 0,
-          "rare": 70,
-          "legendary": 100
+          "rare": 90,
+          "legendary": 125
         },
         "is_pct": false,
         "is_penalty": false,
@@ -34722,12 +34746,12 @@
         "stat_label_en": "Cooldown",
         "stat_label_zh": "冷却时间",
         "stat_label_es": "Tiempo de recarga",
-        "raw_value": "0 0 14 20",
+        "raw_value": "0 0 18 25",
         "tiers": {
           "common": 0,
           "uncommon": 0,
-          "rare": 14,
-          "legendary": 20
+          "rare": 18,
+          "legendary": 25
         },
         "is_pct": true,
         "is_penalty": false,
@@ -35199,11 +35223,12 @@
           "rare": 15,
           "legendary": 20
         },
-        "is_pct": false,
-        "is_penalty": false,
+        "is_pct": true,
+        "is_penalty": true,
         "stat_label_pt": "INTERVALO ENTRE ATAQUES",
         "stat_label_th": "เวลาเว้นช่วงการโจมตี",
-        "stat_label_de": "ANGRIFFSINTERVALL"
+        "stat_label_de": "ANGRIFFSINTERVALL",
+        "is_percent_reduction": true
       }
     ],
     "target_name_pt": "Artilharia Lateral",
@@ -35719,11 +35744,12 @@
           "rare": 12,
           "legendary": 18
         },
-        "is_pct": false,
-        "is_penalty": false,
+        "is_pct": true,
+        "is_penalty": true,
         "stat_label_pt": "DISTÂNCIA POR PISOTEIO",
         "stat_label_th": "ระยะทางต่อการเหยียบย่ำ",
-        "stat_label_de": "DISTANZ PRO TRAMPELN"
+        "stat_label_de": "DISTANZ PRO TRAMPELN",
+        "is_percent_reduction": true
       }
     ],
     "target_name_pt": "Garras do Pisoteio",
@@ -36352,12 +36378,12 @@
         "stat_label_en": "BONUS HEALTH",
         "stat_label_zh": "额外生命值：",
         "stat_label_es": "VIDA ADICIONAL",
-        "raw_value": "0 0 20 25",
+        "raw_value": "0 0 25 35",
         "tiers": {
           "common": 0,
           "uncommon": 0,
-          "rare": 20,
-          "legendary": 25
+          "rare": 25,
+          "legendary": 35
         },
         "is_pct": true,
         "is_penalty": false,
@@ -36402,12 +36428,12 @@
         "stat_label_en": "BONUS MOVEMENT SPEED",
         "stat_label_zh": "移动速度加成：",
         "stat_label_es": "VELOCIDAD DE MOVIMIENTO ADICIONAL",
-        "raw_value": "0 0 20 25",
+        "raw_value": "0 0 25 35",
         "tiers": {
           "common": 0,
           "uncommon": 0,
-          "rare": 20,
-          "legendary": 25
+          "rare": 25,
+          "legendary": 35
         },
         "is_pct": false,
         "is_penalty": false,
@@ -36422,12 +36448,12 @@
         "stat_label_en": "ALLY DURATION",
         "stat_label_zh": "对友军持续时间：",
         "stat_label_es": "DURACIÓN DEL ALIADO",
-        "raw_value": "0 0 3 4",
+        "raw_value": "0 0 4 5",
         "tiers": {
           "common": 0,
           "uncommon": 0,
-          "rare": 3,
-          "legendary": 4
+          "rare": 4,
+          "legendary": 5
         },
         "is_pct": false,
         "is_penalty": false,
@@ -37522,12 +37548,12 @@
         "stat_label_en": "BURN DAMAGE PER SECOND",
         "stat_label_zh": "每秒烧灼伤害：",
         "stat_label_es": "DAÑO POR FUEGO POR SEGUNDO",
-        "raw_value": "0 0 20 40",
+        "raw_value": "0 0 25 50",
         "tiers": {
           "common": 0,
           "uncommon": 0,
-          "rare": 20,
-          "legendary": 40
+          "rare": 25,
+          "legendary": 50
         },
         "is_pct": false,
         "is_penalty": false,
@@ -38719,11 +38745,12 @@
           "rare": 7,
           "legendary": 10
         },
-        "is_pct": false,
-        "is_penalty": false,
+        "is_pct": true,
+        "is_penalty": true,
         "stat_label_pt": "INTERVALO DE ENREDAMENTO",
         "stat_label_th": "เวลาเว้นช่วงการระเบิด",
-        "stat_label_de": "DETONATIONSINTERVALL"
+        "stat_label_de": "DETONATIONSINTERVALL",
+        "is_percent_reduction": true
       }
     ],
     "target_name_pt": "Rede da Bandida",
@@ -38769,11 +38796,12 @@
           "rare": 10,
           "legendary": 20
         },
-        "is_pct": false,
-        "is_penalty": false,
+        "is_pct": true,
+        "is_penalty": true,
         "stat_label_pt": "DISTÂNCIA POR ÁRVORE",
         "stat_label_th": "ระยะห่างของต้นไม้",
-        "stat_label_de": "DISTANZ (BÄUME)"
+        "stat_label_de": "DISTANZ (BÄUME)",
+        "is_percent_reduction": true
       },
       {
         "target": "item_dark_carnival_relic_conifer_caltrops",
@@ -38832,26 +38860,6 @@
         "stat_label_en": "SPELL AMP PER CAPTAIN",
         "stat_label_zh": "每个队长技能增强：",
         "stat_label_es": "AMPLIFICACIÓN DE HECHIZOS POR CAPITÁN",
-        "raw_value": "0 0 0.5 1",
-        "tiers": {
-          "common": 0,
-          "uncommon": 0,
-          "rare": 0.5,
-          "legendary": 1
-        },
-        "is_pct": true,
-        "is_penalty": false,
-        "stat_label_pt": "AMPL. ARCANA POR CAPITÃO",
-        "stat_label_th": "เพิ่มความเสียหายสกิลต่อกัปตัน",
-        "stat_label_de": "ZAUBERVERSTÄRKUNG PRO KAPITÄN"
-      },
-      {
-        "target": "item_dark_carnival_relic_squirrel_scope",
-        "stat_key": "max_spell_amp_per_round",
-        "stat_label_ru": "МАКСИМУМ ЗА ЗАЛ",
-        "stat_label_en": "MAX SPELL AMP PER STAGE",
-        "stat_label_zh": "每关最高技能增强：",
-        "stat_label_es": "AMP. DE HECHIZOS MÁXIMA POR FASE",
         "raw_value": "0 0 1 2",
         "tiers": {
           "common": 0,
@@ -38861,9 +38869,9 @@
         },
         "is_pct": true,
         "is_penalty": false,
-        "stat_label_pt": "AMPL. ARCANA MÁX. POR FASE",
-        "stat_label_th": "เพิ่มความเสียหายสกิลสูงสุดต่อด่าน",
-        "stat_label_de": "MAX. ZAUBERVERSTÄRKUNG PRO RUNDE"
+        "stat_label_pt": "AMPL. ARCANA POR CAPITÃO",
+        "stat_label_th": "เพิ่มความเสียหายสกิลต่อกัปตัน",
+        "stat_label_de": "ZAUBERVERSTÄRKUNG PRO KAPITÄN"
       }
     ],
     "target_name_pt": "Mira da Esquila",
@@ -39260,10 +39268,11 @@
           "legendary": 15
         },
         "is_pct": true,
-        "is_penalty": false,
+        "is_penalty": true,
         "stat_label_pt": "CUSTO DE MANA ADICIONAL",
         "stat_label_th": "มานาที่ใช้เพิ่มขึ้น",
-        "stat_label_de": "MANAKOSTENMALUS"
+        "stat_label_de": "MANAKOSTENMALUS",
+        "is_percent_reduction": true
       }
     ],
     "target_name_pt": "Bengala Arrepiante",
@@ -40479,11 +40488,12 @@
           "rare": 12,
           "legendary": 15
         },
-        "is_pct": false,
-        "is_penalty": false,
+        "is_pct": true,
+        "is_penalty": true,
         "stat_label_pt": "INTERVALO DOS MÍSSEIS",
         "stat_label_th": "เวลาเว้นช่วงการยิงมิสไซล์",
-        "stat_label_de": "RAKETENINTERVALL"
+        "stat_label_de": "RAKETENINTERVALL",
+        "is_percent_reduction": true
       }
     ],
     "target_name_pt": "Farol Keen",
@@ -40599,11 +40609,12 @@
           "rare": 12,
           "legendary": 15
         },
-        "is_pct": false,
-        "is_penalty": false,
+        "is_pct": true,
+        "is_penalty": true,
         "stat_label_pt": "DANO PARA DISSIPAÇÃO",
         "stat_label_th": "ความเสียหายที่ได้รับแล้วลบล้าง",
-        "stat_label_de": "SCHADEN PRO ENTZAUBERUNG"
+        "stat_label_de": "SCHADEN PRO ENTZAUBERUNG",
+        "is_percent_reduction": true
       }
     ],
     "target_name_pt": "Vara de Pesca",
@@ -40929,11 +40940,12 @@
           "rare": -20,
           "legendary": -40
         },
-        "is_pct": false,
-        "is_penalty": false,
+        "is_pct": true,
+        "is_penalty": true,
         "stat_label_pt": "DISTÂNCIA POR MINA",
         "stat_label_th": "ระยะทางต่อทุ่นระเบิด",
-        "stat_label_de": "DISTANZ PRO MINE"
+        "stat_label_de": "DISTANZ PRO MINE",
+        "is_percent_reduction": true
       }
     ],
     "target_name_pt": "Botas Explosivas",
@@ -42017,7 +42029,7 @@
     "target_name_ru": "Warped Saw",
     "target_name_en": "Warped Saw",
     "target_name_zh": "扭曲锯刃",
-    "target_name_es": "Sierra Torcida",
+    "target_name_es": "Sierra Torcida",
     "npc_id": null,
     "modifier_name": "modifier_item_dark_carnival_affix_change_ability_value",
     "eldritch_modifier": null,
@@ -42169,11 +42181,12 @@
           "rare": 10,
           "legendary": 20
         },
-        "is_pct": false,
-        "is_penalty": false,
+        "is_pct": true,
+        "is_penalty": true,
         "stat_label_pt": "ATRASO DO ECO",
         "stat_label_th": "ดีเลย์ฟันซ้ำ",
-        "stat_label_de": "VERZÖGERUNG (ECHO)"
+        "stat_label_de": "VERZÖGERUNG (ECHO)",
+        "is_percent_reduction": true
       }
     ],
     "target_name_pt": "Uchigatana Rossonante",
@@ -42197,7 +42210,7 @@
     "target_name_ru": "Revenant Charm",
     "target_name_en": "Revenant Charm",
     "target_name_zh": "亡魂护符",
-    "target_name_es": "Amuleto de Renacido",
+    "target_name_es": "Amuleto del Renacido",
     "npc_id": null,
     "modifier_name": "modifier_item_dark_carnival_affix_change_ability_value",
     "eldritch_modifier": null,
@@ -42219,11 +42232,12 @@
           "rare": 5,
           "legendary": 10
         },
-        "is_pct": false,
-        "is_penalty": false,
+        "is_pct": true,
+        "is_penalty": true,
         "stat_label_pt": "TEMPO BASE DE ATAQUE (REGRESSOR)",
         "stat_label_th": "ระยะเวลาการโจมตีพื้นฐานของวิญญาณ",
-        "stat_label_de": "GRUNDANGRIFFSZEIT (REVENANT)"
+        "stat_label_de": "GRUNDANGRIFFSZEIT (REVENANT)",
+        "is_percent_reduction": true
       }
     ],
     "target_name_pt": "Amuleto do Regressor",
@@ -42437,7 +42451,7 @@
     "target_name_ru": "Medic Spring",
     "target_name_en": "Medic Spring",
     "target_name_zh": "医疗弹簧",
-    "target_name_es": "Muelle Médico",
+    "target_name_es": "Muelle Médico",
     "npc_id": null,
     "modifier_name": "modifier_item_dark_carnival_affix_change_ability_value",
     "eldritch_modifier": null,
@@ -42529,11 +42543,12 @@
           "rare": 10,
           "legendary": 20
         },
-        "is_pct": false,
-        "is_penalty": false,
+        "is_pct": true,
+        "is_penalty": true,
         "stat_label_pt": "TAXA DE ATAQUE",
         "stat_label_th": "อัตราการโจมตี",
-        "stat_label_de": "ANGRIFFSRATE"
+        "stat_label_de": "ANGRIFFSRATE",
+        "is_percent_reduction": true
       }
     ],
     "target_name_pt": "Spare Coil",
@@ -42607,7 +42622,7 @@
     "target_name_ru": "Bombastic Ordnance",
     "target_name_en": "Bombastic Ordnance",
     "target_name_zh": "爆炸性军械",
-    "target_name_es": "Artillería Bombástica",
+    "target_name_es": "Artillería Bombástica",
     "npc_id": null,
     "modifier_name": "modifier_item_dark_carnival_affix_change_ability_value",
     "eldritch_modifier": null,
@@ -42707,7 +42722,7 @@
     "target_name_ru": "Sawed-off Barrel",
     "target_name_en": "Sawed-off Barrel",
     "target_name_zh": "短管枪筒",
-    "target_name_es": "Cañón Recortado",
+    "target_name_es": "Cañón Recortado",
     "npc_id": null,
     "modifier_name": "modifier_item_dark_carnival_affix_change_ability_value",
     "eldritch_modifier": null,
@@ -42722,12 +42737,12 @@
         "stat_label_en": "SLOW MULTIPLIER",
         "stat_label_zh": "减速倍数：",
         "stat_label_es": "MULTIPLICADOR DE RALENTIZACIÓN",
-        "raw_value": "0 0 4 6",
+        "raw_value": "0 0 5 8",
         "tiers": {
           "common": 0,
           "uncommon": 0,
-          "rare": 4,
-          "legendary": 6
+          "rare": 5,
+          "legendary": 8
         },
         "is_pct": false,
         "is_penalty": false,
@@ -42742,12 +42757,12 @@
         "stat_label_en": "DAMAGE MULTIPLIER",
         "stat_label_zh": "DAMAGE MULTIPLIER",
         "stat_label_es": "MULTIPLICADOR DE DAÑO",
-        "raw_value": "0 0 0.25 0.5",
+        "raw_value": "0 0 0.35 0.65",
         "tiers": {
           "common": 0,
           "uncommon": 0,
-          "rare": 0.25,
-          "legendary": 0.5
+          "rare": 0.35,
+          "legendary": 0.65
         },
         "is_pct": false,
         "is_penalty": false,
@@ -42762,12 +42777,12 @@
         "stat_label_en": "RANGE",
         "stat_label_zh": "距离：",
         "stat_label_es": "ALCANCE",
-        "raw_value": "0 0 150 225",
+        "raw_value": "0 0 190 285",
         "tiers": {
           "common": 0,
           "uncommon": 0,
-          "rare": 150,
-          "legendary": 225
+          "rare": 190,
+          "legendary": 285
         },
         "is_pct": false,
         "is_penalty": false,
@@ -42871,7 +42886,7 @@
         "stat_label_ru": "СНИЖЕНИЕ ВРЕМЕНИ ПОДГОТОВКИ ЗА КАПИТАНА",
         "stat_label_en": "CAST TIME REDUCTION PER CAPTAIN KILL",
         "stat_label_zh": "每次击杀队长减少施法前摇：",
-        "stat_label_es": "REDUCCIÓN DEL T. DE LANZAMIENTO POR CAPITÁN",
+        "stat_label_es": "REDUCCIÓN DEL T. DE LANZ. POR CAPITÁN ASESINADO",
         "raw_value": "0 0 2.5 5",
         "tiers": {
           "common": 0,
@@ -42907,7 +42922,7 @@
     "target_name_ru": "Flak Bombs",
     "target_name_en": "Flak Bombs",
     "target_name_zh": "高射炮弹",
-    "target_name_es": "Bombas Antiaéreas",
+    "target_name_es": "Bombas Antiaéreas",
     "npc_id": null,
     "modifier_name": "modifier_item_dark_carnival_affix_change_ability_value",
     "eldritch_modifier": null,
@@ -42922,12 +42937,12 @@
         "stat_label_en": "SHRAPNEL DAMAGE DEALT",
         "stat_label_zh": "所受榴霰弹伤害：",
         "stat_label_es": "DAÑO DE METRALLA INFLIGIDO",
-        "raw_value": "0 0 35 50",
+        "raw_value": "0 0 45 65",
         "tiers": {
           "common": 0,
           "uncommon": 0,
-          "rare": 35,
-          "legendary": 50
+          "rare": 45,
+          "legendary": 65
         },
         "is_pct": true,
         "is_penalty": false,
@@ -42942,12 +42957,12 @@
         "stat_label_en": "STUN DURATION",
         "stat_label_zh": "眩晕时间：",
         "stat_label_es": "DURACIÓN DEL ATURDIMIENTO",
-        "raw_value": "0 0 0.75 1",
+        "raw_value": "0 0 1 1.25",
         "tiers": {
           "common": 0,
           "uncommon": 0,
-          "rare": 0.75,
-          "legendary": 1
+          "rare": 1,
+          "legendary": 1.25
         },
         "is_pct": false,
         "is_penalty": false,
@@ -43027,7 +43042,7 @@
     "target_name_ru": "Sugarsnaps",
     "target_name_en": "Sugarsnaps",
     "target_name_zh": "翻糖饼干",
-    "target_name_es": "Azucaritas",
+    "target_name_es": "Galletas Azucaradas",
     "npc_id": null,
     "modifier_name": "modifier_item_dark_carnival_affix_change_ability_value",
     "eldritch_modifier": null,
@@ -43074,6 +43089,23 @@
         "stat_label_pt": "DURAÇÃO",
         "stat_label_th": "ระยะเวลา",
         "stat_label_de": "DAUER"
+      },
+      {
+        "target": "item_dark_carnival_relic_sugarsnaps",
+        "stat_key": "strength_pct",
+        "stat_label_ru": "Сила в урон",
+        "stat_label_en": "STRENGTH AS DAMAGE",
+        "stat_label_zh": "STRENGTH AS DAMAGE",
+        "stat_label_es": "STRENGTH AS DAMAGE",
+        "raw_value": "0 0 25 50",
+        "tiers": {
+          "common": 0,
+          "uncommon": 0,
+          "rare": 25,
+          "legendary": 50
+        },
+        "is_pct": true,
+        "is_penalty": false
       }
     ],
     "target_name_pt": "Sugarsnaps",
@@ -43097,7 +43129,7 @@
     "target_name_ru": "Autocannon",
     "target_name_en": "Autocannon",
     "target_name_zh": "自动火炮",
-    "target_name_es": "Cañón Automático",
+    "target_name_es": "Cañón Automático",
     "npc_id": null,
     "modifier_name": "modifier_item_dark_carnival_affix_change_ability_value",
     "eldritch_modifier": null,
@@ -43112,12 +43144,12 @@
         "stat_label_en": "Cooldown",
         "stat_label_zh": "冷却时间",
         "stat_label_es": "Tiempo de recarga",
-        "raw_value": "0 0 20 30",
+        "raw_value": "0 0 25 40",
         "tiers": {
           "common": 0,
           "uncommon": 0,
-          "rare": 20,
-          "legendary": 30
+          "rare": 25,
+          "legendary": 40
         },
         "is_pct": true,
         "is_penalty": false,
@@ -43162,12 +43194,12 @@
         "stat_label_en": "CHARGES",
         "stat_label_zh": "攻击次数：",
         "stat_label_es": "CARGAS",
-        "raw_value": "0 0 1 2",
+        "raw_value": "0 0 2 3",
         "tiers": {
           "common": 0,
           "uncommon": 0,
-          "rare": 1,
-          "legendary": 2
+          "rare": 2,
+          "legendary": 3
         },
         "is_pct": false,
         "is_penalty": false,
@@ -43197,7 +43229,7 @@
     "target_name_ru": "Dimensional Blade",
     "target_name_en": "Dimensional Blade",
     "target_name_zh": "跨维度之刃",
-    "target_name_es": "Hoja Dimensional",
+    "target_name_es": "Hoja Dimensional",
     "npc_id": null,
     "modifier_name": "modifier_item_dark_carnival_affix_change_ability_value",
     "eldritch_modifier": null,
@@ -43302,12 +43334,12 @@
         "stat_label_en": "HEAL FROM DISSIMILATE DAMAGE",
         "stat_label_zh": "异化伤害治疗：",
         "stat_label_es": "CURACIÓN SEGÚN DAÑO DE DISIMILAR",
-        "raw_value": "0 0 30 45",
+        "raw_value": "0 0 40 60",
         "tiers": {
           "common": 0,
           "uncommon": 0,
-          "rare": 30,
-          "legendary": 45
+          "rare": 40,
+          "legendary": 60
         },
         "is_pct": true,
         "is_penalty": false,
@@ -43337,7 +43369,7 @@
     "target_name_ru": "Reverberating Gloves",
     "target_name_en": "Reverberating Gloves",
     "target_name_zh": "回荡手套",
-    "target_name_es": "Guantes Reverberantes",
+    "target_name_es": "Guantes Reverberantes",
     "npc_id": null,
     "modifier_name": "modifier_item_dark_carnival_affix_change_ability_value",
     "eldritch_modifier": null,
@@ -43387,7 +43419,7 @@
     "target_name_ru": "Aether Echoes",
     "target_name_en": "Aether Echoes",
     "target_name_zh": "以太回响",
-    "target_name_es": "Ecos Etéreos",
+    "target_name_es": "Ecos Etéreos",
     "npc_id": null,
     "modifier_name": "modifier_item_dark_carnival_affix_change_ability_value",
     "eldritch_modifier": null,
@@ -43607,7 +43639,7 @@
     "target_name_ru": "Stomping Metronome",
     "target_name_en": "Stomping Metronome",
     "target_name_zh": "跺脚节拍器",
-    "target_name_es": "Metrónomo Atronador",
+    "target_name_es": "Metrónomo Pisoteador",
     "npc_id": null,
     "modifier_name": "modifier_item_dark_carnival_affix_change_ability_value",
     "eldritch_modifier": null,
@@ -44289,21 +44321,21 @@
         "target": "item_dark_carnival_relic_berserkers_kit",
         "stat_key": "rage_effect_pct",
         "stat_label_ru": "МОЩЬ ТРАВМЫ/ОЦЕПЕНЕНИЯ",
-        "stat_label_en": "MAIM/ENSNARE EFFECT",
+        "stat_label_en": "ATTACK AND MAIM/ENSNARE EFFECT",
         "stat_label_zh": "残废/诱捕效果：",
         "stat_label_es": "EFECTO DE MUTILACIÓN/ATRAPAR",
-        "raw_value": "0 0 30 45",
+        "raw_value": "0 0 25 50",
         "tiers": {
           "common": 0,
           "uncommon": 0,
-          "rare": 30,
-          "legendary": 45
+          "rare": 25,
+          "legendary": 50
         },
         "is_pct": true,
         "is_penalty": false,
         "stat_label_pt": "EFEITO DE MUTILAR/PRENDER",
         "stat_label_th": "เอฟเฟกต์ MAIM/ตรึง",
-        "stat_label_de": "VERSTÜMMELUNGS-/FESSELEFFEKT"
+        "stat_label_de": "VERSTÜMMELT/GEFANGEN (EFFEKT)"
       }
     ],
     "target_name_pt": "Berserker's Kit",
@@ -44377,7 +44409,7 @@
     "target_name_ru": "Hypnotic Salts",
     "target_name_en": "Hypnotic Salts",
     "target_name_zh": "迷幻盐",
-    "target_name_es": "Sales Hipnóticas",
+    "target_name_es": "Sales Hipnóticas",
     "npc_id": null,
     "modifier_name": "modifier_item_dark_carnival_affix_change_ability_value",
     "eldritch_modifier": null,
@@ -44447,7 +44479,7 @@
     "target_name_ru": "Raging Rotor",
     "target_name_en": "Raging Rotor",
     "target_name_zh": "狂暴旋翼",
-    "target_name_es": "Rotor Furioso",
+    "target_name_es": "Rotor Furioso",
     "npc_id": null,
     "modifier_name": "modifier_item_dark_carnival_affix_change_ability_value",
     "eldritch_modifier": null,
@@ -44560,7 +44592,7 @@
         "stat_key": "explosion_damage",
         "stat_label_ru": "УРОН ВЗРЫВА",
         "stat_label_en": "EXPLOSION DAMAGE",
-        "stat_label_zh": "冰爆伤害：",
+        "stat_label_zh": "爆炸伤害：",
         "stat_label_es": "DAÑO DE LA EXPLOSIÓN",
         "raw_value": "0 0 120 150",
         "tiers": {
@@ -45401,7 +45433,7 @@
         "stat_label_ru": "УРОН ПОЛЁТА ОТ ОСНОВНОГО АТРИБУТА",
         "stat_label_en": "PRIMARY ATTRIBUTE AS DASH DAMAGE",
         "stat_label_zh": "主属性转为冲刺伤害：",
-        "stat_label_es": "ATRIBUTO PRINCIPAL COMO DAÑO POR EMBESTIDA",
+        "stat_label_es": "ATRIBUTO PRINCIPAL COMO DAÑO AL LANZARTE",
         "raw_value": "0 0 400 500",
         "tiers": {
           "common": 0,
@@ -45487,7 +45519,7 @@
     "target_name_ru": "Bloody Banner",
     "target_name_en": "Bloody Banner",
     "target_name_zh": "血腥战旗",
-    "target_name_es": "Estandarte Sangriento",
+    "target_name_es": "Estandarte Sangriento",
     "npc_id": null,
     "modifier_name": "modifier_item_dark_carnival_affix_change_ability_value",
     "eldritch_modifier": null,
@@ -45607,7 +45639,7 @@
     "target_name_ru": "Bloody Stew",
     "target_name_en": "Bloody Stew",
     "target_name_zh": "血腥浓汤",
-    "target_name_es": "Guiso de Sangre",
+    "target_name_es": "Estofado Sangriento",
     "npc_id": null,
     "modifier_name": "modifier_item_dark_carnival_affix_change_ability_value",
     "eldritch_modifier": null,
@@ -46157,7 +46189,7 @@
     "target_name_ru": "Frenzied Whistle",
     "target_name_en": "Frenzied Whistle",
     "target_name_zh": "狂乱哨声",
-    "target_name_es": "Silbato Frenético",
+    "target_name_es": "Silbato Frenético",
     "npc_id": null,
     "modifier_name": "modifier_item_dark_carnival_affix_change_ability_value",
     "eldritch_modifier": null,
@@ -46257,7 +46289,7 @@
     "target_name_ru": "Heavy Dice",
     "target_name_en": "Heavy Dice",
     "target_name_zh": "沉重骰子",
-    "target_name_es": "Dados Pesados",
+    "target_name_es": "Dados Pesados",
     "npc_id": null,
     "modifier_name": "modifier_item_dark_carnival_affix_change_ability_value",
     "eldritch_modifier": null,
@@ -46327,7 +46359,7 @@
     "target_name_ru": "Planeshifting Gauntlets",
     "target_name_en": "Planeshifting Gauntlets",
     "target_name_zh": "位面转移护手",
-    "target_name_es": "Guanteletes de Cambio Planar",
+    "target_name_es": "Guanteletes Cambiaplanos",
     "npc_id": null,
     "modifier_name": "modifier_item_dark_carnival_affix_change_ability_value",
     "eldritch_modifier": null,
@@ -46517,7 +46549,7 @@
     "target_name_ru": "Dirty Claws",
     "target_name_en": "Dirty Claws",
     "target_name_zh": "脏脏利爪",
-    "target_name_es": "Garras Sucias",
+    "target_name_es": "Garras Sucias",
     "npc_id": null,
     "modifier_name": "modifier_item_dark_carnival_affix_change_ability_value",
     "eldritch_modifier": null,
@@ -46552,12 +46584,12 @@
         "stat_label_en": "EARTHSHOCK SPELL LIFESTEAL",
         "stat_label_zh": "震撼大地技能吸血：",
         "stat_label_es": "ROBO DE VIDA POR HECHIZO DE SACUDIDA",
-        "raw_value": "0 0 6 12",
+        "raw_value": "0 0 20 30",
         "tiers": {
           "common": 0,
           "uncommon": 0,
-          "rare": 6,
-          "legendary": 12
+          "rare": 20,
+          "legendary": 30
         },
         "is_pct": true,
         "is_penalty": false,
@@ -46587,7 +46619,7 @@
     "target_name_ru": "Sharp Shredders",
     "target_name_en": "Sharp Shredders",
     "target_name_zh": "利爪撕碎者",
-    "target_name_es": "Desgarradoras Afiladas",
+    "target_name_es": "Desgarradoras Afiladas",
     "npc_id": null,
     "modifier_name": "modifier_item_dark_carnival_affix_change_ability_value",
     "eldritch_modifier": null,
@@ -46652,12 +46684,12 @@
         "stat_label_en": "DAMAGE",
         "stat_label_zh": "伤害：",
         "stat_label_es": "DAÑO",
-        "raw_value": "0 0 100 150",
+        "raw_value": "0 0 150 300",
         "tiers": {
           "common": 0,
           "uncommon": 0,
-          "rare": 100,
-          "legendary": 150
+          "rare": 150,
+          "legendary": 300
         },
         "is_pct": false,
         "is_penalty": false,
@@ -46947,7 +46979,7 @@
     "target_name_ru": "Double Bubble",
     "target_name_en": "Double Bubble",
     "target_name_zh": "双倍泡泡",
-    "target_name_es": "Doble Burbuja",
+    "target_name_es": "Doble Burbuja",
     "npc_id": null,
     "modifier_name": "modifier_item_dark_carnival_affix_change_ability_value",
     "eldritch_modifier": null,
@@ -47017,7 +47049,7 @@
     "target_name_ru": "Blastfire Wraith",
     "target_name_en": "Blastfire Wraith",
     "target_name_zh": "爆火幽魂",
-    "target_name_es": "Espectro Explosivo",
+    "target_name_es": "Espectro Explosivo",
     "npc_id": null,
     "modifier_name": "modifier_item_dark_carnival_affix_change_ability_value",
     "eldritch_modifier": null,
@@ -47261,7 +47293,7 @@
         "stat_label_ru": "ДЛИТЕЛЬНОСТЬ ГОРЕНИЯ",
         "stat_label_en": "BONUS BURN DURATION",
         "stat_label_zh": "额外灼烧持续时间：",
-        "stat_label_es": "DURACIÓN ADICIONAL DE QUEMADURA",
+        "stat_label_es": "DURACIÓN ADICIONAL DE LA QUEMADURA",
         "raw_value": "0 0 2 3",
         "tiers": {
           "common": 0,
@@ -47727,7 +47759,7 @@
     "target_name_ru": "Celestial Saddle",
     "target_name_en": "Celestial Saddle",
     "target_name_zh": "天界鞍座",
-    "target_name_es": "Montura Celestial",
+    "target_name_es": "Montura Celestial",
     "npc_id": null,
     "modifier_name": "modifier_item_dark_carnival_affix_change_ability_value",
     "eldritch_modifier": null,
@@ -47797,7 +47829,7 @@
     "target_name_ru": "Sanctified Shroud",
     "target_name_en": "Sanctified Shroud",
     "target_name_zh": "神圣法衣",
-    "target_name_es": "Sudario Santificado",
+    "target_name_es": "Sudario Santificado",
     "npc_id": null,
     "modifier_name": "modifier_item_dark_carnival_affix_change_ability_value",
     "eldritch_modifier": null,
@@ -48197,7 +48229,7 @@
     "target_name_ru": "Boomstick",
     "target_name_en": "Boomstick",
     "target_name_zh": "猎枪",
-    "target_name_es": "Lanza Explosiva",
+    "target_name_es": "Lanza Explosiva",
     "npc_id": null,
     "modifier_name": "modifier_item_dark_carnival_affix_change_ability_value",
     "eldritch_modifier": null,
@@ -48262,12 +48294,12 @@
         "stat_label_en": "BONUS DISTANCE",
         "stat_label_zh": "额外距离：",
         "stat_label_es": "DISTANCIA ADICIONAL",
-        "raw_value": "0 0 75 100",
+        "raw_value": "0 0 95 125",
         "tiers": {
           "common": 0,
           "uncommon": 0,
-          "rare": 75,
-          "legendary": 100
+          "rare": 95,
+          "legendary": 125
         },
         "is_pct": false,
         "is_penalty": false,
@@ -48517,7 +48549,7 @@
     "target_name_ru": "Solar Battery",
     "target_name_en": "Solar Battery",
     "target_name_zh": "太阳能电池",
-    "target_name_es": "Batería Solar",
+    "target_name_es": "Batería Solar",
     "npc_id": null,
     "modifier_name": "modifier_item_dark_carnival_affix_change_ability_value",
     "eldritch_modifier": null,
@@ -48551,7 +48583,7 @@
         "stat_label_ru": "ДОП. СКОРОСТЬ АТАКИ",
         "stat_label_en": "ATTACK SPEED",
         "stat_label_zh": "攻击速度加成：",
-        "stat_label_es": "VELOCIDA DE ATAQUE",
+        "stat_label_es": "VELOCIDAD DE ATAQUE",
         "raw_value": "0 0 40 60",
         "tiers": {
           "common": 0,
@@ -48637,7 +48669,7 @@
     "target_name_ru": "Bloated Bilesac",
     "target_name_en": "Bloated Bilesac",
     "target_name_zh": "胆囊肿胀",
-    "target_name_es": "Vesícula Inflamada",
+    "target_name_es": "Vesícula Hinchada",
     "npc_id": null,
     "modifier_name": "modifier_item_dark_carnival_affix_change_ability_value",
     "eldritch_modifier": null,
@@ -48707,7 +48739,7 @@
     "target_name_ru": "Fertile Wraps",
     "target_name_en": "Fertile Wraps",
     "target_name_zh": "丰饶外衣",
-    "target_name_es": "Envolturas Fértiles",
+    "target_name_es": "Envolturas Fértiles",
     "npc_id": null,
     "modifier_name": "modifier_item_dark_carnival_affix_change_ability_value",
     "eldritch_modifier": null,
@@ -48721,7 +48753,7 @@
         "stat_label_ru": "ШАНС СОЗДАНИЯ УЖАСА",
         "stat_label_en": "COSMIC HORROR SPAWN CHANCE",
         "stat_label_zh": "寰宇魔物产生几率：",
-        "stat_label_es": "PROB. DE ENGENDRAR UN HORROR CÓSMICO",
+        "stat_label_es": "PROB. DE GENERAR HORROR CÓSMICO",
         "raw_value": "0 0 10 20",
         "tiers": {
           "common": 0,
@@ -48757,7 +48789,7 @@
     "target_name_ru": "Curse Whistle",
     "target_name_en": "Curse Whistle",
     "target_name_zh": "诅咒口哨",
-    "target_name_es": "Silbato Maldito",
+    "target_name_es": "Silbato Maldito",
     "npc_id": null,
     "modifier_name": "modifier_item_dark_carnival_affix_change_ability_value",
     "eldritch_modifier": null,
@@ -48821,7 +48853,7 @@
         "stat_label_ru": "ДОП. РАДИУС ЗА УБИЙСТВО",
         "stat_label_en": "AOE BONUS PER KILL",
         "stat_label_zh": "每次击杀提供作用范围：",
-        "stat_label_es": "ÁREA DE EFECTO POR MUERTE",
+        "stat_label_es": "BONIFICACIÓN DE ÁREA DE EFECTO POR VÍCTIMA",
         "raw_value": "0 0 1 2",
         "tiers": {
           "common": 0,
