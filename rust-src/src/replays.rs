@@ -294,6 +294,8 @@ fn agg_add(a: &mut Agg, l: &Value) {
 // v39.5: rows also keep the player's own numbers and their share of the team's total, the teammates, plus the run's
 // length and rounds, for the role-fair result below.
 struct FRow { w: f64, rank: f64, h: i64, f: Vec<String>, band: u8, sk: (i64, i64), ldur: f64,
+    // v39.6: log of the time spent on the boss rounds (4, 9, 14), when the replay has round times
+    lboss: Option<f64>,
     // v39.5: per minute, log scale: last hits, healing, damage taken, damage (to monsters when the replay has it), and deaths per minute
     raw: Option<([f64; 4], f64)>, share: [f64; 4] }
 fn fit_rows(a: &mut Agg, l: &Value, d: i64) {
@@ -323,8 +325,11 @@ fn fit_rows(a: &mut Agg, l: &Value, d: i64) {
         for (k, _) in &au { f.push(format!("gaug|{}", k)); f.push(format!("haug|{}", k)); }
         let raw = has.then(|| ([0, 1, 2, 3].map(|k| (stat(p, k) / mins).ln_1p()), p["d"].as_f64().unwrap_or(0.0) / mins));
         let share = [0, 1, 2, 3].map(|k| if tot[k] > 0.0 { stat(p, k) / tot[k] } else { 0.25 });
+        // v39.6: time spent on the boss rounds (4, 9, 14), when the replay has round times
+        let lboss = l["rt"].as_array().filter(|rt| rt.len() >= 4)
+            .map(|rt| ([3usize, 8, 13].iter().filter_map(|&i| rt.get(i)?.as_f64()).sum::<f64>().max(1.0)).ln());
         a.fit.push(FRow { w: 0.5 + d.clamp(1, 10) as f64, rank: (ys_of(p) - 0.6) / 0.4, h, f, band,
-            sk: (d.min(8), l["round"].as_i64().unwrap_or(0)), ldur: (dur.max(1) as f64).ln(), raw, share });
+            sk: (d.min(8), l["round"].as_i64().unwrap_or(0)), ldur: (dur.max(1) as f64).ln(), lboss, raw, share });
     }
 }
 fn ys_of(p: &Value) -> f64 { p["y"].as_f64().unwrap_or(0.6) }
@@ -343,6 +348,10 @@ fn fit_targets(rows: &[FRow]) -> Vec<f64> {
     for r in rows { sp.entry(r.sk).or_default().push(r.ldur); spd.entry(r.sk.0).or_default().push(r.ldur); }
     let spm: HashMap<(i64, i64), (f64, f64)> = sp.iter().filter(|(_, v)| v.len() >= 20).map(|(k, v)| (*k, mean_sd(v))).collect();
     let spdm: HashMap<i64, (f64, f64)> = spd.iter().filter(|(_, v)| v.len() >= 10).map(|(k, v)| (*k, mean_sd(v))).collect();
+    // v39.6: boss-round time per difficulty
+    let mut bs: HashMap<i64, Vec<f64>> = HashMap::new();
+    for r in rows { if let Some(b) = r.lboss { bs.entry(r.sk.0).or_default().push(b); } }
+    let bsm: HashMap<i64, (f64, f64)> = bs.iter().filter(|(_, v)| v.len() >= 10).map(|(k, v)| (*k, mean_sd(v))).collect();
     rows.iter().map(|r| {
         let speed = spm.get(&r.sk).or_else(|| spdm.get(&r.sk.0)).map(|(m, s)| -(r.ldur - m) / s).unwrap_or(0.0);
         let own = match r.raw {
@@ -362,7 +371,9 @@ fn fit_targets(rows: &[FRow]) -> Vec<f64> {
             }
             None => (r.rank - 0.5) / 0.37,
         };
-        own + 0.5 * speed
+        // v39.6: beating the stage bosses and the Puppet King faster than usual for the difficulty
+        let boss = r.lboss.and_then(|b| bsm.get(&r.sk.0).map(|(m, s)| -(b - m) / s)).unwrap_or(0.0);
+        own + 0.5 * speed + 0.5 * boss
     }).collect()
 }
 /// hero npc name -> {choice id: [points, runs]}; points are on the same scale as the old lifts (100 x result)
