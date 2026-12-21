@@ -162,7 +162,7 @@
       "status_resist": "de resistência estática",
       "bonus_all_stats": "a todos os atributos"
     },
-    "name_th": "Unwavering Condition",
+    "name_th": "สภาวะไม่หวั่นไหว",
     "description_th": "ติดตัว: Unwavering\nไม่สามารถมีพลังชีวิตสูงสุดเกิน 1800 หน่วย",
     "stat_labels_th": {
       "magic_resist": "ความต้านทานเวทมนตร์",
@@ -206,7 +206,9 @@
     "heroes": [],
     "sockets": 0,
     "name_de": "Unsterbliche Erweiterung (Stufe 7+)",
-    "description_de": "Kann im Spiel nicht erhalten werden.\n\nStufe 7+ (Unsterblich) existiert in den Spieldateien, aber Erweiterungen können während eines Durchlaufs nicht über Stufe 5 (Uralt) hinaus aufgewertet werden."
+    "description_de": "Kann im Spiel nicht erhalten werden.\n\nStufe 7+ (Unsterblich) existiert in den Spieldateien, aber Erweiterungen können während eines Durchlaufs nicht über Stufe 5 (Uralt) hinaus aufgewertet werden.",
+    "description_pt": "Não é possível obter este item durante uma partida.\n\nO nível 7+ (Immortal) existe nos arquivos do jogo, mas os aprimoramentos só podem ser melhorados até o nível 5 (Ancestral) durante a partida.",
+    "description_th": "ไม่สามารถรับไอเท็มนี้ระหว่างเล่น\n\nระดับ 7+ (อมตะ) มีอยู่ในไฟล์เกม แต่อัปเกรดส่วนเสริมได้สูงสุดถึงระดับ 5 (โบราณ) ระหว่างการเล่น"
   },
   {
     "id": "item_affix_gear_divine",
@@ -236,7 +238,9 @@
     "heroes": [],
     "sockets": 0,
     "name_de": "Göttliche Erweiterung (Stufe 6)",
-    "description_de": "Kann im Spiel nicht erhalten werden.\n\nStufe 6 (Göttlich) existiert in den Spieldateien, aber Erweiterungen können während eines Durchlaufs nicht über Stufe 5 (Uralt) hinaus aufgewertet werden."
+    "description_de": "Kann im Spiel nicht erhalten werden.\n\nStufe 6 (Göttlich) existiert in den Spieldateien, aber Erweiterungen können während eines Durchlaufs nicht über Stufe 5 (Uralt) hinaus aufgewertet werden.",
+    "description_pt": "Não é possível obter este item durante uma partida.\n\nO nível 6 (Divina) existe nos arquivos do jogo, mas os aprimoramentos só podem ser melhorados até o nível 5 (Ancestral) durante a partida.",
+    "description_th": "ไม่สามารถรับไอเท็มนี้ระหว่างเล่น\n\nระดับ 6 (เทพเจ้า) มีอยู่ในไฟล์เกม แต่อัปเกรดส่วนเสริมได้สูงสุดถึงระดับ 5 (โบราณ) ระหว่างการเล่น"
   },
   {
     "id": "item_affix_gear_ancient",
@@ -267,7 +271,8 @@
     "sockets": 0,
     "description_pt": "Aprimoramento Ancião (nível 5). Obtido ao melhorar um aprimoramento normal de nível 4 com o Aprimorador ou com Pogo. Aprimoramentos fixos de NPCs, como os de Tubby, não podem ser melhorados.",
     "name_de": "Uralte Erweiterung (Stufe 5)",
-    "description_de": "Stufe 5 (Uralt). Erhältlich durch das Aufwerten einer regulären Erweiterung der Stufe 4 (Legendär) über den Erweiterungs-Aufwerter oder Pogo. Feste Event-NPC-Erweiterungen (z. B. Tubby) können nicht aufgewertet werden."
+    "description_de": "Stufe 5 (Uralt). Erhältlich durch das Aufwerten einer regulären Erweiterung der Stufe 4 (Legendär) über den Erweiterungs-Aufwerter oder Pogo. Feste Event-NPC-Erweiterungen (z. B. Tubby) können nicht aufgewertet werden.",
+    "description_th": "ส่วนเสริมระดับ 5 (โบราณ) ได้จากการอัปเกรดส่วนเสริมระดับ 4 (ตำนาน) ทั่วไปด้วยเครื่องมืออัปเกรดหรือผ่าน Pogo ส่วนเสริมระดับตายตัวจาก NPC กิจกรรม เช่น Tubby จะอัปเกรดไม่ได้"
   },
   {
     "id": "item_affix_gear_eldritch",
@@ -298,7 +303,8 @@
     "sockets": 0,
     "description_pt": "Maldição que aparece em itens a partir da dificuldade 3. O atributo Sorte dá uma chance de purificá-la.",
     "name_de": "Unheimliche Erweiterung",
-    "description_de": "Negativer Unheimlicher Fluch, der ab Schwierigkeitsstufe 3 (Hofnarr) auf Gegenständen erscheint. Glück bietet eine Chance, ihn zu reinigen."
+    "description_de": "Negativer Unheimlicher Fluch, der ab Schwierigkeitsstufe 3 (Hofnarr) auf Gegenständen erscheint. Glück bietet eine Chance, ihn zu reinigen.",
+    "description_th": "คำสาปที่ส่งผลเสียและเริ่มปรากฏบนไอเท็มตั้งแต่ความยากระดับ 3 (Jester) ค่าดวงช่วยเพิ่มโอกาสล้างคำสาป"
   },
   {
     "id": "item_dark_carnival_fragile_egg",
@@ -562,7 +568,7 @@
     },
     "name_th": "Gauntlets of Strength",
     "stat_labels_th": {
-      "bonus_strength": "Strength"
+      "bonus_strength": "พละกำลัง"
     },
     "name_de": "Gauntlets of Strength",
     "stat_labels_de": {
@@ -670,7 +676,7 @@
     },
     "name_th": "Mantle of Intelligence",
     "stat_labels_th": {
-      "bonus_intellect": "Intelligence"
+      "bonus_intellect": "สติปัญญา"
     },
     "name_de": "Mantle of Intelligence",
     "stat_labels_de": {
@@ -777,7 +783,7 @@
     },
     "name_th": "Slippers of Agility",
     "stat_labels_th": {
-      "bonus_agility": "Agility"
+      "bonus_agility": "ความคล่องแคล่ว"
     },
     "name_de": "Slippers of Agility",
     "stat_labels_de": {
@@ -2323,7 +2329,7 @@
     },
     "name_th": "Band of Elvenskin",
     "stat_labels_th": {
-      "bonus_agility": "Agility"
+      "bonus_agility": "ความคล่องแคล่ว"
     },
     "name_de": "Band of Elvenskin",
     "stat_labels_de": {
@@ -2433,7 +2439,7 @@
     },
     "name_th": "Belt of Strength",
     "stat_labels_th": {
-      "bonus_strength": "Strength"
+      "bonus_strength": "พละกำลัง"
     },
     "name_de": "Belt of Strength",
     "stat_labels_de": {
@@ -2857,7 +2863,7 @@
     },
     "name_th": "Robe of the Magi",
     "stat_labels_th": {
-      "bonus_intellect": "Intelligence"
+      "bonus_intellect": "สติปัญญา"
     },
     "name_de": "Robe of the Magi",
     "stat_labels_de": {
@@ -3262,7 +3268,8 @@
     "sockets": 0,
     "description_pt": "Aprimoramento Comum (nível 1). Custa 500 de ouro quando comprado separadamente na loja e acrescenta 250 de ouro ao preço do item quando vem encaixado.",
     "name_de": "Gewöhnliche Erweiterung (Stufe 1)",
-    "description_de": "Erweiterungsausrüstung der Stufe 1 (Gewöhnlich). 500 Gold einzeln im Laden (+250 Gold, wenn in einen Ladengegenstand eingesetzt)."
+    "description_de": "Erweiterungsausrüstung der Stufe 1 (Gewöhnlich). 500 Gold einzeln im Laden (+250 Gold, wenn in einen Ladengegenstand eingesetzt).",
+    "description_th": "ส่วนเสริมระดับ 1 (ธรรมดา) ซื้อแยกในร้านได้ในราคา 500 ทอง (เพิ่ม 250 ทองเมื่อติดตั้งในไอเท็มจากร้าน)"
   },
   {
     "id": "item_bracer",
@@ -3410,9 +3417,9 @@
     },
     "name_th": "Bracer",
     "stat_labels_th": {
-      "bonus_strength": "Strength",
-      "bonus_agility": "Agility",
-      "bonus_intellect": "Intelligence",
+      "bonus_strength": "พละกำลัง",
+      "bonus_agility": "ความคล่องแคล่ว",
+      "bonus_intellect": "สติปัญญา",
       "bonus_health_regen": "อัตราฟื้นฟูพลังชีวิต",
       "bonus_health": "พลังชีวิต"
     },
@@ -3572,9 +3579,9 @@
     },
     "name_th": "Null Talisman",
     "stat_labels_th": {
-      "bonus_intellect": "Intelligence",
-      "bonus_strength": "Strength",
-      "bonus_agility": "Agility",
+      "bonus_intellect": "สติปัญญา",
+      "bonus_strength": "พละกำลัง",
+      "bonus_agility": "ความคล่องแคล่ว",
       "bonus_mana": "มานา",
       "bonus_mana_regen": "อัตราฟื้นฟูมานา"
     },
@@ -3734,9 +3741,9 @@
     },
     "name_th": "Wraith Band",
     "stat_labels_th": {
-      "bonus_agility": "Agility",
-      "bonus_strength": "Strength",
-      "bonus_intellect": "Intelligence",
+      "bonus_agility": "ความคล่องแคล่ว",
+      "bonus_strength": "พละกำลัง",
+      "bonus_intellect": "สติปัญญา",
       "bonus_attack_speed": "ความเร็วในการโจมตี",
       "bonus_armor": "เกราะป้องกัน"
     },
@@ -3964,7 +3971,7 @@
     "description_th": "เพิ่มระยะร่ายของสกิลแบบเลือกเป้าหมายของคุณ",
     "stat_labels_th": {
       "bonus_mana_regen": "อัตราฟื้นฟูมานา",
-      "bonus_intellect": "Intelligence",
+      "bonus_intellect": "สติปัญญา",
       "cast_range_bonus": "ระยะร่าย"
     },
     "name_de": "Keen Optic",
@@ -4019,10 +4026,11 @@
     "description_html_pt": "<h1>Uso: Purificar</h1>Clique para selecionar um aprimoramento Ancestral para purificar. Um aprimoramento normal perde seu poder Ancestral. Um aprimoramento Ancestral completo é destruído.",
     "note_en": "Can be bought at the Backstage Shop (1,000g) or received from VIP guest Pogo. Removes an Eldritch curse from a regular augment or destroys a pure Eldritch augment.",
     "note_ru": "Можно купить в лавке за кулисами (1 000 зол.) или получить у VIP-гостя Пого. Снимает Жуткое проклятие с обычной примочки или уничтожает полноценную Жуткую примочку.",
-    "note_es": "Disponible en la tienda tras bambalinas (1.000 oro) o mediante el invitado VIP Pogo.",
-    "note_pt": "Disponível na loja dos bastidores (1.000 de ouro) ou com o convidado VIP Pogo.",
-    "note_zh": "可在后台商店购买（1,000 金），也可从 VIP 宾客波戈处获得。",
-    "note_de": "Kann im Backstage-Laden gekauft (1.000 Gold) oder vom VIP-Gast Pogo erhalten werden. Entfernt einen Unheimlichen Fluch von einer regulären Erweiterung oder zerstört eine rein Unheimliche Erweiterung."
+    "note_es": "Disponible en la tienda tras bambalinas (1.000 oro) o mediante el invitado VIP Pogo. Elimina una maldición sobrenatural de un aumento normal o destruye un aumento puramente sobrenatural.",
+    "note_pt": "Disponível na loja dos bastidores (1.000 de ouro) ou com o convidado VIP Pogo. Remove uma maldição sobrenatural de um aprimoramento comum ou destrói um aprimoramento puramente sobrenatural.",
+    "note_zh": "可在后台商店购买（1,000 金），也可从 VIP 宾客波戈处获得。可清除普通强化上的邪异诅咒，或摧毁纯邪异强化。",
+    "note_de": "Kann im Backstage-Laden gekauft (1.000 Gold) oder vom VIP-Gast Pogo erhalten werden. Entfernt einen Unheimlichen Fluch von einer regulären Erweiterung oder zerstört eine rein Unheimliche Erweiterung.",
+    "note_th": "ซื้อได้ที่ร้านค้าหลังเวที (1,000 ทอง) หรือรับจาก Pogo เครื่องมือนี้ล้างคำสาปออกจากส่วนเสริมปกติ หรือทำลายส่วนเสริมคำสาป"
   },
   {
     "id": "item_voodoo_mask",
@@ -4583,7 +4591,7 @@
     },
     "name_th": "Soul Ring",
     "stat_labels_th": {
-      "bonus_strength": "Strength",
+      "bonus_strength": "พละกำลัง",
       "bonus_armor": "เกราะป้องกัน"
     },
     "name_de": "Soul Ring",
@@ -4596,7 +4604,8 @@
     "lore_th": "แหวนที่สูบวิญญาณของผู้ใดก็ตามที่สวมมัน",
     "note_pt": "Caso o mana não seja usado até o término da duração, o mana adicional é perdido.",
     "description_de": "Aktiv: Opfer\nVerbraucht 170 Leben, um vorübergehend 170 Mana zu erhalten. Hält 10 Sekunden an.\n\nWenn das erhaltene Mana nicht in deinen Manavorrat passt, wird ein Manapuffer erzeugt, der vor deinem Manavorrat verbraucht wird.",
-    "lore_de": "Ein Ring, der sich von den Seelen derer nährt, die ihn tragen."
+    "lore_de": "Ein Ring, der sich von den Seelen derer nährt, die ihn tragen.",
+    "description_th": "กดใช้: สังเวย\nใช้พลังชีวิต 170 หน่วยเพื่อรับมานาชั่วคราว 170 หน่วย เป็นเวลา 10 วินาที\n\nมานาที่เกินค่าสูงสุดจะเก็บเป็นมานาสำรอง ซึ่งจะถูกใช้ก่อนมานาปกติ"
   },
   {
     "id": "item_dc_fairy_trinket",
@@ -4721,7 +4730,7 @@
     "name_th": "Fairy's Trinket",
     "stat_labels_th": {
       "bonus_health": "พลังชีวิต",
-      "bonus_intellect": "Intelligence",
+      "bonus_intellect": "สติปัญญา",
       "spell_amp": "เพิ่มความเสียหายสกิล",
       "manacost_reduction": "ลดมานาที่ใช้"
     },
@@ -5717,7 +5726,7 @@
     },
     "name_th": "Blade of Alacrity",
     "stat_labels_th": {
-      "bonus_agility": "Agility"
+      "bonus_agility": "ความคล่องแคล่ว"
     },
     "name_de": "Blade of Alacrity",
     "stat_labels_de": {
@@ -6123,7 +6132,7 @@
     },
     "name_th": "Ogre Axe",
     "stat_labels_th": {
-      "bonus_strength": "Strength"
+      "bonus_strength": "พละกำลัง"
     },
     "name_de": "Ogre Axe",
     "stat_labels_de": {
@@ -6237,7 +6246,7 @@
     },
     "name_th": "Staff of Wizardry",
     "stat_labels_th": {
-      "bonus_intellect": "Intelligence"
+      "bonus_intellect": "สติปัญญา"
     },
     "name_de": "Staff of Wizardry",
     "stat_labels_de": {
@@ -6385,7 +6394,8 @@
     "sockets": 0,
     "description_pt": "Aprimoramento Incomum (nível 2). Custa 1000 de ouro quando comprado separadamente na loja e acrescenta 500 de ouro ao preço do item quando vem encaixado.",
     "name_de": "Ungewöhnliche Erweiterung (Stufe 2)",
-    "description_de": "Erweiterungsausrüstung der Stufe 2 (Ungewöhnlich). 1000 Gold einzeln im Laden (+500 Gold, wenn in einen Ladengegenstand eingesetzt)."
+    "description_de": "Erweiterungsausrüstung der Stufe 2 (Ungewöhnlich). 1000 Gold einzeln im Laden (+500 Gold, wenn in einen Ladengegenstand eingesetzt).",
+    "description_th": "ส่วนเสริมระดับ 2 (ไม่ธรรมดา) ซื้อแยกในร้านได้ในราคา 1000 ทอง (เพิ่ม 500 ทองเมื่อติดตั้งในไอเท็มจากร้าน)"
   },
   {
     "id": "item_falcon_blade",
@@ -8178,7 +8188,8 @@
     "sockets": 0,
     "description_pt": "Aprimoramento Raro (nível 3). Custa 1600 de ouro quando comprado separadamente na loja e acrescenta 800 de ouro ao preço do item quando vem encaixado.",
     "name_de": "Seltene Erweiterung (Stufe 3)",
-    "description_de": "Erweiterungsausrüstung der Stufe 3 (Selten). 1600 Gold einzeln im Laden (+800 Gold, wenn in einen Ladengegenstand eingesetzt)."
+    "description_de": "Erweiterungsausrüstung der Stufe 3 (Selten). 1600 Gold einzeln im Laden (+800 Gold, wenn in einen Ladengegenstand eingesetzt).",
+    "description_th": "ส่วนเสริมระดับ 3 (หายาก) ซื้อแยกในร้านได้ในราคา 1600 ทอง (เพิ่ม 800 ทองเมื่อติดตั้งในไอเท็มจากร้าน)"
   },
   {
     "id": "item_ancient_janggo",
@@ -8341,8 +8352,8 @@
     "name_th": "Drum of Endurance",
     "description_th": "เรียกใช้: Endurance\nเพิ่มความเร็วในการโจมตี +35 หน่วยและความเร็วในการเคลื่อนที่ +13% ให้แก่เพื่อนร่วมทีมในบริเวณใกล้เคียงเป็นเวลา 6 วินาที\n\nรัศมี: 1200\n\nติดตัว: Swiftness Aura\nเพิ่มความเร็วในการเคลื่อนที่ 15 หน่วย และอัตราฟื้นฟูพลังชีวิต 2.5 หน่วยแก่เพื่อนร่วมทีม\n\nรัศมี: 1200",
     "stat_labels_th": {
-      "bonus_str": "Strength",
-      "bonus_int": "Intelligence"
+      "bonus_str": "พละกำลัง",
+      "bonus_int": "สติปัญญา"
     },
     "name_de": "Drum of Endurance",
     "description_de": "Aktiv: Ausdauer\nGewährt Verbündeten in der Nähe für 6 Sekunden +35 Angriffstempo und +13 % Bewegungstempo.\n\nRadius: 1200\n\nPassiv: Aura der Schnelligkeit\nGewährt Verbündeten +15 Bewegungstempo und 2.5 Lebensregeneration.\n\nRadius: 1200",
@@ -8456,7 +8467,7 @@
     },
     "name_th": "Oblivion Staff",
     "stat_labels_th": {
-      "bonus_intellect": "Intelligence",
+      "bonus_intellect": "สติปัญญา",
       "bonus_attack_speed": "ความเร็วในการโจมตี",
       "bonus_mana_regen": "อัตราฟื้นฟูมานา"
     },
@@ -9097,7 +9108,7 @@
     "description_th": "เรียกใช้: Spell Weakness\nปล่อยคลื่นรัศมี 900 หน่วย ซึ่งทำให้ฮีโร่ศัตรูได้รับความเสียหายจากสกิลเพิ่มขึ้น 8%\n\nสามารถใช้ขณะยืนร่ายสกิลได้\n\nระยะเวลา: 16.0 วินาที",
     "stat_labels_th": {
       "bonus_health": "พลังชีวิต",
-      "bonus_intellect": "Intelligence",
+      "bonus_intellect": "สติปัญญา",
       "spell_lifesteal": "สกิลดูดพลังชีวิต"
     },
     "name_de": "Veil of Discord",
@@ -9864,8 +9875,8 @@
     },
     "name_th": "Dragon Lance",
     "stat_labels_th": {
-      "bonus_agility": "Agility",
-      "bonus_strength": "Strength",
+      "bonus_agility": "ความคล่องแคล่ว",
+      "bonus_strength": "พละกำลัง",
       "base_attack_range": "ระยะการโจมตี (เฉพาะระยะไกล)",
       "base_attack_range_melee": "ระยะการโจมตี (เฉพาะระยะประชิด)"
     },
@@ -10111,7 +10122,7 @@
     },
     "name_th": "Kaya",
     "stat_labels_th": {
-      "bonus_intellect": "Intelligence",
+      "bonus_intellect": "สติปัญญา",
       "spell_amp": "เพิ่มความเสียหายสกิล",
       "mana_regen_multiplier": "เพิ่มอัตราฟื้นฟูมานา"
     },
@@ -10396,7 +10407,7 @@
     },
     "name_th": "Sange",
     "stat_labels_th": {
-      "bonus_strength": "Strength",
+      "bonus_strength": "พละกำลัง",
       "slow_resistance": "ความต้านทานลดความเร็ว",
       "hp_regen_amp": "อัตราเติมคืนพลังชีวิต"
     },
@@ -10737,7 +10748,7 @@
     },
     "name_th": "Yasha",
     "stat_labels_th": {
-      "bonus_agility": "Agility",
+      "bonus_agility": "ความคล่องแคล่ว",
       "bonus_attack_speed": "ความเร็วในการโจมตี",
       "movement_speed_percent_bonus": "ความเร็วในการเคลื่อนที่"
     },
@@ -11273,7 +11284,7 @@
     "name_th": "Force Staff",
     "description_th": "เรียกใช้: Force\nผลักยูนิตเป้าหมายไปในทิศทางที่ยูนิตนั้นหันหน้าอยู่ เป็นระยะทาง 600 หน่วย",
     "stat_labels_th": {
-      "bonus_intellect": "Intelligence",
+      "bonus_intellect": "สติปัญญา",
       "bonus_health": "พลังชีวิต"
     },
     "name_de": "Force Staff",
@@ -11721,7 +11732,7 @@
     "name_th": "Rod of Atos",
     "description_th": "เรียกใช้: Cripple\nทำให้เป้าหมายติดรากเป็นเวลา 2.0 วินาที\n\nสร้างความเสียหายเวทมนตร์ 100 หน่วยแก่เป้าหมายและยูนิตทั้งหมดที่กระสุนพุ่งผ่าน",
     "stat_labels_th": {
-      "bonus_intellect": "Intelligence",
+      "bonus_intellect": "สติปัญญา",
       "bonus_hp": "พลังชีวิต"
     },
     "name_de": "Rod of Atos",
@@ -11764,7 +11775,8 @@
     "sockets": 0,
     "description_pt": "Aprimoramento Lendário (nível 4). Custa 2400 de ouro quando comprado separadamente na loja e acrescenta 1200 de ouro ao preço do item quando vem encaixado.\n\nA chance base na loja é de 1%. Cada aprimoramento não lendário gerado na loja aumenta em 0,2 ponto percentual a chance de aparecer um Lendário. O bônus é reiniciado quando um Lendário aparece.",
     "name_de": "Legendäre Erweiterung (Stufe 4)",
-    "description_de": "Erweiterungsausrüstung der Stufe 4 (Legendär). 2400 Gold einzeln im Laden (+1200 Gold, wenn in einen Ladengegenstand eingesetzt).\n\nDie Grundchance im Laden beträgt 1%. Jede nicht-legendäre Erweiterung, die im Laden generiert wird, erhöht die Chance auf eine Legendäre Erweiterung um 0,2 Prozentpunkte. Der Bonus wird zurückgesetzt, sobald eine Legendäre Erweiterung erscheint."
+    "description_de": "Erweiterungsausrüstung der Stufe 4 (Legendär). 2400 Gold einzeln im Laden (+1200 Gold, wenn in einen Ladengegenstand eingesetzt).\n\nDie Grundchance im Laden beträgt 1%. Jede nicht-legendäre Erweiterung, die im Laden generiert wird, erhöht die Chance auf eine Legendäre Erweiterung um 0,2 Prozentpunkte. Der Bonus wird zurückgesetzt, sobald eine Legendäre Erweiterung erscheint.",
+    "description_th": "ส่วนเสริมระดับ 4 (ตำนาน) ซื้อแยกในร้านได้ในราคา 2400 ทอง (เพิ่ม 1200 ทองเมื่อติดตั้งในไอเท็มจากร้าน)\n\nโอกาสพื้นฐานที่จะพบส่วนเสริมระดับตำนานในร้านคือ 1% ทุกครั้งที่ร้านสุ่มได้ส่วนเสริมระดับอื่น โอกาสจะเพิ่มขึ้น 0.2 จุดเปอร์เซ็นต์ และจะรีเซ็ตเมื่อสุ่มได้ระดับตำนาน"
   },
   {
     "id": "item_armlet",
@@ -12098,7 +12110,7 @@
     "description_th": "ติดตัว: Splitshot\nการโจมตีระยะไกลมีโอกาส 30% ที่จะยิงกระสุนเพิ่มเติมไปยังศัตรูใกล้เคียง สูงสุด 2 ตัว โดยมีระยะเพิ่มเติม 150 หน่วย และอยู่ภายในมุม 120 องศาด้านหน้าผู้โจมตี กระสุนเพิ่มเติมดังกล่าวจะสร้างความเสียหาย 20 + 75% ของการโจมตีปกติ และไม่ทำให้ติดเอฟเฟกต์การโจมตี ส่วนการโจมตีหลักจะสร้างความเสียหาย 20 + 100% ของการโจมตีปกติ",
     "stat_labels_th": {
       "all_stats": "ค่าคุณสมบัติทั้งหมด",
-      "agility": "Agility",
+      "agility": "ความคล่องแคล่ว",
       "damage": "พลังโจมตี"
     },
     "name_de": "Specialist's Array",
@@ -12493,7 +12505,8 @@
       "bonus_health": "Lebenspunkte"
     },
     "description_html_pt": "Passive: Hallowed\nGain a charge every 4s, up to a maximum of 3 charges. Upon gaining a charge, your movement speed is increased by 15% for 5s.\n\nWhenever you take damage, consume all charges to gain an all damage barrier for 5s that absorbs 120 damage per charge (360 max).",
-    "description_de": "Passiv: Geheiligt\nErhalte alle 4s eine Aufladung, bis zu einem Maximum von 3 Aufladungen. Beim Erhalt einer Aufladung wird dein Bewegungstempo 5s lang um 15% erhöht.\n\nImmer wenn du Schaden erleidest, werden alle Aufladungen verbraucht, um 5s lang eine Barriere gegen jeglichen Schaden zu erhalten, die 120 Schaden pro Aufladung absorbiert (max. 360)."
+    "description_de": "Passiv: Geheiligt\nErhalte alle 4s eine Aufladung, bis zu einem Maximum von 3 Aufladungen. Beim Erhalt einer Aufladung wird dein Bewegungstempo 5s lang um 15% erhöht.\n\nImmer wenn du Schaden erleidest, werden alle Aufladungen verbraucht, um 5s lang eine Barriere gegen jeglichen Schaden zu erhalten, die 120 Schaden pro Aufladung absorbiert (max. 360).",
+    "description_th": "ติดตัว: ชำระให้ศักดิ์สิทธิ์\nได้รับ 1 ชาร์จทุก 4 วินาที สูงสุด 3 ชาร์จ เมื่อได้รับชาร์จ ความเร็วเคลื่อนที่จะเพิ่มขึ้น 15% เป็นเวลา 5 วินาที\n\nเมื่อได้รับความเสียหาย จะใช้ชาร์จทั้งหมดสร้างบาเรียที่ดูดซับความเสียหายทุกประเภทเป็นเวลา 5 วินาที ดูดซับได้ 120 หน่วยต่อชาร์จ สูงสุด 360 หน่วย"
   },
   {
     "id": "item_cyclone",
@@ -12660,7 +12673,7 @@
     "name_th": "Eul's Scepter of Divinity",
     "description_th": "เรียกใช้: Cyclone\nพัดยูนิตเป้าหมายขึ้นไปในพายุไซโคลน ทำให้เป้าหมายเป็นอมตะเป็นระยะเวลา 2.5 วินาที สามารถใช้กับยูนิตศัตรูหรือตัวคุณเองเท่านั้น\n\nหากใช้กับศัตรูจะสร้างความเสียหายเวทมนตร์ 50 หน่วยเมื่อลงถึงพื้น\nชนิดการลบล้าง: การลบล้างพื้นฐาน",
     "stat_labels_th": {
-      "bonus_intellect": "Intelligence",
+      "bonus_intellect": "สติปัญญา",
       "bonus_mana_regen": "อัตราฟื้นฟูมานา",
       "bonus_movement_speed": "ความเร็วในการเคลื่อนที่"
     },
@@ -12977,7 +12990,7 @@
     "description_th": "ติดตัว: Echo Strike\nทำให้การโจมตีระยะประชิดโจมตี 2 ครั้งติดต่อกันอย่างรวดเร็ว การโจมตีซ้อนนี้จะลดความเร็วในการเคลื่อนที่ 100% เป็นเวลา 0.8 วินาทีในการโจมตีครั้งแรก",
     "stat_labels_th": {
       "bonus_damage": "พลังโจมตี",
-      "bonus_strength": "Strength",
+      "bonus_strength": "พละกำลัง",
       "bonus_mana_regen": "อัตราฟื้นฟูมานา"
     },
     "name_de": "Echo Sabre",
@@ -13118,7 +13131,7 @@
     "description_th": "ติดตัว: Certain Strike\nเสริมพลังการโจมตีครั้งถัดไปของคุณ ด้วยโบนัสความเสียหายเวทมนตร์ 275 หน่วย และการโจมตีครั้งนี้จะไม่มีวันพลาด (True Strike) ยูนิตโจมตีระยะไกล มีระยะการโจมตีเพิ่มขึ้น +385 หน่วยสำหรับการโจมตีดังกล่าว",
     "stat_labels_th": {
       "bonus_attack_damage": "พลังโจมตี",
-      "bonus_intellect": "Intelligence",
+      "bonus_intellect": "สติปัญญา",
       "bonus_attack_range": "ระยะการโจมตี (เฉพาะระยะไกล)"
     },
     "name_de": "Enchanted Quiver",
@@ -13383,8 +13396,8 @@
     "name_th": "Necronomicon",
     "description_th": "เรียกใช้: Demonic Summoning\nอัญเชิญ Warrior และ Archer ออกมาสู้เคียงข้างคุณเป็นระยะเวลา 60 วินาที\n\nWarrior:\nเผาผลาญมานาในแต่ละครั้งที่โจมตี และสร้างความเสียหายเวทมนตร์ต่อใครก็ตามที่สังหารมัน นอกจากนี้จะได้รับสกิล True Sight เมื่อถึงเลเวล 3\nพลังชีวิต: 800 / 1200 / 1600\nพลังโจมตี: 25 / 45 / 65\nความเสียหาย Mana Break: 30 / 40 / 50\nความเสียหาย Last Will: 600 / 700 / 800\n\nArcher:\nมีออราความเร็วในการเคลื่อนที่และโจมตีติดตัว ได้รับสกิล Purge เมื่อถึงเลเวล 3\nพลังชีวิต: 800 / 1200 / 1600\nพลังโจมตี: 37 / 57 / 75\nออราความเร็วในการเคลื่อนที่: 5 / 7 / 9\nรัศมีออรา: 1200",
     "stat_labels_th": {
-      "bonus_strength": "Strength",
-      "bonus_intellect": "Intelligence"
+      "bonus_strength": "พละกำลัง",
+      "bonus_intellect": "สติปัญญา"
     },
     "name_de": "Necronomicon",
     "description_de": "Aktiv: Dämonische Beschwörung\nBeschwört einen Krieger und einen Schützen, die 60 Sekunden lang für Sie kämpfen.\n\nKrieger:\nVerbrennt bei jedem Treffer Mana und fügt derjenigen Einheit reinen Schaden zu, die ihn tötet. Gewährt Klarsicht auf Level 3.\nLebenspunkte: 800 / 1200 / 1600\nSchaden: 25 / 45 / 65\nSchaden (Mana Break): 30 / 40 / 50\nSchaden (Last Will): 600 / 700 / 800\n\nSchütze:\nHat eine passive Bewegungs- und Angriffstempoaura. Lernt Purge auf Level 3.\nLeben: 800 / 1200 / 1600\nSchaden: 37 / 57 / 75\nBewegungstempo (Aura): 5 / 7 / 9\nRadius (Aura): 1200",
@@ -13621,9 +13634,9 @@
     "name_th": "Meteor Hammer",
     "description_th": "เรียกใช้: Meteor Hammer\nสกิลยืนร่าย - หลังจากยืนร่ายครบ 1 วินาที จะอัญเชิญอุกกาบาตที่ตกลงมาในอีก .5 วินาที ใส่พื้นที่ 400 หน่วย ทำให้ศัตรูติดสตันเป็นเวลา 0.75 วินาที และสร้างความเสียหายตกกระทบ 150 หน่วย จากนั้นสร้างความเสียหายต่อเนื่อง 60 หน่วยต่อวินาทีเป็นเวลา 6 วินาที\n\nยูนิตที่ไม่ใช่สิ่งก่อสร้างจะช้าลง 15% เป็นเวลา 6 วินาทีอีกด้วย\n\nสร้างความเสียหายต่อสิ่งก่อสร้าง 75%",
     "stat_labels_th": {
-      "bonus_strength": "Strength",
-      "bonus_agility": "Agility",
-      "bonus_intellect": "Intelligence",
+      "bonus_strength": "พละกำลัง",
+      "bonus_agility": "ความคล่องแคล่ว",
+      "bonus_intellect": "สติปัญญา",
       "spell_amp": "เพิ่มความเสียหายสกิล",
       "mana_regen_multiplier": "เพิ่มอัตราฟื้นฟูมานา"
     },
@@ -13799,7 +13812,7 @@
     "description_th": "ติดตัว: Witch Blade\nทำให้การโจมตีครั้งถัดไปของคุณส่งผลพิษเป็นเวลา 4 วินาที ลดความเร็ว 25% และสร้างความเสียหายจำนวน 0.75 เท่าของค่า Intelligence ของคุณในทุกวินาที การโจมตีนี้เป็น True Strike",
     "stat_labels_th": {
       "bonus_attack_speed": "ความเร็วในการโจมตี",
-      "bonus_intellect": "Intelligence",
+      "bonus_intellect": "สติปัญญา",
       "bonus_mana_regen": "อัตราฟื้นฟูมานา",
       "bonus_armor": "เกราะป้องกัน",
       "projectile_speed": "ความเร็วกระสุน"
@@ -13919,7 +13932,7 @@
     },
     "name_th": "Eaglesong",
     "stat_labels_th": {
-      "bonus_agility": "Agility"
+      "bonus_agility": "ความคล่องแคล่ว"
     },
     "name_de": "Eaglesong",
     "stat_labels_de": {
@@ -14035,7 +14048,7 @@
     },
     "name_th": "Mystic Staff",
     "stat_labels_th": {
-      "bonus_intellect": "Intelligence"
+      "bonus_intellect": "สติปัญญา"
     },
     "name_de": "Mystic Staff",
     "stat_labels_de": {
@@ -14147,7 +14160,7 @@
     },
     "name_th": "Reaver",
     "stat_labels_th": {
-      "bonus_strength": "Strength"
+      "bonus_strength": "พละกำลัง"
     },
     "name_de": "Reaver",
     "stat_labels_de": {
@@ -15111,7 +15124,7 @@
       "bonus_attack_speed": "ความเร็วในการโจมตี",
       "bonus_damage": "พลังโจมตี",
       "bonus_mana_regen": "อัตราฟื้นฟูมานา",
-      "bonus_intellect": "Intelligence"
+      "bonus_intellect": "สติปัญญา"
     },
     "name_de": "Orchid Malevolence",
     "description_de": "Aktiv: Seelenbrand\nLässt die Zieleinheit für 5 Sekunden verstummen. Am Ende der Dauer erleidet die Zieleinheit 30 % des während der Verstummung erlittenen Schadens als magischen Bonusschaden.",
@@ -16343,7 +16356,7 @@
     "name_th": "Minotaur Horn",
     "description_th": "เรียกใช้: Stampede\nพุ่งเข้าหายูนิตศัตรูด้วยความเร็วในการเคลื่อนที่เพิ่มเติม 900 หน่วย และสตันเป้าหมายเป็นเวลา 1.5 วินาทีเมื่อไปถึง ศัตรูที่คุณพุ่งผ่านจะถูกกระแทกกระเด็นไปด้านข้างและได้รับความเสียหายเวทมนตร์ 25% ของความเร็วในการเคลื่อนที่ของคุณ คุณจะป้องกันดีบัฟได้ระหว่างพุ่งและหลังจากนั้นอีก 3 วินาที",
     "stat_labels_th": {
-      "bonus_strength": "Strength",
+      "bonus_strength": "พละกำลัง",
       "slow_resistance": "ความต้านทานลดความเร็ว",
       "bonus_health": "พลังชีวิต",
       "bonus_health_regen": "อัตราฟื้นฟูพลังชีวิต",
@@ -16613,8 +16626,8 @@
     "name_th": "Necronomicon",
     "description_th": "เรียกใช้: Demonic Summoning\nอัญเชิญ Warrior และ Archer ออกมาสู้เคียงข้างคุณเป็นระยะเวลา 60 วินาที\n\nWarrior:\nเผาผลาญมานาในแต่ละครั้งที่โจมตี และสร้างความเสียหายเวทมนตร์ต่อใครก็ตามที่สังหารมัน นอกจากนี้จะได้รับสกิล True Sight เมื่อถึงเลเวล 3\nพลังชีวิต: 800 / 1200 / 1600\nพลังโจมตี: 25 / 45 / 65\nความเสียหาย Mana Break: 30 / 40 / 50\nความเสียหาย Last Will: 600 / 700 / 800\n\nArcher:\nมีออราความเร็วในการเคลื่อนที่และโจมตีติดตัว ได้รับสกิล Purge เมื่อถึงเลเวล 3\nพลังชีวิต: 800 / 1200 / 1600\nพลังโจมตี: 37 / 57 / 75\nออราความเร็วในการเคลื่อนที่: 5 / 7 / 9\nรัศมีออรา: 1200",
     "stat_labels_th": {
-      "bonus_strength": "Strength",
-      "bonus_intellect": "Intelligence"
+      "bonus_strength": "พละกำลัง",
+      "bonus_intellect": "สติปัญญา"
     },
     "name_de": "Necronomicon",
     "description_de": "Aktiv: Dämonische Beschwörung\nBeschwört einen Krieger und einen Schützen, die 60 Sekunden lang für Sie kämpfen.\n\nKrieger:\nVerbrennt bei jedem Treffer Mana und fügt derjenigen Einheit reinen Schaden zu, die ihn tötet. Gewährt Klarsicht auf Level 3.\nLebenspunkte: 800 / 1200 / 1600\nSchaden: 25 / 45 / 65\nSchaden (Mana Break): 30 / 40 / 50\nSchaden (Last Will): 600 / 700 / 800\n\nSchütze:\nHat eine passive Bewegungs- und Angriffstempoaura. Lernt Purge auf Level 3.\nLeben: 800 / 1200 / 1600\nSchaden: 37 / 57 / 75\nBewegungstempo (Aura): 5 / 7 / 9\nRadius (Aura): 1200",
@@ -16793,8 +16806,8 @@
     },
     "name_th": "Kaya and Sange",
     "stat_labels_th": {
-      "bonus_strength": "Strength",
-      "bonus_intellect": "Intelligence",
+      "bonus_strength": "พละกำลัง",
+      "bonus_intellect": "สติปัญญา",
       "slow_resistance": "ความต้านทานลดความเร็ว",
       "mana_regen_multiplier": "เพิ่มอัตราฟื้นฟูมานา",
       "spell_amp": "เพิ่มความเสียหายสกิล",
@@ -17115,8 +17128,8 @@
     },
     "name_th": "Sange and Yasha",
     "stat_labels_th": {
-      "bonus_strength": "Strength",
-      "bonus_agility": "Agility",
+      "bonus_strength": "พละกำลัง",
+      "bonus_agility": "ความคล่องแคล่ว",
       "status_resistance": "ความต้านทานสถานะ",
       "bonus_attack_speed": "ความเร็วในการโจมตี",
       "movement_speed_percent_bonus": "ความเร็วในการเคลื่อนที่",
@@ -17301,8 +17314,8 @@
     },
     "name_th": "Yasha and Kaya",
     "stat_labels_th": {
-      "bonus_agility": "Agility",
-      "bonus_intellect": "Intelligence",
+      "bonus_agility": "ความคล่องแคล่ว",
+      "bonus_intellect": "สติปัญญา",
       "bonus_attack_speed": "ความเร็วในการโจมตี",
       "mana_regen_multiplier": "เพิ่มอัตราฟื้นฟูมานา",
       "movement_speed_percent_bonus": "ความเร็วในการเคลื่อนที่",
@@ -17478,7 +17491,7 @@
     "name_th": "Black King Bar",
     "description_th": "เรียกใช้: Avatar\nทำการลบล้างพื้นฐาน มอบความต้านทานเวทมนตร์ 60% และป้องกันความเสียหาย​สะท้อนและความเสียหายโดยตรง​โดย​สมบูรณ์ โดยในช่วงระยะเวลาใช้งาน เอฟเฟกต์ด้านลบจากสกิลศัตรูจะไม่มีผลใด ๆ ต่อผู้ใช้\n\nระยะเวลา: 9 / 8 / 7 วินาที\nชนิดการลบล้าง: การลบล้างพื้นฐาน",
     "stat_labels_th": {
-      "bonus_strength": "Strength",
+      "bonus_strength": "พละกำลัง",
       "bonus_damage": "พลังโจมตี"
     },
     "name_de": "Black King Bar",
@@ -18033,8 +18046,8 @@
     "name_th": "Boots of Bearing",
     "description_th": "เรียกใช้: Endurance\nเพิ่มความเร็วในการโจมตี +50 หน่วยและความเร็วในการเคลื่อนที่ +15% ให้แก่เพื่อนร่วมทีมในบริเวณใกล้เคียงเป็นเวลา 6 วินาที โดยในระหว่าง 1.5 วินาทีแรกเพื่อนร่วมทีมจะไม่ได้รับผลจากการลดความเร็วใด ๆ และยังรักษาคุณ 400 หน่วยตลอด 8 วินาทีด้วย\n\nรัศมี: 1200\n\nติดตัว: Swiftness Aura\nเพิ่มความเร็วในการเคลื่อนที่ 15 หน่วย และอัตราฟื้นฟูพลังชีวิต 2.5 หน่วยแก่เพื่อนร่วมทีม\n\nรัศมี: 1200\nโบนัสความเร็วในการเคลื่อนที่จากรองเท้าหลายคู่จะไม่ซ้อนทับกัน\n\nEndurance จาก Boots of Bearing ของฮีโร่คนละตัวสามารถซ้อนทับกันได้",
     "stat_labels_th": {
-      "bonus_str": "Strength",
-      "bonus_int": "Intelligence",
+      "bonus_str": "พละกำลัง",
+      "bonus_int": "สติปัญญา",
       "bonus_movement_speed": "ความเร็วในการเคลื่อนที่",
       "bonus_health_regen": "อัตราฟื้นฟูพลังชีวิต"
     },
@@ -18665,10 +18678,10 @@
     "name_th": "Hurricane Pike",
     "description_th": "เรียกใช้: Hurricane Thrust\nผลักคุณและศัตรูออกจากกัน 425 หน่วย และทำให้คุณสามารถโจมตีเป้าหมายโดยไม่จำกัดระยะการโจมตี ได้เป็นจำนวน 5 ครั้งเป็นเวลาสูงสุด 5 วินาที ด้วยความเร็วในการโจมตีเพิ่มขึ้น 100 หน่วย\n\nสามารถร่ายใส่ตนเองหรือเพื่อนร่วมทีมเพื่อผลักยูนิตเป้าหมาย ไปในทิศทางที่ยูนิตนั้นหันหน้าอยู่เป็นระยะทาง 600 หน่วย\nระยะร่ายใส่ศัตรู: 425",
     "stat_labels_th": {
-      "bonus_intellect": "Intelligence",
+      "bonus_intellect": "สติปัญญา",
       "bonus_health": "พลังชีวิต",
-      "bonus_agility": "Agility",
-      "bonus_strength": "Strength",
+      "bonus_agility": "ความคล่องแคล่ว",
+      "bonus_strength": "พละกำลัง",
       "base_attack_range": "ระยะการโจมตี (เฉพาะระยะไกล)"
     },
     "name_de": "Hurricane Pike",
@@ -18854,9 +18867,9 @@
     "name_th": "Manta Style",
     "description_th": "เรียกใช้: Mirror Image\nสร้างร่างเงาฮีโร่ของคุณออกมา 2 ร่าง เป็นระยะเวลา 18 วินาที\n\nร่างเงาที่โจมตีระยะประชิดจะสร้างความเสียหาย 33% ในขณะที่ร่างเงาที่โจมตีระยะไกลจะสร้างความเสียหาย 25% ร่างเงาได้รับความเสียหาย 300% และมีประสิทธิภาพไอเท็ม 35%\n\nชนิดการลบล้าง: การลบล้างพื้นฐาน",
     "stat_labels_th": {
-      "bonus_strength": "Strength",
-      "bonus_agility": "Agility",
-      "bonus_intellect": "Intelligence",
+      "bonus_strength": "พละกำลัง",
+      "bonus_agility": "ความคล่องแคล่ว",
+      "bonus_intellect": "สติปัญญา",
       "bonus_attack_speed": "ความเร็วในการโจมตี",
       "bonus_movement_speed": "ความเร็วในการเคลื่อนที่"
     },
@@ -19207,7 +19220,7 @@
     "stat_labels_th": {
       "bonus_hp": "พลังชีวิต",
       "bonus_mana": "มานา",
-      "bonus_intellect": "Intelligence",
+      "bonus_intellect": "สติปัญญา",
       "bonus_aoe": "พื้นที่ส่งผล"
     },
     "name_de": "Gleipnir",
@@ -19354,7 +19367,7 @@
     "name_th": "Timeless Relic",
     "stat_labels_th": {
       "bonus_health": "พลังชีวิต",
-      "bonus_intellect": "Intelligence",
+      "bonus_intellect": "สติปัญญา",
       "spell_amp": "เพิ่มความเสียหายสกิล",
       "debuff_amp": "ระยะเวลาดีบัฟ",
       "manacost_reduction": "ลดมานาที่ใช้"
@@ -19550,7 +19563,7 @@
       "bonus_health": "พลังชีวิต",
       "bonus_mana": "มานา",
       "bonus_hp_regen": "อัตราฟื้นฟูพลังชีวิต",
-      "bonus_intellect": "Intelligence",
+      "bonus_intellect": "สติปัญญา",
       "spell_lifesteal": "สกิลดูดพลังชีวิต"
     },
     "name_de": "Bloodstone",
@@ -19747,8 +19760,8 @@
     "description_th": "เรียกใช้: Draw Forth\nเมื่อใช้ใส่ศัตรูจะยิงฉมวกใส่เป้าหมาย ดึงคุณและเป้าหมายเข้ามาใกล้กันสูงสุด 35% ของระยะทางระหว่างคุณและเป้าหมาย หากผู้ร่ายเป็นฮีโร่โจมตีประชิด จะดึงทั้งสองเข้ามาให้อยู่ในระยะประชิดเสมอ การเล็งเป้าหมายไปที่ต้นไม้จะดึงคุณไปจนถึงต้นไม้ต้นนั้นเสมอ\n\nติดตัว: Echo Strike\nทำให้การโจมตีระยะประชิดโจมตี 2 ครั้งติดต่อกันอย่างรวดเร็ว การโจมตีซ้อนนี้จะลดความเร็วในการเคลื่อนที่ 100% เป็นเวลา 1.0 วินาทีในการโจมตีครั้งแรก คูลดาวน์ Echo Strike: 5 วินาที",
     "stat_labels_th": {
       "bonus_damage": "พลังโจมตี",
-      "bonus_strength": "Strength",
-      "bonus_agility": "Agility",
+      "bonus_strength": "พละกำลัง",
+      "bonus_agility": "ความคล่องแคล่ว",
       "base_attack_range_melee": "ระยะการโจมตี (เฉพาะระยะประชิด)",
       "bonus_mana_regen": "อัตราฟื้นฟูมานา"
     },
@@ -20504,7 +20517,7 @@
       "bonus_movement_speed": "ความเร็วในการเคลื่อนที่",
       "hp_regen": "อัตราฟื้นฟูพลังชีวิต",
       "bonus_health": "พลังชีวิต",
-      "bonus_intellect": "Intelligence",
+      "bonus_intellect": "สติปัญญา",
       "bonus_mana": "มานา",
       "bonus_mana_regen": "อัตราฟื้นฟูมานา"
     },
@@ -20664,7 +20677,7 @@
     "name_th": "Paladin Sword",
     "stat_labels_th": {
       "bonus_damage": "พลังโจมตี",
-      "bonus_strength": "Strength",
+      "bonus_strength": "พละกำลัง",
       "slow_resistance": "ความต้านทานลดความเร็ว",
       "hp_regen_amp": "อัตราเติมคืนพลังชีวิต",
       "attack_lifesteal": "ดูดพลังชีวิต",
@@ -20799,7 +20812,7 @@
     },
     "name_th": "Butterfly",
     "stat_labels_th": {
-      "bonus_agility": "Agility",
+      "bonus_agility": "ความคล่องแคล่ว",
       "bonus_evasion": "อัตราหลบหลีก",
       "bonus_attack_speed": "ความเร็วในการโจมตี",
       "bonus_damage": "พลังโจมตี"
@@ -21217,7 +21230,7 @@
     "name_th": "Satanic",
     "description_th": "เรียกใช้: Unholy Rage\nเพิ่มอัตราการดูดพลังชีวิตเป็น 175% เป็นระยะเวลา 6.0 วินาที\n\nชนิดการลบล้าง: การลบล้างพื้นฐาน\n\nติดตัว: Lifesteal\nฟื้นฟูพลังชีวิตผู้โจมตีเป็นเปอร์เซ็นต์ของความเสียหาย​กายภาพ​ที่สร้าง",
     "stat_labels_th": {
-      "bonus_strength": "Strength",
+      "bonus_strength": "พละกำลัง",
       "bonus_damage": "พลังโจมตี",
       "lifesteal_percent": "ดูดพลังชีวิต"
     },
@@ -22283,8 +22296,8 @@
     "name_th": "Necronomicon",
     "description_th": "เรียกใช้: Demonic Summoning\nอัญเชิญ Warrior และ Archer ออกมาสู้เคียงข้างคุณเป็นระยะเวลา 60 วินาที\n\nWarrior:\nเผาผลาญมานาในแต่ละครั้งที่โจมตี และสร้างความเสียหายเวทมนตร์ต่อใครก็ตามที่สังหารมัน นอกจากนี้จะได้รับสกิล True Sight เมื่อถึงเลเวล 3\nพลังชีวิต: 800 / 1200 / 1600\nพลังโจมตี: 25 / 45 / 65\nความเสียหาย Mana Break: 30 / 40 / 50\nความเสียหาย Last Will: 600 / 700 / 800\n\nArcher:\nมีออราความเร็วในการเคลื่อนที่และโจมตีติดตัว ได้รับสกิล Purge เมื่อถึงเลเวล 3\nพลังชีวิต: 800 / 1200 / 1600\nพลังโจมตี: 37 / 57 / 75\nออราความเร็วในการเคลื่อนที่: 5 / 7 / 9\nรัศมีออรา: 1200",
     "stat_labels_th": {
-      "bonus_strength": "Strength",
-      "bonus_intellect": "Intelligence"
+      "bonus_strength": "พละกำลัง",
+      "bonus_intellect": "สติปัญญา"
     },
     "name_de": "Necronomicon",
     "description_de": "Aktiv: Dämonische Beschwörung\nBeschwört einen Krieger und einen Schützen, die 60 Sekunden lang für Sie kämpfen.\n\nKrieger:\nVerbrennt bei jedem Treffer Mana und fügt derjenigen Einheit reinen Schaden zu, die ihn tötet. Gewährt Klarsicht auf Level 3.\nLebenspunkte: 800 / 1200 / 1600\nSchaden: 25 / 45 / 65\nSchaden (Mana Break): 30 / 40 / 50\nSchaden (Last Will): 600 / 700 / 800\n\nSchütze:\nHat eine passive Bewegungs- und Angriffstempoaura. Lernt Purge auf Level 3.\nLeben: 800 / 1200 / 1600\nSchaden: 37 / 57 / 75\nBewegungstempo (Aura): 5 / 7 / 9\nRadius (Aura): 1200",
@@ -22458,7 +22471,7 @@
     "description_th": "เรียกใช้: Havoc\nดึงศัตรูในระยะ 400 หน่วยรอบตัวเข้ามาหาคุณ ลดความเร็วศัตรูที่โดน 55% เป็นเวลา 3 วินาที และสร้างความเสียหายเวทมนตร์ 195 + 1.65 เท่าของค่า Str ของคุณ",
     "stat_labels_th": {
       "bonus_damage": "พลังโจมตี",
-      "bonus_strength": "Strength",
+      "bonus_strength": "พละกำลัง",
       "aoe_bonus": "พื้นที่ส่งผล"
     },
     "stat_labels_de": {
@@ -22676,9 +22689,9 @@
     "name_th": "Caduceus",
     "description_th": "เรียกใช้: Force\nผลักยูนิตเป้าหมายไปในทิศทางที่ยูนิตนั้นหันหน้าอยู่ เป็นระยะทาง 600 หน่วย และส่งผล Empower Spell ใส่เป้าหมาย 1 ครั้ง\nติดตัว: Empower Spell\nสกิลกำหนดเป้าหมายที่คุณร่ายใส่ศัตรูครั้งถัดไป จะสร้างความเสียหายเพิ่มเติม 175 หน่วยแก่เป้าหมายแยกต่างหาก และลดความเร็ว 40% เป็นเวลา 2 วินาที\n\nสกิลกำหนดเป้าหมายที่คุณร่ายใส่เพื่อนร่วมทีมครั้งถัดไป จะรักษาพลังชีวิตเป้าหมาย 200 หน่วย และเพิ่มความเร็วในการเคลื่อนที่ 20% เป็นเวลา 2 วินาที",
     "stat_labels_th": {
-      "bonus_strength": "Strength",
-      "bonus_agility": "Agility",
-      "bonus_intellect": "Intelligence",
+      "bonus_strength": "พละกำลัง",
+      "bonus_agility": "ความคล่องแคล่ว",
+      "bonus_intellect": "สติปัญญา",
       "bonus_health": "พลังชีวิต",
       "bonus_health_regen": "อัตราฟื้นฟูพลังชีวิต",
       "bonus_mana_regen": "อัตราฟื้นฟูมานา"
@@ -23544,7 +23557,7 @@
     "name_th": "Wand of the Brine",
     "description_th": "เรียกใช้: Brinefoam\nทำให้ยูนิตฝ่ายเดียวกันอยู่ในฟองรักษาคุ้มกันเป็นระยะเวลา 3.0 วินาที ทำให้เป็นอมตะและรักษาพลังชีวิต 130 หน่วยในทุก 1.0 วินาที",
     "stat_labels_th": {
-      "bonus_intellect": "Intelligence",
+      "bonus_intellect": "สติปัญญา",
       "spell_amp": "เพิ่มความเสียหายสกิล",
       "mana_regen_multiplier": "เพิ่มอัตราฟื้นฟูมานา"
     },
@@ -23727,9 +23740,9 @@
     "stat_labels_th": {
       "bonus_mana": "มานา",
       "bonus_mana_regen": "อัตราฟื้นฟูมานา",
-      "bonus_intellect": "Intelligence",
-      "bonus_agility": "Agility",
-      "bonus_strength": "Strength",
+      "bonus_intellect": "สติปัญญา",
+      "bonus_agility": "ความคล่องแคล่ว",
+      "bonus_strength": "พละกำลัง",
       "self_cast_range": "ระยะร่าย",
       "attack_range": "ออราเพิ่มระยะการโจมตี (เฉพาะระยะไกล)",
       "cast_range": "ออราเพิ่มระยะร่าย"
@@ -23741,7 +23754,9 @@
       "bonus_intellect": "Intelligenz",
       "bonus_agility": "Agilität",
       "bonus_strength": "Stärke",
-      "self_cast_range": "Zauberreichweite"
+      "self_cast_range": "Zauberreichweite",
+      "attack_range": "Aura: Bonus auf Angriffsreichweite (nur Fernkämpfer)",
+      "cast_range": "Aura: Bonus auf Zauberreichweite"
     },
     "description_html_pt": "<h1>Efeito passivo: Prescient Aura</h1> Aumenta o alcance de ataque (só se o herói atacar à distância) e de uso de habilidades de aliados num raio de 1200 unidades.",
     "description_de": "Passiv: Aura der Voraussicht\nErhöht die Angriffsreichweite (nur Fernkampf) und Zauberreichweite von Verbündeten in einem Radius von 1200 Einheiten."
@@ -23865,17 +23880,20 @@
     "description_pt": "Efeito passivo: Giant's Foot\nFaz o portador crescer e caminhar sobre unidades. Cauda dano mágico igual a 100% da tua Força por segundo aos inimigos que pisares.",
     "stat_labels_pt": {
       "bonus_strength": "de Força",
-      "bonus_health_regen": "de regeneração de vida"
+      "bonus_health_regen": "de regeneração de vida",
+      "model_scale": "Tamanho do modelo"
     },
     "name_th": "Giant's Ring",
     "description_th": "ติดตัว: Giant's Foot\nตัวใหญ่ขึ้นและเดินข้ามยูนิตได้ สร้างความเสียหายเวทมนตร์ 100% ของค่า Strength ของคุณต่อวินาทีแก่ศัตรูที่คุณกำลังยืนทับอยู่",
     "stat_labels_th": {
-      "bonus_strength": "Strength",
-      "bonus_health_regen": "อัตราฟื้นฟูพลังชีวิต"
+      "bonus_strength": "พละกำลัง",
+      "bonus_health_regen": "อัตราฟื้นฟูพลังชีวิต",
+      "model_scale": "ขนาดโมเดล"
     },
     "stat_labels_de": {
       "bonus_strength": "Stärke",
-      "bonus_health_regen": "Lebensregeneration"
+      "bonus_health_regen": "Lebensregeneration",
+      "model_scale": "Modellgröße"
     },
     "description_html_pt": "<h1>Efeito passivo: Giant's Foot</h1> Faz o portador crescer e caminhar sobre unidades. Cauda dano mágico igual a 100% da tua Força por segundo aos inimigos que pisares.",
     "name_de": "Riesenring",
@@ -24472,8 +24490,8 @@
     "name_th": "Hydra's Breath",
     "description_th": "ติดตัว: Miasma\nการโจมตีจะทำให้ศัตรูติดพิษ สร้างความเสียหายเวทมนตร์ 0% ของพลังชีวิตสูงสุดของเป้าหมายต่อวินาที เป็นเวลา 3 วินาที\n\nติดตัว: Polycephaly\nการโจมตีระยะไกลมีโอกาส 30% ที่จะยิงกระสุนเพิ่มเติมไปยังศัตรูใกล้เคียง สูงสุด 3 ตัว โดยมีระยะเพิ่มเติม 150 หน่วย และอยู่ภายในมุม 120 องศาด้านหน้าผู้โจมตี กระสุนเพิ่มเติมดังกล่าวจะสร้างความเสียหาย 20 + 75% ของการโจมตีปกติ และไม่ทำให้ติดเอฟเฟกต์การโจมตี ยกเว้นเอฟเฟกต์จาก Miasma ส่วนการโจมตีหลักจะสร้างความเสียหาย 20 + 100% ของการโจมตีปกติ",
     "stat_labels_th": {
-      "strength": "Strength",
-      "agility": "Agility",
+      "strength": "พละกำลัง",
+      "agility": "ความคล่องแคล่ว",
       "damage": "พลังโจมตี",
       "base_attack_range": "ระยะการโจมตี (เฉพาะระยะไกล)"
     },
@@ -25084,7 +25102,7 @@
     "name_th": "Parasma",
     "description_th": "ติดตัว: Witch Blade\nทำให้การโจมตีครั้งถัดไปของคุณส่งผลพิษเป็นเวลา 4 วินาที ลดความเร็ว 25% และสร้างความเสียหายจำนวน 0.85 เท่าของค่า Intelligence ของคุณในทุกวินาที การโจมตีนี้เป็น True Strike และส่งผลต่อสิ่งก่อสร้างได้ โดยสร้างความเสียหายต่อสิ่งก่อสร้าง 40%\n\nติดตัว: Magic Corruption\nการโจมตีของคุณจะลดความต้านทานเวทมนตร์ของศัตรู 15% เป็นเวลา 4 วินาที",
     "stat_labels_th": {
-      "bonus_intellect": "Intelligence",
+      "bonus_intellect": "สติปัญญา",
       "bonus_attack_speed": "ความเร็วในการโจมตี",
       "bonus_armor": "เกราะป้องกัน",
       "bonus_mana_regen": "อัตราฟื้นฟูมานา",
@@ -25559,9 +25577,9 @@
     "name_th": "Starforge",
     "description_th": "เรียกใช้: Meteor Hammer\nสกิลยืนร่าย - หลังจากยืนร่ายครบ 1 วินาที จะอัญเชิญอุกกาบาตที่ตกลงมาในอีก .5 วินาที ใส่พื้นที่ 400 หน่วย ทำให้ศัตรูติดสตันเป็นเวลา 0.75 วินาที และสร้างความเสียหายตกกระทบ 300 หน่วย จากนั้นสร้างความเสียหายต่อเนื่อง 60 หน่วยต่อวินาทีเป็นเวลา 6 วินาที\n\nยูนิตที่ไม่ใช่สิ่งก่อสร้างจะช้าลง 15% เป็นเวลา 6 วินาที\n\nสร้างความเสียหายต่อสิ่งก่อสร้าง 75%\n\nติดตัว: Celestial Flare\nเมื่อการหยุดใด ๆ ที่คุณใช้กับยูนิตศัตรูสิ้นสุดลง ยูนิตนั้นจะลุกไหม้ ได้รับความเสียหาย 60 หน่วยต่อวินาที และเคลื่อนที่ช้าลง 15% เป็นเวลา 3.0 วินาที\nCelestial Flare ทำงานได้จากสกิลหรือไอเท็มใดก็ได้ของคุณ\nCelestial Flare ซ้อนทับกับการเผาไหม้ของ Meteor Hammer ได้",
     "stat_labels_th": {
-      "bonus_strength": "Strength",
-      "bonus_agility": "Agility",
-      "bonus_intellect": "Intelligence",
+      "bonus_strength": "พละกำลัง",
+      "bonus_agility": "ความคล่องแคล่ว",
+      "bonus_intellect": "สติปัญญา",
       "spell_amp": "เพิ่มความเสียหายสกิล",
       "mana_regen_multiplier": "เพิ่มอัตราฟื้นฟูมานา"
     },
@@ -25741,7 +25759,7 @@
     "name_th": "Bloodthorn",
     "description_th": "เรียกใช้: Soul Rend\nใบ้เป้าหมายเป็นระยะเวลา 5 วินาที เมื่อสิ้นสุดการใบ้ 60% ของความเสียหายทั้งหมดที่ได้รับขณะถูกใบ้ จะสร้างเป็นความเสียหายเวทมนตร์เพิ่มเติม\n\nการโจมตีทั้งหมดแก่เป้าหมายที่ถูกใบ้ จะสร้างความเสียหายเพิ่มเติมเท่ากับ 50 หน่วยหากผู้โจมตีเป็นฮีโร่ และ 20 หน่วยหากผู้โจมตีเป็นครีป การโจมตีของคุณและยูนิตที่คุณควบคุมต่อเป้าหมายที่ถูกใบ้จะเป็น True Strike",
     "stat_labels_th": {
-      "bonus_intellect": "Intelligence",
+      "bonus_intellect": "สติปัญญา",
       "bonus_attack_speed": "ความเร็วในการโจมตี",
       "bonus_mana_regen": "อัตราฟื้นฟูมานา",
       "bonus_damage": "พลังโจมตี"
@@ -25961,7 +25979,7 @@
       "bonus_damage": "พลังโจมตี",
       "bonus_attack_speed": "ความเร็วในการโจมตี",
       "lifesteal_percent": "ดูดพลังชีวิต",
-      "bonus_agility": "Agility",
+      "bonus_agility": "ความคล่องแคล่ว",
       "movement_speed_percent_bonus": "ความเร็วในการเคลื่อนที่"
     },
     "stat_labels_de": {
@@ -26329,8 +26347,8 @@
     "name_th": "Book of the Dead",
     "description_th": "เรียกใช้: Greater Demonic Summoning\nอัญเชิญ Warrior 2 ตัว และ Archer 2 ตัว ออกมาสู้เคียงข้างคุณเป็นระยะเวลา 65 วินาที\n\nWarrior:\nเผาผลาญมานาในแต่ละครั้งที่โจมตี และสร้างความเสียหายเวทมนตร์ต่อใครก็ตามที่สังหารมัน\nพลังชีวิต: 1600\nพลังโจมตี: 134\nความเสียหาย Mana Break: 50\nความเสียหาย Last Will: 800\n\nArcher:\nมีสกิลลบล้างพื้นฐานที่จะลดความเร็ว พร้อมกับออราความเร็วในการเคลื่อนที่แบบติดตัว\nพลังชีวิต: 1300\nพลังโจมตี: 131\nออราความเร็วในการเคลื่อนที่: 9\nรัศมีออรา: 1200",
     "stat_labels_th": {
-      "bonus_strength": "Strength",
-      "bonus_intellect": "Intelligence"
+      "bonus_strength": "พละกำลัง",
+      "bonus_intellect": "สติปัญญา"
     },
     "description_de": "Aktiv: Dämonische Beschwörung\nBeschwört einen Krieger und einen Schützen, die 65 Sekunden lang für Sie kämpfen.\n\nKrieger:\nVerbrennt bei jedem Treffer Mana und fügt derjenigen Einheit reinen Schaden zu, die ihn tötet. Gewährt Klarsicht auf Level 3.\nLebenspunkte: 1600\nSchaden: 134\nSchaden (Mana Break): 50\nSchaden (Last Will): 800\n\nSchütze:\nHat eine passive Bewegungs- und Angriffstempoaura. Lernt Purge auf Level 3.\nLeben: 1300\nSchaden: 131\nBewegungstempo (Aura): 9\nRadius (Aura): 1200",
     "stat_labels_de": {
@@ -26505,9 +26523,9 @@
     "description_th": "ติดตัว: Certain Strike\nเสริมพลังการโจมตีครั้งถัดไปของคุณ ด้วยโบนัสความเสียหายเวทมนตร์ 250 หน่วย และการโจมตีครั้งนี้จะไม่มีวันพลาด (True Strike) ยูนิตโจมตีระยะไกล มีระยะการโจมตีเพิ่มขึ้น +350 หน่วยสำหรับการโจมตีดังกล่าว\n\nติดตัว: Siege Shot\nการโจมตีจะผลักเป้าหมายให้กระเด็นออกไป 50 หน่วย และสร้างความเสียหายเวทมนตร์ 65 หน่วย",
     "stat_labels_th": {
       "bonus_attack_damage": "พลังโจมตี",
-      "bonus_agility": "Agility",
-      "bonus_strength": "Strength",
-      "bonus_intellect": "Intelligence",
+      "bonus_agility": "ความคล่องแคล่ว",
+      "bonus_strength": "พละกำลัง",
+      "bonus_intellect": "สติปัญญา",
       "attack_range_bonus": "ระยะการโจมตี (เฉพาะระยะไกล)"
     },
     "stat_labels_de": {
@@ -26811,7 +26829,7 @@
     "name_th": "Arcane Blink",
     "description_th": "เรียกใช้: Arcane Blink\nเทเลพอร์ตไปยังตำแหน่งเป้าหมายได้ไกลสูงสุด 1400 หน่วย\n\nหลังจากเทเลพอร์ต คุณจะฟื้นฟูพลังชีวิต 250 หน่วย และมานา 100 หน่วย\n\nArcane Blink จะไม่สามารถใช้งานได้เป็นเวลา 3.0 วินาทีหลังจากได้รับความเสียหายจากฮีโร่ศัตรูหรือ Roshan",
     "stat_labels_th": {
-      "bonus_intellect": "Intelligence"
+      "bonus_intellect": "สติปัญญา"
     },
     "name_de": "Arcane Blink",
     "description_de": "Aktiv: Arkanes Blinzeln\nTeleportiert den Benutzer zu einem bis zu 1400 Einheiten entfernten Zielpunkt.\n\nStellt nach der Teleportation 250 Lebenspunkte und 100 Mana wieder her.\n\nWenn der Träger Schaden durch einen gegnerischen Helden oder Roshan erleidet, kann Arkanes Blinzeln für 3.0 Sekunden nicht benutzt werden.",
@@ -27006,7 +27024,7 @@
     "name_th": "Overwhelming Blink",
     "description_th": "เรียกใช้: Overwhelming Blink\nเทเลพอร์ตไปยังตำแหน่งเป้าหมายได้ไกลสูงสุด 1200 หน่วย\n\nหลังจากเทเลพอร์ต ศัตรูทั้งหมดที่อยู่ในพื้นที่ 800 หน่วย จะได้รับความเสียหาย 100 หน่วย + 50% ของค่า Strength ของคุณ และได้รับความเสียหายต่อเนื่อง 100% ของค่า Strength อีกทั้งเคลื่อนที่ช้าลง 35% และโจมตีช้าลง 70 หน่วยเป็นเวลา 4.5 วินาที\n\nOverwhelming Blink จะไม่สามารถใช้งานได้เป็นเวลา 3.0 วินาทีหลังจากได้รับความเสียหายจากฮีโร่ศัตรูหรือ Roshan",
     "stat_labels_th": {
-      "bonus_strength": "Strength"
+      "bonus_strength": "พละกำลัง"
     },
     "name_de": "Overwhelming Blink",
     "description_de": "Aktiv: Überwältigendes Blinzeln\nTeleportiert den Träger zu einem bis zu 1200 Einheiten entfernten Zielpunkt.\n\nNach der Teleportation erleiden alle Gegnern im Umkreis von 800 Einheiten für 4.5 Sekunden anfänglich 100 + 50 % und zusätzlich kontinuierlich 100 % der Stärke des Trägers als Schaden. Reduziert das Bewegungstempo aller Gegner für die Effektdauer um 35 % und das Angriffstempo um 70.\n\nWenn der Träger Schaden durch einen gegnerischen Helden oder Roshan erleidet, kann Überwältigendes Blinzeln für 3.0 Sekunden nicht benutzt werden.",
@@ -27164,7 +27182,7 @@
     "name_th": "Swift Blink",
     "description_th": "เรียกใช้: Swift Blink\nเทเลพอร์ตไปยังตำแหน่งเป้าหมายได้ไกลสูงสุด 1200 หน่วย\n\nหลังจากเทเลพอร์ต คุณจะได้รับความเร็วในการเคลื่อนที่ทะลุผ่านยูนิต 40% และค่า Agility +35 หน่วยเป็นเวลา 6 วินาที\n\nSwift Blink จะไม่สามารถใช้งานได้เป็นเวลา 3.0 วินาทีหลังจากได้รับความเสียหายจากฮีโร่ศัตรูหรือ Roshan",
     "stat_labels_th": {
-      "bonus_agility": "Agility"
+      "bonus_agility": "ความคล่องแคล่ว"
     },
     "name_de": "Swift Blink",
     "description_de": "Aktiv: Flinkes Blinzeln\nTeleportiert den Benutzer zu einem bis zu 1200 Einheiten entfernten Zielpunkt.\n\nNach der Teleportation erhält der Träger für 6 Sekunden +40 % Bewegungstempo, +35 Agilität und kann sich durch Einheiten hindurchbewegen.\n\nWenn der Träger Schaden durch einen gegnerischen Helden oder Roshan erleidet, kann Flinkes Blinzeln für 3.0 Sekunden nicht benutzt werden.",
@@ -27352,7 +27370,7 @@
     "stat_labels_th": {
       "bonus_movement_speed": "ความเร็วในการเคลื่อนที่",
       "bonus_mana_regen": "อัตราฟื้นฟูมานา",
-      "bonus_intellect": "Intelligence"
+      "bonus_intellect": "สติปัญญา"
     },
     "name_de": "Wind Waker",
     "description_de": "Aktiv: Wirbelwind\nDie Zieleinheit wird für 2.5 Sekunden in die Luft gewirbelt und ist währenddessen unverwundbar. Kann auf gegnerische und verbündete Einheiten sowie als Selbstzauber gewirkt werden. Bei einem Selbstzauber kann der Wirbelwind mit einem Tempo von 300 bewegt werden.\n\nGegnerische Einheiten erleiden bei der Landung 50 magischen Schaden.\nEntzauberung: Standard",
@@ -27574,9 +27592,9 @@
     },
     "name_th": "Trident",
     "stat_labels_th": {
-      "bonus_strength": "Strength",
-      "bonus_agility": "Agility",
-      "bonus_intellect": "Intelligence",
+      "bonus_strength": "พละกำลัง",
+      "bonus_agility": "ความคล่องแคล่ว",
+      "bonus_intellect": "สติปัญญา",
       "bonus_damage": "พลังโจมตี",
       "status_resistance": "ความต้านทานสถานะ",
       "slow_resistance": "ความต้านทานลดความเร็ว",
@@ -27986,18 +28004,21 @@
     "description_pt": "Habilidade ativa: Switch Attributes\nAlterna o atributo ativo entre Força, Agilidade e Inteligência. Apex concede +15 do atributo selecionado e +10 dos outros dois atributos. O atributo inicial é o mesmo que o do item componente.\n\nForça: +175 de vida e +3 de regeneração de vida.\nAgilidade: +6 de armadura e +20 de rapidez de ataque.\nInteligência: +10% de mana máxima e +3 de regeneração de mana.\n\nEfeito passivo: Apex\nConcede +75 ao teu atributo principal. Se fores um herói Universal, recebes +40 a todos os teus atributos em vez disso.",
     "stat_labels_pt": {
       "bonus_primary_stat": "ao atributo selecionado",
-      "bonus_secondary_stat": "a todos os atributos"
+      "bonus_secondary_stat": "a todos os atributos",
+      "primary_stat": "Atributo primário"
     },
     "name_th": "Apex",
     "description_th": "เรียกใช้: Switch Attributes\nเปิดใช้งานเพื่อสลับค่าสถานะที่ใช้งานระหว่าง Strength, Agility และ Intelligence โดย Apex จะมอบค่าสถานะที่เลือก +15 หน่วย และเพิ่มค่าสถานะของอีกสองค่าที่เหลือ +10 หน่วย ค่าสถานะเริ่มต้นจะตรงกับไอเท็มที่ใช้ประกอบ Apex\n\nStrength: พลังชีวิต +175 หน่วย และอัตราฟื้นฟูพลังชีวิต +3 หน่วย\nAgility: เกราะป้องกัน +6 หน่วย และความเร็วในการโจมตี +20 หน่วย\nIntelligence: มานาสูงสุด +10% และอัตราฟื้นฟูมานา +3 หน่วย\n\nติดตัว: Apex\nเพิ่มค่าสถานะหลักของคุณ +75 หน่วย ส่วนฮีโร่ Universal จะได้รับค่าสถานะทุกค่า +40 หน่วยแทน",
     "stat_labels_th": {
       "bonus_primary_stat": "ค่าคุณสมบัติที่เลือก",
-      "bonus_secondary_stat": "ค่าคุณสมบัติทั้งหมด"
+      "bonus_secondary_stat": "ค่าคุณสมบัติทั้งหมด",
+      "primary_stat": "คุณสมบัติหลัก"
     },
     "name_de": "Apex",
     "stat_labels_de": {
       "bonus_primary_stat": "auf ausgewähltes Attribut",
-      "bonus_secondary_stat": "auf alle Attribute"
+      "bonus_secondary_stat": "auf alle Attribute",
+      "primary_stat": "Primärattribut"
     },
     "description_html_ru": "<h1>Активная: переключение атрибута</h1>Переключает активный атрибут между Силой, Ловкостью и Интеллектом. Apex даёт +15 к выбранному атрибуту и +10 к двум остальным. Начальный атрибут совпадает с предметом, из которого он собран.\n\nСила: +175 к здоровью и +3 к восстановлению здоровья.\nЛовкость: +6 к броне и +20 к скорости атаки.\nИнтеллект: +10% к макс. мане и +3 к восстановлению маны.\n\n<h1>Пассивная: Apex</h1>Даёт +75 к основному атрибуту. Универсальные герои вместо этого получают +40 ко всем атрибутам.",
     "description_html_es": "<h1>Activa: Cambiar atributos</h1>Actívalo para alternar el atributo activo entre Fuerza, Agilidad e Inteligencia. Apex otorga +15 al atributo seleccionado y +10 a los otros dos. El atributo inicial coincide con el objeto usado para fabricarlo.\n\nFuerza: +175 de vida y +3 de regeneración de vida.\nAgilidad: +6 de armadura y +20 de velocidad de ataque.\nInteligencia: +10% de maná máximo y +3 de regeneración de maná.\n\n<h1>Pasiva: Apex</h1>Otorga +75 a tu atributo principal. Los héroes universales obtienen +40 a todos los atributos.",
@@ -28015,7 +28036,7 @@
     "search_aliases": [
       "Armadura del Arcanista"
     ],
-    "description_ru": null,
+    "description_ru": "Активная: Великий щит\nДаёт ближайшим союзникам барьер, который поглощает 425 чистого урона и отражает 25% полученного урона обратно в атакующего. Длительность: 8 сек.\n\nРадиус: 1200\n\nПассивная: Щит\nДаёт ближайшим союзникам +5 к броне и +10% к сопротивлению магии.\n\nРадиус: 1200\n\nПассивная: Освящение\nПри получении урона расходует все заряды и на 5 сек. даёт барьер, поглощающий 120 урона за заряд. После последнего получения урона заряды восстанавливаются по одному каждые 4 сек., максимум — 3 заряда. Каждый восстановленный заряд увеличивает скорость передвижения на 15% на 5 сек.",
     "description_en": "Active: Mega Shield\nGrants nearby allied units a barrier that absorbs 425 pure damage and reflects 25% of damage taken back to the attacker. Lasts 8.0 seconds.\n\nRadius: 1200\n\nPassive: Shield\nGrants nearby allies +5 armor and +10% magic resistance.\n\nRadius: 1200\n\nPassive: Consecrated\nWhen you take damage, consumes all stacks to grant a barrier that absorbs 120 damage per stack for 5 seconds. Stacks restore one at a time every 4 seconds after you last took damage, up to 3. Each restored stack grants 15% movement speed for 5 seconds.",
     "description_zh": "主动：巨盾\n使附近友方单位获得一个护盾，可以吸收425点纯粹伤害，并且25%所受伤害反弹给攻击者。持续8.0秒。\n\n作用范围：1200\n\n被动：盾护\n使附近友军获得+5 护甲和+10% 魔法抗性。作用范围：1200\n\n被动：神圣化\n只要受到伤害，所有叠加层数都会被消耗，并获得全伤害护盾，持续5秒，每层叠加可以吸收120点伤害。叠加层数自上次受到伤害算起，每4秒叠加层数获得一层，最高为3层。每层恢复的叠加效果提供15%移动速度，持续5秒。",
     "description_es": "Activa: Mega Escudo\nOtorga a las unidades aliadas cercanas una barrera que absorbe 425 de daño puro y refleja un 25 % del daño recibido de vuelta al atacante. Dura 8.0 s.\n\nRadio: 1200.\n\nPasiva: Escudo\nOtorga a los aliados cercanos +5 de armadura y +10 % de resistencia a la magia.\n\nRadio: 1200.\n\nPasiva: Consagración\nAl recibir daño, consumes todas las cargas para obtener una barrera que absorbe 120 de daño por carga durante 5 s. Las cargas se recuperan de una en una cada 4 s después de recibir daño por última vez, hasta un máximo de 3. Cada carga recuperada aumenta tu velocidad de movimiento un 15 % durante 5 s.",
@@ -28196,6 +28217,16 @@
         "5": "bonus_aoe_mres",
         "6": "bonus_aoe_radius",
         "7": "barrier_per_stack"
+      },
+      "ru": {
+        "0": "barrier_block",
+        "1": "active_reflection_pct",
+        "2": "barrier_duration",
+        "3": "barrier_radius",
+        "4": "bonus_aoe_armor",
+        "5": "bonus_aoe_mres",
+        "6": "bonus_aoe_radius",
+        "8": "barrier_per_stack"
       }
     },
     "name_pt": "Proteção do Arcanista",
@@ -28223,7 +28254,7 @@
       "health_regen": "Lebensregeneration",
       "magic_resistance": "Magieresistenz"
     },
-    "description_html_ru": "<h1>Активная: Mega Shield</h1>Накладывает на ближайших союзников барьер, поглощающий 425 чистого урона и отражающий 25% полученного урона обратно в атакующего. Длительность: 8.0 сек.\n\nРадиус: 1200\n\n<h1>Пассивная: Shield</h1>Даёт ближайшим союзникам +5 к броне и +10% к сопротивлению магии.\n\nРадиус: 1200\n\n<h1>Пассивная: Consecrated</h1>При получении урона расходует все заряды и даёт барьер, поглощающий 120 урона за заряд на 5 сек. Заряды восстанавливаются по одному каждые 4 сек. после последнего получения урона (макс. 3). Каждый восстановленный заряд даёт +15% к скорости передвижения на 5 сек.",
+    "description_html_ru": "<h1>Активная: Великий щит</h1>Даёт ближайшим союзникам барьер, который поглощает 425 чистого урона и отражает 25% полученного урона обратно в атакующего. Длительность: 8 сек.\n\nРадиус: 1200\n\n<h1>Пассивная: Щит</h1>Даёт ближайшим союзникам +5 к броне и +10% к сопротивлению магии.\n\nРадиус: 1200\n\n<h1>Пассивная: Освящение</h1>При получении урона расходует все заряды и на 5 сек. даёт барьер, поглощающий 120 урона за заряд. После последнего получения урона заряды восстанавливаются по одному каждые 4 сек., максимум — 3 заряда. Каждый восстановленный заряд увеличивает скорость передвижения на 15% на 5 сек.",
     "description_html_es": "<h1>Activa: Mega Shield</h1>Otorga a las unidades aliadas cercanas una barrera que absorbe 425 de daño puro y refleja el 25% del daño recibido al atacante. Dura 8.0 segundos.\n\nRadio: 1200\n\n<h1>Pasiva: Shield</h1>Otorga a los aliados cercanos +5 de armadura y +10% de resistencia mágica.\n\nRadio: 1200\n\n<h1>Pasiva: Consecrated</h1>Al recibir daño, consume todas las cargas para otorgar una barrera que absorbe 120 de daño por carga durante 5 segundos. Las cargas se restauran de una en una cada 4 segundos tras recibir daño por última vez (máx. 3). Cada carga restaurada otorga +15% de velocidad de movimiento durante 5 segundos.",
     "description_html_pt": "<h1>Habilidade ativa: Mega Shield</h1> Concede uma barreira a todas as unidades aliadas por perto que absorve 425 de dano puro e reflete 25% do dano sofrido de volta para o agressor. Dura 8.0s.<br><br>Raio: 1200.\n\n<h1>Efeito passivo: Shield</h1> Concede +5 de armadura e +10% de resistência a magia a aliados por perto.<br><br>Raio: 1200\n\n<h1>Efeito passivo: Consecrated</h1> Quando sofres dano, consome todas as acumulações para conceder uma barreira que absorve 120 de dano por acumulação durante 5s. Uma acumulação é restaurada a cada 4s depois de teres sofrido dano, até um máximo de 3. Cada acumulação restaurada concede 15% de rapidez de movimento durante 5s.",
     "description_html_zh": "<h1>主动：Mega Shield</h1>为附近的友方单位施加一个护盾，可吸收 425 点纯粹伤害，并将所受伤害的 25% 反弹给攻击者。持续 8.0 秒。\n\n作用范围：1200\n\n<h1>被动：Shield</h1>为附近友军提供 +5 点护甲和 +10% 魔法抗性。\n\n作用范围：1200\n\n<h1>被动：Consecrated</h1>受到伤害时消耗全部层数，获得一个持续 5 秒的护盾，每层吸收 120 点伤害。在最后一次受伤后每 4 秒恢复 1 层，最多 3 层。每恢复一层都会在 5 秒内获得 +15% 移动速度。",

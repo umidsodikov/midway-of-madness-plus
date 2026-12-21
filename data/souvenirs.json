@@ -1079,7 +1079,9 @@
     "name_th": "Claszureme Cloak",
     "name_de": "Claszureme Cloak",
     "description_html_pt": "Concede 20% de chance de ganhar movimentação faseada, invulnerabilidade e 1000 de velocidade de movimento por 1.5s ao sofrer dano, uma vez a cada 5s.",
-    "description_de": "Gewährt beim Erleiden von Schaden eine Chance von 20%, für 1.5s freie Bewegung durch Einheiten, Unverwundbarkeit und 1000 Bewegungstempo zu erhalten (einmal alle 5 Sekunden)."
+    "description_de": "Gewährt beim Erleiden von Schaden eine Chance von 20%, für 1.5s freie Bewegung durch Einheiten, Unverwundbarkeit und 1000 Bewegungstempo zu erhalten (einmal alle 5 Sekunden).",
+    "description_pt": "Ao sofrer dano, você tem 20% de chance de atravessar unidades, ficar invulnerável e ganhar 1000 de velocidade de movimento por 1,5 s. Pode ocorrer uma vez a cada 5 s.",
+    "description_th": "เมื่อได้รับความเสียหาย มีโอกาส 20% ที่จะเดินทะลุยูนิต เป็นอมตะ และมีความเร็วเคลื่อนที่ 1000 หน่วยเป็นเวลา 1.5 วินาที เกิดได้หนึ่งครั้งทุก 5 วินาที"
   },
   {
     "id": "item_dark_carnival_relic_gorgons_gem",
@@ -4161,7 +4163,8 @@
     "description_th": "การโจมตีของคุณมีโอกาส 50% ที่จะปล่อย Arc Lightning ซึ่งสร้างความเสียหายเวทมนตร์ 10 หน่วย + 50% ของค่า Intelligence ของคุณ และชิ่งไปยังศัตรูได้สูงสุด 6 ตัวภายในระยะ 450 หน่วย",
     "name_de": "Olympian Gauntlets",
     "description_html_pt": "Os teus ataques têm uma probabilidade de 50% de gerar um choque em cadeia que causa dano mágico igual a 10 + 50% da tua Inteligência e ressalta entre um máximo de 6 inimigos dentro de um raio de 450 unidades.",
-    "description_de": "Deine Angriffe haben eine Chance von 50%, einen Arc Lightning freizusetzen, der 10 + 50% deiner Intelligenz als magischen Schaden zufügt und zwischen bis zu 6 Gegnern innerhalb von 450 Einheiten springt."
+    "description_de": "Deine Angriffe haben eine Chance von 50%, einen Arc Lightning freizusetzen, der 10 + 50% deiner Intelligenz als magischen Schaden zufügt und zwischen bis zu 6 Gegnern innerhalb von 450 Einheiten springt.",
+    "description_pt": "Seus ataques têm 50% de chance de lançar Arc Lightning, que causa dano mágico igual a 10 + 50% da sua inteligência e salta entre até 6 inimigos a até 450 unidades uns dos outros."
   },
   {
     "id": "item_dark_carnival_relic_berserkers_blood",
@@ -10241,7 +10244,9 @@
     "name_th": "Miasma Fang",
     "description_html_pt": "Uma vez a cada 5 segundos, quando um inimigo afetado por Venomous Gale morre, surge no local um anel de veneno como o de Poison Nova que se expande até um raio de 500 unidades. Os inimigos que tocarem no anel sofrem dano mágico igual ao dano periódico de Venomous Gale por segundo e perdem 15% da resistência a magia ao longo de 7 segundos.",
     "name_de": "Miasma Fang",
-    "description_de": "Einmal alle 5 Sekunden, wenn ein von Venomous Gale betroffener Gegner stirbt, breitet sich von seinem Todesort ein Ring aus Poison Nova bis zu 500 Einheiten aus. Berührte Gegner erleiden jede Sekunde Magieschaden in Höhe des Tick-Schadens von Venomous Gale und verlieren 15% Magieresistenz für 7 Sekunden."
+    "description_de": "Einmal alle 5 Sekunden, wenn ein von Venomous Gale betroffener Gegner stirbt, breitet sich von seinem Todesort ein Ring aus Poison Nova bis zu 500 Einheiten aus. Berührte Gegner erleiden jede Sekunde Magieschaden in Höhe des Tick-Schadens von Venomous Gale und verlieren 15% Magieresistenz für 7 Sekunden.",
+    "description_pt": "Uma vez a cada 5 s, quando um inimigo sob efeito de Venomous Gale morre, um anel de Poison Nova se expande a partir do local da morte até um raio de 500. Inimigos atingidos sofrem, a cada segundo, dano mágico equivalente ao dano por intervalo de Venomous Gale e perdem 15% de resistência mágica por 7 s.",
+    "description_th": "ทุก 5 วินาที เมื่อศัตรูที่ติด Venomous Gale ตาย จะเกิดวง Poison Nova ขยายจากจุดที่ตายออกไปถึงระยะ 500 ศัตรูที่สัมผัสวงจะได้รับความเสียหายเวทต่อวินาทีเท่ากับความเสียหายต่อครั้งของ Venomous Gale และเสียความต้านทานเวท 15% เป็นเวลา 7 วินาที"
   },
   {
     "id": "item_dark_carnival_relic_serpent_locket",
@@ -10486,7 +10491,9 @@
     "name_th": "Spiteblood Gland",
     "description_html_pt": "Pode aprender Praga Nociva no nível 1, e a habilidade ganha +1 nível máximo.<br><br>A cada 6s, quando o Venomancer perde mais de 30% da sua vida máxima dentro de 2.0s, ele lança uma Praga Nociva no atacante. Essa Praga causa 50% do dano de impacto e dano por segundo.<br><br>O Venomancer sofre menos 20% de dano de inimigos afetados pela sua Praga Nociva.",
     "name_de": "Spiteblood Gland",
-    "description_de": "Noxious Plague kann auf Level 1 erlernt werden und erhält +1 max. Level.\n\nEinmal alle 6 Sekunden, wenn Venomancer innerhalb von 2.0 Sekunden mehr als 30% seiner max. LP verliert, überträgt er Noxious Plague auf den Angreifer. Diese Seuche verursacht 50% ihres Aufprallschadens und ihres Schadens pro Sekunde.\n\nVenomancer erleidet 20% weniger Schaden von Gegnern, die von seinem Noxious Plague betroffen sind."
+    "description_de": "Noxious Plague kann auf Level 1 erlernt werden und erhält +1 max. Level.\n\nEinmal alle 6 Sekunden, wenn Venomancer innerhalb von 2.0 Sekunden mehr als 30% seiner max. LP verliert, überträgt er Noxious Plague auf den Angreifer. Diese Seuche verursacht 50% ihres Aufprallschadens und ihres Schadens pro Sekunde.\n\nVenomancer erleidet 20% weniger Schaden von Gegnern, die von seinem Noxious Plague betroffen sind.",
+    "description_pt": "Noxious Plague pode ser aprendida no nível 1 e tem seu nível máximo aumentado em 1.\n\nUma vez a cada 6 s, quando Venomancer perde mais de 30% da vida máxima em 2 s, ele espalha Noxious Plague para o atacante. Essa praga causa 50% do dano de impacto e do dano por segundo.\n\nVenomancer sofre 20% menos dano de inimigos afetados pela sua Noxious Plague.",
+    "description_th": "เรียน Noxious Plague ได้ตั้งแต่เลเวล 1 และเพิ่มเลเวลสูงสุดของสกิล 1 ขั้น\n\nเกิดได้หนึ่งครั้งทุก 6 วินาที เมื่อ Venomancer เสียพลังชีวิตมากกว่า 30% ของพลังชีวิตสูงสุดภายใน 2 วินาที เขาจะแพร่ Noxious Plague ไปยังผู้โจมตี โรคระบาดนี้สร้างความเสียหายแรกกระทบและความเสียหายต่อวินาที 50% ของค่าปกติ\n\nVenomancer ได้รับความเสียหายจากศัตรูที่ติด Noxious Plague ของเขาน้อยลง 20%"
   },
   {
     "id": "item_dark_carnival_relic_trick_hatchets",
