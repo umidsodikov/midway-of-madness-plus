@@ -31,7 +31,8 @@ run `Midway of Madness Plus.exe`. Windows 10/11 only.
 - **Boss prep** for the next fight.
 
 **After the run**
-- **Collection**: antiques and souvenirs are marked as soon as you get them.
+- **Collection**: antiques and souvenirs are marked as soon as you get them. Souvenirs are grouped like the in-game list:
+  the general and flexible pool first, then one card per hero with that hero's own souvenirs and how many you have.
 - **Achievements**: hold the mouse over an achievement on the event's Achievements screen and the app copies your progress:
   heroes won with on level 5+, antiques built, souvenirs collected. Heroes you still need go up in the pick suggestions.
 - **Run history** and **My stats**: your own results, shown only to you.
@@ -44,7 +45,8 @@ public event replays every few hours, and the app downloads the results by itsel
 
 **Replay model**: items, souvenirs and augments are ranked by a model trained on those replays. It compares each player
 with their own team, counts harder runs more, and looks at all choices together, so an item isn't credited for the
-souvenir that came with it. You can turn it off in Settings.
+souvenir that came with it. Each player is judged on what their hero's role does (damage, healing, tanking,
+staying alive) and on how fast the team cleared the rounds. You can turn it off in Settings.
 
 ## Screenshots
 
@@ -73,6 +75,9 @@ souvenir that came with it. You can turn it off in Settings.
 
 ### Antiques
 <img src="docs/screenshots/antiques-shop.png" alt="Antiques grid with recipe detail" width="760">
+
+### Souvenir collection by hero
+<img src="docs/screenshots/souvenirs-by-hero.png" alt="Souvenir collection with one card per hero" width="609">
 
 ### Settings
 <img src="docs/screenshots/settings.png" alt="Settings with a switch for each feature" width="760">
