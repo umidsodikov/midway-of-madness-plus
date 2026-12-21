@@ -86,6 +86,11 @@
   .tile.s { width:46px; } .tile.s .im { width:46px; height:34px; } .tile.s .nm { font-size:9.5px; }
   .tile.s.sq .im { height:46px; }
   .tile .nofile { font-size:10px; color:var(--dim); padding:4px; }
+  .svgrp { display:flex; gap:10px; align-items:flex-start; } .svgrp .svgen { flex:none; padding-right:10px; border-right:1px solid var(--line); }
+  .svhero { display:grid; grid-template-columns:repeat(auto-fill,minmax(270px,1fr)); gap:5px; margin-top:3px; }
+  .svh { display:flex; gap:5px; align-items:flex-start; padding:4px; border:1px solid var(--line); border-radius:6px; background:rgba(255,255,255,.02); }
+  .svh .hp { width:40px; height:40px; object-fit:cover; border-radius:4px; flex:none; } .svh .tiles { margin:0; gap:3px; flex:1; min-width:0; }
+  .svh.me { border-color:var(--gold); } .svh.done .hp { opacity:.45; } .svh .svn { font-size:10px; color:var(--dim); text-align:center; }
   .lab { color:var(--dim); font-size:11px; text-transform:uppercase; letter-spacing:.06em; margin-top:3px; }
   .recipe { display:flex; align-items:flex-start; gap:4px; margin:2px 0 3px; padding-bottom:3px; border-bottom:1px dashed var(--line); }
   .recipe:last-child { border:0; }
@@ -1022,6 +1027,31 @@ function allAntiques(){ return ANT_IDS.map(id=>IT[id]).filter(Boolean); }
 function allSouvs(){ return D.souv||[]; }   // all 186, as the in-game "Collect every souvenir" counter
 const ANT_PER_RUN = 2;   // v22: Collect mode plans at most this many never-built antiques per run
 const ANT_GOAL = 22;   // in-game goal: "Build 22 different antiques" (out of 26)
+// v39.6: souvenirs grouped like the in-game collection: General, Flexible pool, then each hero's unique souvenirs
+function souvGroups(){
+  // v39.6: General = every hero can get it (no core hero, flex covers all heroes); out of the run pool = shown apart
+  const all = allSouvs(), nHero = Object.keys(NAMES).length, gen = [], flex = [], uniq = {}, out = [];
+  all.forEach(v=>{ const core = v.heroes_core||[], fx = v.heroes_flex||[];
+    if (v.in_pool === false) out.push(v);
+    else if (core.length === 1 && !fx.length) (uniq[core[0]] = uniq[core[0]] || []).push(v);
+    else if (new Set([...core, ...fx]).size >= nHero && !core.length) gen.push(v);
+    else flex.push(v); });
+  return {gen, flex, uniq, out};
+}
+function souvGroupsHtml(H, mineS){
+  const g = souvGroups(), got = l => l.filter(v=>coll[v.id]).length;
+  const st = v => tile(v.id,{name:v.name_en, small:true, sq:true, cls: coll[v.id]?"on":"dim", data:v.id, badge: !coll[v.id] && mineS.has(v.id) ? "here" : null, bcls:"p",
+    title:`${v.name_en}: ${v.description_en||""}${mineS.has(v.id)?` · ${H.name} can get it`:" · other heroes"}`});
+  const hn = npc => NAMES[npc.replace("npc_dota_hero_","")] || npc.replace("npc_dota_hero_","").replace(/_/g," ");
+  const heroes = Object.keys(g.uniq).sort((a,b)=>hn(a).localeCompare(hn(b)));   // fixed order, so a click never moves cards
+  const all = allSouvs();
+  return `<div class="lab">Souvenirs · ${got(all)} of ${all.length} collected</div>`
+    + `<div class="svgrp"><div class="svgen"><div class="lab">General</div>${tiles(g.gen.map(st))}${g.out.length?`<div class="lab">Not in runs</div>${tiles(g.out.map(st))}`:""}</div><div><div class="lab">Flexible pool (${g.flex.length}) · ${got(g.flex)} collected</div>${tiles(g.flex.map(st))}</div></div>`
+    + `<div class="lab">Unique souvenirs of heroes · ${got(heroes.flatMap(n=>g.uniq[n]))} of ${heroes.reduce((s,n)=>s+g.uniq[n].length,0)}</div><div class="svhero">`
+    + heroes.map(n=>{ const l = g.uniq[n], k = got(l);
+        return `<div class="svh${H&&n===H.npc?" me":""}${k===l.length?" done":""}"><div><img class="hp" src="${iconUrl(n)}" title="${esc(hn(n))}" alt="${esc(hn(n))}" loading="lazy"><div class="svn">${k}/${l.length}</div></div>${tiles(l.map(st))}</div>`; }).join("")
+    + `</div>`;
+}
 function renderColl(H){
   // the collection is account-wide: anything collected once with any hero counts for all heroes
   const mineA = new Set(H.antiques.map(a=>a.id)), mineS = new Set(H.souvs.map(v=>v.id));
@@ -1032,7 +1062,7 @@ function renderColl(H){
   $("collSum").textContent = `Collection (all heroes) · antiques ${na}/${ANT_GOAL} goal (${ants.length} exist) · souvenirs ${ns}/${souvs.length}`;
   if (renderColl.mode !== mode) { renderColl.mode = mode; $("collDet").open = collA() || collS(); }
   $("collBody").innerHTML = `<div class="small">Click an antique to mark it built (any hero, any difficulty counts). Click again to unmark.</div><div class="lab">Antiques · ${na} of ${ants.length} built</div>` + tiles(ants.map(a=>tile(a.id,{small:true, name:nm(a.id), cls: coll[a.id]?"on":"dim", data:a.id, badge: !coll[a.id] && mineA.has(a.id) ? "here" : null, bcls:"p", title:`${nm(a.id)}${mineA.has(a.id)?` · ${H.name} can build it`:" · other heroes"}`})))
-    + `<div class="lab">Souvenirs</div>` + tiles(souvs.map(v=>tile(v.id,{name:v.name, small:true, sq:true, cls: coll[v.id]?"on":"dim", data:v.id, badge: !coll[v.id] && mineS.has(v.id) ? "here" : null, bcls:"p", title:`${v.name}: ${v.desc}${mineS.has(v.id)?` · ${H.name} can get it`:" · other heroes"}`})));
+    + souvGroupsHtml(H, mineS);
   onTiles($("collBody"), n=>{ if (coll[n]) delete coll[n]; else coll[n]=true; save(); render(); });
 }
 // Score ANY item for this hero (offered or not), so every shop offer gets a sensible rank.
