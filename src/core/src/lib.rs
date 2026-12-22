@@ -9,4 +9,5 @@ pub mod plan;
 pub mod read;
 pub mod shop;
 pub mod text;
+pub mod tongue;
 pub mod tune;

@@ -1,0 +1,188 @@
+<p align="center"><img src="logo/logo_128.png" alt="Logotipo de Midway of Madness Plus" width="96"></p>
+
+<p align="center"><a href="README.md">English</a> · <a href="README.ru.md">Русский</a> · <b>Español</b> · <a href="README.zh-CN.md">简体中文</a></p>
+
+# Midway of Madness Plus
+
+Un ayudante en vivo para el evento **Midway of Madness** de Dota 2. Sigue tu partida y te dice qué héroe elegir, qué
+comprar en cada tienda y en qué orden, qué recompensa tomar y qué habilidad aprender. Los consejos se dibujan sobre el
+propio juego.
+
+**[Descarga la última versión](https://github.com/umidsodikov/midway-of-madness-plus/releases/latest)**, descomprímela y abre
+`Midway of Madness Plus v2.exe`. Windows 10/11, sin instalación.
+
+![Compras marcadas en orden sobre la tienda de Dota](docs/screenshots/es/shop-marks.png)
+
+*En las imágenes la aplicación está en español y Dota en inglés.*
+
+## Funciones
+
+### En la tienda
+Las compras aparecen numeradas sobre la propia tienda de Dota: **COMPRAR 1, 2, 3**, en el orden que encaja con tu oro. Las
+marcas son solo una imagen: los clics pasan al juego y desaparecen en cuanto se cierra la tienda.
+
+- **Objetos enteros**: si hay que hacer clic en el icono grande de arriba, la marca está en ese icono. **ACABAR** significa
+  que ya tienes las piezas.
+- **FIJAR** una columna que querrás más tarde, y **RENOVAR** cuando ya no queda nada para tu equipamiento.
+- Los **aumentos** solo se sugieren cuando valen su oro, con el objeto donde ponerlos cuando importa.
+- **Sin adivinar**: un precio que no se puede leer con certeza lleva un **?**, no un mal consejo.
+
+<img src="docs/screenshots/es/buy-next.png" alt="El mismo plan en la ventana, con lo que falta" width="560">
+
+### Un equipamiento que puedes completar
+Un equipamiento objetivo para tu héroe que cabe en el oro de una partida, cuánto falta para cada objeto y qué pieza va
+después. Los objetos para el oro sobrante se muestran aparte.
+
+<img src="docs/screenshots/es/target-build.png" alt="Equipamiento objetivo, objeto en construcción y extras" width="480">
+
+### Elección de héroe
+Los mejores héroes para el equipo que tienes, con el motivo, en la pantalla de elección y en la ventana. Los héroes que aún
+necesitas para el logro suben en la lista.
+
+<img src="docs/screenshots/es/hero-popup.png" alt="Los tres mejores héroes en la pantalla de elección" width="700">
+<img src="docs/screenshots/es/pick-a-hero.png" alt="La lista más larga en la ventana" width="700">
+
+### Recompensas
+Qué regalo, Souvenir o aumento elegir de Crumpy y de los payasos.
+
+<img src="docs/screenshots/es/reward-popup.png" alt="La mejor recompensa está marcada" width="700">
+
+### Habilidades, consejos del héroe y próximo jefe
+Un pequeño aviso cuando tienes un punto de habilidad libre, el orden para los próximos niveles y qué ayuda contra el
+próximo jefe.
+
+<img src="docs/screenshots/es/skill-popup.png" alt="Aviso de habilidad junto al héroe" width="700">
+<img src="docs/screenshots/es/skills-and-boss.png" alt="Consejos del héroe, orden de habilidades y próximo jefe" width="460">
+
+### Tu equipo
+En qué es bueno el equipo y qué le falta. Haz clic en un aliado en el juego y la aplicación lee sus objetos, para no
+recomendarte un aura que ya tenéis.
+
+<img src="docs/screenshots/es/team.png" alt="Puntos fuertes del equipo" width="560">
+
+### Todo en una ventana
+Para un segundo monitor. También hay una ventana compacta con solo la próxima compra, habilidad y recompensa, y un panel
+grande sobre el juego para quien tiene una sola pantalla.
+
+<img src="docs/screenshots/es/main-window.png" alt="La ventana durante una partida" width="800">
+<img src="docs/screenshots/es/compact-window.png" alt="La ventana compacta" width="320">
+
+### Colección y logros
+Las antigüedades y los Souvenirs se marcan cuando los consigues. Haz clic en una antigüedad para ver su receta y los héroes
+a los que les va bien. Señala un logro en Dota y se copia tu progreso. **Mis estadísticas** muestra tus partidas
+anteriores, solo a ti.
+
+<img src="docs/screenshots/es/collection.png" alt="Antigüedades y Souvenirs" width="700">
+<img src="docs/screenshots/es/achievements.png" alt="Progreso de los logros" width="700">
+
+### Idiomas
+La aplicación está en español, inglés, ruso y chino simplificado, con los nombres oficiales de Dota. El idioma se toma de
+Dota y se puede cambiar en **Ajustes > Idioma**. Para leer Dota también existe la opción de español de Latinoamérica.
+
+La aplicación lee los textos de Dota en la pantalla, así que el idioma de Dota también importa:
+
+| Idioma de Dota | Lectura de la pantalla |
+|---|---|
+| Inglés | probada en partidas reales |
+| Español, ruso | nueva: probada solo con capturas en las que se cambiaron las palabras inglesas por las de Dota, todavía no en una partida real |
+| Chino simplificado | nueva: probada solo con los textos de Dota, todavía no con capturas |
+
+El ruso y el chino necesitan el reconocimiento de texto de Windows en ese idioma. Si falta, la aplicación te dice qué añadir.
+Si algo se lee mal, [avísanos](https://github.com/umidsodikov/midway-of-madness-plus/issues) con una captura. Mientras tanto
+puedes jugar a Dota en inglés y dejar la aplicación en español.
+
+### Ajustes
+Cada función tiene su propio interruptor.
+
+<img src="docs/screenshots/es/settings.png" alt="Ajustes" width="800">
+
+### Aprende de partidas reales
+Los objetos, Souvenirs, aumentos, héroes y equipos enteros se clasifican con cientos de miles de partidas públicas del
+evento, ganadas y perdidas, y las más difíciles cuentan más. La mayoría viene de
+[DC Build Brain](https://github.com/madonchik123/dc-build-brain), que lee repeticiones públicas y comparte los resultados. La
+aplicación descarga sola los datos nuevos.
+
+**Ninguna guía gana todas las partidas.** Los consejos siguen lo que más ganó en partidas públicas. Esta tabla muestra con
+qué frecuencia ganaron allí. Esos jugadores no usaban esta aplicación, y los buenos jugadores quizá también eligen mejor,
+así que indica qué esperar y no es una promesa.
+
+| Dificultad | Victorias en todas las partidas | Victorias de quienes llegaron al jefe final | Lo mismo, con las elecciones mejor valoradas |
+|---|---|---|---|
+| Payaso | 76 % | 85 % | 95 % |
+| Bromista | 69 % | 82 % | 93 % |
+| Bufón | 43 % | 62 % | 79 % |
+| Arlequín | 21 % | 43 % | 60 % |
+| Rey Marioneta | 35 % | 57 % | 74 % |
+| Demencia (6) | 21 % | 40 % | 59 % |
+| Nivel 7 | 20 % | 37 % | 52 % |
+| Nivel 8 o más | 28 % | 46 % | 65 % |
+
+Las «elecciones mejor valoradas» son el 20 % de jugadores cuyos objetos, Souvenirs y aumentos puntúa más alto el modelo,
+comparados con jugadores del mismo héroe, dificultad y oro parecido. Medido en partidas de las que el modelo no aprendió.
+
+## Configuración
+
+1. Descarga el zip desde [Releases](https://github.com/umidsodikov/midway-of-madness-plus/releases/latest) y descomprímelo.
+2. Abre **`Midway of Madness Plus v2.exe`**. La ventana «Configuración» muestra qué falta, con un botón junto a cada punto.
+3. Dota necesita un parámetro de lanzamiento o no envía datos de la partida. En Steam: **Biblioteca** > clic derecho en
+   **Dota 2** > **Propiedades** > **Parámetros de lanzamiento**, y añade `-gamestateintegration`. Después reinicia Dota.
+4. En los ajustes de vídeo de Dota elige **Ventana sin bordes**, para que las marcas se vean encima.
+
+Después, simplemente juega. Tu héroe y tu partida se detectan solos.
+
+**¿Vienes de una versión anterior?** Pon la carpeta `v2` descomprimida dentro de la carpeta del programa antiguo antes del
+primer inicio. Tu colección, tus logros y tus partidas anteriores se copian, y los archivos antiguos quedan como están.
+Cierra antes el programa antiguo: con los dos abiertos, las marcas salen dos veces.
+
+| Teclas | Efecto |
+|---|---|
+| Ctrl+Alt+M | mostrar u ocultar marcas |
+| Ctrl+Alt+K | mostrar u ocultar el panel grande |
+| Ctrl+Alt+J | leer la tienda otra vez |
+
+Puedes cambiar las teclas en Ajustes. Si otro programa ya usa una, la ventana lo indica.
+
+## Preguntas frecuentes
+
+**¿Es seguro?** Solo usa lo que Dota envía por la Game State Integration oficial de Valve y lo que se ve en tu pantalla. No
+lee la memoria del juego, no inyecta nada y no hace clic ni escribe por ti.
+
+**No muestra datos de la partida.** Revisa el parámetro del paso 3 y reinicia Dota. **Ajustes > Comprobar la configuración**
+muestra qué paso falta. La aplicación solo escucha en tu propio PC (`localhost:3040`).
+
+**No se ven las marcas.** Pon Dota en «Ventana sin bordes» y revisa **Marcas en la tienda de Dota** en Ajustes.
+
+**No se inicia.** Necesita Microsoft Edge WebView2, que ya está en la mayoría de los PC con Windows 10/11.
+
+**Windows avisa de un editor desconocido.** El programa no está firmado. Todo el código fuente está aquí si prefieres
+compilarlo.
+
+**¿Dónde están mis datos?** En la carpeta `data`, junto al programa. Para actualizar, reemplaza el programa y conserva esa
+carpeta.
+
+## Ayuda a reunir datos
+
+Cualquiera con una cuenta de GitHub puede ayudar a mejorar los consejos, gratis y sin dejar un PC encendido:
+
+1. Haz un **Fork** de este repositorio.
+2. En tu copia, abre la pestaña **Actions** y activa los workflows.
+
+Tu copia leerá repeticiones públicas del evento cada pocas horas, y el proyecto principal añadirá tus resultados después de
+comprobarlos.
+
+## Para desarrolladores
+
+La estructura del proyecto y cómo compilarlo están en inglés: [For developers](README.md#for-developers).
+
+## Créditos
+
+- **[DC Build Brain](https://github.com/madonchik123/dc-build-brain)**, de madonchik123: la fuente principal de los datos de
+  partidas de los que aprenden los consejos. Gracias por compartirlos.
+- [OpenDota](https://www.opendota.com): datos públicos de partidas.
+- [Midway of Madness wiki](https://midway-of-madness-wiki.pages.dev/): objetos, Souvenirs, aumentos e imágenes.
+
+Sin relación con Valve ni respaldo suyo. Dota 2 es una marca registrada de Valve Corporation.
+
+## Licencia
+
+[MIT](LICENSE). Los archivos del cargador de WebView2 en `src/vendor-wv` son de Microsoft y conservan su propia licencia.

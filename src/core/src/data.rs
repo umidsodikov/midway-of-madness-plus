@@ -1,7 +1,7 @@
 //! Everything known before a game starts: items, augments, souvenirs (files refreshed from the wiki) and the learned tables shipped inside.
-use crate::text::norm;
+use crate::{text::norm, tongue::{self, Tongue}};
 use serde_json::Value;
-use std::collections::{HashMap, HashSet};
+use std::{collections::{HashMap, HashSet}, sync::Arc};
 
 pub const REL: &str = "item_dark_carnival_relic_";
 pub const AFF: &str = "item_dark_carnival_affix_";
@@ -12,7 +12,8 @@ pub const TIERS: [&str; 5] = ["", "common", "uncommon", "rare", "legendary"];
 pub struct Item { pub id: String, pub name: String, pub key: String, pub cost: i32, pub antique: bool, pub recipe: i32, pub variants: Vec<Vec<String>>, pub sockets: i32,
     pub values: HashMap<String, f64>, pub active: bool, pub cooldown: f64, pub desc: String, pub heroes: HashSet<String> }
 #[derive(Debug, Clone, Default)]
-pub struct Stat { pub label: String, pub show: String, pub tiers: [f64; 5], pub pct: bool }
+pub struct Stat { pub label: String, /// the label as written, in the order of tongue::LANGS
+    pub said: [String; 4], pub show: String, pub tiers: [f64; 5], pub pct: bool }
 #[derive(Debug, Clone, Default)]
 pub struct Affix { pub id: String, pub short: String, pub pool: String, pub name: String, pub key: String, pub target: String, pub hero: String, pub npc: String, pub stats: Vec<Stat>, pub desc: String }
 #[derive(Debug, Clone, Default)]
@@ -24,7 +25,13 @@ pub struct Data {
     pub icons: Value, pub t: Value, pub model: Value, pub eco: Value, pub rewards: Value, pub skills: Value, pub offers: Value, pub event: Value,
     /// buildable items by normalised name, for titles; every item by name, for parts
     pub names: Vec<(String, String)>, pub antiques: Vec<String>,
+    /// the language of the app and of Dota ("latam" is a second kind of Spanish), set by `speak`
+    pub lang: String, pub game: String, /// reads the screen when Dota is not in English
+    pub tongue: Option<Arc<Tongue>>, /// (name, description) by id, in the order of tongue::LANGS
+    local: HashMap<String, [(String, String); 4]>,
 }
+fn said(v: &Value, k: &str) -> [String; 4] { tongue::LANGS.map(|l| s(&v[format!("{k}_{l}")])) }
+fn both(v: &Value, name: &str) -> [(String, String); 4] { let (a, b) = (said(v, name), said(v, "description")); std::array::from_fn(|i| (a[i].clone(), b[i].clone())) }
 
 fn s(v: &Value) -> String { v.as_str().unwrap_or("").to_string() }
 fn n(v: &Value) -> f64 { v.as_f64().or_else(|| v.as_str().and_then(|x| x.split_whitespace().last().and_then(|x| x.trim_end_matches('%').parse().ok()))).unwrap_or(0.0) }
@@ -41,7 +48,7 @@ impl Data {
         // a newer model, trained on GitHub and downloaded as a finished file; the built-in one stays when that file is missing, broken or older
         let m = js("win_model.json"); if m["v"] == d.model["v"] && m["kind"] == d.model["kind"] && m["runs"].as_f64() > d.model["runs"].as_f64() && (m["team"].is_object() || d.model["team"].is_null()) && ["item", "souv", "aug"].iter().all(|k| m["g"][*k].as_object().is_some_and(|o| o.len() * 10 >= d.model["g"][*k].as_object().map_or(0, |b| b.len() * 9))) && m["h"].as_object().map(|o| o.len()) >= d.model["h"].as_object().map(|o| o.len()) { d.model = m; }
         for i in js("items.json").as_array().into_iter().flatten() {
-            let r = &i["recipe"]; let name = s(&i["name_en"]);
+            d.local.insert(s(&i["id"]), both(&i, "name")); let r = &i["recipe"]; let name = s(&i["name_en"]);
             let it = Item { id: s(&i["id"]), key: norm(&name), name, cost: n(&i["cost"]) as i32, antique: i["category"] == "antique", recipe: n(&r["recipe_cost"]) as i32,
                 variants: r["variants"].as_array().map(|a| a.iter().map(list).collect()).unwrap_or_default(), sockets: n(&i["sockets"]) as i32,
                 values: i["values"].as_object().map(|o| o.iter().map(|(k, v)| (k.clone(), n(v))).collect()).unwrap_or_default(),
@@ -53,14 +60,15 @@ impl Data {
         d.names.sort();
         for a in js("affixes.json").as_array().into_iter().flatten() {
             let id = s(&a["id"]); let name = s(&a["name_en"]); let tn = s(&a["target_name_en"]); let pool = s(&a["pool"]);
+            d.local.insert(id.clone(), both(&a, if matches!(pool.as_str(), "Item" | "Eldritch" | "EventNPC") { "name" } else { "target_name" }));
             let title = if pool == "Item" || pool == "Eldritch" || pool == "EventNPC" { name.clone() } else { tn };
-            let stats = a["stats"].as_array().into_iter().flatten().map(|x| { let t = &x["tiers"]; Stat { label: norm(&s(&x["stat_label_en"])), show: s(&x["stat_label_en"]), pct: x["is_pct"] == true,
+            let stats = a["stats"].as_array().into_iter().flatten().map(|x| { let t = &x["tiers"]; Stat { said: said(x, "stat_label"), label: norm(&s(&x["stat_label_en"])), show: s(&x["stat_label_en"]), pct: x["is_pct"] == true,
                 tiers: std::array::from_fn(|k| if k == 0 { 0.0 } else { n(&t[TIERS[k]]) }) } }).collect();
             d.aff_ix.insert(id.clone(), d.affixes.len());
             d.affixes.push(Affix { short: id.trim_start_matches(AFF).to_string(), id, pool, key: norm(&title), name: title, target: s(&a["target_id"]), hero: s(&a["target_hero"]), npc: s(&a["npc_id"]), stats, desc: s(&a["description_en"]) });
         }
         for v in js("souvenirs.json").as_array().into_iter().flatten() {
-            let name = s(&v["name_en"]); let id = s(&v["id"]);
+            let name = s(&v["name_en"]); let id = s(&v["id"]); d.local.insert(id.clone(), both(&v, "name"));
             d.souvs.insert(id.clone(), Souv { key: norm(&name), name, cost: n(&v["cost"]) as i32, core: list(&v["heroes_core"]), flex: list(&v["heroes_flex"]), pool: v["in_pool"] != false, desc: s(&v["description_en"]), id });
         }
         d.antiques = list(&d.t["ANT_IDS"]);
@@ -72,6 +80,41 @@ impl Data {
     pub fn cost(&self, id: &str) -> i32 { self.items.get(id).map(|i| i.cost).or_else(|| self.souvs.get(id).map(|v| v.cost)).unwrap_or(0) }
     pub fn affix(&self, id: &str) -> Option<&Affix> { self.aff_ix.get(id).map(|i| &self.affixes[*i]) }
     pub fn name(&self, id: &str) -> String {
+        if let Some(n) = self.local(id) { return n; } self.en(id)
+    }
+    /// the name in the app's language, when that is not English
+    fn local(&self, id: &str) -> Option<String> {
+        let l = tongue::LANGS.iter().position(|l| *l == self.lang).filter(|l| *l > 0)?; let latam = l == 2 && self.game == "latam"; let k = if latam { "latam" } else { tongue::LANGS[l] };
+        let own = |id: &str| tongue::words()["names"][id][k].as_str().map(String::from);
+        if let Some(a) = self.local.get(id) { if latam { if let Some(n) = tongue::words()["latam"][&a[0].0].as_str() { return Some(n.into()); } } return Some(a[l].0.replace('\u{a0}', " ")).filter(|n| !n.is_empty()); }
+        own(id).or_else(|| own(&format!("{HERO}{id}")))
+    }
+    /// a hero's skill or a boss by its id, in the app's language; None in English or when Dota has no name for it
+    pub fn official(&self, id: &str) -> Option<String> { self.local(id) }
+    /// the description in the app's language
+    pub fn about(&self, id: &str) -> String { let a = self.local.get(id); let l = tongue::LANGS.iter().position(|l| *l == self.lang).unwrap_or(0); a.map(|a| if a[l].1.is_empty() { a[0].1.clone() } else { a[l].1.clone() }).unwrap_or_default() }
+    pub fn tr(&self, en: &str) -> String { tongue::tr(&self.lang, en) }
+    /// a phrase with {placeholders}
+    pub fn say(&self, en: &str, with: &[(&str, &str)]) -> String { tongue::trf(&self.lang, en, with) }
+    /// a phrase that can hold names from the game, written in English in brackets: "[Take Aim]"
+    pub fn tip(&self, en: &str) -> String { let t = self.tr(en); let mut o = String::new(); let mut r = t.as_str(); while let Some((a, b)) = r.split_once('[') { let Some((n, c)) = b.split_once(']') else { break }; o.push_str(a); o.push_str(&self.known(n).unwrap_or_else(|| n.into())); r = c; } o + r }
+    /// the local name of something by its English one
+    pub fn known(&self, en: &str) -> Option<String> { let k = norm(en); if let Some((_, id)) = self.names.iter().find(|n| n.0 == k) { return Some(self.name(id)); } if let Some(s) = self.souvs.values().find(|s| s.key == k) { return Some(self.name(&s.id)); } tongue::words()["names"].as_object()?.iter().find(|(_, w)| w["en"].as_str().is_some_and(|e| norm(e) == k)).map(|(id, _)| self.name(id)) }
+    /// a number the way the language writes it
+    pub fn gold(&self, n: i32) -> String { let g = crate::text::gold(n); match self.lang.as_str() { "ru" => g.replace(',', "\u{a0}"), "es" => g.replace(',', "."), _ => g } }
+    /// the name of a difficulty, 1 to 15
+    pub fn diff(&self, n: i32) -> String { let en = self.t["DIFFS"][(n - 1).max(0) as usize]["n"].as_str().unwrap_or(""); if self.lang.is_empty() || self.lang == "en" { return en.into(); } match n { ..=5 => self.tr(en), 6 => self.tr("Insanity (6)"), _ => self.say("Level {n}", &[("n", &n.to_string())]) } }
+    /// the app's language and Dota's
+    pub fn speak(&mut self, lang: &str, game: &str) {
+        self.lang = if tongue::LANGS.contains(&lang) { lang } else { "en" }.into(); self.game = if tongue::GAME.iter().any(|g| g.0 == game) { game } else { "en" }.into(); let latam = &tongue::words()["latam"];
+        let g = tongue::LANGS.iter().position(|l| *l == if self.game == "latam" { "es" } else { &self.game }).unwrap_or(0); let far = |a: &[String; 4]| if self.game == "latam" { latam[&a[0]].as_str().map(String::from).unwrap_or_else(|| a[g].clone()) } else { a[g].clone() };
+        let names = self.local.values().filter(|a| !a[0].0.is_empty()).map(|a| (a[0].0.clone(), far(&std::array::from_fn(|i| a[i].0.clone())))); let labels = self.affixes.iter().flat_map(|a| &a.stats).map(|x| (x.said[0].clone(), far(&x.said)));
+        let mut names: Vec<(String, String)> = names.collect(); names.sort(); self.tongue = (g > 0).then(|| Arc::new(Tongue::new(&self.game, names.into_iter(), labels)));
+        let l = tongue::LANGS.iter().position(|l| *l == self.lang).unwrap_or(0); let t = self.tongue.clone(); let keys: Vec<Vec<String>> = self.affixes.iter().map(|a| a.stats.iter().map(|x| norm(t.as_ref().and_then(|t| t.label(&far(&x.said))).unwrap_or(&x.said[0]))).collect()).collect();
+        for (a, k) in self.affixes.iter_mut().zip(keys) { for (x, k) in a.stats.iter_mut().zip(k) { x.label = k; x.show = if x.said[l].is_empty() { x.said[0].clone() } else { x.said[l].clone() }; } }
+    }
+    /// the English name, the one the reader works with
+    pub fn en(&self, id: &str) -> String {
         if let Some(i) = self.items.get(id) { return i.name.clone(); } if let Some(v) = self.souvs.get(id) { return v.name.clone(); }
         if let Some(a) = self.affix(id) { return a.name.clone(); }
         let h = id.trim_start_matches(HERO); self.t["NAMES"][h].as_str().unwrap_or(h).to_string()

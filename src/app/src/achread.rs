@@ -129,14 +129,14 @@ fn read_grid(s: &Shot, k: Kind, left: f64, top: f64, u: f64) -> Option<Grid> {
 /// (title, done, of, what is done, what is open)
 pub type Seen = (String, i64, i64, Vec<String>, Vec<String>);
 /// every "Progress n / m" on the screen with its title; the list tooltips also give what is in them
-pub fn scan(s: &Shot, lines: &[Line]) -> Vec<Seen> {
+pub fn scan(s: &Shot, lines: &[Line], r: &crate::ocr::Reader) -> Vec<Seen> {
     let (w, h) = (s.w as f64, s.h as f64); let u = h / 1080.0;
     let mut out = Vec::new();
     for p in lines { let Some((n, m)) = progress(&p.s) else { continue };
         let (px, py) = (p.x * w, p.y * h);
         let mut t: Vec<&Line> = lines.iter().filter(|l| (l.x * w - px).abs() < 8.0 * u && l.y * h < py - 4.0 * u && l.y * h > py - 66.0 * u).collect();
         t.sort_by(|a, b| a.y.total_cmp(&b.y));
-        let title = t.iter().map(|l| l.s.trim()).collect::<Vec<_>>().join(" "); let tl = title.to_lowercase();
+        let title = t.iter().map(|l| if l.raw.is_empty() { l.s.trim() } else { l.raw.trim() }).collect::<Vec<_>>().join(" "); let title = r.title(&title); let tl = title.to_lowercase();
         if title.is_empty() { continue; }
         let kind = if tl.contains("every hero") && !tl.contains("unlock") { Some(Kind::Hero) } else if tl.contains("different antique") { Some(Kind::Antique) } else if tl.contains("every souvenir") { Some(Kind::Souvenir) } else { None };
         let (mut done, mut todo) = (vec![], vec![]);

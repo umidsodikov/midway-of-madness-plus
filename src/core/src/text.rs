@@ -7,7 +7,7 @@ pub fn norm(s: &str) -> String { s.chars().filter(|c| c.is_ascii_alphanumeric())
 fn fold(s: &str) -> Vec<u8> { s.bytes().map(|b| match b { b'0' => b'o', b'1' | b'l' | b'j' => b'i', b'5' => b's', b'8' => b'b', b => b }).collect() }
 
 /// edit distance, stops early above `max`
-pub fn lev(a: &[u8], b: &[u8], max: usize) -> usize {
+pub fn lev<T: PartialEq>(a: &[T], b: &[T], max: usize) -> usize {
     if a.len().abs_diff(b.len()) > max { return max + 1; }
     let mut p: Vec<usize> = (0..=b.len()).collect();
     for i in 1..=a.len() {

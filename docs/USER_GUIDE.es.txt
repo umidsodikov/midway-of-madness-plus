@@ -1,0 +1,48 @@
+﻿MIDWAY OF MADNESS PLUS 2
+Un ayudante en vivo para el evento Midway of Madness de Dota 2.
+
+INICIO
+1. Abre "Midway of Madness Plus v2.exe". No hay que instalar nada.
+2. La primera vez, la ventana "Configuración" muestra qué falta. Haz clic en "Configurar" junto a cada punto abierto.
+   Dota necesita el parámetro  -gamestateintegration  (Steam > Dota 2 > Propiedades > Parámetros de lanzamiento).
+3. Reinicia Dota y entra en Midway of Madness. Usa "Ventana sin bordes" en los ajustes de vídeo de Dota.
+
+EN LA TIENDA
+COMPRAR 1, 2, 3   compra esto, en este orden. En el icono grande de arriba: haz clic en él y compra el objeto entero.
+ACABAR            ya tienes las piezas: haz clic en el icono grande para completar el objeto.
+FIJAR             fija esta columna, la querrás más tarde.
+RENOVAR           aquí no queda nada para tu equipamiento.
+?                 el precio no se pudo leer con certeza. Míralo tú.
+Las marcas nunca hacen clic por ti, y los clics pasan a través de ellas.
+
+LA VENTANA
+Izquierda   tu equipamiento objetivo, el objeto en construcción y extras si te sobra oro
+Centro      recompensas, próxima compra, lo que ofrece la tienda, tu equipo
+Derecha     consejos del héroe, habilidades, próximo jefe, tus objetos, esta partida
+Haz clic en un aliado para corregirlo. Pasa el ratón por una imagen para ver detalles. Cada función tiene un interruptor en
+Ajustes.
+
+TECLAS (se cambian en Ajustes)
+Ctrl+Alt+M   mostrar u ocultar marcas
+Ctrl+Alt+K   mostrar u ocultar el panel grande
+Ctrl+Alt+J   leer la tienda otra vez
+
+IDIOMAS
+La aplicación está en español, inglés, ruso y chino simplificado, y lee Dota en los mismos idiomas. Toma el idioma de Dota.
+Para elegirlo tú: Ajustes > Idioma.
+Para el ruso y el chino, Windows necesita su propio reconocimiento de texto. La aplicación avisa si falta: añade el idioma en
+la configuración de Windows, en Hora e idioma, Idioma.
+La lectura de Dota en español, ruso y chino es nueva y todavía no se ha probado en una partida real. Si algo se lee mal, pon
+Dota en inglés. La aplicación puede seguir en español.
+
+SI VIENES DE UNA VERSIÓN ANTERIOR
+Pon la carpeta "v2" dentro de la carpeta del programa antiguo antes del primer inicio. Tu colección, tus logros y tus partidas
+anteriores se copian; los archivos antiguos quedan como están. Cierra antes el programa antiguo o las marcas saldrán dos veces.
+
+ACTUALIZAR MÁS ADELANTE
+Reemplaza el programa por el nuevo y conserva la carpeta "data".
+
+SI ALGO VA MAL
+Ajustes > Abrir la carpeta de registros. app_log.txt dice qué pasó.
+
+Solo lee tu pantalla y lo que envía la propia Dota. Nunca lee la memoria del juego y nunca hace clic ni escribe.

@@ -1,5 +1,5 @@
 //! What to do in this shop, in order, paid with the gold in hand. The planner spends the gold step by step, so nothing on the list is out of reach.
-use crate::{augs::{self, Place}, build::*, data::*, read::*, text::gold, tune};
+use crate::{augs::{self, Place}, build::*, data::*, read::*, tune};
 use serde::{Deserialize, Serialize};
 
 #[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]
@@ -49,7 +49,7 @@ pub fn plan(d: &Data, ctx: &Ctx, build: &Build, shop: &ShopRead, before: &[Step]
         if top && !s.c.bag.contains(&g.id) { if let Some(p) = s.c.deals.get(&g.id).copied() { if p <= s.c.gold && s.room() > 0 && !seen(&g.id) { let mut st = Step::new(Kind::Item, &g.id, p); st.lto = true; s.pay(st); s.c.bag.push(g.id.clone()); } } }
         // every part is in the bag but no column shows the item: the "craftable from inventory" strip sells the rest
         if top && !s.c.bag.contains(&g.id) && !cols.iter().any(|c| c.id == g.id) { let it = &d.items[&g.id]; let p = (it.recipe as f64 * shop.factor).round() as i32; let mut miss = Vec::new(); let n = need(d, &g.id, &mut s.c.bag.clone(), &mut miss);
-            if miss.is_empty() && n == it.recipe && p <= s.c.gold && shop.craft.iter().any(|x| (x - p).abs() <= 2) && !seen(&g.id) { let mut st = Step::new(Kind::Finish, &g.id, p); st.why = "in \"Craftable from inventory\" at the bottom".into(); s.pay(st); s.complete(&g.id); } }
+            if miss.is_empty() && n == it.recipe && p <= s.c.gold && shop.craft.iter().any(|x| (x - p).abs() <= 2) && !seen(&g.id) { let mut st = Step::new(Kind::Finish, &g.id, p); st.why = d.tr("in \"Craftable from inventory\" at the bottom"); s.pay(st); s.complete(&g.id); } }
     };
     finish(&mut s, true); finish(&mut s, false);
 
@@ -105,9 +105,9 @@ pub fn plan(d: &Data, ctx: &Ctx, build: &Build, shop: &ShopRead, before: &[Step]
     if !before.iter().any(|b| matches!(b.kind, Kind::Reroll | Kind::Save) && !b.done) {
         let on_offer = goals.iter().any(|g| !s.c.bag.contains(&g.id) && cols.iter().any(|c| c.id == g.id || (d.inside(&c.id, &g.id) && !s.c.bag.contains(&c.id))));
         match shop.reroll {
-            Some((0, _)) => s.steps.push(Step { why: "free, pinned columns stay".into(), ..Step::new(Kind::Reroll, "reroll", 0) }),
-            Some((c, _)) if !on_offer && !goals.is_empty() && keep == 0 && s.c.gold - c >= tune::REROLL_KEEP && c as f64 <= tune::REROLL_SHARE * if s.c.round >= 13 { 2.0 } else { 1.0 } * s.c.gold as f64 => s.pay(Step { why: "nothing for your build here".into(), ..Step::new(Kind::Reroll, "reroll", c) }),
-            _ => if s.c.gold >= 100 { if let Some(l) = later.as_ref().filter(|l| !before.iter().chain(&s.steps).any(|t| t.kind == Kind::Part && t.goal.as_deref() == Some(&l.id))) { s.steps.push(Step { why: format!("{} gold still missing", gold(l.price)), goal: Some(l.id.clone()), ..Step::new(Kind::Save, &l.id, s.c.gold) }); } }
+            Some((0, _)) => s.steps.push(Step { why: d.tr("free, pinned columns stay"), ..Step::new(Kind::Reroll, "reroll", 0) }),
+            Some((c, _)) if !on_offer && !goals.is_empty() && keep == 0 && s.c.gold - c >= tune::REROLL_KEEP && c as f64 <= tune::REROLL_SHARE * if s.c.round >= 13 { 2.0 } else { 1.0 } * s.c.gold as f64 => s.pay(Step { why: d.tr("nothing for your build here"), ..Step::new(Kind::Reroll, "reroll", c) }),
+            _ => if s.c.gold >= 100 { if let Some(l) = later.as_ref().filter(|l| !before.iter().chain(&s.steps).any(|t| t.kind == Kind::Part && t.goal.as_deref() == Some(&l.id))) { s.steps.push(Step { why: d.say("{g} gold still missing", &[("g", &d.gold(l.price))]), goal: Some(l.id.clone()), ..Step::new(Kind::Save, &l.id, s.c.gold) }); } }
         }
     }
     // with nothing bought for it in this shop, "save" already says it

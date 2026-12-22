@@ -1,5 +1,7 @@
 <p align="center"><img src="logo/logo_128.png" alt="Midway of Madness Plus logo" width="96"></p>
 
+<p align="center"><b>English</b> · <a href="README.ru.md">Русский</a> · <a href="README.es.md">Español</a> · <a href="README.zh-CN.md">简体中文</a></p>
+
 # Midway of Madness Plus
 
 A live helper for the Dota 2 **Midway of Madness** event. It follows your run and tells you which hero to pick, what to
@@ -67,6 +69,22 @@ achievement in Dota and your progress is copied. **My stats** shows your own pas
 
 <img src="docs/screenshots/collection.png" alt="Antiques and souvenirs" width="700">
 <img src="docs/screenshots/achievements.png" alt="Achievement progress" width="700">
+
+### Languages
+The app speaks English, Russian, Spanish and Simplified Chinese, with Dota's own names. The language is taken from Dota and
+can be changed under **Settings > Language**.
+
+The app reads Dota's texts from the screen, so Dota's own language matters too:
+
+| Dota's language | Reading the screen |
+|---|---|
+| English | proven in real runs |
+| Russian, Spanish | new: tested only on screenshots with the English words replaced by Dota's own, not yet in a real run |
+| Simplified Chinese | new: tested only on Dota's texts, not yet on screenshots |
+
+Russian and Chinese need Windows' text recognition for that language. The app says what to add when it is missing. If
+something is read wrong, please [report it](https://github.com/umidsodikov/midway-of-madness-plus/issues) with a screenshot.
+Until then you can play Dota in English and keep the app in your language.
 
 ### Settings
 Every feature has its own switch.
