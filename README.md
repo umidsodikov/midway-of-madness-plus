@@ -202,7 +202,7 @@ The program is `target\release\mom_plus.exe`. It is one file and runs on its own
 
 ## Support
 
-The app is free. If it helps you, you can support it on Ko-fi, with the button or by scanning the code.
+The app is free. If you want to support, you can do it using the button or by scanning the code.
 
 [![ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/A3V32CX8CF)
 
