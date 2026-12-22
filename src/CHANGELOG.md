@@ -1,0 +1,23 @@
+# Versions
+
+Three numbers, such as 2.1.1:
+
+- first: a big overhaul
+- second: something new or clearly better (the last number goes back to 0)
+- third: fixes only
+
+The number is set in `app/Cargo.toml` and nowhere else. Every build that gets installed has its own number and an entry here.
+
+## 2.1.1 (2026-12-22)
+- Newest event data built in, clearer wording.
+
+## 2.1.0 (2026-12-22)
+- Better item advice in the middle of a run: the model now also learns from runs that ended early.
+- Downloads a newer finished model by itself.
+
+## 2.0.0 (2026-12-22)
+- A new app, written from the beginning.
+- The shop plan says when to buy or finish the item with the big icon at the top, and what is still missing.
+- A build that fits the gold of a run, with extras listed apart.
+- Augments go into a named item only when they make it clearly stronger.
+- Each achievement is listed once. Marks disappear at once when the shop closes.

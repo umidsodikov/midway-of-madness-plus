@@ -1,0 +1,46 @@
+//! Two loops: a fast one that only answers "is the shop still there", and a slower one that reads all text.
+use crate::{achread, capture::{self, Shot}, hub::{self, PHASE, QUIT}, iconmatch, log, now, ocr, overlay, sign::{self, Sig, Watch}};
+use mom_core::{engine::{read_open, Extra}, read::Screen};
+use std::{sync::{atomic::Ordering::Relaxed, Condvar, Mutex}, time::Duration};
+use windows::Win32::Foundation::RECT;
+
+static WATCH: Mutex<Option<Watch>> = Mutex::new(None);
+static GO: (Mutex<bool>, Condvar) = (Mutex::new(false), Condvar::new());
+fn wake() { *GO.0.lock().unwrap_or_else(|e| e.into_inner()) = true; GO.1.notify_all(); }
+fn watch<R>(f: impl FnOnce(&mut Watch) -> R) -> R { f(WATCH.lock().unwrap_or_else(|e| e.into_inner()).get_or_insert_with(Default::default)) }
+fn strip(a: RECT) -> Option<Sig> { capture::grab(sign::rect(a), 0).map(|s| sign::sig(&s)) }
+
+pub fn start() { std::thread::Builder::new().name("watch".into()).spawn(fast).ok(); std::thread::Builder::new().name("reader".into()).spawn(slow).ok(); }
+fn turned(on: bool, seen: i64) { overlay::shop(on, seen); let t = now(); hub::record(t, &format!("{{\"k\":\"{}\"}}", if on { "open" } else { "close" })); if on { wake(); } else { hub::with(|e| e.close(t)); } }
+fn fast() {
+    let mut seen = 0; let nap = |n| std::thread::sleep(Duration::from_millis(n));
+    while !QUIT.load(Relaxed) {
+        let Some(h) = capture::dota_shown() else { overlay::front(false); nap(60); continue }; overlay::front(true);
+        if PHASE.load(Relaxed) != 2 { if watch(|w| std::mem::take(&mut w.open)) { turned(false, seen); } nap(150); continue; }
+        let t = now(); if let Some(s) = strip(capture::dota_area(h)) { let r = watch(|w| { let r = w.strip(&s); if w.open && r.is_none() { seen = t; } r }); if let Some(on) = r { if on { seen = t; } turned(on, seen); } }
+        nap(25);
+    }
+}
+/// a tiny grey copy, to see whether anything on screen changed at all
+fn small(s: &Shot) -> Vec<u8> { let mut v = Vec::with_capacity(64 * 36); for y in 0..36 { for x in 0..64 { let (r, g, b) = s.px((x * 2 + 1) * s.w / 128, (y * 2 + 1) * s.h / 72); v.push(((r + g + b) / 3.0) as u8); } } v }
+fn slow() {
+    unsafe { let _ = windows::Win32::System::WinRT::RoInitialize(windows::Win32::System::WinRT::RO_INIT_MULTITHREADED); }
+    let en = match ocr::engine() { Ok(e) => e, Err(e) => { log(&format!("Windows text recognition is missing: {e}")); hub::app("ocr", false.into()); return } };
+    let (mut last, mut told, mut looks, mut fails) = (Vec::new(), String::new(), 0, 0);
+    while !QUIT.load(Relaxed) {
+        let ph = PHASE.load(Relaxed); let open = watch(|w| w.open); looks = if open { looks + 1 } else { 0 };
+        { let g = GO.0.lock().unwrap_or_else(|e| e.into_inner()); let ms = match ph { 2 if open => if looks <= 6 { 30 } else { 350 }, 2 => 600, 1 => 700, _ => 1500 }; let (mut g, _) = GO.1.wait_timeout_while(g, Duration::from_millis(ms), |b| !*b).unwrap_or_else(|e| e.into_inner()); *g = false; }
+        let Some(h) = capture::dota_shown() else { continue }; let on = |k: &str| hub::with(|e| e.p.on(k)); if ph == 0 && !on("ach_read") { continue; }
+        let a = capture::dota_area(h); let t = now(); let open = watch(|w| w.open); let (Some(shot), st) = (capture::grab(a, 2000), if ph == 2 { strip(a) } else { None }) else { continue };
+        if ph != 2 && ph != 1 { let s = small(&shot); let same = last.len() == s.len() && last.iter().zip(&s).filter(|(a, b)| (**a as i32 - **b as i32).abs() > 10).count() < 12; last = s; if same { continue; } }
+        let lines = match ocr::lines(&en, &shot) { Ok(l) => { fails = 0; l } Err(e) => { fails += 1; if fails == 3 { log(&format!("reading the screen fails: {e}")); } continue } };
+        let mut sc = Screen { ar: shot.w as f64 / shot.h as f64, lines, ..Default::default() }; let text = read_open(&sc); let mut x = Extra::default();
+        let open = if let (2, Some(st)) = (ph, &st) { if let Some(on) = watch(|w| w.text(text, st)) { turned(on, t); on } else { open } } else { false };
+        if open { sc.pins = ocr::pins(&shot, &sc.lines); if on("icon_match") { sc.icons = iconmatch::scan(&shot, &sc.lines); } }
+        if ph == 1 { x.allies = iconmatch::pick_slots(&shot); x.can = iconmatch::can_pick(&shot, &sc.lines); }
+        if ph == 2 { x.team = iconmatch::mates(&shot); x.lives = iconmatch::lives(&shot); if on("mate_read") { x.inv = iconmatch::inventory(&shot); } }
+        if on("ach_read") && !open { x.ach = achread::scan(&shot, &sc.lines); }
+        if ph != 0 { let body = serde_json::json!({"k": "look", "shop": open, "screen": &sc, "x": &x}).to_string(); if body != told { hub::record(t, &body); told = body; } }
+        let took = now() - t; hub::with(|e| e.screen(t, &sc, &x, Some(open))); if open && looks <= 1 { log(&format!("first shop look: {} ms to read, {} ms in all", took, now() - t)); }
+    }
+}

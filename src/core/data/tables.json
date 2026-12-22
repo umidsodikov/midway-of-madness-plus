@@ -1,0 +1,978 @@
+{
+ "NAMES": {
+  "legion_commander": "Legion Commander",
+  "largo": "Largo",
+  "marci": "Marci",
+  "venomancer": "Venomancer",
+  "shredder": "Timbersaw",
+  "mars": "Mars",
+  "windrunner": "Windranger",
+  "hoodwink": "Hoodwink",
+  "dark_seer": "Dark Seer",
+  "oracle": "Oracle",
+  "mirana": "Mirana",
+  "sniper": "Sniper",
+  "kunkka": "Kunkka",
+  "muerta": "Muerta",
+  "axe": "Axe",
+  "gyrocopter": "Gyrocopter",
+  "snapfire": "Snapfire",
+  "lina": "Lina",
+  "void_spirit": "Void Spirit",
+  "keeper_of_the_light": "Keeper of the Light",
+  "dawnbreaker": "Dawnbreaker",
+  "bex": "Bex & Bogg",
+  "troll_warlord": "Troll Warlord",
+  "dazzle": "Dazzle",
+  "arc_warden": "Arc Warden",
+  "techies": "Techies",
+  "crystal_maiden": "Crystal Maiden",
+  "kez": "Kez",
+  "ursa": "Ursa",
+  "invoker": "Invoker",
+  "spirit_breaker": "Spirit Breaker"
+ },
+ "GUIDE": {
+  "legion_commander": {
+   "tips": [
+    "Commander's Warhorn lets you skill Gladiators, Unite! at level 1.",
+    "Rigwarl's Backplate is strong on her: teams reach Cogliacci more often with it.",
+    "Stand at the front edge so Press the Attack reaches whoever is taking damage."
+   ]
+  },
+  "largo": {
+   "tips": [
+    "With Stomping Metronome, learn Amphibian Rhapsody at level 1 and time it to the beat.",
+    "Use Catchy Lick to finish low targets so Bottomless Gullet's Strength gain applies."
+   ]
+  },
+  "venomancer": {
+   "tips": [
+    "Place wards along the path enemies will walk.",
+    "With Nesting Urn, put new wards on old ones to merge and refresh them."
+   ]
+  },
+  "gyrocopter": {
+   "tips": [
+    "Pop Flak Cannon when several enemies enter range together.",
+    "With Rocket Rig, shoot from behind your frontliner."
+   ]
+  },
+  "sniper": {
+   "tips": [
+    "Aim Assassinate at Captains with Training Scope for permanent stats.",
+    "Use Take Aim only with a clear firing lane."
+   ]
+  },
+  "shredder": {
+   "tips": [
+    "Let Reactive Armor stack before committing.",
+    "Keep Chakram running vs Cogliacci: pure damage ignores his armor."
+   ]
+  },
+  "kunkka": {
+   "tips": [
+    "Aim Ghostship where your frontline will stop the wave.",
+    "With Sea Legs, X Marks yourself and walk through the pack."
+   ]
+  },
+  "lina": {
+   "tips": [
+    "Clear small waves with Dragon Slave, save Laguna for the healthiest targets.",
+    "Use Dragon Wings to escape whip lanes or wheels."
+   ]
+  },
+  "hoodwink": {
+   "tips": [
+    "Aim Bushwhack next to a tree where the wave bunches up.",
+    "Run Scurry through the pack with Conifer Caltrops."
+   ]
+  },
+  "dark_seer": {
+   "tips": [
+    "Ion Shell a choke, then Vacuum the wave into it.",
+    "Save Surge for a caught ally."
+   ]
+  },
+  "crystal_maiden": {
+   "tips": [
+    "With Frosty Locket, Crystal Nova where frontline meets the wave."
+   ]
+  },
+  "troll_warlord": {
+   "tips": [
+    "Stay on a high-health target to build Fervor.",
+    "Ranged form during Cogliacci's whip and unicycle patterns."
+   ]
+  },
+  "muerta": {
+   "tips": [
+    "Shoot across a pack so Deadeye Flintlocks hits enemies behind.",
+    "Save Pierce the Veil for Cogliacci: magic damage ignores his armor."
+   ]
+  },
+  "marci": {
+   "tips": [
+    "Tempest Wraps' speed boost after a combo to reach the next pack.",
+    "With Royal Escort Sash, stay close to your carry."
+   ]
+  },
+  "mirana": {
+   "tips": [
+    "Line Sacred Arrow on a clear lane to the Captain.",
+    "With Moonstrider Saddle, Leap into your party when the boss winds up."
+   ]
+  }
+ },
+ "GUESS_SKILLS": {
+  "crystal_maiden": [
+   "Crystal Nova",
+   "Frostbite",
+   "Arcane Aura"
+  ],
+  "mars": [
+   "Spear of Mars",
+   "God's Rebuke",
+   "Bulwark"
+  ],
+  "windrunner": [
+   "Powershot",
+   "Shackleshot",
+   "Windrun"
+  ],
+  "oracle": [
+   "Fortune's End",
+   "Purifying Flames",
+   "Fate's Edict"
+  ],
+  "keeper_of_the_light": [
+   "Illuminate",
+   "Blinding Light",
+   "Chakra Magic"
+  ],
+  "dawnbreaker": [
+   "Celestial Hammer",
+   "Starbreaker",
+   "Luminosity"
+  ],
+  "bex": [],
+  "dazzle": [
+   "Poison Touch",
+   "Shadow Wave",
+   "Shallow Grave"
+  ],
+  "arc_warden": [
+   "Spark Wraith",
+   "Flux",
+   "Magnetic Field"
+  ],
+  "ursa": [
+   "Overpower",
+   "Fury Swipes",
+   "Earthshock"
+  ],
+  "invoker": [],
+  "spirit_breaker": [
+   "Greater Bash",
+   "Charge of Darkness",
+   "Bulldoze"
+  ]
+ },
+ "DIFFS": [
+  {
+   "n": "Clown",
+   "hp": 0,
+   "dmg": 0,
+   "life": 500,
+   "note": "Welcome difficulty."
+  },
+  {
+   "n": "Joker",
+   "hp": 9,
+   "dmg": 6,
+   "life": 600,
+   "note": "Cooldowns no longer refresh after stages; shrines don't heal to full."
+  },
+  {
+   "n": "Jester",
+   "hp": 18,
+   "dmg": 12,
+   "life": 700,
+   "note": "Eldritch augments and souvenirs start appearing."
+  },
+  {
+   "n": "Harlequin",
+   "hp": 27,
+   "dmg": 18,
+   "life": 800,
+   "note": "Cogliacci is stronger; bosses get Eldritch modifiers at 50% health."
+  },
+  {
+   "n": "Puppet King",
+   "hp": 36,
+   "dmg": 24,
+   "life": 800,
+   "note": "Eldritch enemies spawn twice as much with harder modifiers."
+  },
+  {
+   "n": "Insanity (6)",
+   "hp": 36,
+   "dmg": 24,
+   "life": 800,
+   "note": "Endless: every win unlocks the next level."
+  },
+  {
+   "n": "Level 7",
+   "hp": null,
+   "dmg": null,
+   "life": 800,
+   "note": "Insanity level 7: harder than level 6 (exact scaling not published)."
+  },
+  {
+   "n": "Level 8",
+   "hp": null,
+   "dmg": null,
+   "life": 800,
+   "note": "Insanity level 8: harder than level 7 (exact scaling not published)."
+  },
+  {
+   "n": "Level 9",
+   "hp": null,
+   "dmg": null,
+   "life": 800,
+   "note": "Insanity level 9: harder than level 8 (exact scaling not published)."
+  },
+  {
+   "n": "Level 10",
+   "hp": null,
+   "dmg": null,
+   "life": 800,
+   "note": "Insanity level 10: harder than level 9 (exact scaling not published)."
+  },
+  {
+   "n": "Level 11",
+   "hp": null,
+   "dmg": null,
+   "life": 800,
+   "note": "Insanity level 11: harder than level 10 (exact scaling not published)."
+  },
+  {
+   "n": "Level 12",
+   "hp": null,
+   "dmg": null,
+   "life": 800,
+   "note": "Insanity level 12: harder than level 11 (exact scaling not published)."
+  },
+  {
+   "n": "Level 13",
+   "hp": null,
+   "dmg": null,
+   "life": 800,
+   "note": "Insanity level 13: harder than level 12 (exact scaling not published)."
+  },
+  {
+   "n": "Level 14",
+   "hp": null,
+   "dmg": null,
+   "life": 800,
+   "note": "Insanity level 14: harder than level 13 (exact scaling not published)."
+  },
+  {
+   "n": "Level 15",
+   "hp": null,
+   "dmg": null,
+   "life": 800,
+   "note": "Insanity level 15: harder than level 14 (exact scaling not published)."
+  }
+ ],
+ "ROLE": {
+  "legion_commander": "front",
+  "axe": "front",
+  "mars": "front",
+  "shredder": "front",
+  "marci": "front",
+  "kunkka": "front",
+  "dawnbreaker": "front",
+  "spirit_breaker": "front",
+  "ursa": "front",
+  "kez": "front",
+  "largo": "heal",
+  "dazzle": "heal",
+  "oracle": "heal",
+  "keeper_of_the_light": "heal",
+  "sniper": "rphys",
+  "gyrocopter": "rphys",
+  "hoodwink": "rphys",
+  "troll_warlord": "rphys",
+  "mirana": "rphys",
+  "windrunner": "rphys",
+  "muerta": "rphys",
+  "arc_warden": "rphys",
+  "lina": "magic",
+  "venomancer": "magic",
+  "invoker": "magic",
+  "techies": "magic",
+  "dark_seer": "magic",
+  "crystal_maiden": "magic",
+  "bex": "magic",
+  "void_spirit": "magic",
+  "snapfire": "magic"
+ },
+ "OVERLAP": [
+  {
+   "n": "force push",
+   "ids": [
+    "item_force_staff",
+    "item_hurricane_pike",
+    "item_dc_force_boots",
+    "item_caduceus"
+   ]
+  },
+  {
+   "n": "blink",
+   "ids": [
+    "item_blink",
+    "item_arcane_blink",
+    "item_overwhelming_blink",
+    "item_swift_blink"
+   ]
+  },
+  {
+   "n": "spell immunity",
+   "ids": [
+    "item_black_king_bar",
+    "item_dc_minotaur_horn"
+   ]
+  },
+  {
+   "n": "cyclone",
+   "ids": [
+    "item_cyclone",
+    "item_wind_waker"
+   ]
+  },
+  {
+   "n": "silence",
+   "ids": [
+    "item_orchid",
+    "item_bloodthorn",
+    "item_dc_vindicators_axe"
+   ]
+  },
+  {
+   "n": "hex",
+   "ids": [
+    "item_sheepstick",
+    "item_dc_princes_knife"
+   ]
+  },
+  {
+   "n": "crit",
+   "ids": [
+    "item_greater_crit",
+    "item_dc_penta_edged_sword"
+   ]
+  }
+ ],
+ "TEAM_AURA": [
+  {
+   "k": "lifesteal",
+   "n": "Vladmir's Offering",
+   "why": "lifesteal aura",
+   "ids": [
+    "item_vladmir"
+   ]
+  },
+  {
+   "k": "armor",
+   "n": "Assault Cuirass",
+   "why": "armor aura",
+   "ids": [
+    "item_assault"
+   ]
+  },
+  {
+   "k": "shiva",
+   "n": "Shiva's Guard",
+   "why": "slow aura",
+   "ids": [
+    "item_shivas_guard"
+   ]
+  },
+  {
+   "k": "heal",
+   "n": "Mekansm / Guardian Greaves",
+   "why": "team heal",
+   "ids": [
+    "item_mekansm",
+    "item_guardian_greaves"
+   ]
+  },
+  {
+   "k": "pipe",
+   "n": "Pipe of Insight",
+   "why": "team magic barrier",
+   "ids": [
+    "item_pipe"
+   ]
+  },
+  {
+   "k": "crimson",
+   "n": "Crimson Guard",
+   "why": "team damage block",
+   "ids": [
+    "item_crimson_guard"
+   ]
+  }
+ ],
+ "ANT_IDS": [
+  "item_necronomicon_4",
+  "item_dc_devils_will",
+  "item_dc_spell_prism",
+  "item_dc_timeless_relic",
+  "item_dc_telescope",
+  "item_wand_of_the_brine",
+  "item_dc_force_boots",
+  "item_dc_trickster_cloak",
+  "item_dc_elven_tunic",
+  "item_dc_giants_ring",
+  "item_dc_minotaur_horn",
+  "item_treads_of_ermacor",
+  "item_dc_ballista",
+  "item_dc_khanda",
+  "item_dc_paladin_sword",
+  "item_dc_penta_edged_sword",
+  "item_dc_princes_knife",
+  "item_slippers_of_the_abyss",
+  "item_watchers_gaze",
+  "item_dc_havoc_hammer",
+  "item_dc_apex",
+  "item_dc_arcanists_armor",
+  "item_dc_vindicators_axe",
+  "item_dc_vermillion_robe",
+  "item_dc_trident",
+  "item_dc_vambrace"
+ ],
+ "ANT_PARTS": [
+  "item_dc_enchanted_quiver",
+  "item_pelt_of_the_old_wolf",
+  "item_broom_handle",
+  "item_vampire_fangs",
+  "item_dc_fairy_trinket",
+  "item_dc_quickening_charm",
+  "item_dc_keen_optic"
+ ],
+ "ANT_EXTRA": [
+  "item_starforge",
+  "item_grove_bow",
+  "item_imp_claw"
+ ],
+ "BUILD": {
+  "attack": {
+   "n": "Attacks",
+   "sv": "re:\\battack|crit",
+   "it": "re:damage|attack_speed|crit|lifesteal(?!.*spell)|attack_range|agility"
+  },
+  "spell": {
+   "n": "Spells",
+   "sv": "re:magical|spell|intelligence|\\bcast|ability",
+   "it": "re:intellect|spell_amp|mana|cast_range|cooldown|spell_lifesteal"
+  },
+  "tank": {
+   "n": "Tank / sustain",
+   "sv": "re:health|armor|barrier|status resistance|damage (taken|you receive)|heal",
+   "it": "re:health|armor|strength|status_resist|magic_resist|block|evasion|regen(?!.*mana)"
+  },
+  "summon": {
+   "n": "Summons",
+   "sv": "re:summon|golem|\\bally\\b|spirit|come back as",
+   "it": "re:^$"
+  },
+  "mobility": {
+   "n": "Movement",
+   "sv": "re:movement|move ?speed|units you walk|moving \\d+|travel",
+   "it": "re:movement|move_speed"
+  }
+ },
+ "CTAG": {
+  "cc": {
+   "n": "Status resistance / anti-stun",
+   "ids": "re:^item_(black_king_bar|sphere|lotus_orb|aeon_disk|manta|satanic|sange|sange_and_yasha|kaya_and_sange|heavens_halberd|dc_minotaur_horn|dc_trident|disperser)$",
+   "keys": "re:status_resist|slow_resist",
+   "aug": "re:status resist|slow resist"
+  },
+  "magic": {
+   "n": "Magic resistance",
+   "ids": "re:^item_(pipe|hood_of_defiance|eternal_shroud|cloak|glimmer_cape|black_king_bar|dc_arcanists_armor|dc_trickster_cloak)$",
+   "keys": "re:magical_armor|magic_resist",
+   "aug": "re:magic resist"
+  },
+  "armor": {
+   "n": "Armor",
+   "ids": "re:^item_(assault|shivas_guard|crimson_guard|blade_mail|platemail|dc_vambrace|dc_vermillion_robe)$",
+   "keys": "re:^(bonus_armor|armor_aura|bonus_aoe_armor|armor)$",
+   "aug": "re:\\barmor\\b"
+  },
+  "hp": {
+   "n": "Health / sustain",
+   "ids": "re:^item_(heart|satanic|dc_giants_ring|vanguard|crimson_guard)$",
+   "keys": "re:^(bonus_health|bonus_hp|bonus_strength|bonus_health_regen|lifesteal_percent|attack_lifesteal)$",
+   "aug": "re:health|lifesteal|strength"
+  },
+  "aoe": {
+   "n": "Area damage / cleave",
+   "ids": "re:^item_(bfury|mjollnir|maelstrom|gungir|radiance|shivas_guard|dc_ballista|dc_havoc_hammer|dc_vermillion_robe)$",
+   "keys": "re:cleave|chain_damage",
+   "aug": "re:cleave|radius"
+  },
+  "dps": {
+   "n": "Raw damage",
+   "ids": "re:^item_(greater_crit|monkey_king_bar|butterfly|daedalus|desolator|dc_paladin_sword|dc_apex|dc_spell_prism)$",
+   "keys": "re:^(bonus_damage|bonus_attack_speed|crit_multiplier|spell_amp|bonus_spell_damage)$",
+   "aug": "re:damage|attack speed|spell amp"
+  },
+  "vsarmor": {
+   "n": "Armor reduction or magic damage",
+   "ids": "re:^item_(desolator|assault|dc_watchers_gaze|dagon.*|ethereal_blade|dc_spell_prism|dc_wand_of_the_brine)$",
+   "keys": "re:corruption_armor|spell_amp|bonus_spell_damage",
+   "aug": "re:spell amp|armor reduction"
+  },
+  "mobility": {
+   "n": "Mobility / range",
+   "ids": "re:^item_(blink|force_staff|hurricane_pike|dc_force_boots|dragon_lance|travel_boots)$",
+   "keys": "re:movement_speed|blink_range|attack_range",
+   "aug": "re:movement speed|attack range"
+  }
+ },
+ "BOSSES": [
+  {
+   "r": 4,
+   "n": "Mechanical Messiah",
+   "st": "12.5k HP · 4 armor · 30% MR",
+   "m": "Nether Wards hurt you whenever mana is spent near them (4 hits kill a ward)",
+   "tip": "Kill the wards first, don't spam spells next to them",
+   "t": {
+    "dps": 1,
+    "hp": 1
+   }
+  },
+  {
+   "r": 4,
+   "n": "Maelrawn's Fabrication",
+   "st": "15k HP · 4 armor · 30% MR",
+   "m": "Gush: magic wave, −6 armor and 40% slow",
+   "tip": "Magic resistance and armor both help",
+   "t": {
+    "magic": 1,
+    "armor": 1,
+    "cc": 0.5
+   }
+  },
+  {
+   "r": 4,
+   "n": "Toothy Toothums Mk2 & Teethy Teethums",
+   "st": "2 bosses, 8.5k HP each",
+   "m": "Two bosses at once with Open Wounds",
+   "tip": "Area damage hits both, sustain helps",
+   "t": {
+    "aoe": 1,
+    "hp": 1
+   }
+  },
+  {
+   "r": 7,
+   "n": "Silk Spinner (miniboss)",
+   "st": "3.9k HP · hits for 425–475",
+   "m": "Webs give it +45% move speed",
+   "tip": "Armor and HP for its big hits",
+   "t": {
+    "armor": 1,
+    "hp": 0.5
+   }
+  },
+  {
+   "r": 9,
+   "n": "Construct of Ethreain",
+   "st": "35k HP · 11 armor · 30% MR",
+   "m": "Glides across the arena (400–2500 units)",
+   "tip": "Range or mobility to stay on it, plus damage for 35k HP",
+   "t": {
+    "mobility": 1,
+    "dps": 1
+   }
+  },
+  {
+   "r": 9,
+   "n": "Rogue Replica",
+   "st": "33k HP · 11 armor · 30% MR",
+   "m": "Storm Hammer stuns everyone hit for 1.2–1.6 s",
+   "tip": "Status resistance or BKB",
+   "t": {
+    "cc": 1.2,
+    "dps": 0.5
+   }
+  },
+  {
+   "r": 9,
+   "n": "Elemental Mimictron",
+   "st": "30k HP · 11 armor · 30% MR",
+   "m": "Adaptive Strike: two stuns of 1.0–1.2 s",
+   "tip": "Status resistance and HP",
+   "t": {
+    "cc": 1,
+    "hp": 1
+   }
+  },
+  {
+   "r": 11,
+   "n": "Festering Jester (miniboss)",
+   "st": "18k HP · 0% MR",
+   "m": "Decay steals 15 Strength and slows 100% for 1 s",
+   "tip": "HP and status resistance; magic damage works well (0% MR)",
+   "t": {
+    "hp": 1,
+    "cc": 0.7
+   }
+  },
+  {
+   "r": 11,
+   "n": "Mane Attraction (miniboss)",
+   "st": "15k HP · 8 armor",
+   "m": "Charges and knocks heroes back 500 units",
+   "tip": "Armor, HP, and dodge the charge",
+   "t": {
+    "armor": 1,
+    "hp": 0.7,
+    "mobility": 0.5
+   }
+  },
+  {
+   "r": 14,
+   "n": "Cogliacci, the Puppet King",
+   "st": "150k HP · 65 armor · 35% MR",
+   "m": "Whip Lash: 3 hits of 2,100–3,100 damage plus fear",
+   "tip": "Physical damage is weak vs 65 armor: armor reduction or magic damage, and BKB / status resistance for the fear",
+   "t": {
+    "vsarmor": 1.2,
+    "cc": 1,
+    "dps": 0.7,
+    "hp": 0.5
+   }
+  },
+  {
+   "r": 15,
+   "n": "Cursed Cogliacci (Encore, diff 4+)",
+   "st": "Stronger Puppet King",
+   "m": "Same whip and fear, harder",
+   "tip": "Same as the Puppet King",
+   "t": {
+    "vsarmor": 1.2,
+    "cc": 1,
+    "dps": 0.7,
+    "hp": 0.5
+   }
+  }
+ ],
+ "ECON_SOUV": {
+  "item_dark_carnival_relic_goblins_greed": {
+   "v": 8,
+   "keep": 0.1,
+   "why": "extra gold from every kill"
+  },
+  "item_dark_carnival_relic_shopkeepers_favor": {
+   "v": 5,
+   "keep": 0.3,
+   "why": "2 free re-rolls each stage"
+  }
+ },
+ "DOTA_ID": {
+  "2": "axe",
+  "5": "crystal_maiden",
+  "9": "mirana",
+  "21": "windrunner",
+  "23": "kunkka",
+  "25": "lina",
+  "35": "sniper",
+  "40": "venomancer",
+  "50": "dazzle",
+  "55": "dark_seer",
+  "70": "ursa",
+  "71": "spirit_breaker",
+  "72": "gyrocopter",
+  "74": "invoker",
+  "90": "keeper_of_the_light",
+  "95": "troll_warlord",
+  "98": "shredder",
+  "104": "legion_commander",
+  "105": "techies",
+  "111": "oracle",
+  "113": "arc_warden",
+  "123": "hoodwink",
+  "126": "void_spirit",
+  "128": "snapfire",
+  "129": "mars",
+  "135": "dawnbreaker",
+  "136": "marci",
+  "138": "muerta",
+  "145": "kez",
+  "150": "bex",
+  "155": "largo"
+ },
+ "STRENGTH": {
+  "legion_commander": [
+   1,
+   3,
+   2,
+   2
+  ],
+  "largo": [
+   2,
+   1,
+   2,
+   3
+  ],
+  "marci": [
+   1,
+   3,
+   2,
+   1
+  ],
+  "venomancer": [
+   3,
+   2,
+   1,
+   1
+  ],
+  "shredder": [
+   3,
+   2,
+   1,
+   2
+  ],
+  "mars": [
+   2,
+   2,
+   3,
+   1
+  ],
+  "windrunner": [
+   2,
+   3,
+   2,
+   0
+  ],
+  "hoodwink": [
+   2,
+   2,
+   2,
+   0
+  ],
+  "dark_seer": [
+   3,
+   1,
+   2,
+   1
+  ],
+  "oracle": [
+   1,
+   1,
+   1,
+   3
+  ],
+  "mirana": [
+   2,
+   2,
+   2,
+   0
+  ],
+  "sniper": [
+   2,
+   3,
+   1,
+   0
+  ],
+  "kunkka": [
+   3,
+   2,
+   2,
+   1
+  ],
+  "muerta": [
+   2,
+   3,
+   2,
+   0
+  ],
+  "axe": [
+   3,
+   1,
+   3,
+   1
+  ],
+  "gyrocopter": [
+   3,
+   3,
+   1,
+   0
+  ],
+  "snapfire": [
+   3,
+   2,
+   2,
+   0
+  ],
+  "lina": [
+   3,
+   2,
+   1,
+   0
+  ],
+  "void_spirit": [
+   2,
+   2,
+   2,
+   1
+  ],
+  "keeper_of_the_light": [
+   3,
+   1,
+   1,
+   2
+  ],
+  "dawnbreaker": [
+   2,
+   2,
+   1,
+   3
+  ],
+  "bex": [
+   2,
+   1,
+   2,
+   1
+  ],
+  "troll_warlord": [
+   1,
+   3,
+   1,
+   1
+  ],
+  "dazzle": [
+   1,
+   1,
+   1,
+   3
+  ],
+  "arc_warden": [
+   2,
+   3,
+   1,
+   0
+  ],
+  "techies": [
+   3,
+   2,
+   1,
+   0
+  ],
+  "crystal_maiden": [
+   3,
+   1,
+   3,
+   1
+  ],
+  "kez": [
+   1,
+   3,
+   2,
+   0
+  ],
+  "ursa": [
+   0,
+   3,
+   1,
+   1
+  ],
+  "invoker": [
+   3,
+   3,
+   2,
+   0
+  ],
+  "spirit_breaker": [
+   0,
+   2,
+   3,
+   0
+  ]
+ },
+ "PRIMARY": {
+  "legion_commander": "str",
+  "largo": "str",
+  "marci": "uni",
+  "venomancer": "uni",
+  "shredder": "str",
+  "mars": "str",
+  "windrunner": "uni",
+  "hoodwink": "agi",
+  "dark_seer": "int",
+  "oracle": "int",
+  "mirana": "uni",
+  "sniper": "agi",
+  "kunkka": "str",
+  "muerta": "int",
+  "axe": "str",
+  "gyrocopter": "agi",
+  "snapfire": "uni",
+  "lina": "int",
+  "void_spirit": "uni",
+  "keeper_of_the_light": "int",
+  "dawnbreaker": "str",
+  "bex": "uni",
+  "troll_warlord": "agi",
+  "dazzle": "uni",
+  "arc_warden": "agi",
+  "techies": "uni",
+  "crystal_maiden": "int",
+  "kez": "agi",
+  "ursa": "agi",
+  "invoker": "uni",
+  "spirit_breaker": "str"
+ },
+ "MELEE": [
+  "legion_commander",
+  "axe",
+  "mars",
+  "shredder",
+  "marci",
+  "kunkka",
+  "dawnbreaker",
+  "spirit_breaker",
+  "ursa",
+  "kez",
+  "dark_seer",
+  "void_spirit",
+  "bex",
+  "largo",
+  "troll_warlord"
+ ],
+ "SUSTAIN": [
+  "item_dc_paladin_sword",
+  "item_satanic",
+  "item_wand_of_the_brine",
+  "item_guardian_greaves",
+  "item_vladmir",
+  "item_dc_boots_of_bearing",
+  "item_dc_trickster_cloak"
+ ],
+ "TANKY": [
+  "item_assault",
+  "item_dc_giants_ring",
+  "item_crimson_guard",
+  "item_dc_minotaur_horn",
+  "item_dc_arcanists_armor",
+  "item_dc_vermillion_robe",
+  "item_shivas_guard",
+  "item_dc_havoc_hammer"
+ ]
+}

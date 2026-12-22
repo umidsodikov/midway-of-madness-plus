@@ -1,0 +1,306 @@
+//! Everything the app knows about the current run, fed by events with a time, asked for one view. No screen, no window, no clock in here.
+use crate::{ach, advise::*, augs::{self, Place}, build::*, data::*, game::*, plan::*, read::*, shop::*, text::*, tune};
+use serde::{Deserialize, Serialize};
+use serde_json::{Value, json};
+use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
+
+pub const FEATURES: [(&str, bool, &str, &str, &str); 24] = [
+    ("marks", true, "In the shop", "Marks on Dota's shop", "Draws BUY 1, 2, 3 and PIN on the shop itself. Clicks go through to Dota."),
+    ("skip_marks", false, "In the shop", "Mark what to skip", "Also labels columns that are not for your build."),
+    ("lives", true, "In the shop", "Suggest extra lives", "Suggests a life when it is worth the gold."),
+    ("rerolls", true, "In the shop", "Suggest re-rolls", "Says when a re-roll is worth its price."),
+    ("icon_match", true, "In the shop", "Item picture matching", "Uses the item's picture when its name can't be read."),
+    ("reward_pick", true, "During the run", "Reward rounds", "Which reward to take from the clowns and from Crumpy."),
+    ("skill_popup", true, "During the run", "Skill pop-up", "Shows the skill to learn when a point is free, also in the shop."),
+    ("boss_prep", true, "During the run", "Boss preparation", "What the next boss rounds do and what helps."),
+    ("backstage", true, "During the run", "Backstage timer", "Time left and what is still to buy."),
+    ("team_bars", true, "During the run", "Team strengths", "Wave clear, boss damage, control and sustain of your team."),
+    ("mate_read", true, "During the run", "Read teammates' items", "Click a teammate to let the app see their items."),
+    ("hero_tips", true, "During the run", "Hero tips", "Short tips for your hero."),
+    ("pick_popup", true, "Hero pick", "Hero pop-up", "The 3 best heroes while heroes are being picked."),
+    ("pick_list", true, "Hero pick", "Hero list", "The longer list in the window."),
+    ("ach_pick", true, "Hero pick", "Achievement heroes first", "Heroes you still need for the Puppet King achievement go up."),
+    ("ach_read", true, "Collection", "Read achievements", "Copies your progress when you point at an achievement in Dota."),
+    ("auto_collect", true, "Collection", "Tick my collection", "Marks antiques and souvenirs you finish in a run."),
+    ("my_stats", true, "Collection", "Match details from OpenDota", "Fills in your past runs. Only the match number is sent."),
+    ("overlay", false, "App", "Big overlay", "The whole plan in a window over the game."),
+    ("compact", false, "App", "Compact window", "Only the next purchase, skill and reward."),
+    ("hotkeys", true, "App", "Hotkeys", "Keys to show or hide things during a game."),
+    ("auto_exit", true, "App", "Close with Dota", "The app closes shortly after Dota does."),
+    ("update_check", true, "App", "Look for updates", "Tells you when a new version is out."),
+    ("daily_data", true, "App", "Refresh event data", "Gets the newest item and hero data."),
+];
+
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct Past { pub id: String, pub hero: String, pub won: bool, pub t: i64, #[serde(default)] pub diff: Option<i32>, #[serde(default)] pub level: i32, #[serde(default)] pub items: Vec<String>, #[serde(default)] pub souvs: Vec<String>, #[serde(default)] pub mins: i32, #[serde(default)] pub planned: Vec<String> }
+/// kept between runs
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+#[serde(default)]
+pub struct Profile { pub set: BTreeMap<String, bool>, pub text: BTreeMap<String, String>, /// win, antiques, souvenirs, both
+    pub mode: String, pub coll: BTreeSet<String>, pub ach: ach::Book, pub past: Vec<Past>, /// Puppet King wins ticked by hand
+    pub hand: BTreeMap<String, bool>, pub diff: i32, pub setup: bool, pub from: String }
+impl Profile { pub fn on(&self, k: &str) -> bool { self.set.get(k).copied().unwrap_or_else(|| FEATURES.iter().find(|f| f.0 == k).map(|f| f.1).unwrap_or(false)) } }
+
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct ShopLog { pub t: i64, pub round: i32, pub gold: i32, pub left: i32, pub bought: Vec<String>, pub rolls: i32 }
+/// one match
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+#[serde(default)]
+pub struct Run { pub id: String, pub hero: String, pub diff: i32, /// difficulty was read from the screen
+    pub diff_sure: bool, /// the fight that is on or comes next
+    pub round: i32, pub t0: i64, pub build: Option<Build>, pub souvs: Vec<String>, pub augs: Vec<OwnAug>, pub mates: Vec<String>, pub mate_items: BTreeMap<String, Vec<String>>, pub factor: f64, pub shops: Vec<ShopLog>,
+    pub won: Option<bool>, pub level: i32, pub items: Vec<String>, pub base: Vec<String>, pub gift: i32, pub scepter: bool, pub shard: bool, /// first build shown, for the summary
+    pub first: Vec<String>, pub clock: i32, /// changes of the build with their reason
+    pub changes: i32 }
+
+/// extra things a look at the screen can hold besides text
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+#[serde(default)]
+pub struct Extra { /// heroes in the pick bar: (slot, hero, only hovered)
+    pub allies: Vec<(usize, String, bool)>, /// heroes whose portrait in the pick row is not grey or locked; empty = not read
+    pub can: Vec<String>, /// red hearts under your portrait
+    pub lives: Option<i32>, /// portraits at the top during the run, own first
+    pub team: Vec<String>, /// items of the selected unit
+    pub inv: Vec<String>, /// (title, n, m, done, todo)
+    pub ach: Vec<(String, i64, i64, Vec<String>, Vec<String>)> }
+
+#[derive(Default)]
+pub struct Engine { pub d: Data, pub p: Profile, pub run: Run, pub shop: Option<Shop>, pub g: Game, pub t: i64, pub reward: Option<(i64, Reward)>, reward_wait: String, timer: Option<(i64, i32)>, seat: HashMap<usize, (String, i32)>, pub allies: Vec<String>, pub can: Vec<String>, seen_ach: Vec<(String, i64, i64)>, team_wait: Vec<String>, round_wait: i32, mate_wait: String, /// closed at (a late look at the old shop must not open it again)
+    closed: i64, pub dirty: bool, pub log: Vec<String> }
+
+const STAGE: [[i32; 4]; 4] = [[0; 4], [1, 2, 3, 4], [6, 7, 8, 9], [11, 12, 13, 14]];
+/// "UP NEXT: STAGE 2-3" -> (round, still backstage)
+pub fn round_of(sc: &Screen) -> Option<(i32, bool)> {
+    let top: Vec<String> = sc.lines.iter().filter(|l| l.y < 0.1 && l.x > 0.28 && l.x < 0.72).map(|l| l.s.to_uppercase().replace('|', "I")).collect(); let up = top.iter().any(|t| t.replace(' ', "").contains("UPNEXT"));
+    for t in &top { let n: String = t.chars().filter(|c| c.is_ascii_alphanumeric() || *c == '-').collect();
+        if let Some(i) = ["STAGE", "STACE", "5TAGE", "ST4GE", "STA6E"].iter().find_map(|k| n.find(k)) { let r: Vec<char> = n[i + 5..].chars().filter(|c| *c != '-').collect(); let dig = |c: Option<&char>| c.and_then(|c| match c { 'I' | 'L' => Some(1), 'Z' => Some(2), c => c.to_digit(10) }).filter(|v| (1..=3).contains(v)).map(|v| v as usize);
+            let Some(s) = dig(r.first()) else { continue }; let rest: String = r[1..].iter().collect(); if rest.starts_with("FIN") || rest.starts_with("F1N") { return Some((STAGE[s][3], up)); } if let Some(k) = dig(r.get(1)) { return Some((STAGE[s][k - 1], up)); } }
+        if let Some(i) = n.find("SIDESH") { return Some((if n[i..].ends_with('2') { 10 } else { 5 }, up)); }
+        if n.contains("GRANDF") { return Some((14, up)); } if n.contains("ENCORE") || n.contains("ENC0RE") { return Some((15, up)); } }
+    None
+}
+/// "5 PUPPET KING" -> 5
+pub fn diff_of(sc: &Screen) -> Option<i32> {
+    let ls: Vec<&Line> = sc.lines.iter().filter(|l| l.x < 0.14 && l.y > 0.03 && l.y < 0.1).collect();
+    for l in &ls { let t = l.s.to_uppercase().replace('0', "O"); let w = ["CLOWN", "JOKER", "JESTER", "HARLEQ", "PUPPET", "INSAN"].iter().position(|w| t.contains(w)); let Some(w) = w else { continue };
+        let near = ls.iter().filter(|x| (x.y - l.y).abs() < 0.012 && x.x <= l.x).flat_map(|x| x.s.split(|c: char| !c.is_ascii_digit()).filter_map(|n| n.parse::<i32>().ok()).collect::<Vec<_>>()).find(|n| (1..=15).contains(n));
+        return Some(if w == 5 { near.filter(|n| *n >= 6).unwrap_or(6) } else { w as i32 + 1 }); }
+    None
+}
+
+impl Engine {
+    pub fn new(d: Data, p: Profile, run: Run, shop: Option<Shop>) -> Engine { let mut p = p; if p.mode.is_empty() { p.mode = "win".into(); } if p.diff == 0 { p.diff = 1; } Engine { d, p, run, shop, ..Default::default() } }
+    fn note(&mut self, s: String) { self.log.push(s); }
+
+    pub fn ctx(&self) -> Ctx {
+        let mut offered = HashSet::new(); let mut deals = HashMap::new();
+        if let Some(s) = &self.shop { for c in &s.now.cols { if c.sure || c.pinned == Some(true) { offered.insert(c.id.clone()); } } for o in s.now.offers.iter().filter(|o| o.lto && o.sure && self.d.item(&o.id).is_some()) { if o.price <= self.g.gold { deals.insert(o.id.clone(), o.price); } } }
+        Ctx { hero: self.run.hero.clone(), diff: self.run.diff.max(1), round: self.run.round.clamp(1, 14), bag: self.g.items.clone(), gold: self.g.gold, factor: if self.run.factor > 0.0 { self.run.factor } else { 1.0 }, offered, deals, team: self.run.mates.clone(),
+            mate_items: self.run.mate_items.values().flatten().cloned().collect(), want_ant: matches!(self.p.mode.as_str(), "antiques" | "both"), want_souv: matches!(self.p.mode.as_str(), "souvenirs" | "both"), coll: self.p.coll.iter().cloned().collect(),
+            scepter: self.run.scepter || self.g.scepter || self.g.items.iter().any(|i| i == "item_ultimate_scepter"), shard: self.run.shard || self.g.shard, souvs: self.run.souvs.clone(), augs: self.run.augs.clone(), cap: 9 }
+    }
+    fn rebuild(&mut self, why: &str) {
+        if self.run.hero.is_empty() { return; } let c = self.ctx(); let b = choose(&self.d, &c, self.run.build.as_ref());
+        let ids = |b: &Build| { let mut v: Vec<String> = b.goals.iter().map(|g| g.id.clone()).collect(); v.sort(); v };
+        if let Some(o) = &self.run.build { if ids(o) != ids(&b) { self.run.changes += 1; self.log.push(format!("build changed ({why}): {:?} -> {:?}", ids(o), ids(&b))); } } else { self.run.first = ids(&b); self.log.push(format!("build: {:?}, budget {}, cost {}", self.run.first, b.budget, b.cost)); }
+        self.run.build = Some(b); self.dirty = true;
+    }
+
+    // ---- events ----
+    pub fn game(&mut self, t: i64, g: Game) {
+        self.t = t; let old = std::mem::replace(&mut self.g, g); let g = self.g.clone();
+        if !g.event { return; }
+        if g.picking() && !old.picking() { self.seat.clear(); self.allies.clear(); self.can.clear(); }
+        if !g.id.is_empty() && !g.hero.is_empty() && (g.id != self.run.id || (g.hero != self.run.hero && self.run.shops.is_empty())) {
+            let mates = self.allies.iter().filter(|a| **a != g.hero).take(3).cloned().collect();
+            self.run = Run { id: g.id.clone(), hero: g.hero.clone(), diff: self.p.diff.max(1), round: 1, t0: t, factor: 1.0, mates, ..Default::default() }; self.shop = None; self.reward = None; self.timer = None; self.note(format!("run {} started: {}", g.id, g.hero)); self.dirty = true;
+        }
+        if g.id != self.run.id || self.run.won.is_some() { return; }
+        self.run.clock = self.run.clock.max(g.clock); self.run.level = self.run.level.max(g.level); if g.live() && !g.items.is_empty() { self.run.items = g.items.clone(); }
+        self.run.scepter |= g.scepter; self.run.shard |= g.shard;
+        for s in &g.souvs { self.got_souv(s); }
+        // the hero's own four skills, before Scepter and Shard add more
+        if self.run.base.is_empty() && g.level >= 1 && !g.scepter && !g.shard { let u: Vec<&Skill> = g.skills.iter().filter(|s| s.ult).collect(); let b: Vec<&Skill> = g.skills.iter().filter(|s| !s.ult).take(3).collect(); if b.len() == 3 && !u.is_empty() { self.run.base = b.iter().map(|s| s.name.clone()).chain(u.first().map(|s| s.name.clone())).collect(); } }
+        if g.alive { let spent: i32 = g.skills.iter().filter(|s| self.run.base.contains(&s.name)).map(|s| s.level).sum(); let over = spent + g.attr - g.level; if over > self.run.gift { self.run.gift = over; } }
+        if self.run.build.is_none() && g.live() { self.rebuild("start"); }
+        if self.p.on("auto_collect") && self.run.round >= 2 { for i in &g.items { if self.d.antiques.contains(i) && self.p.coll.insert(i.clone()) { self.log.push(format!("collected {i}")); self.dirty = true; } } }
+        if self.shop.is_some() && (g.gold != old.gold || g.items != old.items) { let mut s = self.shop.take().unwrap(); let other = s.bought(&self.d, g.gold, &g.items); self.learn_bought(&s); self.shop = Some(s); self.dirty = true;
+            if other { self.rebuild("bought something else"); self.replan(true, "you bought something else"); } else if let Some(b) = self.run.build.clone() { let mut b = b; let mut bag = g.items.clone(); for x in b.goals.iter_mut() { x.need = need(&self.d, &x.id, &mut bag, &mut Vec::new()); x.share = 1.0 - x.need as f64 / self.d.cost(&x.id).max(1) as f64; } self.run.build = Some(b); } }
+        if let Some(w) = g.won { if g.state == "post_game" || g.won != old.won { self.finish(w); } }
+    }
+    fn learn_bought(&mut self, s: &Shop) {
+        for st in s.plan.iter().filter(|s| s.done) { match st.kind { Kind::Souvenir => { let id = st.id.clone(); self.got_souv(&id) } Kind::Augment => if !self.run.augs.iter().any(|a| a.id == st.id && a.tier == st.tier) { self.run.augs.push(OwnAug { id: st.id.clone(), tier: st.tier, on: st.on.clone() }); } Kind::Item if st.id == "item_aghanims_shard" => self.run.shard = true, _ => {} } }
+        for b in &s.bought { if self.d.souvs.contains_key(b) { let b = b.clone(); self.got_souv(&b); } }
+    }
+    fn got_souv(&mut self, id: &str) { if !self.d.souvs.contains_key(id) || self.run.souvs.iter().any(|s| s == id) { return; } self.run.souvs.push(id.into()); self.dirty = true; if self.p.on("auto_collect") { self.p.coll.insert(id.into()); } }
+    fn finish(&mut self, won: bool) {
+        self.close(self.t); self.run.won = Some(won); let r = &self.run;
+        let e = Past { id: r.id.clone(), hero: r.hero.clone(), won, t: self.t, diff: if r.diff_sure { Some(r.diff) } else { None }, level: r.level, items: r.items.clone(), souvs: r.souvs.clone(), mins: r.clock / 60, planned: r.build.as_ref().map(|b| b.goals.iter().map(|g| g.id.clone()).collect()).unwrap_or_default() };
+        self.note(format!("run {} ended: {}", e.id, if won { "won" } else { "lost" })); self.p.past.retain(|p| p.id != e.id); self.p.past.push(e); self.dirty = true;
+    }
+
+    /// one look at the screen; `shop`: the fast watcher's word on whether the shop is up (None = go by the text)
+    pub fn screen(&mut self, t: i64, sc: &Screen, x: &Extra, shop: Option<bool>) {
+        self.t = t;
+        if self.g.picking() && !x.can.is_empty() { self.can = x.can.clone(); }
+        if self.g.picking() { for (s, h, hover) in &x.allies { if *hover && self.g.state != "strategy_time" { continue; } let e = self.seat.entry(*s).or_default(); if e.0 == *h { e.1 += 1; } else { *e = (h.clone(), 1); } }
+            let mut v: Vec<(usize, String)> = self.seat.iter().filter(|(_, e)| e.1 >= 2 && e.0 != self.g.hero).map(|(s, e)| (*s, e.0.clone())).collect(); v.sort(); let v: Vec<String> = v.into_iter().map(|x| x.1).collect(); if v != self.allies { self.allies = v; if self.run.id == self.g.id && self.run.mates.len() < 3 { self.run.mates = self.allies.iter().take(3).cloned().collect(); } } }
+        if self.p.on("ach_read") { let mut now = Vec::new(); for (title, n, m, d, o) in &x.ach { let k = (title.clone(), *n, *m); if self.seen_ach.contains(&k) && ach::add(&mut self.p.ach, title, *n, *m, t, d, o) { self.dirty = true; } now.push(k); } self.seen_ach = now; self.coll_from_ach(); }
+        if self.run.id.is_empty() || self.run.id != self.g.id || !self.g.live() { return; }
+        if let Some(d) = diff_of(sc) { if d != self.run.diff || !self.run.diff_sure { let changed = d != self.run.diff; self.run.diff = d; self.run.diff_sure = true; self.p.diff = d; self.dirty = true; if changed && self.shop.is_none() { self.rebuild("difficulty read"); } } }
+        if let Some((r, _)) = round_of(sc) { if r != self.run.round && (r > self.run.round || self.round_wait == r) && (r - self.run.round <= 2 || self.round_wait == r) { let far = (r - self.run.round).abs() > 2; self.run.round = r; self.dirty = true;
+            // the app was started in the middle of a run: the first plan was made for round 1
+            if far && self.shop.as_ref().is_some_and(|s| s.bought.is_empty() && s.made > 0) { self.rebuild("round read"); self.replan(true, "round read"); } } self.round_wait = r; }
+        if let Some(l) = sc.lines.iter().find(|l| l.y < 0.06 && l.x > 0.42 && l.x < 0.58 && l.s.trim().len() <= 5 && l.s.contains([':', '.'])) { let v: Vec<i32> = l.s.split(|c: char| !c.is_ascii_digit()).filter_map(|x| x.parse().ok()).collect(); if v.len() == 2 && v[0] < 5 && v[1] < 60 { self.timer = Some((t, v[0] * 60 + v[1])); } }
+        self.read_team(x, sc); self.read_feed(sc);
+        let text_open = read_open(sc); let open = shop.unwrap_or(text_open);
+        if open && text_open && t >= self.closed { self.look(t, sc); } else if !open { self.close(t); }
+        if !open && self.p.on("reward_pick") { let r = reward(&self.d, sc, &self.ctx());
+            // a tooltip over one of the cards: what was read before still stands while the same visitor is there
+            let fewer = self.reward.as_ref().is_some_and(|(_, o)| { let there = norm(&o.npc); let has = sc.lines.iter().any(|l| l.y > 0.25 && l.y < 0.4 && norm(&l.s).contains(&there)); match &r { None => has, Some(n) => n.npc == o.npc && n.opts.len() < o.opts.len() && n.opts.iter().all(|x| o.opts.iter().any(|y| y.id == x.id)) } });
+            match r { _ if fewer => self.reward.as_mut().unwrap().0 = t, Some(r) => { let k = r.opts.iter().map(|o| o.id.as_str()).collect::<Vec<_>>().join("|"); if self.reward_wait == k || self.reward.is_none() { self.reward = Some((t, r)); } self.reward_wait = k; } None => { if self.reward.as_ref().is_some_and(|r| t - r.0 > 900) { self.reward = None; } self.reward_wait.clear(); } } } else { self.reward = None; }
+    }
+    fn coll_from_ach(&mut self) { for k in ["antiques", "souvenirs"] { if let Some(a) = self.p.ach.get(k) { if a.at == self.t && !a.done.is_empty() { for i in &a.done { self.p.coll.insert(i.clone()); } if a.done.len() as i64 >= a.n && a.done.len() + a.todo.len() >= a.m as usize { for i in &a.todo { self.p.coll.remove(i); } } } } } }
+    fn read_team(&mut self, x: &Extra, sc: &Screen) {
+        let mates: Vec<String> = x.team.iter().filter(|h| **h != self.run.hero).cloned().collect();
+        if !mates.is_empty() && mates == self.team_wait { let mut add = false; let set = |v: &[String]| v.iter().cloned().collect::<BTreeSet<_>>();
+            // all three portraits read: they win over what the pick screen said
+            if mates.len() == 3 && set(&mates).len() == 3 && set(&mates) != set(&self.run.mates) { self.run.mates = mates.clone(); let m = mates.clone(); self.run.mate_items.retain(|k, _| m.contains(k)); add = true; }
+            for m in mates.iter() { if self.run.mates.len() < 3 && !self.run.mates.contains(m) { self.run.mates.push(m.clone()); add = true; } } if add { self.dirty = true; } } self.team_wait = mates;
+        if !self.p.on("mate_read") || x.inv.is_empty() { return; }
+        // the name above the selected portrait says whose items these are
+        let who = sc.lines.iter().filter(|l| l.y > 0.8 && l.x > 0.25 && l.x < 0.5).find_map(|l| { let n = norm(&l.s); self.run.mates.iter().find(|m| close(&n, &norm(&self.d.name(m))).is_some()).cloned() }); let Some(who) = who else { return };
+        let k = format!("{who}{:?}", x.inv); if k == self.mate_wait && self.run.mate_items.get(&who) != Some(&x.inv) { self.run.mate_items.insert(who, x.inv.clone()); self.dirty = true; if self.shop.is_none() { self.rebuild("teammate's items"); } } self.mate_wait = k;
+    }
+    /// "<you> received a <souvenir> souvenir!"
+    fn read_feed(&mut self, sc: &Screen) { let me = norm(&self.g.me); if me.len() < 2 { return; } let mut got = Vec::new();
+        for l in &sc.lines { let low = l.s.to_lowercase(); let Some((who, rest)) = low.split_once("received a") else { continue }; if !norm(who).contains(&me) { continue; } let n = norm(rest.trim_start_matches('n').split("souven").next().unwrap_or("")); if let Some(id) = find(&n, self.d.souvs.values().map(|v| (v.key.as_str(), v.id.as_str()))) { got.push(id.to_string()); } } for g in got { self.got_souv(&g); } }
+
+    fn look(&mut self, t: i64, sc: &Screen) {
+        let r = read(&self.d, sc, &self.run.hero, &self.g.items, self.run.factor); if !r.open { return; }
+        if self.shop.is_none() { self.shop = Some(Shop::new(t, self.g.gold, &self.g.items)); self.reward = None; }
+        let plain = r.cols.iter().filter(|c| c.sure).count(); if plain >= 2 { self.run.factor = r.factor; }
+        // augments under parts you own are yours
+        for c in &r.cols { for p in c.parts.iter().filter(|p| p.owned) { if let Some(a) = &p.aug { if !self.run.augs.iter().any(|x| x.id == a.id && x.on.as_deref() == Some(&p.id)) { if let Some(x) = self.run.augs.iter_mut().find(|x| x.id == a.id && x.on.is_none()) { x.on = Some(p.id.clone()); } else { self.run.augs.push(OwnAug { id: a.id.clone(), tier: a.tier, on: Some(p.id.clone()) }); } } } } }
+        let mut s = self.shop.take().unwrap(); let first = s.made == 0; let ch = s.look(&self.d, t, &r); let ready = s.ready();
+        // a price that was read wrong only matters when it is on the plan
+        let fix = ch.price.iter().any(|id| s.plan.iter().any(|p| !p.done && (p.id == *id || p.col.as_deref() == Some(id)) && { let now = s.now.cols.iter().find(|c| c.id == p.id).map(|c| c.total).or_else(|| s.now.offers.iter().find(|o| o.id == p.id).map(|o| o.price)); p.price > 0 && now.is_none_or(|n| (n - p.price).abs() > 3) }));
+        self.shop = Some(s);
+        if !ready { return; }
+        if first { self.rebuild("new shop"); self.replan(true, "new shop"); }
+        else if ch.rolled { self.rebuild("re-rolled"); self.replan(true, "re-rolled"); }
+        else if fix { self.replan(true, "a price was corrected"); }
+        else if ch.new { self.replan(false, "more was read"); }
+    }
+    fn replan(&mut self, fresh: bool, why: &str) {
+        let c = self.ctx(); let (Some(mut s), Some(b)) = (self.shop.take(), self.run.build.clone()) else { return };
+        let mut now = s.now.clone(); if !self.p.on("lives") { now.life = None; } if !self.p.on("rerolls") && now.reroll.is_some_and(|r| r.0 > 0) { now.reroll = None; }
+        std::mem::swap(&mut s.now, &mut now); s.make(&self.d, self.t, &c, &b, fresh, why); std::mem::swap(&mut s.now, &mut now);
+        self.log.push(format!("plan ({why}), gold {}: {}", c.gold, s.plan.iter().map(|p| self.say(p)).collect::<Vec<_>>().join("; "))); self.shop = Some(s); self.dirty = true;
+    }
+    /// the shop is gone from the screen
+    pub fn close(&mut self, t: i64) { self.t = self.t.max(t); self.closed = t; if let Some(s) = self.shop.take() { if s.made > 0 { let same = self.run.shops.last().is_some_and(|l| l.round == self.run.round && s.opened - l.t < 90_000); let l = ShopLog { t: s.opened, round: self.run.round, gold: s.gold0, left: self.g.gold, bought: s.bought.clone(), rolls: s.rolls };
+        if same { let o = self.run.shops.last_mut().unwrap(); o.bought.extend(l.bought); o.left = l.left; o.rolls += l.rolls; } else { self.run.shops.push(l); } } self.dirty = true; } self.reward = None; }
+
+    // ---- words ----
+    pub fn say(&self, s: &Step) -> String { let n = self.d.name(&s.id); let g = gold(s.price); let aim = s.goal.as_ref().map(|g| self.d.name(g)).unwrap_or_default();
+        match s.kind {
+            Kind::Item => if s.goal.is_some() { format!("Buy {n} ({g}) for {aim}") } else { format!("Buy {n} ({g})") },
+            Kind::Part => format!("Buy {n} ({g}) for {aim}"), Kind::Finish => format!("Finish {n} ({g})"),
+            Kind::Augment => format!("Buy {n} augment ({g}): {}", match &s.on { Some(i) => format!("put it in {}, {}", self.d.name(i), s.why), None => "any item".into() }),
+            Kind::Souvenir => format!("Buy {n} ({g})"), Kind::Life => format!("Buy a life ({g})"), Kind::Pin => format!("Pin {n}"),
+            Kind::Reroll => if s.price == 0 { "Re-roll (free)".into() } else { format!("Re-roll ({g})") }, Kind::Later => format!("Then finish {n}: {g} more"), Kind::Save => format!("Save {g} for {aim}") } }
+
+    // ---- what to show ----
+    fn icon(&self, id: &str) -> String { let i = &self.d.icons; for k in ["items", "souvenirs", "heroes", "abilities", "event_affixes"] { if let Some(p) = i[k][id].as_str() { return p.into(); } }
+        if let Some(a) = self.d.affix(id) { for k in ["item_affixes", "abilities", "souvenirs"] { for x in [&a.id, &a.target] { if let Some(p) = i[k][x.as_str()].as_str() { return p.into(); } } } } String::new() }
+    fn thing(&self, id: &str) -> Value { json!({"id": id, "name": self.d.name(id), "icon": self.icon(id), "cost": self.d.cost(id)}) }
+    fn goal(&self, g: &Goal) -> Value { let mut v = self.thing(&g.id); v["need"] = g.need.into(); v["share"] = ((g.share * 100.0).round()).into(); v["points"] = g.points.into(); v["by"] = g.by.into(); v["new"] = g.new.into(); v["antique"] = self.d.antiques.contains(&g.id).into();
+        v["tip"] = format!("{} gold{}. {:+.1} win points{}", gold(self.d.cost(&g.id)), if g.need > 0 && g.share > 0.0 { format!(", {} left", gold(g.need)) } else { String::new() }, g.points, if g.need > 0 && (1..15).contains(&g.by) { format!(". Should be done by round {}", g.by) } else { String::new() }).into(); v }
+    fn step(&self, s: &Step) -> Value { let mut v = if s.kind == Kind::Life { json!({"id": "life", "name": "Extra life", "icon": ""}) } else if s.kind == Kind::Reroll { json!({"id": "reroll", "name": "Re-roll", "icon": ""}) } else { self.thing(&s.id) };
+        v["kind"] = serde_json::to_value(s.kind).unwrap(); v["price"] = s.price.into(); v["done"] = s.done.into(); v["lto"] = s.lto.into(); v["tier"] = TIERS[s.tier.min(4)].into(); v["say"] = self.say(s).into(); v["why"] = s.why.clone().into();
+        if let Some(g) = &s.goal { v["goal"] = self.thing(g); } if let Some(o) = &s.on { v["on"] = self.thing(o); } if s.kind == Kind::Augment { if let Some(a) = self.d.affix(&s.id) { v["stats"] = a.stats.iter().map(|x| format!("{} {}{}", x.show.to_lowercase(), x.tiers[s.tier.min(4)], if x.pct { "%" } else { "" })).collect::<Vec<_>>().join(", ").into(); } } v }
+    /// labels on Dota's own shop: position (16:9 fractions, middle of the label), size and text
+    pub fn marks(&self) -> Vec<Value> {
+        let mut v = Vec::new(); let Some(s) = &self.shop else { return v }; if s.made == 0 || !self.p.on("marks") { return v; }
+        // a re-roll is shown when nothing is left to buy before it
+        let todo = s.plan.iter().any(|p| p.buys() && p.kind != Kind::Reroll && !p.done);
+        let mut n = 0; let mut used = HashSet::new();
+        for p in &s.plan { let col = p.col.as_ref().and_then(|c| s.now.cols.iter().find(|x| x.id == *c)); let offer = s.now.offers.iter().find(|o| o.id == p.id); if p.buys() && p.kind != Kind::Reroll { n += 1; }
+            // the three columns always stand in the same places; the title only says which one it is
+            let mid = |x: f64| [0.2628, 0.4203, 0.5773].into_iter().find(|m| (m - x).abs() < 0.03).unwrap_or(x);
+            let head = |c: &Column| (mid(c.x), 0.197, 0.05, 0.066); let card = |x: f64, y: f64| (x, y + 0.011, 0.142, 0.052);
+            let (pos, text) = match p.kind { Kind::Finish if offer.is_none() => (col.map(head), format!("FINISH {n}")), Kind::Item if offer.is_none() => (col.map(head), format!("BUY {n}")), Kind::Part => (col.and_then(|c| c.parts.iter().find(|x| x.id == p.id && x.y > 0.0).map(|x| card(mid(c.x), x.y))), format!("BUY {n}")),
+                Kind::Item | Kind::Finish | Kind::Souvenir | Kind::Augment => (offer.map(|o| card(o.x, o.y)), format!("BUY {n}")), Kind::Pin => (col.filter(|c| c.pinned != Some(true)).map(|c| (mid(c.x), 0.146, 0.03, 0.026)), "PIN".into()), Kind::Reroll => (Some((0.536, 0.824, 0.112, 0.036)), "RE-ROLL".into()), Kind::Life => (Some((0.737, 0.738, 0.142, 0.1)), format!("BUY {n}")), _ => (None, String::new()) };
+            if p.kind == Kind::Reroll && (todo || p.done) { continue; }
+            let at = match p.kind { Kind::Reroll | Kind::Pin => "right", Kind::Item | Kind::Finish if offer.is_none() => "left", _ => "in" };
+            if let Some((x, y, w, h)) = pos { if p.kind != Kind::Pin { if let Some(c) = &p.col { used.insert(c.clone()); } } v.push(json!({"kind": if p.done { "done" } else if p.kind == Kind::Pin { "pin" } else { "buy" }, "text": if p.done { "\u{2713}".into() } else { text }, "x": x, "y": y, "w": w, "h": h, "id": p.id, "at": at})); } }
+        for c in s.now.cols.iter() { if !c.sure && c.total > 0 { v.push(json!({"kind": "unsure", "text": "?", "x": c.x, "y": 0.197, "w": 0.05, "h": 0.066, "id": c.id, "at": "left"})); } else if self.p.on("skip_marks") && !used.contains(&c.id) && !s.plan.iter().any(|p| p.col.as_deref() == Some(&c.id)) && c.total > 0 { v.push(json!({"kind": "skip", "text": "skip", "x": c.x, "y": 0.197, "w": 0.05, "h": 0.066, "id": c.id, "at": "left"})); } }
+        v
+    }
+    pub fn skills(&self) -> Skills { let early = self.run.souvs.iter().any(|s| self.d.souvs.get(s).is_some_and(|v| v.desc.contains("can be learned at level 1") && v.core.contains(&self.run.hero))); skills(&self.d, &self.g, &self.run.base, self.run.gift, early) }
+    /// heroes with a win on Puppet King or higher
+    pub fn king(&self) -> HashSet<String> { let mut v: HashSet<String> = self.p.ach.get("heroes").map(|a| a.done.iter().cloned().collect()).unwrap_or_default(); for p in &self.p.past { if p.won && p.diff.unwrap_or(0) >= 5 { v.insert(p.hero.clone()); } } for (h, on) in &self.p.hand { if *on { v.insert(h.clone()); } else { v.remove(h); } } v }
+    pub fn picks(&self) -> Vec<Pick> { let mut rec: HashMap<String, (f64, f64)> = HashMap::new(); let d = self.p.diff; for p in &self.p.past { let w = match p.diff { None => 0.5, Some(x) if x >= d => 1.0, Some(x) => (1.0 - 0.3 * (d - x) as f64).max(0.15) }; let e = rec.entry(p.hero.clone()).or_default(); e.1 += w; if p.won { e.0 += w; } }
+        let need = if self.p.on("ach_pick") && self.p.diff >= 5 { let k = self.king(); self.d.heroes().into_iter().filter(|h| !k.contains(h)).collect() } else { HashSet::new() }; let mut v = picks(&self.d, &self.allies, &rec, &need); if !self.can.is_empty() { v.retain(|p| self.can.contains(&p.id)); } v }
+    pub fn shop_open(&self) -> bool { self.shop.is_some() }
+
+    pub fn view(&self, t: i64) -> Value {
+        let r = &self.run; let live = self.g.live() && self.g.id == r.id && r.won.is_none(); let pick = self.g.picking() && self.g.hero.is_empty();
+        let mut v = json!({"state": if live { "run" } else if pick { "pick" } else if r.won.is_some() && self.g.event && self.g.id == r.id { "done" } else { "idle" }, "shop": self.shop.is_some(), "mode": self.p.mode, "compact": self.p.on("compact"), "set": FEATURES.iter().map(|f| (f.0.to_string(), Value::from(self.p.on(f.0)))).collect::<serde_json::Map<_, _>>()});
+        if pick { let p = self.picks(); v["pick"] = json!({"allies": self.allies.iter().map(|a| self.thing(a)).collect::<Vec<_>>(), "best": p.iter().take(8).map(|x| { let mut o = self.thing(&x.id); o["score"] = x.score.into(); o["why"] = x.why.clone().into(); o["need"] = x.need.into(); o }).collect::<Vec<_>>()}); }
+        if r.hero.is_empty() { return v; }
+        v["hero"] = self.thing(&r.hero); v["diff"] = json!({"n": r.diff, "name": self.d.t["DIFFS"][(r.diff - 1).max(0) as usize]["n"], "sure": r.diff_sure}); v["round"] = r.round.into(); v["gold"] = self.g.gold.into(); v["level"] = self.g.level.into();
+        if let Some(b) = &r.build {
+            v["build"] = json!({"goals": b.goals.iter().map(|g| self.goal(g)).collect::<Vec<_>>(), "fill": b.fill.iter().map(|g| self.goal(g)).collect::<Vec<_>>(), "extra": b.extra.iter().map(|g| self.goal(g)).collect::<Vec<_>>(), "alt": b.alt.iter().map(|g| self.goal(g)).collect::<Vec<_>>(), "budget": b.budget, "cost": b.goals.iter().map(|g| g.need).sum::<i32>()});
+            if let Some(g) = b.open().next() { let mut bag = self.g.items.clone(); let mut parts = Vec::new(); for p in self.d.parts(&g.id) { let had = bag.contains(p); let n = need(&self.d, p, &mut bag, &mut Vec::new()); let mut o = self.thing(p); o["have"] = (had || n == 0).into(); o["need"] = n.into(); parts.push(o); }
+                let mut o = self.goal(g); o["parts"] = parts.into(); o["recipe"] = self.d.items[&g.id].recipe.into(); v["building"] = o; } }
+        if let Some(s) = &self.shop {
+            v["plan"] = json!({"ready": s.made > 0, "steps": s.plan.iter().map(|p| self.step(p)).collect::<Vec<_>>()});
+            let c = self.ctx(); let mut o: Vec<Value> = s.now.cols.iter().map(|c| { let mut o = self.thing(&c.id); o["total"] = c.total.into(); o["sure"] = c.sure.into(); o["pinned"] = c.pinned.into(); o["kind"] = "item".into(); o["for"] = r.build.as_ref().is_some_and(|b| b.goals.iter().any(|g| g.id == c.id || self.d.inside(&c.id, &g.id))).into(); o["left"] = c.parts.iter().filter(|p| !p.owned).count().into(); o }).collect();
+            for x in &s.now.offers { let mut o_ = self.thing(&x.id); o_["total"] = x.price.into(); o_["sure"] = x.sure.into(); o_["lto"] = x.lto.into(); o_["tier"] = TIERS[x.tier.min(4)].into(); o_["kind"] = if self.d.affix(&x.id).is_some() { "augment" } else if self.d.souvs.contains_key(&x.id) { "souvenir" } else { "item" }.into();
+                if self.d.affix(&x.id).is_some() { o_["tip"] = match augs::place(&self.d, &c, &x.id) { Place::Any => "Works in any item".into(), Place::Item(i, w) => format!("Best in {}: {w}", self.d.name(&i)), Place::Nothing(w) => format!("Skip: {w}") }.into(); } o.push(o_); }
+            v["offers"] = o.into(); }
+        if let Some((at, rw)) = &self.reward { if t - at < 2500 { let mut o = serde_json::to_value(rw).unwrap(); for x in o["opts"].as_array_mut().unwrap() { let id = x["id"].as_str().unwrap_or("").to_string(); x["icon"] = self.icon(&id).into(); } v["reward"] = o; } }
+        if let Some((at, left)) = self.timer { let l = left as i64 - (t - at) / 1000; if t - at < 6000 && l >= 0 && self.p.on("backstage") { v["timer"] = l.into(); } }
+        let all: Vec<String> = std::iter::once(r.hero.clone()).chain(r.mates.iter().cloned()).collect(); let (bars, low) = team(&self.d, &all);
+        v["team"] = json!({"heroes": all.iter().map(|h| { let mut o = self.thing(h); o["role"] = match self.d.role(h) { "front" => "Frontline", "heal" => "Support", "rphys" => "Ranged attacker", "magic" => "Caster", _ => "" }.into(); o["items"] = r.mate_items.get(h).map(|v| v.iter().map(|i| self.thing(i)).collect::<Vec<_>>()).unwrap_or_default().into(); o }).collect::<Vec<_>>(), "bars": BARS.iter().zip(bars).map(|(n, b)| json!({"name": n, "v": (b * 100.0).round()})).collect::<Vec<_>>(), "gap": if all.len() > 1 && bars[low] < 0.5 { BARS[low] } else { "" }});
+        if self.p.on("boss_prep") { let next = [4, 5, 9, 10, 14].into_iter().find(|b| *b >= r.round).unwrap_or(14); v["boss"] = json!({"round": next, "now": next == r.round, "list": self.d.t["BOSSES"].as_array().into_iter().flatten().filter(|b| b["r"] == next).map(|b| json!({"name": b["n"], "stats": b["st"], "does": b["m"], "tip": b["tip"]})).collect::<Vec<_>>()}); }
+        let s = self.skills(); let ab = |n: &str| json!({"id": n, "name": skill_name(&r.hero, n), "icon": self.d.icons["abilities"][n].as_str().or(self.d.icons["abilities"][format!("{n}_dc")].as_str()).unwrap_or("")});
+        v["skills"] = json!({"free": s.free, "next": s.next.as_ref().map(|n| ab(n)), "plan": s.plan.iter().map(|(l, n)| { let mut o = if n.is_empty() { json!({"id": "", "name": "Attributes", "icon": ""}) } else { ab(n) }; o["at"] = (*l).into(); o }).collect::<Vec<_>>(), "list": s.list.iter().filter(|x| r.base.contains(&x.name)).map(|x| { let mut o = ab(&x.name); o["level"] = x.level.into(); o }).collect::<Vec<_>>()});
+        if self.p.on("hero_tips") { v["tips"] = self.d.t["GUIDE"][self.d.short(&r.hero)]["tips"].clone(); }
+        v["items"] = self.g.items.iter().map(|i| self.thing(i)).collect::<Vec<_>>().into(); v["souvenirs"] = r.souvs.iter().map(|i| self.thing(i)).collect::<Vec<_>>().into();
+        v["augments"] = r.augs.iter().map(|a| { let mut o = self.thing(&a.id); o["tier"] = TIERS[a.tier.min(4)].into(); if let Some(x) = &a.on { o["on"] = self.d.name(x).into(); } o }).collect::<Vec<_>>().into();
+        v["shops"] = r.shops.iter().map(|s| json!({"round": s.round, "gold": s.gold, "left": s.left, "rolls": s.rolls, "bought": s.bought.iter().map(|b| self.thing(b)).collect::<Vec<_>>()})).collect::<Vec<_>>().into();
+        if let Some(w) = r.won { let fin: Vec<String> = r.items.iter().filter(|i| self.d.target(i)).cloned().collect(); v["summary"] = json!({"won": w, "mins": r.clock / 60, "level": r.level, "items": fin.iter().map(|i| self.thing(i)).collect::<Vec<_>>(), "planned": r.build.as_ref().map(|b| b.goals.len()).unwrap_or(0), "finished": r.build.as_ref().map(|b| b.goals.iter().filter(|g| r.items.contains(&g.id)).count()).unwrap_or(0), "spent": r.shops.iter().map(|s| s.gold - s.left).sum::<i32>()}); }
+        v
+    }
+    /// collection, achievements and past runs, only needed when their tabs are open
+    pub fn book(&self) -> Value {
+        let mut all_s: Vec<&Souv> = self.d.souvs.values().filter(|s| s.pool).collect(); all_s.sort_by(|a, b| a.name.cmp(&b.name));
+        let king = self.king(); let has = |i: &str| self.p.coll.contains(i);
+        json!({"antiques": self.d.antiques.iter().filter(|a| self.d.item(a).is_some()).map(|a| { let mut o = self.thing(a); o["have"] = has(a).into(); o["parts"] = self.d.parts(a).iter().map(|p| self.thing(p)).collect::<Vec<_>>().into(); o["recipe"] = self.d.items[a].recipe.into(); let mut h: Vec<(f64, &String)> = self.d.items[a].heroes.iter().map(|h| (self.d.item_runs(h, a) / 100.0 * 0.2 + self.d.item_points(h, a, 5), h)).collect(); h.sort_by(|a, b| b.0.total_cmp(&a.0).then(a.1.cmp(b.1))); o["heroes"] = h.iter().take(8).map(|h| self.thing(h.1)).collect::<Vec<_>>().into(); o }).collect::<Vec<_>>(),
+            "souvenirs": all_s.iter().map(|s| { let mut o = self.thing(&s.id); o["have"] = has(&s.id).into(); o["core"] = s.core.clone().into(); o["flex"] = s.flex.clone().into(); o["tip"] = s.desc.clone().into(); o }).collect::<Vec<_>>(),
+            "heroes": self.d.heroes().iter().map(|h| { let mut o = self.thing(h); o["king"] = king.contains(h).into(); let p: Vec<&Past> = self.p.past.iter().filter(|p| p.hero == *h).collect(); o["runs"] = p.len().into(); o["wins"] = p.iter().filter(|p| p.won).count().into(); o }).collect::<Vec<_>>(),
+            "achievements": self.p.ach.values().map(|a| json!({"key": a.key, "title": a.title, "n": a.n, "m": a.m})).collect::<Vec<_>>(),
+            "past": self.p.past.iter().rev().map(|p| { let mut o = serde_json::to_value(p).unwrap(); o["hero"] = self.thing(&p.hero); o["items"] = p.items.iter().filter(|i| self.d.cost(i) >= 1000).map(|i| self.thing(i)).collect::<Vec<_>>().into(); o["souvs"] = p.souvs.iter().map(|i| self.thing(i)).collect::<Vec<_>>().into(); o["diff_name"] = p.diff.map(|d| self.d.t["DIFFS"][(d - 1).max(0) as usize]["n"].clone()).unwrap_or(Value::Null); o }).collect::<Vec<_>>(),
+            "features": FEATURES.iter().map(|f| json!({"key": f.0, "on": self.p.on(f.0), "group": f.2, "name": f.3, "text": f.4})).collect::<Vec<_>>(), "mode": self.p.mode, "text": self.p.text})
+    }
+    /// a click in the window
+    pub fn act(&mut self, what: &str, key: &str, val: &Value) -> bool {
+        match what {
+            "set" => { let on = val == true; self.p.set.insert(key.into(), on); } "text" => { self.p.text.insert(key.into(), val.as_str().unwrap_or("").chars().take(300).collect()); }
+            "mode" => { if !["win", "antiques", "souvenirs", "both"].contains(&key) { return false; } self.p.mode = key.into(); if self.g.live() { let old = self.run.build.take(); self.rebuild("goal changed"); if old.is_none() { self.run.build = None; } self.replan(true, "goal changed"); } }
+            "coll" => { if val == true { self.p.coll.insert(key.into()); } else { self.p.coll.remove(key); } } "king" => { self.p.hand.insert(key.into(), val == true); }
+            "diff" => { let d = val.as_i64().unwrap_or(1).clamp(1, 15) as i32; self.p.diff = d; self.run.diff = d; self.run.diff_sure = true; self.rebuild("difficulty set"); }
+            "mate" => { if let Some(i) = self.run.mates.iter().position(|m| m == key) { self.run.mates.remove(i); self.run.mate_items.remove(key); } else if self.run.mates.len() < 3 && key.starts_with(HERO) { self.run.mates.push(key.into()); } }
+            "ally" => { if let Some(i) = self.allies.iter().position(|m| m == key) { self.allies.remove(i); } else if self.allies.len() < 3 { self.allies.push(key.into()); } }
+            "souv" => { if let Some(i) = self.run.souvs.iter().position(|m| m == key) { self.run.souvs.remove(i); } else { self.got_souv(key); } }
+            "rescan" => { let t = self.t; let g = self.g.gold; let b = self.g.items.clone(); if self.shop.is_some() { self.shop = Some(Shop::new(t, g, &b)); } }
+            "forget" => { self.p.past.retain(|p| p.id != key); } "setup" => self.p.setup = val == true, _ => return false }
+        self.dirty = true; true
+    }
+}
+pub fn read_open(sc: &Screen) -> bool { let mut tot = 0; for l in &sc.lines { let n = norm(&l.s); if n.contains("rerollshop") || n.contains("reroiishop") || n.contains("limitedtimeoffer") || (n.contains("roll") && n.contains("shop")) { return true; } if n.starts_with("total") && l.y < 0.3 { tot += 1; } } tot >= 2 }
+pub fn skill_name(hero: &str, id: &str) -> String { let h = hero.trim_start_matches(HERO); let s = id.trim_start_matches(h).trim_start_matches('_').trim_end_matches("_dc"); s.split('_').map(|w| { let mut c = w.chars(); c.next().map(|f| f.to_ascii_uppercase().to_string() + c.as_str()).unwrap_or_default() }).collect::<Vec<_>>().join(" ") }
+const _: f64 = tune::GOLD_BAR;
