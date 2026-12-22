@@ -1,0 +1,65 @@
+name: Train the win model
+
+# Collects parsed public event runs, keeps them, and trains the model behind the advice. It runs only here, on GitHub's machines:
+# the app never trains and never uploads, it downloads the finished win_model.json.
+# Source: DC Build Brain (github.com/madonchik123/dc-build-brain). Their files disappear after 30 days, so a small copy of every run
+# is kept in this repository's "replay-archive" release (a pre-release, so it never counts as the latest version of the app).
+
+on:
+  schedule:
+    - cron: "17 5 * * *"   # once a day
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: train-model
+  cancel-in-progress: false
+
+jobs:
+  train:
+    if: github.repository == 'umidsodikov/midway-of-madness-plus'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Get the runs kept so far
+        run: |
+          gh release view replay-archive >/dev/null 2>&1 || gh release create replay-archive --prerelease --title "Replay archive" --notes "Parsed public event runs and the model trained on them. Used by the app's own update, nothing to install here."
+          mkdir -p lean raw new
+          # an empty archive is only fine when it really is empty: a failed download must stop the job, not start the list again
+          gh release view replay-archive --json assets --jq '.assets[].name' > assets.txt
+          if [ -s assets.txt ]; then gh release download replay-archive --dir lean; fi
+          while read -r f; do [ -s "lean/$f" ] || { echo "missing $f"; exit 1; }; done < assets.txt
+          if grep -q '^runs-' assets.txt && ! grep -qx have.txt assets.txt; then echo "runs without their list; they are collected again, repeats are dropped"; fi
+          touch lean/have.txt
+
+      - name: Get new runs
+        run: |
+          node dev/model/dcb-get.mjs raw lean/have.txt
+          ls raw > got.txt
+          echo "files=$(wc -l < got.txt)" >> "$GITHUB_ENV"
+
+      - name: Shrink and keep them
+        if: env.files != '0'
+        run: |
+          node dev/model/dcb-lean.mjs raw new data/items.json
+          node dev/model/bundle.mjs new bundles "runs-$(date -u +%Y%m%d-%H%M)"
+          gh release upload replay-archive bundles/*.jsonl.gz
+          cat lean/have.txt got.txt > have.txt
+          gh release upload replay-archive have.txt --clobber
+          mv bundles/*.jsonl.gz lean/
+
+      - name: Train, test on runs kept aside, publish the model
+        if: env.files != '0'
+        run: |
+          node --max-old-space-size=11000 dev/model/fit.mjs lean data/items.json v401 --test --out win_model.json
+          node dev/model/gate.mjs win_model.json lean/win_model.json
+          gh release upload replay-archive win_model.json --clobber
