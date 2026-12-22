@@ -1,24 +1,32 @@
 //! Midway of Madness Plus. Reads what Dota sends through Valve's Game State Integration and what is visible on screen.
 //! No game memory, no injection, no automated input.
-#![windows_subsystem = "windows"]
+#![cfg_attr(windows, windows_subsystem = "windows")]
 mod achread;
-mod capture;
 mod check;
 mod draw;
 mod hub;
 mod iconmatch;
 mod import;
 mod jobs;
-mod ocr;
-mod overlay;
+mod keys;
 mod pics;
+mod pins;
 mod screen;
 mod server;
+mod shot;
 mod sign;
-mod window;
+// what differs between the systems: the same names, once for Windows and once in linux/
+#[cfg_attr(target_os = "linux", path = "linux/capture.rs")] mod capture;
+#[cfg_attr(target_os = "linux", path = "linux/letters.rs")] mod letters;
+#[cfg_attr(target_os = "linux", path = "linux/ocr.rs")] mod ocr;
+#[cfg_attr(target_os = "linux", path = "linux/overlay.rs")] mod overlay;
+#[cfg_attr(target_os = "linux", path = "linux/standin.rs")] mod standin;
+#[cfg_attr(target_os = "linux", path = "linux/sys.rs")] mod sys;
+#[cfg_attr(target_os = "linux", path = "linux/window.rs")] mod window;
+#[cfg(target_os = "linux")] #[path = "linux/nn.rs"] mod nn;
 
 use std::path::PathBuf;
-use windows::{core::{w, HSTRING}, Win32::{Foundation::*, System::Threading::CreateMutexW, UI::{HiDpi::*, WindowsAndMessaging::*}}};
+use sys::say;
 /// the only place the number is set is Cargo.toml; what the numbers mean is in CHANGELOG.md
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");
 pub const AGENT: &str = "midway-of-madness-plus";
@@ -35,13 +43,12 @@ pub fn add_line(name: &str, line: &str, cap: u64, keep: usize) {
     if std::fs::metadata(&p).is_ok_and(|m| m.len() > cap) { for i in (1..keep).rev() { let _ = std::fs::rename(d.join(format!("{name}.{i}")), d.join(format!("{name}.{}", i + 1))); } let _ = std::fs::rename(&p, d.join(format!("{name}.1"))); }
     if let Ok(mut f) = std::fs::OpenOptions::new().create(true).append(true).open(&p) { let _ = writeln!(f, "{}", line.replace(['\r', '\n'], " ")); }
 }
-fn say(t: &str) { unsafe { MessageBoxW(None, &HSTRING::from(t), w!("Midway of Madness Plus"), MB_OK | MB_ICONWARNING); } }
 
 fn main() {
-    unsafe { let _ = SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2); }
+    sys::prepare();
     let a: Vec<String> = std::env::args().skip(1).collect();
-    match a.first().map(|s| s.as_str()) { Some("--check") => return check::run(&a[1..]), Some("--crop") => return check::crop(&a[1..]), Some("--marks") => return check::marks(&a[1..]), Some("--import") => { import::cli(&a[1], &a[2]); return } Some("--grab") => return check::grab(&a[1]), Some("--show") => return check::show(&a[1..]), Some("--trial") => { overlay_trial(&a[1]); return } _ => {} }
-    let first = unsafe { let _m = CreateMutexW(None, true, w!("MoMPlus40")); GetLastError() != ERROR_ALREADY_EXISTS }; if !first && std::env::var("MOM_PORT").is_err() { window::show_other(); return; }
+    match a.first().map(|s| s.as_str()) { Some("--check") => return check::run(&a[1..]), Some("--crop") => return check::crop(&a[1..]), Some("--marks") => return check::marks(&a[1..]), Some("--import") => { import::cli(&a[1], &a[2]); return } Some("--grab") => return check::grab(&a[1]), Some("--show") => return standin::show(&a[1..]), Some("--trial") => { overlay_trial(&a[1]); return } _ => {} }
+    if !sys::first() && std::env::var("MOM_PORT").is_err() { window::show_other(); return; }
     // what went wrong ends up in the log and, as a short note, in the window
     std::panic::set_hook(Box::new(|i| { let m = i.payload().downcast_ref::<&str>().map(|s| s.to_string()).or_else(|| i.payload().downcast_ref::<String>().cloned()).unwrap_or_default(); log(&format!("ERROR in {}: {m} at {}", std::thread::current().name().unwrap_or("?"), i.location().map(|l| format!("{}:{}", l.file(), l.line())).unwrap_or_default())); }));
     log(&format!("{VERSION} starting")); hub::start(); jobs::look_language();

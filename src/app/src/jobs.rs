@@ -1,5 +1,5 @@
 //! Work in the background: newest event data, update notice, match details, first setup, closing with Dota.
-use crate::{AGENT, VERSION, capture, data_dir, hub::{self, QUIT}, log, now, server::PORT};
+use crate::{AGENT, VERSION, capture, data_dir, hub::{self, QUIT}, log, now, server::PORT, sys};
 use mom_core::data::HERO;
 use serde_json::{Value, json};
 use std::{path::{Path, PathBuf}, sync::atomic::Ordering::Relaxed, time::Duration};
@@ -37,17 +37,20 @@ fn matches() {
 }
 fn programs() {
     let (mut had, mut gone) = (false, 0);
-    while !QUIT.load(Relaxed) { let dota = capture::running("dota2.exe"); hub::app("old", (capture::running("midway of madness plus.exe") == Some(true)).into()); hub::app("dota_on", (dota == Some(true)).into());
-        // two looks in a row, so a hiccup of Windows never closes the app in a game
+    while !QUIT.load(Relaxed) { let dota = capture::running(sys::DOTA); hub::app("old", (capture::running(sys::OLD) == Some(true)).into()); hub::app("dota_on", (dota == Some(true)).into());
+        #[cfg(target_os = "linux")] hub::app("hidden", if dota == Some(true) && now() - hub::LAST_GSI.load(Relaxed) < 30_000 && capture::hidden() { sys::option().into() } else { Value::Null });
+        // two looks in a row, so a hiccup of the system never closes the app in a game
         match dota { Some(true) => { if !had { look_language(); } had = true; gone = 0; } Some(false) => gone += 1, None => {} } if had && gone >= 3 && now() - hub::LAST_GSI.load(Relaxed) > 20_000 && hub::with(|e| e.p.on("auto_exit")) { log("Dota was closed"); hub::quit(); return; } nap(5); }
 }
 
 // ---- first setup ----
-fn steam() -> Option<PathBuf> { use winreg::{enums::*, RegKey}; [(HKEY_CURRENT_USER, "Software\\Valve\\Steam", "SteamPath"), (HKEY_LOCAL_MACHINE, "SOFTWARE\\WOW6432Node\\Valve\\Steam", "InstallPath"), (HKEY_LOCAL_MACHINE, "SOFTWARE\\Valve\\Steam", "InstallPath")].iter().find_map(|(h, k, v)| RegKey::predef(*h).open_subkey(k).ok()?.get_value::<String, _>(v).ok()).map(PathBuf::from) }
-fn dota() -> Option<PathBuf> { let s = steam()?; let mut l = vec![s.clone()]; if let Ok(t) = std::fs::read_to_string(s.join("steamapps/libraryfolders.vdf")) { for x in t.lines().map(|x| x.trim()).filter(|x| x.starts_with("\"path\"")) { if let Some(p) = x.split('"').nth(3) { l.push(p.replace("\\\\", "\\").into()); } } } l.into_iter().map(|l| l.join("steamapps").join("common").join("dota 2 beta")).find(|p| p.join("game").join("dota").is_dir()) }
+/// the Steam folder: the one that has Dota, or the first there is
+fn steam() -> Option<PathBuf> { let v: Vec<PathBuf> = sys::steam().into_iter().filter(|p| p.is_dir()).collect(); v.iter().find(|s| dota_in(s).is_some()).or(v.first()).cloned() }
+fn dota() -> Option<PathBuf> { dota_in(&steam()?) }
+fn dota_in(s: &Path) -> Option<PathBuf> { let mut l = vec![s.to_path_buf()]; if let Ok(t) = std::fs::read_to_string(s.join("steamapps/libraryfolders.vdf")) { for x in t.lines().map(|x| x.trim()).filter(|x| x.starts_with("\"path\"")) { if let Some(p) = x.split('"').nth(3) { l.push(p.replace("\\\\", "\\").into()); } } } l.into_iter().map(|l| l.join("steamapps").join("common").join("dota 2 beta")).find(|p| p.join("game").join("dota").is_dir()) }
 /// the text between the braces after `"key"`
 pub fn block<'a>(t: &'a str, key: &str) -> Option<&'a str> { let pat = format!("\"{key}\""); let mut at = 0; while let Some(i) = t[at..].find(&pat) { let s = at + i + pat.len(); let r = t[s..].trim_start(); if r.starts_with('{') { let o = t.len() - r.len(); let mut d = 0; for (k, c) in t[o..].char_indices() { if c == '{' { d += 1; } else if c == '}' { d -= 1; if d == 0 { return Some(&t[o..o + k + 1]); } } } return None; } at = s; } None }
-pub fn option_in(t: &str) -> Option<bool> { let d = block(block(t, "apps")?, "570")?; Some(d.lines().any(|l| { let l = l.trim().to_lowercase(); l.starts_with("\"launchoptions\"") && l.contains("-gamestateintegration") })) }
+pub fn option_in(t: &str) -> Option<bool> { let d = block(block(t, "apps")?, "570")?; Some(d.lines().any(|l| { let l = l.trim().to_lowercase(); l.starts_with("\"launchoptions\"") && sys::option().split(' ').all(|w| l.contains(&w.to_lowercase())) })) }
 fn launch() -> Option<bool> { let mut r = None; for e in std::fs::read_dir(steam()?.join("userdata")).ok()?.flatten() { if let Some(b) = std::fs::read_to_string(e.path().join("config/localconfig.vdf")).ok().and_then(|t| option_in(&t)) { r = Some(r.unwrap_or(false) || b); } } r }
 /// the language Dota shows its texts in, from the small file it reads when it starts
 pub fn dota_language() -> Option<String> { language_in(&std::fs::read_to_string(dota()?.join("game/dota/cfg/boot.vcfg")).ok()?) }
@@ -56,14 +59,14 @@ pub fn look_language() { let l = dota_language().unwrap_or_default(); if hub::wi
 fn cfg(d: &Path) -> PathBuf { d.join("game/dota/cfg/gamestate_integration/gamestate_integration_mom_plus40.cfg") }
 fn cfg_text() -> String { let parts = ["provider", "map", "player", "hero", "abilities", "items", "draft", "wearables", "events"].map(|p| format!("\t\t\"{p}\"\t\"1\"\n")).concat(); format!("\"Midway of Madness Plus 40\"\n{{\n\t\"uri\"\t\"http://127.0.0.1:{PORT}/gsi\"\n\t\"timeout\"\t\"5.0\"\n\t\"buffer\"\t\"0.1\"\n\t\"throttle\"\t\"0.3\"\n\t\"heartbeat\"\t\"10.0\"\n\t\"data\"\n\t{{\n{parts}\t}}\n}}\n") }
 /// what is in place: Dota found, its file written, launch option set (null = can't tell), Dota sending
-pub fn setup() -> Value { let d = dota(); json!({"dota": d.is_some(), "file": d.as_ref().is_some_and(|d| std::fs::read_to_string(cfg(d)).is_ok_and(|t| t == cfg_text())), "option": launch(), "live": now() - hub::LAST_GSI.load(Relaxed) < 30_000, "text": "-gamestateintegration"}) }
+pub fn setup() -> Value { let d = dota(); json!({"dota": d.is_some(), "file": d.as_ref().is_some_and(|d| std::fs::read_to_string(cfg(d)).is_ok_and(|t| t == cfg_text())), "option": launch(), "live": now() - hub::LAST_GSI.load(Relaxed) < 30_000, "text": sys::option()}) }
 fn word(s: &str) -> String { hub::with(|e| e.d.tr(s)) }
-pub fn install() -> Value { let Some(d) = dota() else { return json!({"ok": false, "why": word("Dota 2 was not found on this PC.")}) }; let f = cfg(&d); let r = std::fs::create_dir_all(f.parent().unwrap()).and_then(|_| std::fs::write(&f, cfg_text())); match r { Ok(_) => { log("Dota's game state file written"); json!({"ok": true}) } Err(e) => { log(&format!("Dota's file could not be written: {e}")); json!({"ok": false, "why": word("Windows did not allow writing into the Dota folder.")}) } } }
+pub fn install() -> Value { let Some(d) = dota() else { return json!({"ok": false, "why": word("Dota 2 was not found on this PC.")}) }; let f = cfg(&d); let r = std::fs::create_dir_all(f.parent().unwrap()).and_then(|_| std::fs::write(&f, cfg_text())); match r { Ok(_) => { log("Dota's game state file written"); json!({"ok": true}) } Err(e) => { log(&format!("Dota's file could not be written: {e}")); json!({"ok": false, "why": word(sys::NO_WRITE)}) } } }
 /// links and folders the window may open, by name only
-pub fn open(what: &str) { use windows::{core::{HSTRING, w}, Win32::UI::{Shell::ShellExecuteW, WindowsAndMessaging::SW_SHOWNORMAL}}; let t = match what { "update" => format!("https://github.com/{REPO}/releases/latest"), "site" => "https://midwaymadness.org/".into(), "language" => "ms-settings:regionlanguage".into(), "logs" => crate::logs_dir().display().to_string(), "webview" => "https://developer.microsoft.com/microsoft-edge/webview2/".into(), _ => return }; unsafe { ShellExecuteW(None, w!("open"), &HSTRING::from(t), None, None, SW_SHOWNORMAL); } }
+pub fn open(what: &str) { let t = match what { "update" => format!("https://github.com/{REPO}/releases/latest"), "site" => "https://midwaymadness.org/".into(), "language" => "ms-settings:regionlanguage".into(), "logs" => crate::logs_dir().display().to_string(), "webview" => "https://developer.microsoft.com/microsoft-edge/webview2/".into(), "window" => { crate::window::show(); return } _ => return }; sys::open(&t); }
 #[cfg(test)]
 mod t { use super::*;
-    #[test] fn finds_the_launch_option() { let f = |o: &str| format!("\"a\"\n{{\n\"apps\"\n{{\n\"440\"\n{{\n\"LaunchOptions\" \"-x\"\n}}\n\"570\"\n{{\n\"LaunchOptions\"\t\"{o}\"\n}}\n}}\n}}"); assert_eq!(option_in(&f("-novid -gamestateintegration")), Some(true)); assert_eq!(option_in(&f("-novid")), Some(false)); assert_eq!(option_in("x"), None); }
+    #[test] fn finds_the_launch_option() { let f = |o: &str| format!("\"a\"\n{{\n\"apps\"\n{{\n\"440\"\n{{\n\"LaunchOptions\" \"-x\"\n}}\n\"570\"\n{{\n\"LaunchOptions\"\t\"{o}\"\n}}\n}}\n}}"); assert_eq!(option_in(&f(&format!("-novid {}", sys::option()))), Some(true)); assert_eq!(option_in(&f("-novid")), Some(false)); assert_eq!(option_in("x"), None); }
     #[test] fn finds_the_language() { assert_eq!(language_in("\"boot\"\n{\n\t\"UILanguage\"\t\t\"schinese\"\n\t\"AudioLanguage\"\t\t\"english\"\n}"), Some("zh".into())); assert_eq!(language_in("\"UILanguage\" \"klingon\""), None); assert_eq!(language_in(""), None); }
     #[test] fn versions() { let order = ["", "replay-archive", "v38", "v38.4", "v39.6", "v39.7", "2.0.0", "v2.1.0", "2.1.1", "2.2.0", "2.10.0", "3.0.0"]; for w in order.windows(2) { assert!(num(w[0]) <= num(w[1]), "{w:?}"); } assert!(num("v39.7") < num(VERSION)); assert_eq!(num("v2.1.0"), num("2.1.0")); assert!(num("2.9.0") < num("2.10.0")); assert_eq!(VERSION.split('.').count(), 3); }
 }

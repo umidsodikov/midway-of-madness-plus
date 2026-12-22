@@ -1,8 +1,7 @@
 //! Two loops: a fast one that only answers "is the shop still there", and a slower one that reads all text.
-use crate::{achread, capture::{self, Shot}, hub::{self, PHASE, QUIT}, iconmatch, log, now, ocr, overlay, sign::{self, Sig, Watch}};
+use crate::{achread, capture::{self, RECT, Shot}, hub::{self, PHASE, QUIT}, iconmatch, log, now, ocr, overlay, pins, sign::{self, Sig, Watch}, sys};
 use mom_core::{engine::{read_open, Extra}, read::Screen};
 use std::{sync::{atomic::Ordering::Relaxed, Condvar, Mutex}, time::Duration};
-use windows::Win32::Foundation::RECT;
 
 static WATCH: Mutex<Option<Watch>> = Mutex::new(None);
 static GO: (Mutex<bool>, Condvar) = (Mutex::new(false), Condvar::new());
@@ -24,7 +23,7 @@ fn fast() {
 /// a tiny grey copy, to see whether anything on screen changed at all
 fn small(s: &Shot) -> Vec<u8> { let mut v = Vec::with_capacity(64 * 36); for y in 0..36 { for x in 0..64 { let (r, g, b) = s.px((x * 2 + 1) * s.w / 128, (y * 2 + 1) * s.h / 72); v.push(((r + g + b) / 3.0) as u8); } } v }
 fn slow() {
-    unsafe { let _ = windows::Win32::System::WinRT::RoInitialize(windows::Win32::System::WinRT::RO_INIT_MULTITHREADED); }
+    sys::reader_thread();
     let mut rd: Option<(String, usize, i64, Option<ocr::Reader>)> = None;
     let (mut last, mut told, mut looks, mut fails) = (Vec::new(), String::new(), 0, 0);
     while !QUIT.load(Relaxed) {
@@ -32,14 +31,14 @@ fn slow() {
         { let g = GO.0.lock().unwrap_or_else(|e| e.into_inner()); let ms = match ph { 2 if open => if looks <= 6 { 30 } else { 350 }, 2 => 600, 1 => 700, _ => 1500 }; let (mut g, _) = GO.1.wait_timeout_while(g, Duration::from_millis(ms), |b| !*b).unwrap_or_else(|e| e.into_inner()); *g = false; }
         // Dota's language can change between two starts, and the missing reader of Windows can be installed while the app runs
         let (game, tongue) = hub::with(|e| (e.d.game.clone(), e.d.tongue.clone())); let id = tongue.as_ref().map_or(0, |t| std::sync::Arc::as_ptr(t) as usize);
-        if rd.as_ref().is_none_or(|r| r.0 != game || r.1 != id || (r.3.is_none() && now() - r.2 > 20_000)) { let r = ocr::reader(&game, tongue); if let (Err(e), true) = (&r, rd.as_ref().is_none_or(|r| r.0 != game)) { log(&format!("Windows text recognition for \"{game}\" is missing: {e}")); } else if r.is_ok() { log(&format!("reading Dota in \"{game}\"")); } hub::app("ocr", if r.is_ok() { true.into() } else { game.clone().into() }); rd = Some((game, id, now(), r.ok())); }
+        if rd.as_ref().is_none_or(|r| r.0 != game || r.1 != id || (r.3.is_none() && now() - r.2 > 20_000)) { let r = ocr::reader(&game, tongue); if let (Err(e), true) = (&r, rd.as_ref().is_none_or(|r| r.0 != game)) { log(&format!("text recognition for \"{game}\" is missing: {e}")); } else if r.is_ok() { log(&format!("reading Dota in \"{game}\"")); } hub::app("ocr", if r.is_ok() { true.into() } else { game.clone().into() }); rd = Some((game, id, now(), r.ok())); }
         let Some(en) = rd.as_ref().and_then(|r| r.3.as_ref()) else { continue }; let Some(h) = capture::dota_shown() else { continue }; let on = |k: &str| hub::with(|e| e.p.on(k)); if ph == 0 && !on("ach_read") { continue; }
         let a = capture::dota_area(h); let t = now(); let open = watch(|w| w.open); let (Some(shot), st) = (capture::grab(a, en.width()), if ph == 2 { strip(a) } else { None }) else { continue };
         if ph != 2 && ph != 1 { let s = small(&shot); let same = last.len() == s.len() && last.iter().zip(&s).filter(|(a, b)| (**a as i32 - **b as i32).abs() > 10).count() < 12; last = s; if same { continue; } }
         let lines = match ocr::lines(en, &shot) { Ok(l) => { fails = 0; l } Err(e) => { fails += 1; if fails == 3 { log(&format!("reading the screen fails: {e}")); } continue } };
         let mut sc = Screen { ar: shot.w as f64 / shot.h as f64, lines, ..Default::default() }; let text = read_open(&sc); let mut x = Extra::default();
         let open = if let (2, Some(st)) = (ph, &st) { if let Some(on) = watch(|w| w.text(text, st)) { turned(on, t); on } else { open } } else { false };
-        if open { sc.pins = ocr::pins(&shot, &sc.lines); if on("icon_match") { sc.icons = iconmatch::scan(&shot, &sc.lines); } }
+        if open { sc.pins = pins::pins(&shot, &sc.lines); if on("icon_match") { sc.icons = iconmatch::scan(&shot, &sc.lines); } }
         if ph == 1 { x.allies = iconmatch::pick_slots(&shot); x.can = iconmatch::can_pick(&shot, &sc.lines); }
         if ph == 2 { x.team = iconmatch::mates(&shot); x.lives = iconmatch::lives(&shot); if on("mate_read") { x.inv = iconmatch::inventory(&shot); } }
         if on("ach_read") && !open { x.ach = achread::scan(&shot, &sc.lines, en); }

@@ -1,8 +1,8 @@
 // The whole program against a stand-in for the game: screenshots shown full screen, made-up game state sent to it.
 // usage: node tests/e2e.mjs <built exe> <empty test folder with data/> <shop.png=state.json> [more...]     never runs while Dota runs
 import fs from "fs"; import path from "path"; import { spawn, execSync } from "child_process";
-const [exe, root, ...shots] = process.argv.slice(2), port = 3940, sleep = ms => new Promise(r => setTimeout(r, ms)), tasks = () => execSync("tasklist").toString();
-if (/dota2\.exe|midway of madness plus/i.test(tasks())) { console.log("Dota or the app is running, not started"); process.exit(2); }
+const [exe, root, ...shots] = process.argv.slice(2), port = 3940, sleep = ms => new Promise(r => setTimeout(r, ms)), win = process.platform === "win32", tasks = () => win ? execSync("tasklist").toString() : execSync("ps -eo comm").toString();
+if ((win ? /dota2\.exe|midway of madness plus/i : /^dota2$/im).test(tasks())) { console.log("Dota or the app is running, not started"); process.exit(2); }
 const base = `http://127.0.0.1:${port}`, log = path.join(root, "logs/app_log.txt"), prof = path.join(root, "data/profile.json"), fail = []; const ok = (c, t) => { console.log((c ? "ok    " : "FAIL  ") + t); if (!c) fail.push(t); };
 for (const f of ["run.json", "run.json.bak", "profile.json.bak"]) fs.rmSync(path.join(root, "data", f), { force: true });
 fs.writeFileSync(prof, JSON.stringify({ set: { my_stats: false, update_check: false, daily_data: false, hotkeys: false, auto_exit: false }, diff: 5, setup: false, from: "new" })); fs.mkdirSync(path.dirname(log), { recursive: true }); fs.writeFileSync(log, "");
@@ -10,7 +10,7 @@ const start = async () => { const p = spawn(exe, ["--no-window"], { env: { ...pr
 const view = () => fetch(base + "/api/view").then(r => r.json()).then(r => r.view); let clock = 100, cur = null, match = "9000000001";
 const state = (s, over = {}) => ({ map: { game_state: "DOTA_GAMERULES_STATE_GAME_IN_PROGRESS", customgamename: "dark_carnival", matchid: match, clock_time: clock++, win_team: "none", paused: false, ...over }, player: { gold: s.gold, team_name: "radiant" }, hero: { name: s.hero, level: s.level, alive: true }, items: Object.fromEntries(s.items.map((n, i) => ["slot" + i, { name: n }])), abilities: Object.fromEntries((s.skills || []).map((a, i) => ["ability" + i, { name: a[0], level: a[1], ability_active: true, ultimate: a[2] }])) });
 const send = (s, o) => fetch(base + "/gsi", { method: "POST", body: JSON.stringify(state(s, o)) });
-let app = await start(); const beat = setInterval(() => { if (cur) send(cur).catch(() => {}); }, 400); const dir = fs.mkdtempSync(path.join(root, "standin")); const fake = path.join(dir, "dota2.exe"); fs.copyFileSync(exe, fake);
+let app = await start(); const beat = setInterval(() => { if (cur) send(cur).catch(() => {}); }, 400); const dir = fs.mkdtempSync(path.join(root, "standin")); const fake = path.join(dir, win ? "dota2.exe" : "standin"); fs.copyFileSync(exe, fake);
 try {
   ok((await view()).state === "idle", "starts and waits for a run"); const st = shots.map(x => { const i = x.lastIndexOf("="); return [x.slice(0, i), JSON.parse(fs.readFileSync(x.slice(i + 1)))]; });
   for (const [k, [pic, s]] of st.entries()) {
