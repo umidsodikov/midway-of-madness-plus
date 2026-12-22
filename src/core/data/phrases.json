@@ -316,7 +316,7 @@
 "Add": ["Добавить","Añadir","添加"],
 "No special tips for this hero": ["Для этого героя нет особых советов","Sin consejos especiales para este héroe","该英雄没有特别提示"],
 "Skills": ["Способности","Habilidades","技能"],
-"{n} free": ["свободно: {n}","{n} libres","可用 {n} 点"],
+"{n} free": ["свободно: {n}","libres: {n}","可用 {n} 点"],
 "Learn now": ["Изучить сейчас","Aprende ahora","现在学习"],
 "Next": ["Далее","Siguiente","下一个"],
 "All learned": ["Всё изучено","Todo aprendido","已全部学习"],

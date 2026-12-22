@@ -18,6 +18,13 @@ only reads the screen and draws.
 - `src/tests/e2e.mjs`: the whole program against screenshots shown full screen by a stand-in for the game (`--show`).
 `cloud/` and `data/` are also used by older versions of the app and keep their format.
 
+## Languages
+- The core works in English. `tongue.rs` puts every line read from a Russian, Spanish or Chinese Dota into Dota's English words right after the text reading,
+  so shop, rewards and achievements have one code path. An English Dota skips it.
+- `src/core/data/words.json` holds Dota's own words. After a Dota update that adds or renames something: `node tools/update-words.mjs "<dota 2 beta folder>"`.
+- `src/core/data/phrases.json` holds the app's own texts. A new text needs all three translations; `tests/words.rs` fails without them.
+- In Russian the items, souvenirs and skills keep English names, so a second reader for Latin letters runs next to the Russian one.
+
 ## State
 - `Run` (one match: hero, difficulty, round, build, souvenirs, augments, team) and `Shop` (the open shop: columns, augments, offer, plan) are the
   only live state, saved as `data/run.json` after every change, so a restart mid-run continues. `Profile` (settings, collection, achievements,

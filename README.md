@@ -68,6 +68,10 @@ achievement in Dota and your progress is copied. **My stats** shows your own pas
 <img src="docs/screenshots/collection.png" alt="Antiques and souvenirs" width="700">
 <img src="docs/screenshots/achievements.png" alt="Achievement progress" width="700">
 
+### Languages
+
+English, Russian, Spanish and Simplified Chinese, for the app and for the Dota it reads. The language is taken from Dota and can be changed in the settings.
+
 ### Settings
 Every feature has its own switch.
 
