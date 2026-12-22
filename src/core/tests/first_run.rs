@@ -50,3 +50,13 @@ fn dawn(level: i32, ranks: [i32; 4]) -> Game { Game { event: true, id: "1".into(
     let mut e = Engine::new(d, Profile::default(), Run::default(), None); let b = e.book(); let a = b["antiques"].as_array().unwrap(); assert!(a.iter().all(|x| !x["gives"].as_array().unwrap().is_empty() && !x["parts"][0]["tip"].as_str().unwrap().is_empty()));
     e.p.set.insert("antique_text".into(), false); let b = e.book(); assert!(b["antiques"][0]["gives"].is_null() && b["antiques"][0]["tip"].is_null());
 }
+#[test] fn team_items_are_shown_and_can_be_ticked() {
+    let mut e = Engine::new(data(), Profile { diff: 5, ..Default::default() }, Run::default(), None); e.game(1000, Game { gold: 900, ..dawn(1, [0; 4]) }); e.act("mate", "npc_dota_hero_oracle", &true.into());
+    let on = |e: &Engine, k: &str| { let v = e.view(1000); v["team"]["has"].as_array().unwrap().iter().find(|x| x["key"] == k).unwrap()["on"] == true }; let planned = |e: &Engine, id: &str| e.run.build.as_ref().unwrap().goals.iter().any(|g| g.id == id);
+    // every item of the list that a build wants leaves it once the team has it, and may come back
+    let mut left = 0; for g in e.d.t["TEAM_AURA"].as_array().unwrap().clone() { let k = g["k"].as_str().unwrap(); assert!(!on(&e, k)); let ids: Vec<&str> = g["ids"].as_array().unwrap().iter().map(|i| i.as_str().unwrap()).collect(); let was = ids.iter().any(|i| planned(&e, i)); assert!(e.act("teamhas", k, &true.into())); assert!(on(&e, k) && !ids.iter().any(|i| planned(&e, i)), "{k}"); left += was as i32; e.act("teamhas", k, &false.into()); assert!(!on(&e, k)); } let _ = left;
+    // read from the screen: ticked by itself, a click takes it back
+    e.run.team_has.clear(); e.run.mate_items.insert("npc_dota_hero_oracle".into(), vec!["item_guardian_greaves".into()]); assert!(on(&e, "heal")); let v = e.view(1000); let h = v["team"]["has"].as_array().unwrap().iter().find(|x| x["key"] == "heal").unwrap().clone(); assert_eq!((&h["who"], &h["name"]), (&"Oracle".into(), &"Guardian Greaves".into()));
+    e.act("teamhas", "heal", &false.into()); assert!(!on(&e, "heal")); assert!(!e.act("teamhas", "nothing", &true.into()));
+    e.p.set.insert("team_items".into(), false); assert!(e.view(1000)["team"]["has"].is_null());
+}

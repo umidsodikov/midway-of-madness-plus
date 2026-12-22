@@ -8,6 +8,9 @@ Three numbers, such as 2.1.1:
 
 The number is set in `app/Cargo.toml` and nowhere else. Every build that gets installed has its own number and an entry here.
 
+## 2.8.0 (2026-12-22)
+- Hero and team shows what each teammate carries. "Team already has" has a button for each aura and team item: what is ticked is not suggested to you. Reading a teammate's items ticks them by itself.
+
 ## 2.7.0 (2026-12-22)
 - Collection: click an antique to see its bonuses and effects, or point at an antique or one of its parts.
 - The app calls itself "the app" or "Midway of Madness Plus" in its texts.

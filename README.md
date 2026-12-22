@@ -57,10 +57,11 @@ A small pop-up when a skill point is free, the order for the next levels, and wh
 <img src="docs/screenshots/skills-and-boss.png" alt="Hero tips, skill order and next boss" width="460">
 
 ### Your team
-What the team is good at and what it lacks. Click a teammate in the game and the app reads their items, so you are not
-told to buy an aura they already have.
+What the team is good at and what it lacks. Click a teammate in the game and their items
+show up here. **Team already has** ticks auras and team items by itself, and you can tick them by hand too. What is
+ticked is not suggested to you.
 
-<img src="docs/screenshots/team.png" alt="Team strengths" width="560">
+<img src="docs/screenshots/team.png" alt="Teammates' items, what the team already has and team strengths" width="560">
 
 ### Everything in one window
 For a second monitor. There is also a compact window with only the next purchase, skill and reward, and a big overlay for

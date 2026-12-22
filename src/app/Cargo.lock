@@ -1282,7 +1282,7 @@ dependencies = [
 
 [[package]]
 name = "mom_plus"
-version = "2.7.0"
+version = "2.8.0"
 dependencies = [
  "image",
  "mom-core",

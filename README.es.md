@@ -62,10 +62,11 @@ próximo jefe.
 <img src="docs/screenshots/es/skills-and-boss.png" alt="Consejos del héroe, orden de habilidades y próximo jefe" width="460">
 
 ### Tu equipo
-En qué es bueno el equipo y qué le falta. Haz clic en un aliado en el juego y la aplicación lee sus objetos, para no
-recomendarte un aura que ya tenéis.
+En qué es bueno el equipo y qué le falta. Haz clic en un aliado en el juego y sus objetos aparecen
+aquí. **El equipo ya tiene** marca solo las auras y los objetos de equipo, y también puedes marcarlos a mano. Lo marcado
+no se te sugiere.
 
-<img src="docs/screenshots/es/team.png" alt="Puntos fuertes del equipo" width="560">
+<img src="docs/screenshots/es/team.png" alt="Objetos de los aliados, lo que el equipo ya tiene y sus puntos fuertes" width="560">
 
 ### Todo en una ventana
 Para un segundo monitor. También hay una ventana compacta con solo la próxima compra, habilidad y recompensa, y un panel

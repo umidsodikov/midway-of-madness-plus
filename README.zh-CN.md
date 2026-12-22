@@ -52,9 +52,9 @@ Dota 2 **Midway of Madness** 活动的实时助手。它跟随你的对局，告
 <img src="docs/screenshots/zh-CN/skills-and-boss.png" alt="英雄提示、加点顺序和下一个首领" width="460">
 
 ### 你的队伍
-显示队伍擅长什么、缺少什么。在游戏中点击队友，应用就会读取其物品，避免推荐队伍已有的光环。
+显示队伍擅长什么、缺少什么。在游戏中点击队友，其物品就会显示在这里。**队伍已有**会自动勾选光环和团队物品，也可以手动勾选。已勾选的物品不会再向你推荐。
 
-<img src="docs/screenshots/zh-CN/team.png" alt="队伍强项" width="560">
+<img src="docs/screenshots/zh-CN/team.png" alt="队友物品、队伍已有的物品和队伍强项" width="560">
 
 ### 一个窗口看全部
 适合放在第二个显示器上。另有只显示下一次购买、技能和奖励的精简窗口，以及适合单屏玩家、显示在游戏上方的大型面板。
