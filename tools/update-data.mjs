@@ -1,4 +1,4 @@
-// Daily data check (run by .github/workflows/daily-update.yml).
+// Daily data check (run by .github/workflows/daily-update.yml). By hand, from the main folder: node tools/update-data.mjs
 // Downloads the event data the app uses from the Midway of Madness wiki, checks each file looks right,
 // keeps a checked copy in data/ (the app falls back to it when the wiki is down) and writes data/checked.json.
 import { writeFileSync, mkdirSync } from "node:fs";
