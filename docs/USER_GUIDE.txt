@@ -31,6 +31,8 @@ The app speaks English, Russian, Spanish and Simplified Chinese, and reads Dota 
 To choose yourself: Settings > Language.
 Windows needs its own text recognition for Russian and for Chinese. The app says so when it is missing: add the language in the
 Windows settings under Time and language, Language.
+Reading Dota in Russian, Spanish and Chinese is new and not proven in a real run yet. If something is read wrong, set Dota to
+English. The app can stay in your language.
 
 COMING FROM AN OLDER VERSION
 Put the "v2" folder inside the old program's folder before the first start. Your collection, achievements and past runs are

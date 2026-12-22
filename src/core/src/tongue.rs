@@ -102,7 +102,9 @@ impl Tongue {
         let value = |l: &Line, t: String| -> String { let Some((head, v)) = t.split_once(": ").filter(|(h, _)| *h == "TOTAL" || self.labels.values().any(|x| x.to_uppercase() == *h)) else { return t }; let n = |s: &str| s.chars().filter(|c| c.is_ascii_digit()).count();
             let Some(o) = latin.iter().filter(|b| over(l, b)).filter_map(|b| b.s.rsplit_once(':').map(|x| x.1.trim())).max_by_key(|x| n(x)) else { return t }; if n(o) == 0 || n(o) < n(v) || o.chars().any(|c| c.is_alphabetic() && !"OoIlS".contains(c)) { return t; } let c: Vec<char> = o.chars().collect(); if head == "TOTAL" { format!("TOTAL: {}", groups(&c)) } else { format!("{head}: {}", worth(&c)) } };
         let mut second: Vec<Option<(Line, String)>> = latin.iter().cloned().filter_map(|l| self.line(&l).map(|t| Some((l, t)))).collect(); let mut out: Vec<(Line, bool)> = Vec::new();
-        for l in v { let t = self.line(&l).map(|t| value(&l, t)); let mine: Vec<usize> = (0..second.len()).filter(|i| second[*i].as_ref().is_some_and(|b| over(&l, &b.0))).collect();
+        for l in v {
+            if let Some((b, gold)) = self.button(&l, &latin) { let price = b.s.chars().any(|c| c.is_ascii_digit()); for s in second.iter_mut() { if s.as_ref().is_some_and(|x| over(&l, &x.0) && (price || x.0.x < 0.54)) { *s = None; } } out.push((b, true)); out.extend(gold.map(|g| (g, true))); continue; }
+            let t = self.line(&l).map(|t| value(&l, t)); let mine: Vec<usize> = (0..second.len()).filter(|i| second[*i].as_ref().is_some_and(|b| over(&l, &b.0))).collect();
             if !mine.is_empty() && (t.is_none() || (!sure(&l.s) && mine.iter().any(|i| sure(&second[*i].as_ref().unwrap().0.s)))) { for i in mine { let (b, t) = second[i].take().unwrap(); out.push(put(b, Some(t))); } } else { for i in mine { second[i] = None; } out.push(put(l, t)); } }
         for (b, t) in second.into_iter().flatten() { out.push(put(b, Some(t))); }
         // a card's title on two lines
@@ -111,6 +113,19 @@ impl Tongue {
             let Some(j) = (0..out.len()).find(|j| { let b = &out[*j].0; !out[*j].1 && b.y > a.y + 0.005 && b.y < a.y + 0.03 && (mid(a) - mid(b)).abs() < 0.04 }) else { continue }; let src = |l: &Line| if l.raw.is_empty() { l.s.clone() } else { l.raw.clone() }; let (ta, tb) = (src(a), src(&out[j].0));
             if let Some((_, en)) = Self::best(&key(&format!("{ta} {tb}")), self.cards.iter().map(|c| (&c.0, &c.1))) { let en = if caps(&ta) { en.to_uppercase() } else { en.into() }; out[i].0.raw = ta; out[i].0.s = en; out[i].1 = true; out[j].0.raw = tb; out[j].0.s = String::new(); out[j].1 = true; } }
         out.into_iter().map(|x| x.0).collect()
+    }
+    /// The re-roll button and the gold left of it. The reader takes both for one line when the button's text is long, and the button's icon can cost it the first
+    /// letters. Nothing else is ever written there, so the end of the text is enough.
+    fn button(&self, l: &Line, latin: &[Line]) -> Option<(Line, Option<Line>)> {
+        if !(0.795..0.84).contains(&l.y) || l.x < 0.4 || l.x > 0.6 { return None; } let (k, at) = keyed(&l.s); let w = self.w("reroll"); if w.is_empty() { return None; } let least = if cjk(w) { 2 } else { 5.max(w.len() * 2 / 5) };
+        let free = inside(&k, self.w("free")); let (a, e) = (0..=w.len().saturating_sub(least)).find_map(|i| inside(&k, &w[i..])).or(free)?; let part = |a: usize| at.get(a).copied().unwrap_or(l.s.len());
+        let digits = |s: &str| s.chars().filter_map(|c| match c { 'O' | 'o' | 'О' | 'о' => Some('0'), c if c.is_ascii_digit() => Some(c), _ => None }).collect::<String>();
+        let row = || latin.iter().filter(|b| (b.y - l.y).abs() < 0.015); let last = |s: &str| s.rsplit(|c: char| !c.is_ascii_digit()).find(|x| !x.is_empty()).unwrap_or("").to_string();
+        let s = if free.is_some() { let n = l.s.chars().rev().find_map(|c| c.to_digit(10)).unwrap_or(1); format!("RE-ROLL SHOP FREE ({n})") } else { let n = last(&l.s[part(e)..]); let n = if n.is_empty() { row().filter(|b| b.x < l.x + l.w && b.x + b.w > 0.55).map(|b| last(&b.s)).find(|n| n.len() > 1).unwrap_or_default() } else { n }; format!("RE-ROLL SHOP {n}").trim().to_string() };
+        // the gold: digits before the first word
+        let lead = |s: &str| { let s: String = s.chars().skip_while(|c| !c.is_ascii_digit()).collect(); let v: Vec<String> = s.split(|c| " ,.\u{a0}".contains(c)).filter(|x| !x.is_empty()).enumerate().map(|(i, x)| { let n = x.chars().take_while(|c| c.is_ascii_digit() || "OoОо".contains(*c)).count(); /* the next word can stick to it: "2,1483aMeHHTb" */ if n == x.chars().count() { digits(x) } else if i == 1 && n >= 3 { digits(&x.chars().take(3).collect::<String>()) } else { String::new() } }).collect(); match v.as_slice() { [a, b, ..] if a.len() < 3 && b.len() == 3 => format!("{a}{b}"), [a, ..] => a.clone(), _ => String::new() } }; let mut gold = None;
+        if l.x < 0.47 { let mut v = vec![lead(&l.s[..part(a)])]; v.extend(row().filter(|b| b.x < 0.47 && b.x + b.w > 0.5).map(|b| lead(&b.s))); if let Some(g) = v.into_iter().filter(|g| (3..=5).contains(&g.len()) && !g.starts_with('0')).max_by_key(|g| g.len()) { gold = Some(Line { raw: l.s.clone(), s: groups(&g.chars().collect::<Vec<_>>()), w: 0.034, ..l.clone() }); } }
+        let x = l.x.max(0.49); Some((Line { raw: l.s.clone(), s, x, w: (l.x + l.w - x).max(0.01), ..l.clone() }, gold))
     }
     /// nothing known: the text as it is, or a stand-in when it has no letters the rest of the program can see
     fn rest(&self, l: &Line) -> String { if l.s.chars().filter(|c| c.is_alphabetic()).count() >= 2 && norm(&l.s).len() < 3 { if caps(&l.s) { UNREAD.to_uppercase() } else { UNREAD.into() } } else { l.s.clone() } }

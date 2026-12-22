@@ -86,7 +86,7 @@ impl Data {
     fn local(&self, id: &str) -> Option<String> {
         let l = tongue::LANGS.iter().position(|l| *l == self.lang).filter(|l| *l > 0)?; let latam = l == 2 && self.game == "latam"; let k = if latam { "latam" } else { tongue::LANGS[l] };
         let own = |id: &str| tongue::words()["names"][id][k].as_str().map(String::from);
-        if let Some(a) = self.local.get(id) { if latam { if let Some(n) = tongue::words()["latam"][&a[0].0].as_str() { return Some(n.into()); } } return Some(a[l].0.clone()).filter(|n| !n.is_empty()); }
+        if let Some(a) = self.local.get(id) { if latam { if let Some(n) = tongue::words()["latam"][&a[0].0].as_str() { return Some(n.into()); } } return Some(a[l].0.replace('\u{a0}', " ")).filter(|n| !n.is_empty()); }
         own(id).or_else(|| own(&format!("{HERO}{id}")))
     }
     /// a hero's skill or a boss by its id, in the app's language; None in English or when Dota has no name for it

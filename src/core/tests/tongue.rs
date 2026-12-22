@@ -45,3 +45,16 @@ fn one(d: &Data, s: &str, x: f64, y: f64) -> String { d.tongue.as_ref().unwrap()
     let v = t.both(vec![at("МТАИТУ ВООЗТЕК", 0.3, 0.3), at("Есть у вас", 0.3, 0.32), at("1 4SO", 0.3, 0.34), at("Обычный текст", 0.5, 0.5)], vec![at("VITALITY BOOSTER", 0.3, 0.3), at("ECTb y BaC", 0.3, 0.32), at("1,450", 0.3, 0.34), at("Desolator", 0.6, 0.3)]);
     assert_eq!(v.iter().map(|l| l.s.as_str()).collect::<Vec<_>>(), ["VITALITY BOOSTER", "Owned", "1,450", "zqxzq", "Desolator"].map(|s| if s == "Owned" { "OWNED" } else { s }));
 }
+/// the gold and the re-roll button, read as one line or without the first letters
+#[test] fn the_re_roll_button() {
+    let at = |s: &str, x: f64, w: f64| -> Line { serde_json::from_value(serde_json::json!({"s": s, "x": x, "y": 0.816, "w": w, "h": 0.013})).unwrap() };
+    let see = |lang: &str, v: Vec<Line>, l: Vec<Line>| { let mut d = Data::from_dir(concat!(env!("CARGO_MANIFEST_DIR"), "/../../data").as_ref()); d.speak("en", lang); let s = mom_core::read::Screen { ar: 1.777, lines: d.tongue.as_ref().unwrap().both(v, l), ..Default::default() }; let r = mom_core::read::read(&d, &s, "", &[], 1.0); (r.gold, r.reroll) };
+    assert_eq!(see("es", vec![at("2, 148 Réhovar tienda 137", 0.433, 0.139)], vec![]), (Some(2148), Some((137, 0))));
+    assert_eq!(see("es", vec![at("3,308", 0.433, 0.034), at("ovar tienda 137", 0.502, 0.07)], vec![]), (Some(3308), Some((137, 0))));
+    assert_eq!(see("es", vec![at("1,555", 0.433, 0.033), at("tienda GRATIS (2)", 0.523, 0.062)], vec![]), (Some(1555), Some((0, 2))));
+    assert_eq!(see("ru", vec![at("2, пнить товары 137", 0.433, 0.139)], vec![at("2,1483aMeHHTb TOBapbI 137", 0.433, 0.139)]), (Some(2148), Some((137, 0))));
+    assert_eq!(see("ru", vec![at("1 555", 0.433, 0.033), at("Заменить товары БЕСПЛАТНО (1)", 0.502, 0.083)], vec![]), (Some(1555), Some((0, 1))));
+    assert_eq!(see("ru", vec![at("Заменить товары", 0.489, 0.06)], vec![at("137", 0.557, 0.014)]).1, Some((137, 0)));
+    assert_eq!(see("zh", vec![at("2,148", 0.433, 0.034), at("刷新商店 137", 0.504, 0.068)], vec![]), (Some(2148), Some((137, 0))));
+    assert_eq!(see("zh", vec![at("885", 0.433, 0.034), at("刷新商店 免费 (2)", 0.504, 0.068)], vec![]), (Some(885), Some((0, 2))));
+}

@@ -24,6 +24,7 @@ only reads the screen and draws.
 - `src/core/data/words.json` holds Dota's own words. After a Dota update that adds or renames something: `node tools/update-words.mjs "<dota 2 beta folder>"`.
 - `src/core/data/phrases.json` holds the app's own texts. A new text needs all three translations; `tests/words.rs` fails without them.
 - In Russian the items, souvenirs and skills keep English names, so a second reader for Latin letters runs next to the Russian one.
+- `README.*.md` and `docs/USER_GUIDE.*.txt` are translations of the English files: change all four together.
 
 ## State
 - `Run` (one match: hero, difficulty, round, build, souvenirs, augments, team) and `Shop` (the open shop: columns, augments, offer, plan) are the
