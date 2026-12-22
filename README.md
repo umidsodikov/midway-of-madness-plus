@@ -153,6 +153,19 @@ first: with both open, the marks show twice.
 
 You can change the keys in Settings. If another program already uses one, the window says so.
 
+## Linux
+
+New, and not yet tried in a real run: it was tested on X11, GNOME, KDE Plasma and sway with screenshots of real shops.
+Please [report](https://github.com/umidsodikov/midway-of-madness-plus/issues) what works and what doesn't.
+
+1. Download the `linux` archive from [Releases](https://github.com/umidsodikov/midway-of-madness-plus/releases/latest), unpack it, and start `./midway-of-madness-plus` in a terminal.
+   `./add-to-menu.sh` adds it to your program menu.
+2. In Steam, set Dota's launch options to `SDL_VIDEO_DRIVER=x11 %command% -gamestateintegration`. On Wayland desktops the marks can't be drawn on Dota without the first part.
+3. Click **Set up** next to Dota's file in the Setup window, start Dota again and choose **Borderless Window** in its video settings.
+
+The window opens in Chrome, Chromium, Brave, Vivaldi or Edge without tabs, or else in your usual browser. On a Steam Deck it works
+only in Desktop Mode. Reading Dota in Russian or Chinese needs no extra download here.
+
 ## FAQ
 
 **Is it safe to use?** It uses only what Dota sends through Valve's official Game State Integration and what is visible on
@@ -174,7 +187,7 @@ build it yourself.
 
 ```
 src/core/    the decisions: shop reading, build, plan (Rust, no Windows code) and its tests
-src/app/     the Windows program: screen, marks, window, setup
+src/app/     the program: screen, marks, window, setup (Linux parts in src/app/src/linux)
 src/ui/      the page shown in the window
 src/tests/   the whole program against screenshots
 cloud/       the replay reader that runs on GitHub Actions
@@ -199,6 +212,8 @@ cd ..\app; cargo build --release
 ```
 
 The program is `target\release\mom_plus.exe`. It is one file and runs on its own.
+
+On Linux: `cd src/app && cargo build --release`, with only Rust and a C compiler installed.
 
 ## Support
 

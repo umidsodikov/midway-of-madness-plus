@@ -1,0 +1,67 @@
+MIDWAY OF MADNESS PLUS 2 FOR LINUX
+English | Русский | Español | 简体中文
+
+This is the first Linux version. It was tested on X11, GNOME, KDE Plasma and sway with pictures of real shops, but not yet with
+Dota itself. If something is wrong, please report it: https://github.com/umidsodikov/midway-of-madness-plus/issues
+README.txt explains the marks, the window and the keys.
+
+ENGLISH
+1. Unpack the archive into a folder of your own, for example your home folder.
+2. Start "midway-of-madness-plus": in a terminal in that folder, type  ./midway-of-madness-plus
+   Run  ./add-to-menu.sh  once if you want it in your program menu.
+3. In Steam: right-click Dota 2 > Properties > Launch options, and put in
+      SDL_VIDEO_DRIVER=x11 %command% -gamestateintegration
+   Dota then sends its game data, and on Wayland desktops the marks can be drawn on it.
+   On an X11 desktop  -gamestateintegration  is enough.
+4. In the app's Setup window click "Set up" next to Dota's file. Then start Dota again.
+5. Use "borderless window" in Dota's video settings.
+The window opens in Chrome, Chromium, Brave, Vivaldi or Edge without tabs, or else in your usual browser. You can close it: the app
+goes on. To end it, use the tray icon or Settings > Quit.
+Steam Deck: only in Desktop Mode. In Gaming Mode no other program can draw on the game.
+You need a 64-bit PC (x86_64) and a distribution from 2018 or later. Nothing else has to be installed.
+On Wayland the marks hide while a window of another program is in front, also on a second monitor. Click into Dota to get them back.
+
+РУССКИЙ
+Это первая версия для Linux. Она проверена на X11, GNOME, KDE Plasma и sway на снимках настоящих лавок, но ещё не в самой Dota.
+1. Распакуйте архив в свою папку, например в домашнюю.
+2. Запустите программу: откройте терминал в этой папке и введите  ./midway-of-madness-plus
+   Чтобы добавить её в меню программ, один раз запустите  ./add-to-menu.sh
+3. В Steam: правый щелчок по Dota 2 > Свойства > Параметры запуска, впишите
+      SDL_VIDEO_DRIVER=x11 %command% -gamestateintegration
+   Тогда Dota передаёт данные игры, а на рабочих столах с Wayland поверх неё можно показывать метки.
+   На рабочем столе с X11 достаточно  -gamestateintegration
+4. В окне настройки программы нажмите кнопку рядом с файлом Dota. Затем перезапустите Dota.
+5. В настройках видео Dota выберите окно без рамки.
+Окно открывается в Chrome, Chromium, Brave, Vivaldi или Edge без вкладок, иначе в вашем обычном браузере. Его можно закрыть, программа
+продолжит работать. Выйти можно через значок в трее или в настройках.
+Steam Deck: только в режиме рабочего стола.
+
+ESPAÑOL
+Esta es la primera versión para Linux. Se ha probado en X11, GNOME, KDE Plasma y sway con imágenes de tiendas reales, pero todavía no con Dota.
+1. Descomprime el archivo en una carpeta tuya, por ejemplo tu carpeta personal.
+2. Inicia el programa: abre una terminal en esa carpeta y escribe  ./midway-of-madness-plus
+   Para añadirlo al menú de programas, ejecuta una vez  ./add-to-menu.sh
+3. En Steam: clic derecho en Dota 2 > Propiedades > Parámetros de lanzamiento, y escribe
+      SDL_VIDEO_DRIVER=x11 %command% -gamestateintegration
+   Así Dota envía los datos de la partida y en escritorios Wayland se pueden dibujar las marcas encima.
+   En un escritorio X11 basta con  -gamestateintegration
+4. En la ventana de configuración de la app, pulsa el botón junto al archivo de Dota. Después reinicia Dota.
+5. En los ajustes de vídeo de Dota elige la ventana sin bordes.
+La ventana se abre en Chrome, Chromium, Brave, Vivaldi o Edge sin pestañas, o si no en tu navegador habitual. Puedes cerrarla: la app
+sigue funcionando. Para salir usa el icono de la bandeja o los ajustes.
+Steam Deck: solo en el modo escritorio.
+
+简体中文
+这是第一个 Linux 版本。已在 X11、GNOME、KDE Plasma 和 sway 上用真实商店截图测试，但尚未在 Dota 中实际测试。
+1. 把压缩包解压到自己的文件夹，例如主目录。
+2. 启动程序：在该文件夹中打开终端，输入  ./midway-of-madness-plus
+   如果想把它加入程序菜单，运行一次  ./add-to-menu.sh
+3. 在 Steam 中：右键点击 Dota 2 > 属性 > 启动选项，填入
+      SDL_VIDEO_DRIVER=x11 %command% -gamestateintegration
+   这样 Dota 会发送游戏数据，在 Wayland 桌面上也能在游戏上显示标记。
+   在 X11 桌面上只需  -gamestateintegration
+4. 在应用的设置窗口中，点击 Dota 文件旁边的按钮，然后重新启动 Dota。
+5. 在 Dota 的视频设置中选择无边框窗口。
+窗口会在 Chrome、Chromium、Brave、Vivaldi 或 Edge 中以无标签页的方式打开，否则使用你的默认浏览器。可以关闭窗口，应用会继续运行。
+要退出，请使用托盘图标或设置。
+Steam Deck：仅支持桌面模式。
