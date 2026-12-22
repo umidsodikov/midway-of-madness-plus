@@ -19,16 +19,19 @@ pub fn layout(v: &Value, marks: &[Value], a: RECT, big: bool) -> Vec<Tile> {
     let sx = |x: f64| a.left as f32 + aw / 2.0 + (x as f32 - 0.5) * ah * 16.0 / 9.0; let sy = |y: f64| a.top as f32 + y as f32 * ah; let f = |m: &Value, k: &str| m[k].as_f64().unwrap_or(0.0); let s = |m: &Value, k: &str| m[k].as_str().unwrap_or("").to_string();
     let lang = v["lang"].as_str().unwrap_or("en"); let t_ = |en: &str| tr(lang, en); let tile = |x: f32, y: f32, w: f32, h: f32, shop: bool, ops: Vec<Op>| Tile { x: x.round() as i32, y: y.round() as i32, w: w.ceil() as i32, h: h.ceil() as i32, shop, ops };
     for m in marks {
-        let kind = s(m, "kind"); let c = match kind.as_str() { "buy" => GREEN, "pin" => VIOLET, "unsure" => AMBER, _ => GREY }; let t = s(m, "text"); let mut px = if kind == "skip" || kind == "done" { 13.0 } else { 16.0 } * u; let ph = px * 1.5;
+        let kind = s(m, "kind"); let c = match kind.as_str() { "buy" => GREEN, "pin" => VIOLET, "unsure" => AMBER, _ => GREY }; let t = s(m, "text"); let mut px = if kind == "skip" || kind == "done" { 13.0 } else { 16.0 } * u; let mut ph = px * 1.5;
         // between two columns there is only this much room: longer words get smaller letters
-        if matches!(m["at"].as_str(), Some("left" | "right")) { while text_w(&t, px, true) + px * 0.9 > 98.0 * u && px > 11.0 * u { px -= 0.5 * u; } } let pw = text_w(&t, px, true) + px * 0.9; let (w, h) = (f(m, "w") as f32 * ah * 16.0 / 9.0, f(m, "h") as f32 * ah); let (x0, y0) = (sx(f(m, "x")) - w / 2.0, sy(f(m, "y")) - h / 2.0);
+        if matches!(m["at"].as_str(), Some("left" | "right")) { while text_w(&t, px, true) + px * 0.9 > 98.0 * u && px > 11.0 * u { px -= 0.5 * u; } }
+        // on a card a longer word goes small into the lower corner, clear of the name and the price
+        let inside = !matches!(m["at"].as_str(), Some("left" | "right")); let long = inside && text_w(&t, px, true) + px * 0.9 > 64.0 * u; if long { while text_w(&t, px, true) + px * 0.9 > 64.0 * u && px > 11.0 * u { px -= 0.5 * u; } ph = px * 1.5; }
+        let pw = text_w(&t, px, true) + px * 0.9; let (w, h) = (f(m, "w") as f32 * ah * 16.0 / 9.0, f(m, "h") as f32 * ah); let (x0, y0) = (sx(f(m, "x")) - w / 2.0, sy(f(m, "y")) - h / 2.0);
         let frame = kind == "buy"; let fr = |x: f32, y: f32| Op::Box { x: x + 1.5 * u, y: y + 1.5 * u, w: w - 3.0 * u, h: h - 3.0 * u, r: 5.0 * u, fill: 0, line: c, lw: 3.0 * u };
         let pill = |x: f32, y: f32| vec![Op::Box { x, y, w: pw, h: ph, r: ph / 2.0, fill: c, line: INK, lw: 1.5 * u }, Op::Text { x, y, w: pw, h: ph, s: t.clone(), px, bold: true, color: INK, mid: true, lines: 1 }];
         let gap = 3.0 * u; let mut ops = Vec::new();
         match m["at"].as_str().unwrap_or("in") {
             "left" => { let d = pw + gap; if frame { ops.push(fr(d, 0.0)); } ops.extend(pill(0.0, (h - ph) / 2.0)); out.push(tile(x0 - d, y0, w + d, h, true, ops)); }
             "right" => { if frame { ops.push(fr(0.0, 0.0)); } let hh = h.max(ph); ops.extend(pill(w + gap, (hh - ph) / 2.0)); out.push(tile(x0, y0, w + gap + pw, hh, true, ops)); }
-            _ => { if frame { ops.push(fr(0.0, 0.0)); } ops.extend(pill(w - pw - 5.0 * u, (h - ph) / 2.0)); out.push(tile(x0, y0, w, h, true, ops)); }
+            _ => { if frame { ops.push(fr(0.0, 0.0)); } ops.extend(pill(w - pw - 5.0 * u, if long { h - ph - 5.0 * u } else { (h - ph) / 2.0 })); out.push(tile(x0, y0, w, h, true, ops)); }
         }
     }
     let on = |k: &str| v["set"][k] == true;
