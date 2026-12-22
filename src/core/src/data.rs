@@ -39,7 +39,7 @@ impl Data {
             rewards: em(include_str!("../data/rewards.json")), skills: em(include_str!("../data/skills.json")), offers: em(include_str!("../data/offers.json")),
             icons: js("icons_manifest.json"), event: js("winrates.json"), ..Default::default() };
         // a newer model, trained on GitHub and downloaded as a finished file; the built-in one stays when that file is missing, broken or older
-        let m = js("win_model.json"); if m["v"] == d.model["v"] && m["kind"] == d.model["kind"] && m["runs"].as_f64() > d.model["runs"].as_f64() && ["item", "souv", "aug"].iter().all(|k| m["g"][*k].as_object().is_some_and(|o| o.len() * 10 >= d.model["g"][*k].as_object().map_or(0, |b| b.len() * 9))) && m["h"].as_object().map(|o| o.len()) >= d.model["h"].as_object().map(|o| o.len()) { d.model = m; }
+        let m = js("win_model.json"); if m["v"] == d.model["v"] && m["kind"] == d.model["kind"] && m["runs"].as_f64() > d.model["runs"].as_f64() && (m["team"].is_object() || d.model["team"].is_null()) && ["item", "souv", "aug"].iter().all(|k| m["g"][*k].as_object().is_some_and(|o| o.len() * 10 >= d.model["g"][*k].as_object().map_or(0, |b| b.len() * 9))) && m["h"].as_object().map(|o| o.len()) >= d.model["h"].as_object().map(|o| o.len()) { d.model = m; }
         for i in js("items.json").as_array().into_iter().flatten() {
             let r = &i["recipe"]; let name = s(&i["name_en"]);
             let it = Item { id: s(&i["id"]), key: norm(&name), name, cost: n(&i["cost"]) as i32, antique: i["category"] == "antique", recipe: n(&r["recipe_cost"]) as i32,
