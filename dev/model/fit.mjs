@@ -1,7 +1,7 @@
 // Win model on DC Build Brain runs: weighted ridge on "beat the final boss", one row per player who reached the final round.
 // Held-out test: players whose choices the model ranks in the top 20% (among the same hero and difficulty) - how often did they win?
 // Variant v401 also learns from what players carried after rounds 8 and 12, in every run that got that far. That adds the runs that were lost
-// before the final boss, and teaches what an item is worth in the middle of a run. These rows share the item points with the final-round rows.
+// before the final boss, and teaches what an item, a souvenir or an augment scroll is worth in the middle of a run. These rows share the item points with the final-round rows.
 // usage: node fit.mjs <lean folder> <items.json> <variant v397|v40|v401> [--test | --out file.json] [--base old_fit.json]
 import fs from "node:fs"; import path from "node:path"; import zlib from "node:zlib"; import os from "node:os";
 import {Worker, isMainThread, parentPort, workerData} from "node:worker_threads"; import {fileURLToPath} from "node:url";
@@ -17,6 +17,8 @@ if (!isMainThread) {
     if (mid) for (const k of [8, 12]) if (r.mr >= k && r.p.every(q => q.mid[k] && q.nw[k])) for (const q of r.p) { const h = q.h, [lives, bag] = q.mid[k], its = [...new Set(bag)], big = its.filter(i => IT[i] && IT[i].recipe && IT[i].cost >= 2000), wealth = q.nw[k][0], wb = Math.min(14, Math.floor(wealth / 1500)), s = "cS" + k;
       const F = [`${s}h${h}`, `${s}d${Math.min(d, 8)}`, `${s}w${wb}`, `${s}x${band}_${wb}`, `${s}l${lives}`, `${s}n${big.length}`, `cb${h}_${band}`, `cu${Math.min(Math.floor(q.nu / 3), 8)}`];
       for (const x of r.p) if (x !== q) F.push(`m${x.h}`, `q${h}_${x.h}`); for (const i of its) F.push(`gitem|${i}`, `hitem|${h}|${i}`); for (const i of big) F.push(`bitem|${band}|${i}`);
+      const sv = Object.keys(q.sr || {}).filter(x => q.sr[x] <= k), sa = new Set((q.sa || []).filter(x => x[1] <= k).map(x => x[0])); F.push(`${s}s${Math.min(9, sv.length)}`, `${s}t${Math.min(9, sa.size)}`);
+      for (const x of sv) F.push(`gsouv|${x}`, `hsouv|${h}|${x}`); for (const x of sa) F.push(`gaug|${x}`, `haug|${h}|${x}`);
       for (const x of F) idx.push(id(x)); ptr.push(idx.length); y.push(r.win ? 1 : 0); w.push(0.5 * (0.5 + Math.min(Math.max(d, 1), 10))); fo.push(fd); run.push(+r.id); kd.push(k); wl.push(wealth); }
     if (!final) continue;
     for (const q of r.p) { const h = q.h, items = Object.keys(q.i), sv = [...new Set(q.s)].sort(), au = Object.keys(q.a); let na = 0; for (const k of au) if (!k.startsWith("eldritch")) na += q.a[k];
