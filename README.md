@@ -31,8 +31,8 @@ leftover gold are listed apart.
 <img src="docs/screenshots/target-build.png" alt="Target build, the item being built, and extras" width="480">
 
 ### Hero pick
-The best heroes for the team you have, with the reason, on the pick screen and in the window. Heroes you still need for
-the achievement move up.
+The best heroes for the team you have, with the reason, on the pick screen and in the window. It knows which heroes win
+and lose together. Heroes you still need for the achievement move up.
 
 <img src="docs/screenshots/hero-popup.png" alt="Three best heroes on the pick screen" width="700">
 <img src="docs/screenshots/pick-a-hero.png" alt="The longer hero list in the window" width="700">
@@ -74,8 +74,10 @@ Every feature has its own switch.
 <img src="docs/screenshots/settings.png" alt="Settings" width="800">
 
 ### Learns from real runs
-Items, souvenirs, augments and heroes are ranked with public event runs, wins and losses, with harder runs counting more.
-The app downloads newer results by itself.
+Items, souvenirs, augments, heroes and whole teams are ranked with hundreds of thousands of public event runs, won and lost,
+with harder runs counting more. Most of these runs come from
+[DC Build Brain](https://github.com/madonchik123/dc-build-brain), which reads public replays and shares the results. The
+app downloads newer results by itself.
 
 **No guide wins every run.** The advice follows what won most often in public runs. This is how often players won there.
 They were not using this app, and good players may also choose better, so it shows what to expect and is not a promise.
@@ -174,9 +176,12 @@ The program is `target\release\mom_plus.exe`. It is one file and runs on its own
 
 ## Credits
 
-Event data from the [Midway of Madness wiki](https://midway-of-madness-wiki.pages.dev/); public match data from
-[OpenDota](https://www.opendota.com) and [DC Build Brain](https://github.com/madonchik123/dc-build-brain). Not affiliated
-with or endorsed by Valve. Dota 2 is a trademark of Valve Corporation.
+- **[DC Build Brain](https://github.com/madonchik123/dc-build-brain)** by madonchik123: the main source of the run data
+  the advice learns from. Thank you for sharing it.
+- [OpenDota](https://www.opendota.com): public match data.
+- [Midway of Madness wiki](https://midway-of-madness-wiki.pages.dev/): items, souvenirs, augments and pictures.
+
+Not affiliated with or endorsed by Valve. Dota 2 is a trademark of Valve Corporation.
 
 ## License
 
