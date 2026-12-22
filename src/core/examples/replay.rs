@@ -1,6 +1,6 @@
 //! Plays recorded games through the engine and checks the promises that must always hold.
 //! usage: replay <data folder> <games.jsonl> <shop_ocr_log.jsonl> [match id to print]
-//! The recorded players followed the advice of their time, so what they bought is theirs; the checks are about the advice, not about them.
+//! The recorded players followed the app of their time, so what they bought is theirs; the checks are about the app, not about them.
 use mom_core::{data::*, engine::*, game::*, plan::*, read::*, build::*};
 use std::collections::*;
 fn main() {

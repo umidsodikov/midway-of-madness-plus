@@ -1,7 +1,7 @@
 name: Cloud replay reader
 
 # Finds public Midway of Madness runs, downloads their replays and reads them (cloud/src/main.rs), so the
-# replay data no longer depends on anyone's PC. Results live on the "cloud-data" branch, which the advisor downloads.
+# replay data no longer depends on anyone's PC. Results live on the "cloud-data" branch, which the app downloads.
 #
 # Want to help? Fork this repository, open the Actions tab of your fork and enable workflows. Your copy then reads
 # replays too (with its own free OpenDota allowance) and the main project takes your results in, after checking them.

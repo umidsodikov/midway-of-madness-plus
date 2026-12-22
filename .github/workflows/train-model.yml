@@ -1,6 +1,6 @@
 name: Train the win model
 
-# Collects parsed public event runs, keeps them, and trains the model behind the advice. It runs only here, on GitHub's machines:
+# Collects parsed public event runs, keeps them, and trains the model the app uses. It runs only here, on GitHub's machines:
 # the app never trains and never uploads, it downloads the finished win_model.json.
 # Source: DC Build Brain (github.com/madonchik123/dc-build-brain). Their files disappear after 30 days, so a small copy of every run
 # is kept in this repository's "replay-archive" release (a pre-release, so it never counts as the latest version of the app).

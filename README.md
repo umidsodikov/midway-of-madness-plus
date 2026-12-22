@@ -5,7 +5,7 @@
 # Midway of Madness Plus
 
 A live helper for the Dota 2 **Midway of Madness** event. It follows your run and tells you which hero to pick, what to
-buy in each shop and in which order, which reward to take and which skill to learn. The advice is drawn right on the game.
+buy in each shop and in which order, which reward to take and which skill to learn. The app draws it right on the game.
 
 **[Download the latest release](https://github.com/umidsodikov/midway-of-madness-plus/releases/latest)**, unzip it and open
 `Midway of Madness Plus v2.exe`. Windows 10/11, nothing to install.
@@ -69,7 +69,7 @@ playing on one screen.
 
 ### Collection and achievements
 Antiques and souvenirs are ticked when you get them. Click an antique for its recipe and the heroes it suits. Point at an
-achievement in Dota and your progress is copied. The advice is always for the win: something you still miss goes first only
+achievement in Dota and your progress is copied. The app always aims for the win: something you still miss goes first only
 when it is about as good. **My stats** shows your own past runs, only to you.
 
 <img src="docs/screenshots/collection.png" alt="Antiques and souvenirs" width="700">
@@ -112,7 +112,7 @@ with harder runs counting more. Most of these runs come from
 [DC Build Brain](https://github.com/madonchik123/dc-build-brain), which reads public replays and shares the results. The
 app downloads newer results by itself.
 
-**No guide wins every run.** The advice follows what won most often in public runs. This is how often players won there.
+**No guide wins every run.** Midway of Madness Plus follows what won most often in public runs. This is how often players won there.
 They were not using this app, and good players may also choose better, so it shows what to expect and is not a promise.
 
 | Difficulty | All runs won | Won, of players who reached the final boss | Same, with the best-rated choices |
@@ -171,7 +171,7 @@ build it yourself.
 ## For developers
 
 ```
-src/core/    the advice: shop reading, build, plan (Rust, no Windows code) and its tests
+src/core/    the decisions: shop reading, build, plan (Rust, no Windows code) and its tests
 src/app/     the Windows program: screen, marks, window, setup
 src/ui/      the page shown in the window
 src/tests/   the whole program against screenshots
@@ -201,7 +201,7 @@ The program is `target\release\mom_plus.exe`. It is one file and runs on its own
 ## Credits
 
 - **[DC Build Brain](https://github.com/madonchik123/dc-build-brain)** by madonchik123: the main source of the run data
-  the advice learns from. Thank you for sharing it.
+  the app learns from. Thank you for sharing it.
 - [OpenDota](https://www.opendota.com): public match data.
 - [Midway of Madness wiki](https://midway-of-madness-wiki.pages.dev/): items, souvenirs, augments and pictures.
 

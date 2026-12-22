@@ -1,6 +1,6 @@
 # How the app is built
 
-Goal: reliable advice that can be tested without a game. Everything that decides something lives in one library; the program around it
+Goal: an app that decides reliably and can be tested without a game. Everything that decides something lives in one library; the program around it
 only reads the screen and draws.
 
 ```
@@ -13,8 +13,8 @@ only reads the screen and draws.
 - `src/core`: Rust library, no Windows code. `Engine` takes events (`game state`, `screen read`, `shop closed`, `click`, `setting`) with a time
   and returns a `View`. Same events in, same view out: tests and recorded games use exactly the code the player uses.
 - `src/app`: the Windows program: capture, text reading, shop watch, windows, tray, hotkeys, local server, data jobs, import from older versions.
-- `src/ui`: one page (html, css, js) that draws the `View`. No advice, no storage.
-- `dev/model`: model training. `src/core/examples`: `replay` (recorded games), `follow` (made-up runs that obey the advice), `readcheck`, `shots`, `sample`.
+- `src/ui`: one page (html, css, js) that draws the `View`. No decisions, no storage.
+- `dev/model`: model training. `src/core/examples`: `replay` (recorded games), `follow` (made-up runs that follow the app), `readcheck`, `shots`, `sample`.
 - `src/tests/e2e.mjs`: the whole program against screenshots shown full screen by a stand-in for the game (`--show`).
 `cloud/` and `data/` are also used by older versions of the app and keep their format.
 
@@ -49,7 +49,7 @@ only reads the screen and draws.
 ## Build
 - Budget: item gold a run really has per round and difficulty (public event runs, low quartile). Build = the set of big items with the best
   model value that fits, one pair of boots, no double jobs, no aura the team has; fillers for the other slots; extras listed apart.
-- All advice is for the win. Something the collection or an achievement still needs gets one point, so it only breaks near ties.
+- The app always aims for the win. Something the collection or an achievement still needs gets one point, so it only breaks near ties.
 - Kept for the run. Swapped only when another choice is better by a named margin, or the item can't be finished any more.
 
 ## Model

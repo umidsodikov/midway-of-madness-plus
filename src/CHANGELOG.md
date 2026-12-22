@@ -14,7 +14,7 @@ The number is set in `app/Cargo.toml` and nowhere else. Every build that gets in
 
 ## 2.5.0 (2026-12-22)
 - Last run: while nothing is running, the window shows how the last run went, with numbers, what went well, what went wrong and every shop.
-- All advice is for the win. The choice between win, antiques and souvenirs is gone. Something still missing in the collection, or a hero an achievement needs, is marked and goes first only when it is about as good.
+- The app always aims for the win. The choice between win, antiques and souvenirs is gone. Something still missing in the collection, or a hero an achievement needs, is marked and goes first only when it is about as good.
 - No free re-roll is suggested when too little gold is left to buy anything.
 - With a souvenir that unlocks the ultimate at level 1, the ultimate is suggested first.
 - Skills carry the names Dota shows; 13 were wrong.
@@ -30,14 +30,14 @@ The number is set in `app/Cargo.toml` and nowhere else. Every build that gets in
 - My stats says what to expect: how often public runs are won on your difficulty, also with the best-rated choices.
 
 ## 2.2.0 (2026-12-22)
-- Hero advice learns from whole teams that won and lost. It also says when a hero is weaker with a teammate.
-- Item, souvenir and augment advice in the middle of a run learns from lost runs too.
+- Hero suggestions learn from whole teams that won and lost. It also says when a hero is weaker with a teammate.
+- Item, souvenir and augment suggestions in the middle of a run learn from lost runs too.
 
 ## 2.1.1 (2026-12-22)
 - Newest event data built in, clearer wording.
 
 ## 2.1.0 (2026-12-22)
-- Better item advice in the middle of a run: the model now also learns from runs that ended early.
+- Better item suggestions in the middle of a run: the model now also learns from runs that ended early.
 - Downloads a newer finished model by itself.
 
 ## 2.0.0 (2026-12-22)
