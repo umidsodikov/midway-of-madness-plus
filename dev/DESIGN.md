@@ -1,0 +1,53 @@
+# How the app is built
+
+Goal: reliable advice that can be tested without a game. Everything that decides something lives in one library; the program around it
+only reads the screen and draws.
+
+```
+ Dota GSI ─┐                      ┌─> marks on Dota's shop   (native, click-through)
+ screen ───┤  app  ──events──> core ──view──> pop-ups        (native)
+ files ────┘                      └─> main window            (page, only draws the view)
+```
+
+## Parts
+- `src/core`: Rust library, no Windows code. `Engine` takes events (`game state`, `screen read`, `shop closed`, `click`, `setting`) with a time
+  and returns a `View`. Same events in, same view out: tests and recorded games use exactly the code the player uses.
+- `src/app`: the Windows program: capture, text reading, shop watch, windows, tray, hotkeys, local server, data jobs, import from older versions.
+- `src/ui`: one page (html, css, js) that draws the `View`. No advice, no storage.
+- `dev/model`: model training. `src/core/examples`: `replay` (recorded games), `follow` (made-up runs that obey the advice), `readcheck`, `shots`, `sample`.
+- `src/tests/e2e.mjs`: the whole program against screenshots shown full screen by a stand-in for the game (`--show`).
+`cloud/` and `data/` are also used by older versions of the app and keep their format.
+
+## State
+- `Run` (one match: hero, difficulty, round, build, souvenirs, augments, team) and `Shop` (the open shop: columns, augments, offer, plan) are the
+  only live state, saved as `data/run.json` after every change, so a restart mid-run continues. `Profile` (settings, collection, achievements,
+  past runs) is `data/profile.json`.
+
+## Shop
+- A column = title, TOTAL, parts (price, owned, augment), recipe price, pinned. TOTAL is what a click on the top icon costs now.
+- A column is trusted when its parts belong to the title's recipe and the open prices add up to TOTAL. One wrong number is repaired from the others;
+  otherwise two equal reads in a row are needed. Until then the card shows "?" and is never a BUY.
+- The plan is made once per shop from trusted cards and then kept. Reasons to touch it: reroll, new shop, a corrected price, a different purchase.
+  A new column gets steps after the existing ones.
+- Plan steps are only: buy item (top icon), buy part, finish item (recipe/top icon), buy augment, souvenir, life, pin column, reroll. The planner walks the
+  steps with the gold before it returns them.
+
+- Price rule: list price x one shop factor (about 0.9 to 1.1) + the augment premium by rarity. It is used to tell a misread price from a real one.
+- The first two re-rolls of a shop are free and pinned columns stay, so an empty shop ends with a re-roll, not with "save".
+- A re-roll is noticed by new titles, or by the re-roll button moving on while a column is gone (two looks in a row).
+
+## Build
+- Budget: item gold a run really has per round and difficulty (public event runs, low quartile). Build = the set of big items with the best
+  model value that fits, one pair of boots, no double jobs, no aura the team has; fillers for the other slots; extras listed apart.
+- Kept for the run. Swapped only when another choice is better by a named margin, or the item can't be finished any more.
+
+## Model
+- Points per hero and choice are trained on public runs that reached the final boss (wins and losses, hard runs weighted up); see `src/core/data/win_model.json`.
+  `economy.json`, `offers.json`, `rewards.json`, `skills.json` come from the same runs. Hand-set numbers are in `core/src/tune.rs`,
+  each with its reason.
+
+## Speed
+- Shop open/closed: a small strip of the panel is compared every 25 ms, separate from text reading. Closed = marks and pop-ups hidden in the same step.
+
+## Living next to an older version
+- Own port (3040), GSI file, window class, single-instance name, browser profile, hotkeys and data folder. Imports a copy of the old data once.

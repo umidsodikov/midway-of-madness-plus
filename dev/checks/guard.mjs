@@ -28,7 +28,7 @@ const BAD_FILES = [
   [/(^|\/)(crash\.dmp|.*\.dmp)$/i, "crash dump"],
   [/^CLAUDE\.md$|^\.claude\//i, "local assistant notes (kept on the owner's PC only)"],
   [/(^|\/)private-patterns\.json$/i, "private guard patterns"],
-  [/(^|\/)umid_app_index\.html$|(^|\/)app\/index\.html$/i, "personal page (publish mom-html/index.html from make-share-page.js instead)"],
+  [/(^|\/)umid_app_index\.html$|(^|\/)app\/index\.html$/i, "personal page"],
 ];
 // Allowed exceptions (public data that happens to match a rule above).
 const OK_FILES = [/^cloud\/seed\/pc_reads\.jsonl$/];
