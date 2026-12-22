@@ -36,6 +36,11 @@ impl Eyes {
         let n = std::thread::available_parallelism().map(|n| n.get()).unwrap_or(4); let n = if n <= 4 { n } else { (n / 2).clamp(4, 8) };
         Ok(Eyes { det: Net::new(det.to_vec())?, recs: recs.iter().map(|(b, a)| Ok(Reader { net: Net::new(b.to_vec())?, abc: abc(a) })).collect::<Result<_, String>>()?, pool: Arc::new(ThreadPool::with_num_threads(n)), single: (0..n).map(|_| Arc::new(ThreadPool::with_num_threads(1))).collect(), known: Mutex::new((0, Vec::new())) })
     }
+    /// The first run of a network is much slower than the ones after it, so it happens before the first shop.
+    pub fn warm(&self, w: i32, h: i32, wide: i32) {
+        let s = Shot { w, h, bgra: vec![40; (w * h * 4) as usize] }; let _ = self.places(&s, wide); let b = [Rect { x0: 0, y0: 0, x1: 240, y1: 24 }; BATCH];
+        std::thread::scope(|t| for p in &self.single { let (s, b) = (&s, &b); t.spawn(move || for r in &self.recs { let _ = self.words(r, s, b, p); }); });
+    }
     /// all text of a picture, once for every reader; `wide` = width of the smaller picture in which text is looked for
     pub fn read(&self, s: &Shot, wide: i32) -> Result<Vec<Vec<Piece>>, String> {
         let boxes = self.places(s, wide)?; let mut k = self.known.lock().unwrap_or_else(|e| e.into_inner()); k.0 += 1; let now = k.0;

@@ -21,7 +21,7 @@ wry = "0.47"
 tao = { version = "0.30", default-features = false, features = ["rwh_06"] }
 
 [target.'cfg(target_os = "linux")'.dependencies]
-x11rb = { version = "0.14", features = ["composite", "randr", "shape", "shm"] }
+x11rb = { version = "0.14", features = ["xfixes", "composite", "randr", "shape", "shm"] }
 rten = "0.28"
 rten-tensor = "0.28"
 ab_glyph = "0.2"

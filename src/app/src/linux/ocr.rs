@@ -14,7 +14,7 @@ pub struct Reader { e: Arc<Eyes>, tongue: Option<Arc<Tongue>>, ru: bool }
 pub fn reader(game: &str, tongue: Option<Arc<Tongue>>) -> Result<Reader, String> {
     // the networks stay in memory once: they do not depend on the names, which change with the app's data
     static LAST: Mutex<Option<(bool, Arc<Eyes>)>> = Mutex::new(None); let ru = game == "ru"; let mut l = LAST.lock().unwrap_or_else(|e| e.into_inner());
-    let e = match l.as_ref() { Some((r, e)) if *r == ru => e.clone(), _ => { let e = Arc::new(if ru { Eyes::new(DET, &[(RU, RU_ABC), (REC, ABC)])? } else { Eyes::new(DET, &[(REC, ABC)])? }); *l = Some((ru, e.clone())); e } };
+    let e = match l.as_ref() { Some((r, e)) if *r == ru => e.clone(), _ => { let e = Arc::new(if ru { Eyes::new(DET, &[(RU, RU_ABC), (REC, ABC)])? } else { Eyes::new(DET, &[(REC, ABC)])? }); e.warm(2000, 1125, (HIGH * 16.0 / 9.0) as i32); *l = Some((ru, e.clone())); e } };
     Ok(Reader { e, tongue, ru })
 }
 impl Reader { /// how wide the picture of the screen should be at most

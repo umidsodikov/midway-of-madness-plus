@@ -2,7 +2,7 @@
 use crate::{capture::{self, Shot}, draw::{self, Tile}, hub, keys::HOTKEYS, log, now};
 use mom_core::tongue::{tr, trf};
 use std::sync::{atomic::{AtomicBool, AtomicI64, AtomicU32, Ordering::SeqCst}, Mutex, OnceLock};
-use x11rb::{connection::{Connection, RequestConnection}, protocol::{shape::{self, ConnectionExt as _}, xproto::*, Event}, rust_connection::RustConnection, wrapper::ConnectionExt as _, COPY_FROM_PARENT};
+use x11rb::{connection::{Connection, RequestConnection}, protocol::{shape::{self, ConnectionExt as _}, xfixes::{ConnectionExt as _, SelectionEventMask}, xproto::*, Event}, rust_connection::RustConnection, wrapper::ConnectionExt as _, COPY_FROM_PARENT};
 
 static WANT: Mutex<Vec<Tile>> = Mutex::new(Vec::new());
 static SHOP: AtomicBool = AtomicBool::new(false); static FRONT: AtomicBool = AtomicBool::new(false); static CTL: AtomicU32 = AtomicU32::new(0); static WINS_SHOWN: AtomicBool = AtomicBool::new(false);
@@ -27,10 +27,18 @@ impl Over {
     fn new() -> R<Over> {
         let (c, n) = RustConnection::connect(None)?; let s = &c.setup().roots[n]; let root = s.root; let a = &capture::x().ok_or("no X11")?.a;
         let vis = s.allowed_depths.iter().filter(|d| d.depth == 32).flat_map(|d| &d.visuals).find(|v| v.class == VisualClass::TRUE_COLOR && v.red_mask == 0xFF0000).ok_or("no see-through windows on this screen")?.visual_id;
-        // without a compositor nothing is see-through: the windows are cut out along the marks instead
-        let solid = c.get_selection_owner(a._NET_WM_CM_S0)?.reply()?.owner == 0; if solid { log("no compositor is running: marks are drawn without soft edges"); }
+        // some desktops stop their compositor for a game and start it again after it
+        if c.xfixes_query_version(5, 0)?.reply().is_ok() { c.xfixes_select_selection_input(root, a._NET_WM_CM_S0, SelectionEventMask::SET_SELECTION_OWNER | SelectionEventMask::SELECTION_WINDOW_DESTROY | SelectionEventMask::SELECTION_CLIENT_CLOSE)?; }
         let map = c.generate_id()?; c.create_colormap(ColormapAlloc::NONE, map, root, vis)?.check()?; let p = c.generate_id()?; c.create_pixmap(32, p, root, 1, 1)?.check()?; let gc = c.generate_id()?; c.create_gc(gc, p, &CreateGCAux::new().graphics_exposures(0))?.check()?; c.free_pixmap(p)?;
-        Ok(Over { c, root, vis, map, gc, wins: vec![], solid })
+        Ok(Over { c, root, vis, map, gc, wins: vec![], solid: false })
+    }
+    /// Without a compositor nothing is see-through: the windows are cut out along the marks instead.
+    fn look(&mut self) -> R<()> {
+        let a = &capture::x().ok_or("no X11")?.a; let solid = self.c.get_selection_owner(a._NET_WM_CM_S0)?.reply()?.owner == 0; if solid == self.solid { return Ok(()); }
+        log(if solid { "no compositor is running: marks are drawn without soft edges" } else { "a compositor is running again" }); self.solid = solid;
+        // a compositor that has just started can miss windows that come up while it looks around
+        if !solid && !self.wins.is_empty() { std::thread::sleep(std::time::Duration::from_millis(600)); }
+        for w in &mut self.wins { w.whole = false; if !solid { self.c.shape_mask(shape::SO::SET, shape::SK::BOUNDING, w.h, 0, 0, x11rb::NONE)?; } } Ok(())
     }
     fn make(&self) -> R<Window> {
         let h = self.c.generate_id()?; let a = &capture::x().ok_or("no X11")?.a;
@@ -49,6 +57,7 @@ impl Over {
         self.c.change_window_attributes(h, &ChangeWindowAttributesAux::new().background_pixmap(p))?; self.c.clear_area(false, h, 0, 0, 0, 0)?; self.c.map_window(h)?; self.c.free_pixmap(p)?; Ok(())
     }
     fn apply(&mut self) -> R<()> {
+        self.look()?;
         let (front, shop) = (FRONT.load(SeqCst), SHOP.load(SeqCst)); let mut todo: Vec<Tile> = if front { WANT.lock().unwrap_or_else(|e| e.into_inner()).iter().filter(|t| shop || !t.shop).cloned().collect() } else { vec![] };
         let had = self.wins.iter().filter(|w| w.tile.as_ref().is_some_and(|t| t.shop)).count(); let mut free = Vec::new();
         for (i, w) in self.wins.iter().enumerate() { if let (Some(t), true) = (&w.tile, w.whole) { if let Some(k) = todo.iter().position(|x| x == t) { todo.remove(k); continue; } } free.push(i); }
@@ -107,6 +116,7 @@ fn work() -> R<()> {
     loop { match o.c.wait_for_event()? {
         Event::ClientMessage(m) => match m.data.as_data32()[0] { APPLY => o.apply()?, KEYS => keys = o.keys(), END => return Ok(()), _ => {} },
         Event::KeyPress(k) => { let m = u16::from(k.state) & u16::from(ModMask::CONTROL | ModMask::M1 | ModMask::SHIFT); match keys.iter().find(|x| x.0 == m && x.1 == k.detail).map(|x| x.2) { Some(0) => flip("marks"), Some(1) => flip("overlay"), Some(2) => { hub::with(|e| e.act("rescan", "", &true.into())); } _ => {} } }
+        Event::XfixesSelectionNotify(_) => o.apply()?,
         Event::MappingNotify(_) => keys = o.keys(),
         Event::Error(e) => log(&format!("X11: {e:?}")), _ => {} } }
 }
