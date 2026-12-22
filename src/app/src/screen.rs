@@ -25,21 +25,24 @@ fn fast() {
 fn small(s: &Shot) -> Vec<u8> { let mut v = Vec::with_capacity(64 * 36); for y in 0..36 { for x in 0..64 { let (r, g, b) = s.px((x * 2 + 1) * s.w / 128, (y * 2 + 1) * s.h / 72); v.push(((r + g + b) / 3.0) as u8); } } v }
 fn slow() {
     unsafe { let _ = windows::Win32::System::WinRT::RoInitialize(windows::Win32::System::WinRT::RO_INIT_MULTITHREADED); }
-    let en = match ocr::engine() { Ok(e) => e, Err(e) => { log(&format!("Windows text recognition is missing: {e}")); hub::app("ocr", false.into()); return } };
+    let mut rd: Option<(String, usize, i64, Option<ocr::Reader>)> = None;
     let (mut last, mut told, mut looks, mut fails) = (Vec::new(), String::new(), 0, 0);
     while !QUIT.load(Relaxed) {
         let ph = PHASE.load(Relaxed); let open = watch(|w| w.open); looks = if open { looks + 1 } else { 0 };
         { let g = GO.0.lock().unwrap_or_else(|e| e.into_inner()); let ms = match ph { 2 if open => if looks <= 6 { 30 } else { 350 }, 2 => 600, 1 => 700, _ => 1500 }; let (mut g, _) = GO.1.wait_timeout_while(g, Duration::from_millis(ms), |b| !*b).unwrap_or_else(|e| e.into_inner()); *g = false; }
-        let Some(h) = capture::dota_shown() else { continue }; let on = |k: &str| hub::with(|e| e.p.on(k)); if ph == 0 && !on("ach_read") { continue; }
+        // Dota's language can change between two starts, and the missing reader of Windows can be installed while the app runs
+        let (game, tongue) = hub::with(|e| (e.d.game.clone(), e.d.tongue.clone())); let id = tongue.as_ref().map_or(0, |t| std::sync::Arc::as_ptr(t) as usize);
+        if rd.as_ref().is_none_or(|r| r.0 != game || r.1 != id || (r.3.is_none() && now() - r.2 > 20_000)) { let r = ocr::reader(&game, tongue); if let (Err(e), true) = (&r, rd.as_ref().is_none_or(|r| r.0 != game)) { log(&format!("Windows text recognition for \"{game}\" is missing: {e}")); } else if r.is_ok() { log(&format!("reading Dota in \"{game}\"")); } hub::app("ocr", if r.is_ok() { true.into() } else { game.clone().into() }); rd = Some((game, id, now(), r.ok())); }
+        let Some(en) = rd.as_ref().and_then(|r| r.3.as_ref()) else { continue }; let Some(h) = capture::dota_shown() else { continue }; let on = |k: &str| hub::with(|e| e.p.on(k)); if ph == 0 && !on("ach_read") { continue; }
         let a = capture::dota_area(h); let t = now(); let open = watch(|w| w.open); let (Some(shot), st) = (capture::grab(a, 2000), if ph == 2 { strip(a) } else { None }) else { continue };
         if ph != 2 && ph != 1 { let s = small(&shot); let same = last.len() == s.len() && last.iter().zip(&s).filter(|(a, b)| (**a as i32 - **b as i32).abs() > 10).count() < 12; last = s; if same { continue; } }
-        let lines = match ocr::lines(&en, &shot) { Ok(l) => { fails = 0; l } Err(e) => { fails += 1; if fails == 3 { log(&format!("reading the screen fails: {e}")); } continue } };
+        let lines = match ocr::lines(en, &shot) { Ok(l) => { fails = 0; l } Err(e) => { fails += 1; if fails == 3 { log(&format!("reading the screen fails: {e}")); } continue } };
         let mut sc = Screen { ar: shot.w as f64 / shot.h as f64, lines, ..Default::default() }; let text = read_open(&sc); let mut x = Extra::default();
         let open = if let (2, Some(st)) = (ph, &st) { if let Some(on) = watch(|w| w.text(text, st)) { turned(on, t); on } else { open } } else { false };
         if open { sc.pins = ocr::pins(&shot, &sc.lines); if on("icon_match") { sc.icons = iconmatch::scan(&shot, &sc.lines); } }
         if ph == 1 { x.allies = iconmatch::pick_slots(&shot); x.can = iconmatch::can_pick(&shot, &sc.lines); }
         if ph == 2 { x.team = iconmatch::mates(&shot); x.lives = iconmatch::lives(&shot); if on("mate_read") { x.inv = iconmatch::inventory(&shot); } }
-        if on("ach_read") && !open { x.ach = achread::scan(&shot, &sc.lines); }
+        if on("ach_read") && !open { x.ach = achread::scan(&shot, &sc.lines, en); }
         if ph != 0 { let body = serde_json::json!({"k": "look", "shop": open, "screen": &sc, "x": &x}).to_string(); if body != told { hub::record(t, &body); told = body; } }
         let took = now() - t; hub::with(|e| e.screen(t, &sc, &x, Some(open))); if open && looks <= 1 { log(&format!("first shop look: {} ms to read, {} ms in all", took, now() - t)); }
     }

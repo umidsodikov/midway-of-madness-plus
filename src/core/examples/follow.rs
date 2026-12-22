@@ -32,7 +32,7 @@ fn play(e: &mut Engine, hero: &str, df: i32, seed: u64, show: bool) -> Res {
         deck.truncate(15); while cols.len() < 5 { match deck.pop() { Some(c) => if !cols.contains(&c) { cols.push(c) }, None => break } }
         loop { looks += 1; if looks > 40 { break; }
             // the shop as text
-            let mut ls = vec![]; let mut pins = vec![]; let mut l = |s: String, x: f64, y: f64| { let w = s.len() as f64 * 0.0045; ls.push(Line { s, x, y, w, h: 0.012 }); };
+            let mut ls = vec![]; let mut pins = vec![]; let mut l = |s: String, x: f64, y: f64| { let w = s.len() as f64 * 0.0045; ls.push(Line { s, x, y, w, h: 0.012, ..Default::default() }); };
             for (i, c) in cols.iter().enumerate() { let x = 0.14 + 0.118 * i as f64; let n = upper(&e.d, c); let w = n.len() as f64 * 0.0045; l(n, x - w / 2.0, 0.1156); let mut bag = g.items.clone(); let mut tot = (e.d.items[c].recipe as f64 * f).round() as i32; let mut y = 0.278;
                 for p in e.d.parts(c) { let own = bag.iter().position(|b| b == p).map(|k| { bag.remove(k); }).is_some(); l(upper(&e.d, p), x - 0.0262, y); if own { l("OWNED".into(), x - 0.0262, y + 0.017); } else { let v = (e.d.cost(p) as f64 * f).round() as i32; tot += v; l(mom_core::text::gold(v), x - 0.0262, y + 0.017); } y += 0.11; }
                 if e.d.items[c].recipe > 0 { l(mom_core::text::gold((e.d.items[c].recipe as f64 * f).round() as i32), x - 0.0262, y + 0.012); } let s = format!("TOTAL: {}", mom_core::text::gold(tot)); let w = s.len() as f64 * 0.0045; l(s, x - w / 2.0, 0.234); pins.push(Pin { x, on: pinned.contains(c), aug: false }); }

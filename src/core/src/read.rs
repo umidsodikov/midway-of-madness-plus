@@ -6,7 +6,8 @@ use crate::{data::*, text::*, tune};
 use serde::{Deserialize, Serialize};
 
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
-pub struct Line { pub s: String, pub x: f64, pub y: f64, #[serde(default)] pub w: f64, #[serde(default)] pub h: f64 }
+pub struct Line { pub s: String, pub x: f64, pub y: f64, #[serde(default)] pub w: f64, #[serde(default)] pub h: f64, /// what stood there when Dota runs in another language
+    #[serde(default, skip_serializing_if = "String::is_empty")] pub raw: String }
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
 pub struct Pin { #[serde(default)] pub x: f64, #[serde(default)] pub on: bool, #[serde(default)] pub aug: bool }
 /// one look at the screen

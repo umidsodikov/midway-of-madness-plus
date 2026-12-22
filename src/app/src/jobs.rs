@@ -24,7 +24,7 @@ fn refresh() {
         // the model is trained by .github/workflows/train-model.yml; the app only downloads the result and never trains or uploads anything
         let r = if f == "win_model.json" { get(&format!("https://github.com/{REPO}/releases/download/replay-archive/{f}")) } else { get(&format!("{WIKI}{f}")).or_else(|_| get(&format!("https://raw.githubusercontent.com/{REPO}/main/data/{f}"))) };
         match r { Ok(t) => { let n = serde_json::from_str::<Value>(t.trim_start_matches('\u{feff}')).ok().and_then(|v| v.as_array().map(|a| a.len()).or(v.as_object().map(|o| o.len()))).unwrap_or(0); if n >= least { hub::save(&p, &t); new += 1; } else { log(&format!("{f}: the new copy looks incomplete ({n} entries), keeping the old one")); } } Err(e) => log(&format!("{f} not updated: {e}")) } }
-    if new == 0 { return; } let d = hub::data(); while hub::with(|e| e.g.live() || e.shop.is_some()) { nap(20); if QUIT.load(Relaxed) { return; } } hub::with(|e| e.d = d); log(&format!("event data refreshed ({new} files)"));
+    if new == 0 { return; } let d = hub::data(); while hub::with(|e| e.g.live() || e.shop.is_some()) { nap(20); if QUIT.load(Relaxed) { return; } } hub::with(|e| e.renew(d)); log(&format!("event data refreshed ({new} files)"));
 }
 /// versions in order. The old numbering ran from v1 to v39.7, then came 2.0.0: three numbers are always newer than one or two.
 fn num(v: &str) -> (bool, u32, u32, u32) { let p: Vec<u32> = v.trim_start_matches(['v', 'V']).split('.').map(|n| n.chars().take_while(|c| c.is_ascii_digit()).collect::<String>().parse().unwrap_or(0)).collect(); let g = |i: usize| p.get(i).copied().unwrap_or(0); (p.len() >= 3, g(0), g(1), g(2)) }
@@ -39,7 +39,7 @@ fn programs() {
     let (mut had, mut gone) = (false, 0);
     while !QUIT.load(Relaxed) { let dota = capture::running("dota2.exe"); hub::app("old", (capture::running("midway of madness plus.exe") == Some(true)).into()); hub::app("dota_on", (dota == Some(true)).into());
         // two looks in a row, so a hiccup of Windows never closes the app in a game
-        match dota { Some(true) => { had = true; gone = 0; } Some(false) => gone += 1, None => {} } if had && gone >= 3 && now() - hub::LAST_GSI.load(Relaxed) > 20_000 && hub::with(|e| e.p.on("auto_exit")) { log("Dota was closed"); hub::quit(); return; } nap(5); }
+        match dota { Some(true) => { if !had { look_language(); } had = true; gone = 0; } Some(false) => gone += 1, None => {} } if had && gone >= 3 && now() - hub::LAST_GSI.load(Relaxed) > 20_000 && hub::with(|e| e.p.on("auto_exit")) { log("Dota was closed"); hub::quit(); return; } nap(5); }
 }
 
 // ---- first setup ----
@@ -49,6 +49,10 @@ fn dota() -> Option<PathBuf> { let s = steam()?; let mut l = vec![s.clone()]; if
 pub fn block<'a>(t: &'a str, key: &str) -> Option<&'a str> { let pat = format!("\"{key}\""); let mut at = 0; while let Some(i) = t[at..].find(&pat) { let s = at + i + pat.len(); let r = t[s..].trim_start(); if r.starts_with('{') { let o = t.len() - r.len(); let mut d = 0; for (k, c) in t[o..].char_indices() { if c == '{' { d += 1; } else if c == '}' { d -= 1; if d == 0 { return Some(&t[o..o + k + 1]); } } } return None; } at = s; } None }
 pub fn option_in(t: &str) -> Option<bool> { let d = block(block(t, "apps")?, "570")?; Some(d.lines().any(|l| { let l = l.trim().to_lowercase(); l.starts_with("\"launchoptions\"") && l.contains("-gamestateintegration") })) }
 fn launch() -> Option<bool> { let mut r = None; for e in std::fs::read_dir(steam()?.join("userdata")).ok()?.flatten() { if let Some(b) = std::fs::read_to_string(e.path().join("config/localconfig.vdf")).ok().and_then(|t| option_in(&t)) { r = Some(r.unwrap_or(false) || b); } } r }
+/// the language Dota shows its texts in, from the small file it reads when it starts
+pub fn dota_language() -> Option<String> { language_in(&std::fs::read_to_string(dota()?.join("game/dota/cfg/boot.vcfg")).ok()?) }
+fn language_in(t: &str) -> Option<String> { let l = t.lines().find(|l| l.trim().to_lowercase().starts_with("\"uilanguage\""))?.split('"').nth(3)?.to_lowercase(); mom_core::tongue::GAME.iter().find(|g| g.1 == l).map(|g| g.0.into()) }
+pub fn look_language() { let l = dota_language().unwrap_or_default(); if hub::with(|e| e.dota != l) { log(&format!("Dota's language: {}", if l.is_empty() { "not one the app can read" } else { &l })); hub::with(|e| { e.dota = l; e.speak(); }); } }
 fn cfg(d: &Path) -> PathBuf { d.join("game/dota/cfg/gamestate_integration/gamestate_integration_mom_plus40.cfg") }
 fn cfg_text() -> String { let parts = ["provider", "map", "player", "hero", "abilities", "items", "draft", "wearables", "events"].map(|p| format!("\t\t\"{p}\"\t\"1\"\n")).concat(); format!("\"Midway of Madness Plus 40\"\n{{\n\t\"uri\"\t\"http://127.0.0.1:{PORT}/gsi\"\n\t\"timeout\"\t\"5.0\"\n\t\"buffer\"\t\"0.1\"\n\t\"throttle\"\t\"0.3\"\n\t\"heartbeat\"\t\"10.0\"\n\t\"data\"\n\t{{\n{parts}\t}}\n}}\n") }
 /// what is in place: Dota found, its file written, launch option set (null = can't tell), Dota sending
@@ -59,5 +63,6 @@ pub fn open(what: &str) { use windows::{core::{HSTRING, w}, Win32::UI::{Shell::S
 #[cfg(test)]
 mod t { use super::*;
     #[test] fn finds_the_launch_option() { let f = |o: &str| format!("\"a\"\n{{\n\"apps\"\n{{\n\"440\"\n{{\n\"LaunchOptions\" \"-x\"\n}}\n\"570\"\n{{\n\"LaunchOptions\"\t\"{o}\"\n}}\n}}\n}}"); assert_eq!(option_in(&f("-novid -gamestateintegration")), Some(true)); assert_eq!(option_in(&f("-novid")), Some(false)); assert_eq!(option_in("x"), None); }
+    #[test] fn finds_the_language() { assert_eq!(language_in("\"boot\"\n{\n\t\"UILanguage\"\t\t\"schinese\"\n\t\"AudioLanguage\"\t\t\"english\"\n}"), Some("zh".into())); assert_eq!(language_in("\"UILanguage\" \"klingon\""), None); assert_eq!(language_in(""), None); }
     #[test] fn versions() { let order = ["", "replay-archive", "v38", "v38.4", "v39.6", "v39.7", "2.0.0", "v2.1.0", "2.1.1", "2.2.0", "2.10.0", "3.0.0"]; for w in order.windows(2) { assert!(num(w[0]) <= num(w[1]), "{w:?}"); } assert!(num("v39.7") < num(VERSION)); assert_eq!(num("v2.1.0"), num("2.1.0")); assert!(num("2.9.0") < num("2.10.0")); assert_eq!(VERSION.split('.').count(), 3); }
 }

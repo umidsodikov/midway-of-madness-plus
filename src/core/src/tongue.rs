@@ -49,12 +49,18 @@ fn caps(s: &str) -> bool { let up = s.chars().filter(|c| c.is_uppercase()).count
 /// a line that is only a number: letters that look like digits, and "4 225" -> "4,225"
 fn money(s: &str) -> Option<String> {
     let c: Vec<char> = s.chars().map(|c| match c { '\u{a0}' | '\u{202f}' | '\u{2009}' => ' ', '，' => ',', c if ('\u{ff10}'..='\u{ff19}').contains(&c) => char::from(b'0' + (c as u32 - 0xff10) as u8), c => c }).collect();
-    if c.iter().filter(|c| c.is_ascii_digit()).count() < 2 || c.iter().filter(|c| c.is_alphabetic() && !"IlOoAVvОоЗзАаУуБбІ".contains(**c)).count() > 1 { return None; }
+    let digits = c.iter().filter(|c| c.is_ascii_digit()).count(); if digits < 1 || digits < 2 && c.iter().filter(|c| c.is_ascii_digit() || "OoОоЗз".contains(**c)).count() < 3 || c.iter().filter(|c| c.is_alphabetic() && !"IlOoAVvОоЗзАаУуБбІ".contains(**c)).count() > 1 { return None; }
     let c: Vec<char> = c.into_iter().map(|c| match c { 'О' | 'о' => 'O', 'З' | 'з' => '3', 'б' | 'Б' => '6', 'А' | 'а' => 'A', 'У' | 'у' => 'V', 'І' => 'I', c => c }).collect(); Some(groups(&c))
 }
 /// "4 225" -> "4,225". Two prices next to each other ("500 410") stay two: the old price is the higher one, so its first part has three digits then.
 fn groups(c: &[char]) -> String { let d = |i: usize| c.get(i).is_some_and(|c| c.is_ascii_digit()); let mut o = String::new();
     for i in 0..c.len() { let left = (0..i).rev().take_while(|k| d(*k)).count(); o.push(if c[i] == ' ' && (1..=2).contains(&left) && !(i > left && matches!(c[i - left - 1], ',' | '.')) && d(i + 1) && d(i + 2) && d(i + 3) && !d(i + 4) { ',' } else { c[i] }); } o }
+
+/// the number of an augment line the way the English game writes it: ": +10 %" -> "+10%", "1,5" -> "1.5"
+fn worth(v: &[char]) -> String {
+    let c: Vec<char> = v.iter().filter(|c| !matches!(c, ':' | '：')).map(|c| match c { '＋' => '+', '−' | '–' => '-', '\u{a0}' | '\u{202f}' => ' ', c => *c }).collect(); let d = |i: usize| c.get(i).is_some_and(|c| c.is_ascii_digit());
+    (0..c.len()).filter(|i| !(c[*i] == ' ' && c.get(i + 1) == Some(&'%'))).map(|i| if c[i] == ',' && i > 0 && d(i - 1) && d(i + 1) && !d(i + 3) { '.' } else { c[i] }).collect::<String>().trim().to_string()
+}
 
 #[derive(Default)]
 pub struct Tongue { pub lang: String, ui: HashMap<String, (Vec<char>, String)>, names: Vec<(Vec<char>, String)>, /// titles on the visitors' cards: they can take two lines
@@ -80,13 +86,26 @@ impl Tongue {
     fn best<'a>(k: &[char], v: impl Iterator<Item = (&'a Vec<char>, &'a String)>) -> Option<(usize, &'a str)> { let mut b: Option<(usize, &str)> = None; let mut tie = false;
         for (n, en) in v { if let Some(d) = close(k, n) { if d == 0 { return Some((0, en)); } match b { Some((x, _)) if d > x => {} Some((x, o)) if d == x => tie |= o != en, _ => { b = Some((d, en)); tie = false; } } } } if tie { None } else { b } }
     /// an achievement's title, put together from its lines
-    pub fn title(&self, s: &str) -> Option<&str> { let k = key(s); if k.len() < 4 { return None; } let mut v: Vec<(usize, &str)> = self.ach.iter().filter_map(|(n, en)| { let k = &k[..k.len().min(n.len() + if k.len() > n.len() + 4 { 0 } else { 4 })]; let max = n.len() / 5; let d = lev(k, n, max); (d <= max).then_some((d, en.as_str())) }).collect(); v.sort(); if v.len() > 1 && v[0].0 == v[1].0 { None } else { v.first().map(|x| x.1) } }
+    pub fn title(&self, s: &str) -> Option<&str> { let k = key(s); if k.len() < 4 { return None; } let mut v: Vec<(i64, &str)> = self.ach.iter().filter_map(|(n, en)| { let k = &k[..k.len().min(n.len() + if k.len() > n.len() + 4 { 0 } else { 4 })]; let max = n.len() / 5; let d = lev(k, n, max); /* some titles begin with the whole of another one, so length counts */ (d <= max).then_some((5 * d as i64 - n.len() as i64, en.as_str())) }).collect(); v.sort(); if v.len() > 1 && v[0].0 == v[1].0 { None } else { v.first().map(|x| x.1) } }
 
     /// all lines of one look, in the same order, in English
-    pub fn screen(&self, v: Vec<Line>) -> Vec<Line> {
-        let mut out: Vec<(Line, bool)> = v.into_iter().map(|l| { let t = self.line(&l); let hit = t.is_some(); let s = t.unwrap_or_else(|| self.rest(&l)); (if s == l.s { l } else { Line { raw: l.s.clone(), s, ..l } }, hit) }).collect();
+    pub fn screen(&self, v: Vec<Line>) -> Vec<Line> { self.both(v, vec![]) }
+    /// The same with a second look by the reader for Latin letters: in Russian the items, souvenirs and skills keep their English names, and the Russian reader
+    /// takes many of those letters for Russian ones. A line the second reader knows exactly wins, and one the first could not read is filled in.
+    pub fn both(&self, v: Vec<Line>, latin: Vec<Line>) -> Vec<Line> {
+        let put = |l: Line, t: Option<String>| { let hit = t.is_some(); let s = t.unwrap_or_else(|| self.rest(&l)); (if s == l.s { l } else { Line { raw: l.s.clone(), s, ..l } }, hit) };
+        let sure = |s: &str| { let k = key(s); self.names.iter().any(|n| n.0 == k) || s.chars().filter(|c| c.is_ascii_digit()).count() >= 2 && !s.chars().any(|c| c.is_alphabetic()) };
+        let over = |a: &Line, b: &Line| { let y = (a.y + a.h / 2.0 - b.y - b.h / 2.0).abs(); let x = (a.x + a.w).min(b.x + b.w) - a.x.max(b.x); y < a.h.max(b.h) * 0.6 && x > a.w.min(b.w) * 0.5 };
+        // "ВСЕГО: 2 450": the words from the first reader, the number from the second one, which knows digits better
+        let value = |l: &Line, t: String| -> String { let Some((head, v)) = t.split_once(": ").filter(|(h, _)| *h == "TOTAL" || self.labels.values().any(|x| x.to_uppercase() == *h)) else { return t }; let n = |s: &str| s.chars().filter(|c| c.is_ascii_digit()).count();
+            let Some(o) = latin.iter().filter(|b| over(l, b)).filter_map(|b| b.s.rsplit_once(':').map(|x| x.1.trim())).max_by_key(|x| n(x)) else { return t }; if n(o) == 0 || n(o) < n(v) || o.chars().any(|c| c.is_alphabetic() && !"OoIlS".contains(c)) { return t; } let c: Vec<char> = o.chars().collect(); if head == "TOTAL" { format!("TOTAL: {}", groups(&c)) } else { format!("{head}: {}", worth(&c)) } };
+        let mut second: Vec<Option<(Line, String)>> = latin.iter().cloned().filter_map(|l| self.line(&l).map(|t| Some((l, t)))).collect(); let mut out: Vec<(Line, bool)> = Vec::new();
+        for l in v { let t = self.line(&l).map(|t| value(&l, t)); let mine: Vec<usize> = (0..second.len()).filter(|i| second[*i].as_ref().is_some_and(|b| over(&l, &b.0))).collect();
+            if !mine.is_empty() && (t.is_none() || (!sure(&l.s) && mine.iter().any(|i| sure(&second[*i].as_ref().unwrap().0.s)))) { for i in mine { let (b, t) = second[i].take().unwrap(); out.push(put(b, Some(t))); } } else { for i in mine { second[i] = None; } out.push(put(l, t)); } }
+        for (b, t) in second.into_iter().flatten() { out.push(put(b, Some(t))); }
         // a card's title on two lines
-        for i in 0..out.len() { if out[i].1 || !(0.3..0.5).contains(&out[i].0.y) { continue; } let mid = |l: &Line| l.x + l.w / 2.0; let a = &out[i].0;
+        let whole = |l: &Line| { let k = key(if l.raw.is_empty() { &l.s } else { &l.raw }); self.cards.iter().any(|c| c.0 == k) };
+        for i in 0..out.len() { if !(0.3..0.5).contains(&out[i].0.y) || out[i].0.s.is_empty() || (out[i].1 && whole(&out[i].0)) { continue; } let mid = |l: &Line| l.x + l.w / 2.0; let a = &out[i].0;
             let Some(j) = (0..out.len()).find(|j| { let b = &out[*j].0; !out[*j].1 && b.y > a.y + 0.005 && b.y < a.y + 0.03 && (mid(a) - mid(b)).abs() < 0.04 }) else { continue }; let src = |l: &Line| if l.raw.is_empty() { l.s.clone() } else { l.raw.clone() }; let (ta, tb) = (src(a), src(&out[j].0));
             if let Some((_, en)) = Self::best(&key(&format!("{ta} {tb}")), self.cards.iter().map(|c| (&c.0, &c.1))) { let en = if caps(&ta) { en.to_uppercase() } else { en.into() }; out[i].0.raw = ta; out[i].0.s = en; out[i].1 = true; out[j].0.raw = tb; out[j].0.s = String::new(); out[j].1 = true; } }
         out.into_iter().map(|x| x.0).collect()
@@ -101,13 +120,14 @@ impl Tongue {
         if l.x < 0.14 && l.y > 0.03 && l.y < 0.1 { if let Some(t) = self.diff(s) { return Some(t); } }
         if l.y < 0.1 && l.x > 0.28 && l.x < 0.72 { if let Some(t) = self.round(s) { return Some(t); } }
         // words of the shop that a number can follow
-        if l.y > 0.19 && l.y < 0.26 { if let Some((0..=1, e)) = inside(&k, self.w("total")) { let r = s.split_once([':', '：']).map(|x| x.1.to_string()).unwrap_or_else(|| after(e)); return Some(format!("TOTAL: {}", num(&r))); } }
-        if let Some((_, e)) = inside(&k, self.w("reroll")) { let r = after(e); let kr = key(&r); return Some(if inside(&kr, self.w("free")).is_some() { format!("RE-ROLL SHOP FREE ({})", r.chars().filter_map(|c| c.to_digit(10)).next().unwrap_or(1)) } else { format!("RE-ROLL SHOP {}", num(&r)).trim().to_string() }); }
+        if l.y > 0.19 && l.y < 0.26 { if let Some((0..=1, e)) = inside(&k, self.w("total")) { let r = s.split_once([':', '：']).map(|x| x.1.to_string()).unwrap_or_else(|| after(e)); return Some(format!("TOTAL: {}", num(r.trim()))); } }
+        if let Some((_, e)) = inside(&k, self.w("reroll")) { let r = after(e); let kr = key(&r); return Some(if inside(&kr, self.w("free")).is_some() { format!("RE-ROLL SHOP FREE ({})", r.chars().filter_map(|c| c.to_digit(10)).next().unwrap_or(1)) } else { format!("RE-ROLL SHOP {}", num(r.trim_start_matches([':', '：', ' ']))).trim().to_string() }); }
         for w in ["offer", "craft"] { if inside(&k, self.w(w)).is_some() { return Some(self.en(w).to_uppercase()); } }
         for w in ["owned", "augments", "lives", "max_lives", "rarity_uncommon", "rarity_common", "rarity_rare", "rarity_legendary", "rarity_ancient", "rarity_eldritch"] { if k == self.w(w) { return Some(self.en(w).to_uppercase()); } }
         let shout = |en: &str| if caps(s) { en.to_uppercase() } else { en.to_string() };
         // names and the visitors' cards; the wear of the reader shows most in the small words, so those come after
         let small = ["owned", "augments", "lives", "max_lives", "rarity_uncommon", "rarity_common", "rarity_rare", "rarity_legendary", "rarity_eldritch"].iter().filter_map(|w| self.ui.get(*w)).map(|x| (&x.0, &x.1));
+        if let Some((_, en)) = self.names.iter().find(|n| n.0 == k) { return Some(shout(en)); }
         let stat = s.contains([':', '：', '+', '＋']); if !stat || k.len() > 12 { if let Some((_, en)) = Self::best(&k, self.names.iter().map(|c| (&c.0, &c.1)).chain(self.cards.iter().map(|c| (&c.0, &c.1))).chain(small)) { return Some(shout(en)); } }
         if let Some(t) = self.stat(s) { return Some(t); }
         if k.starts_with(self.w("progress")) && s.contains('/') { return Some(format!("Progress {}", after(self.w("progress").len()).trim_start_matches([':', '：', ' ']))); }
@@ -119,9 +139,9 @@ impl Tongue {
     }
     /// "УРОН: +20" -> "DAMAGE: +20"
     fn stat(&self, s: &str) -> Option<String> {
-        let i = s.find([':', '：', '+', '＋', '-', '−', '–'])?; let k = key(&s[..i]); if k.len() < 2 { return None; } let (_, en) = Self::best(&k, self.labels.iter())?;
-        let c: Vec<char> = s[i..].chars().filter(|c| !matches!(c, ':' | '：')).map(|c| match c { '＋' => '+', '−' | '–' => '-', '\u{a0}' | '\u{202f}' => ' ', c => c }).collect(); let d = |i: usize| c.get(i).is_some_and(|c| c.is_ascii_digit());
-        let v: String = (0..c.len()).filter(|i| !(c[*i] == ' ' && c.get(i + 1) == Some(&'%'))).map(|i| if c[i] == ',' && i > 0 && d(i - 1) && d(i + 1) && !d(i + 3) { '.' } else { c[i] }).collect(); Some(format!("{}: {}", en.to_uppercase(), v.trim()))
+        // a label can have a dash or a colon of its own: the cut that fits best, and of those the last
+        let (i, en) = s.char_indices().filter(|(_, c)| matches!(c, ':' | '：' | '+' | '＋' | '-' | '−' | '–')).filter_map(|(i, _)| { let k = key(&s[..i]); if k.len() < 2 { return None; } Self::best(&k, self.labels.iter()).map(|b| (b.0, std::cmp::Reverse(i), b.1)) }).min().map(|b| (b.1.0, b.2))?;
+        let c: Vec<char> = s[i..].chars().collect(); Some(format!("{}: {}", en.to_uppercase(), worth(&c)))
     }
     fn diff(&self, s: &str) -> Option<String> {
         let d: String = s.chars().filter(|c| c.is_ascii_digit()).collect(); let k = key(&s.chars().filter(|c| !c.is_ascii_digit()).collect::<String>()); let mut v: Vec<&(Vec<char>, String)> = (1..=6).filter_map(|i| self.ui.get(&format!("diff_{i}"))).collect(); v.sort_by_key(|x| std::cmp::Reverse(x.0.len()));

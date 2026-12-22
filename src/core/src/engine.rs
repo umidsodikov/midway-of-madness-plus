@@ -1,5 +1,5 @@
 //! Everything the app knows about the current run, fed by events with a time, asked for one view. No screen, no window, no clock in here.
-use crate::{ach, advise::*, augs::{self, Place}, build::*, data::*, game::*, plan::*, read::*, shop::*, text::*, tune};
+use crate::{ach, advise::*, augs::{self, Place}, build::*, data::*, game::*, plan::*, read::*, shop::*, text::*, tongue, tune};
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
@@ -66,7 +66,8 @@ pub struct Extra { /// heroes in the pick bar: (slot, hero, only hovered)
 
 #[derive(Default)]
 pub struct Engine { pub d: Data, pub p: Profile, pub run: Run, pub shop: Option<Shop>, pub g: Game, pub t: i64, pub reward: Option<(i64, Reward)>, reward_wait: String, timer: Option<(i64, i32)>, seat: HashMap<usize, (String, i32)>, pub allies: Vec<String>, pub can: Vec<String>, seen_ach: Vec<(String, i64, i64)>, team_wait: Vec<String>, round_wait: i32, mate_wait: String, /// closed at (a late look at the old shop must not open it again)
-    closed: i64, pub dirty: bool, pub log: Vec<String> }
+    closed: i64, pub dirty: bool, pub log: Vec<String>, /// Dota's own language when it could be found out ("" = not known)
+    pub dota: String }
 
 const STAGE: [[i32; 4]; 4] = [[0; 4], [1, 2, 3, 4], [6, 7, 8, 9], [11, 12, 13, 14]];
 /// "UP NEXT: STAGE 2-3" -> (round, still backstage)
@@ -89,7 +90,14 @@ pub fn diff_of(sc: &Screen) -> Option<i32> {
 }
 
 impl Engine {
-    pub fn new(d: Data, p: Profile, run: Run, shop: Option<Shop>) -> Engine { let mut p = p; if p.mode.is_empty() { p.mode = "win".into(); } if p.diff == 0 { p.diff = 1; } Engine { d, p, run, shop, ..Default::default() } }
+    pub fn new(d: Data, p: Profile, run: Run, shop: Option<Shop>) -> Engine { let mut p = p; if p.mode.is_empty() { p.mode = "win".into(); } if p.diff == 0 { p.diff = 1; } let mut e = Engine { d, p, run, shop, ..Default::default() }; e.speak(); e }
+    /// newer event data
+    pub fn renew(&mut self, d: Data) { self.d = d; self.speak(); }
+    /// the languages: what is chosen in the settings, else Dota's own
+    pub fn speak(&mut self) {
+        let own = |k: &str| self.p.text.get(k).map(|s| s.as_str()).unwrap_or(""); let game = if tongue::GAME.iter().any(|g| g.0 == own("game_lang")) { own("game_lang") } else if self.dota.is_empty() { "en" } else { &self.dota }.to_string();
+        let lang = if tongue::LANGS.contains(&own("lang")) { own("lang") } else if game == "latam" { "es" } else { &game }.to_string(); if lang != self.d.lang || game != self.d.game { self.d.speak(&lang, &game); }
+    }
     fn note(&mut self, s: String) { self.log.push(s); }
 
     pub fn ctx(&self) -> Ctx {
@@ -169,7 +177,7 @@ impl Engine {
             for m in mates.iter() { if self.run.mates.len() < 3 && !self.run.mates.contains(m) { self.run.mates.push(m.clone()); add = true; } } if add { self.dirty = true; } } self.team_wait = mates;
         if !self.p.on("mate_read") || x.inv.is_empty() { return; }
         // the name above the selected portrait says whose items these are
-        let who = sc.lines.iter().filter(|l| l.y > 0.8 && l.x > 0.25 && l.x < 0.5).find_map(|l| { let n = norm(&l.s); self.run.mates.iter().find(|m| close(&n, &norm(&self.d.name(m))).is_some()).cloned() }); let Some(who) = who else { return };
+        let who = sc.lines.iter().filter(|l| l.y > 0.8 && l.x > 0.25 && l.x < 0.5).find_map(|l| { let n = norm(&l.s); self.run.mates.iter().find(|m| close(&n, &norm(&self.d.en(m))).is_some()).cloned() }); let Some(who) = who else { return };
         let k = format!("{who}{:?}", x.inv); if k == self.mate_wait && self.run.mate_items.get(&who) != Some(&x.inv) { self.run.mate_items.insert(who, x.inv.clone()); self.dirty = true; if self.shop.is_none() { self.rebuild("teammate's items"); } } self.mate_wait = k;
     }
     /// "<you> received a <souvenir> souvenir!"
@@ -290,7 +298,7 @@ impl Engine {
     /// a click in the window
     pub fn act(&mut self, what: &str, key: &str, val: &Value) -> bool {
         match what {
-            "set" => { let on = val == true; self.p.set.insert(key.into(), on); } "text" => { self.p.text.insert(key.into(), val.as_str().unwrap_or("").chars().take(300).collect()); }
+            "set" => { let on = val == true; self.p.set.insert(key.into(), on); } "text" => { self.p.text.insert(key.into(), val.as_str().unwrap_or("").chars().take(300).collect()); if matches!(key, "lang" | "game_lang") { self.speak(); self.replan(true, "language changed"); } }
             "mode" => { if !["win", "antiques", "souvenirs", "both"].contains(&key) { return false; } self.p.mode = key.into(); if self.g.live() { let old = self.run.build.take(); self.rebuild("goal changed"); if old.is_none() { self.run.build = None; } self.replan(true, "goal changed"); } }
             "coll" => { if val == true { self.p.coll.insert(key.into()); } else { self.p.coll.remove(key); } } "king" => { self.p.hand.insert(key.into(), val == true); }
             "diff" => { let d = val.as_i64().unwrap_or(1).clamp(1, 15) as i32; self.p.diff = d; self.run.diff = d; self.run.diff_sure = true; self.rebuild("difficulty set"); }

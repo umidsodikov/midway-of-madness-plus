@@ -44,7 +44,7 @@ fn main() {
     let first = unsafe { let _m = CreateMutexW(None, true, w!("MoMPlus40")); GetLastError() != ERROR_ALREADY_EXISTS }; if !first && std::env::var("MOM_PORT").is_err() { window::show_other(); return; }
     // what went wrong ends up in the log and, as a short note, in the window
     std::panic::set_hook(Box::new(|i| { let m = i.payload().downcast_ref::<&str>().map(|s| s.to_string()).or_else(|| i.payload().downcast_ref::<String>().cloned()).unwrap_or_default(); log(&format!("ERROR in {}: {m} at {}", std::thread::current().name().unwrap_or("?"), i.location().map(|l| format!("{}:{}", l.file(), l.line())).unwrap_or_default())); }));
-    log(&format!("{VERSION} starting")); hub::start();
+    log(&format!("{VERSION} starting")); hub::start(); jobs::look_language();
     if !server::start() { say(&format!("Port {} is used by another program, so Dota can't reach the app. Close the other program and start again.", server::port())); return; }
     if hub::with(|e| e.p.setup) { let s = jobs::setup(); if s["file"] != true { jobs::install(); } }
     iconmatch::warm(); iconmatch::warm_heroes(); overlay::start(); screen::start(); jobs::start();
