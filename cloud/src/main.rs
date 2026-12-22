@@ -1,12 +1,11 @@
 // Midway of Madness Plus - cloud replay reader.
 // Runs on GitHub Actions (or anywhere with Linux and internet), so the replay data no longer depends on one PC.
 //   mom-cloud run     finds public Midway of Madness runs on OpenDota, downloads the replays OpenDota has a link for
-//                     from Valve's replay servers, and reads them with the advisor's own reader (rust-src/src/replay.rs)
+//                     from Valve's replay servers, and reads them with the reader in replay.rs
 //   mom-cloud merge   takes the results other people's copies of this repository (forks) collected, after checking them
 //   mom-cloud publish writes the combined results and the stats the advisor uses
 // Only public match data is used. Player names and Steam ids are never read or kept: each result line holds the match
 // id, start time, length, result, difficulty, round, and per player the hero, souvenirs, augments and items.
-#[path = "../../rust-src/src/replay.rs"]
 mod replay;
 
 use serde_json::{json, Map, Value};
@@ -150,7 +149,7 @@ fn line(run: &Value, r: &replay::ReplayOut) -> Value {
         for (n, _) in &p.augs { let k = n.trim_start_matches("item_dark_carnival_affix_"); let e = augs.entry(k.to_string()).or_insert(json!(0)); *e = json!(e.as_u64().unwrap_or(0) + 1); }
         let souvs: Vec<String> = p.souvs.iter().map(|s| s.trim_start_matches("item_dark_carnival_relic_").to_string()).collect();
         let items: Map<String, Value> = p.items.iter().map(|(i, a)| (i.clone(), json!(a.iter().map(|x| x.trim_start_matches("item_dark_carnival_affix_").to_string()).collect::<Vec<_>>()))).collect();
-        // v39.5: damage to monsters (all rounds / boss rounds) and each round's length, for the next model update
+        // damage to monsters (all rounds / boss rounds) and each round's length, for the next model update
         json!({"h": p.hero, "y": (y * 100.0).round() / 100.0, "s": souvs, "a": augs, "i": items, "md": p.md, "bd": p.bd})
     }).collect();
     let mut l = json!({"id": run["id"], "t": run["t"], "dur": run["dur"], "win": run["win"], "diff": r.diff, "round": r.round, "rt": r.rt, "p": ps});
