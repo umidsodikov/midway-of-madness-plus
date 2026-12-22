@@ -75,7 +75,7 @@ grande sobre el juego para quien tiene una sola pantalla.
 <img src="docs/screenshots/es/compact-window.png" alt="La ventana compacta" width="320">
 
 ### Colección y logros
-Las antigüedades y los Souvenirs se marcan cuando los consigues. Haz clic en una antigüedad para ver su receta y los héroes
+Las antigüedades y los Souvenirs se marcan cuando los consigues. Haz clic en una antigüedad para ver sus bonificaciones, su receta y los héroes
 a los que les va bien. Señala un logro en Dota y se copia tu progreso. La aplicación siempre busca ganar: lo que
 te falta solo va primero cuando es casi igual de bueno. **Mis estadísticas** muestra tus partidas
 anteriores, solo a ti.

@@ -4,7 +4,7 @@ use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
 
-pub const FEATURES: [(&str, bool, &str, &str, &str); 27] = [
+pub const FEATURES: [(&str, bool, &str, &str, &str); 28] = [
     ("marks", true, "In the shop", "Marks on Dota's shop", "Draws BUY 1, 2, 3 and PIN on the shop itself. Clicks go through to Dota."),
     ("skip_marks", false, "In the shop", "Mark what to skip", "Also labels columns that are not for your build."),
     ("lives", true, "In the shop", "Suggest extra lives", "Suggests a life when it is worth the gold."),
@@ -25,6 +25,7 @@ pub const FEATURES: [(&str, bool, &str, &str, &str); 27] = [
     ("ach_pick", true, "Hero pick", "Achievement heroes", "Marks heroes you still need for the Puppet King achievement. They go first only when they are about as good."),
     ("ach_read", true, "Collection", "Read achievements", "Copies your progress when you point at an achievement in Dota."),
     ("auto_collect", true, "Collection", "Tick my collection", "Marks antiques and souvenirs you finish in a run."),
+    ("antique_text", true, "Collection", "What antiques give", "The bonuses and effects of the antique you click."),
     ("my_stats", true, "Collection", "Match details from OpenDota", "Fills in your past runs. Only the match number is sent."),
     ("overlay", false, "App", "Big overlay", "The whole plan in a window over the game."),
     ("compact", false, "App", "Compact window", "Only the next purchase, skill and reward."),
@@ -310,9 +311,11 @@ impl Engine {
     /// collection, achievements and past runs, only needed when their tabs are open
     pub fn book(&self) -> Value {
         let mut all_s: Vec<&Souv> = self.d.souvs.values().filter(|s| s.pool).collect(); all_s.sort_by(|a, b| a.name.cmp(&b.name));
-        let king = self.king(); let has = |i: &str| self.p.coll.contains(i);
+        let king = self.king(); let has = |i: &str| self.p.coll.contains(i); let text = self.p.on("antique_text");
+        // an item with its numbers and its text, for the pop-up at the mouse
+        let told = |i: &str| { let mut o = self.thing(i); if text { let mut t = self.d.gives(i); let a = self.d.about(i); if !a.trim().is_empty() { if !t.is_empty() { t.push(String::new()); } t.push(a.trim().into()); } o["tip"] = t.join("\n").into(); } o };
         let (say, fill) = odds(&self.d, self.p.diff); let say = self.d.say(say, &fill.iter().map(|(k, v)| (*k, v.as_str())).collect::<Vec<_>>());
-        json!({"note": {"title": self.d.tr(ODDS_TITLE), "text": say}, "antiques": self.d.antiques.iter().filter(|a| self.d.item(a).is_some()).map(|a| { let mut o = self.thing(a); o["have"] = has(a).into(); o["parts"] = self.d.parts(a).iter().map(|p| self.thing(p)).collect::<Vec<_>>().into(); o["recipe"] = self.d.items[a].recipe.into(); let mut h: Vec<(f64, &String)> = self.d.items[a].heroes.iter().map(|h| (self.d.item_runs(h, a) / 100.0 * 0.2 + self.d.item_points(h, a, 5), h)).collect(); h.sort_by(|a, b| b.0.total_cmp(&a.0).then(a.1.cmp(b.1))); o["heroes"] = h.iter().take(8).map(|h| self.thing(h.1)).collect::<Vec<_>>().into(); o }).collect::<Vec<_>>(),
+        json!({"note": {"title": self.d.tr(ODDS_TITLE), "text": say}, "antiques": self.d.antiques.iter().filter(|a| self.d.item(a).is_some()).map(|a| { let mut o = told(a); if text { o["gives"] = self.d.gives(a).into(); o["about"] = self.d.about(a).trim().into(); } o["have"] = has(a).into(); o["parts"] = self.d.parts(a).iter().map(|p| told(p)).collect::<Vec<_>>().into(); o["recipe"] = self.d.items[a].recipe.into(); let mut h: Vec<(f64, &String)> = self.d.items[a].heroes.iter().map(|h| (self.d.item_runs(h, a) / 100.0 * 0.2 + self.d.item_points(h, a, 5), h)).collect(); h.sort_by(|a, b| b.0.total_cmp(&a.0).then(a.1.cmp(b.1))); o["heroes"] = h.iter().take(8).map(|h| self.thing(h.1)).collect::<Vec<_>>().into(); o }).collect::<Vec<_>>(),
             "souvenirs": all_s.iter().map(|s| { let mut o = self.thing(&s.id); o["have"] = has(&s.id).into(); o["core"] = s.core.clone().into(); o["flex"] = s.flex.clone().into(); o["tip"] = self.d.about(&s.id).into(); o }).collect::<Vec<_>>(),
             "heroes": self.d.heroes().iter().map(|h| { let mut o = self.thing(h); o["king"] = king.contains(h).into(); let p: Vec<&Past> = self.p.past.iter().filter(|p| p.hero == *h).collect(); o["runs"] = p.len().into(); o["wins"] = p.iter().filter(|p| p.won).count().into(); o }).collect::<Vec<_>>(),
             "achievements": self.p.ach.values().map(|a| json!({"key": a.key, "title": self.d.tr(&a.title), "n": a.n, "m": a.m})).collect::<Vec<_>>(),

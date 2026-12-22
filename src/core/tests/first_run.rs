@@ -43,3 +43,10 @@ fn dawn(level: i32, ranks: [i32; 4]) -> Game { Game { event: true, id: "1".into(
     let l = v["late"].as_array().unwrap(); assert!(l.len() >= 8 && l.windows(2).all(|w| w[0]["win"].as_i64() >= w[1]["win"].as_i64())); for h in e.d.heroes() { assert!(e.d.late[&h].len() >= 5, "{h}"); }
     e.p.set.insert("more_options".into(), false); e.p.set.insert("late_items".into(), false); let v = e.view(1000); assert!(v["options"].is_null() && v["late"].is_null());
 }
+#[test] fn antiques_say_what_they_give() {
+    let mut d = data(); for l in ["en", "ru", "es", "zh"] { d.lang = l.into(); for a in &d.antiques { assert!(!d.gives(a).is_empty(), "{l} {a}"); } }
+    d.lang = "en".into(); assert_eq!(d.gives("item_dc_elven_tunic").len(), 4); assert!(d.gives("item_dc_elven_tunic").contains(&"+30% Evasion".to_string())); assert!(d.gives("item_necronomicon_3").contains(&"+20 Strength".to_string()) && d.gives("item_necronomicon").contains(&"+8 Strength".to_string()));
+    assert!(d.gives("item_dc_trident").iter().all(|x| !x.starts_with("+0")) && d.gives("item_treads_of_ermacor").iter().all(|x| !x.contains(".0")));
+    let mut e = Engine::new(d, Profile::default(), Run::default(), None); let b = e.book(); let a = b["antiques"].as_array().unwrap(); assert!(a.iter().all(|x| !x["gives"].as_array().unwrap().is_empty() && !x["parts"][0]["tip"].as_str().unwrap().is_empty()));
+    e.p.set.insert("antique_text".into(), false); let b = e.book(); assert!(b["antiques"][0]["gives"].is_null() && b["antiques"][0]["tip"].is_null());
+}

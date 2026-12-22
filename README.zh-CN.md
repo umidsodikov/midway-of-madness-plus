@@ -63,7 +63,7 @@ Dota 2 **Midway of Madness** 活动的实时助手。它跟随你的对局，告
 <img src="docs/screenshots/zh-CN/compact-window.png" alt="精简窗口" width="320">
 
 ### 收藏与成就
-获得古董和纪念品时会自动勾选。点击古董可查看配方和适合的英雄。在 Dota 中把鼠标移到成就上，进度就会被记录。本应用始终以胜利为目标：只有在强度相近时，才会优先推荐你还缺的。**我的数据**显示你过去的对局，只有你自己能看到。
+获得古董和纪念品时会自动勾选。点击古董可查看属性加成、效果、配方和适合的英雄。在 Dota 中把鼠标移到成就上，进度就会被记录。本应用始终以胜利为目标：只有在强度相近时，才会优先推荐你还缺的。**我的数据**显示你过去的对局，只有你自己能看到。
 
 <img src="docs/screenshots/zh-CN/collection.png" alt="古董和纪念品" width="700">
 <img src="docs/screenshots/zh-CN/achievements.png" alt="成就进度" width="700">

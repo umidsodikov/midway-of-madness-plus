@@ -70,7 +70,7 @@ playing on one screen.
 <img src="docs/screenshots/compact-window.png" alt="The compact window" width="320">
 
 ### Collection and achievements
-Antiques and souvenirs are ticked when you get them. Click an antique for its recipe and the heroes it suits. Point at an
+Antiques and souvenirs are ticked when you get them. Click an antique for its bonuses, recipe and the heroes it suits. Point at an
 achievement in Dota and your progress is copied. The app always aims for the win: something you still miss goes first only
 when it is about as good. **My stats** shows your own past runs, only to you.
 
