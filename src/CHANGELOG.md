@@ -8,6 +8,10 @@ Three numbers, such as 2.1.1:
 
 The number is set in `app/Cargo.toml` and nowhere else. Every build that gets installed has its own number and an entry here.
 
+## 2.7.0 (2026-12-22)
+- Collection: click an antique to see its bonuses and effects, or point at an antique or one of its parts.
+- The app calls itself "the app" or "Midway of Madness Plus" in its texts.
+
 ## 2.6.0 (2026-12-22)
 - Building has "More options" again: the other items to build, each with its parts.
 - "Late-game items that win" is back: finished items on your hero with their win rate in public runs.

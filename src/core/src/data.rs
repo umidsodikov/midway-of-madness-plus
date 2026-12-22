@@ -29,7 +29,20 @@ pub struct Data {
     /// the language of the app and of Dota ("latam" is a second kind of Spanish), set by `speak`
     pub lang: String, pub game: String, /// reads the screen when Dota is not in English
     pub tongue: Option<Arc<Tongue>>, /// (name, description) by id, in the order of tongue::LANGS
-    local: HashMap<String, [(String, String); 4]>,
+    local: HashMap<String, [(String, String); 4]>, /// what an item adds to the hero ("+15 Strength"), by id, in the same order
+    gives: HashMap<String, [Vec<String>; 4]>,
+}
+/// the lines of an item's own numbers, in Dota's words. An item with levels has one number for each: "8 14 20"
+fn adds(i: &Value) -> [Vec<String>; 4] {
+    let id = s(&i["id"]); let level = id.rsplit('_').next().and_then(|x| x.parse::<usize>().ok()).unwrap_or(1).max(1); let pct = list(&i["stat_pct_keys"]);
+    tongue::LANGS.map(|l| i["stat_labels_en"].as_object().into_iter().flatten().filter_map(|(k, _)| {
+        let v = &i["values"][k]; let v = if v.is_object() { &v["value"] } else { v }; let v = v.as_str().map(String::from).unwrap_or_else(|| v.to_string());
+        let all: Vec<&str> = v.split_whitespace().collect(); let x: f64 = all.get(level - 1).or(all.last())?.parse().ok()?; if x == 0.0 { return None; }
+        let w = s(&i[format!("stat_labels_{l}")][k]); let w = w.trim().trim_end_matches([':', '：']); if w.is_empty() { return None; }
+        // a few labels are written in capitals only
+        let w = if w.to_uppercase() == w && w.to_lowercase() != w { let mut c = w.chars(); c.next().map(|a| a.to_string() + &c.as_str().to_lowercase()).unwrap_or_default() } else { w.to_string() };
+        Some(format!("{x:+}{} {w}", if pct.contains(k) { "%" } else { "" }))
+    }).collect())
 }
 fn said(v: &Value, k: &str) -> [String; 4] { tongue::LANGS.map(|l| s(&v[format!("{k}_{l}")])) }
 fn both(v: &Value, name: &str) -> [(String, String); 4] { let (a, b) = (said(v, name), said(v, "description")); std::array::from_fn(|i| (a[i].clone(), b[i].clone())) }
@@ -54,7 +67,7 @@ impl Data {
                 variants: r["variants"].as_array().map(|a| a.iter().map(list).collect()).unwrap_or_default(), sockets: n(&i["sockets"]) as i32,
                 values: i["values"].as_object().map(|o| o.iter().map(|(k, v)| (k.clone(), n(v))).collect()).unwrap_or_default(),
                 active: s(&i["description_en"]).contains("Active:") || s(&i["description_en"]).contains("Use:"), cooldown: n(&i["cooldown"]), desc: s(&i["description_en"]), heroes: list(&i["heroes"]).into_iter().collect() };
-            if it.id.is_empty() { continue; }
+            if it.id.is_empty() { continue; } d.gives.insert(it.id.clone(), adds(i));
             if !it.key.is_empty() { d.names.push((it.key.clone(), it.id.clone())); }
             d.items.insert(it.id.clone(), it);
         }
@@ -98,6 +111,8 @@ impl Data {
     pub fn official(&self, id: &str) -> Option<String> { self.local(id).or_else(|| tongue::words()["names"][id]["en"].as_str().map(String::from)) }
     /// the description in the app's language
     pub fn about(&self, id: &str) -> String { let a = self.local.get(id); let l = tongue::LANGS.iter().position(|l| *l == self.lang).unwrap_or(0); a.map(|a| if a[l].1.is_empty() { a[0].1.clone() } else { a[l].1.clone() }).unwrap_or_default() }
+    /// what an item adds to the hero, one line each
+    pub fn gives(&self, id: &str) -> Vec<String> { let l = tongue::LANGS.iter().position(|l| *l == self.lang).unwrap_or(0); self.gives.get(id).map(|g| g[l].clone()).unwrap_or_default() }
     pub fn tr(&self, en: &str) -> String { tongue::tr(&self.lang, en) }
     /// a phrase with {placeholders}
     pub fn say(&self, en: &str, with: &[(&str, &str)]) -> String { tongue::trf(&self.lang, en, with) }
