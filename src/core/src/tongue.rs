@@ -15,7 +15,9 @@ pub fn words() -> &'static Value { static W: OnceLock<Value> = OnceLock::new(); 
 /// the app's own phrases: English -> [Russian, Spanish, Chinese]
 pub fn phrases() -> &'static HashMap<String, [String; 3]> { static P: OnceLock<HashMap<String, [String; 3]>> = OnceLock::new(); P.get_or_init(|| serde_json::from_str(include_str!("../data/phrases.json")).expect("built-in table")) }
 /// a phrase of the app in the wanted language; English when there is no translation
-pub fn tr(lang: &str, en: &str) -> String { match LANGS.iter().position(|l| *l == lang) { Some(i) if i > 0 => phrases().get(en).map(|p| p[i - 1].clone()).unwrap_or_else(|| en.into()), _ => en.into() } }
+pub fn tr(lang: &str, en: &str) -> String { match LANGS.iter().position(|l| *l == lang) { Some(i) if i > 0 => phrases().get(en).map(|p| p[i - 1].clone()).or_else(|| official(lang, en)).unwrap_or_else(|| en.into()), _ => en.into() } }
+/// one of Dota's own words, such as a visitor's name or an achievement
+fn official(lang: &str, en: &str) -> Option<String> { let k = norm(en); if k.is_empty() { return None; } words()["ui"].as_object()?.iter().find(|(id, w)| *id != "got" && w["en"].as_str().is_some_and(|e| norm(e) == k)).and_then(|(_, w)| w[lang].as_str()).map(String::from) }
 /// the same with {placeholders} filled in
 pub fn trf(lang: &str, en: &str, with: &[(&str, &str)]) -> String { let mut t = tr(lang, en); for (k, v) in with { t = t.replace(&format!("{{{k}}}"), v); } t }
 

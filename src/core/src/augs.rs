@@ -9,13 +9,13 @@ pub enum Place { /// any item with a free socket
 fn free(d: &Data, c: &Ctx, id: &str) -> i32 { d.item(id).map(|i| i.sockets).unwrap_or(0) - c.augs.iter().filter(|a| a.on.as_deref() == Some(id)).count() as i32 }
 
 pub fn place(d: &Data, c: &Ctx, id: &str) -> Place {
-    let Some(a) = d.affix(id) else { return Place::Nothing("unknown".into()) };
+    let Some(a) = d.affix(id) else { return Place::Nothing(d.tr("unknown")) };
     let mut bag: Vec<&String> = c.bag.iter().filter(|i| free(d, c, i) > 0).collect(); bag.sort(); bag.dedup();
-    if bag.is_empty() { return Place::Nothing("no free socket".into()); }
+    if bag.is_empty() { return Place::Nothing(d.tr("no free socket")); }
     let open: i32 = bag.iter().map(|i| free(d, c, i)).sum::<i32>() - c.augs.iter().filter(|a| a.on.is_none()).count() as i32;
-    if open <= 0 { return Place::Nothing("no free socket".into()); }
+    if open <= 0 { return Place::Nothing(d.tr("no free socket")); }
     let pick = |v: Vec<(&String, f64)>, why: &str, none: &str| { let mut v: Vec<_> = v.into_iter().filter(|x| x.1 > 0.0).collect(); v.sort_by(|a, b| b.1.total_cmp(&a.1));
-        match v.as_slice() { [] => Place::Nothing(none.into()), [a] => Place::Item(a.0.clone(), why.into()), [a, b, ..] if a.1 >= b.1 * tune::NAMED_ITEM_LEAD => Place::Item(a.0.clone(), why.into()), _ => Place::Any } };
+        match v.as_slice() { [] => Place::Nothing(d.tr(none)), [a] => Place::Item(a.0.clone(), d.tr(why)), [a, b, ..] if a.1 >= b.1 * tune::NAMED_ITEM_LEAD => Place::Item(a.0.clone(), d.tr(why)), _ => Place::Any } };
     match a.pool.as_str() {
         "Item" => match a.short.as_str() {
             // a share of the item's own numbers: the more the item gives, the more is added
@@ -24,11 +24,11 @@ pub fn place(d: &Data, c: &Ctx, id: &str) -> Place {
             "item_extra_charge" => pick(bag.iter().map(|i| { let it = &d.items[*i]; (*i, if it.active && it.cooldown > 0.0 { it.cost as f64 * it.cooldown.min(60.0) / 30.0 } else { 0.0 }) }).collect(), "its active gets a second use", "you have no item with an active"),
             _ => pick(bag.iter().map(|i| (*i, c.augs.iter().filter(|a| a.on.as_deref() == Some(i.as_str())).count() as f64)).collect(), "it holds the most augments", "no item with other augments yet"),
         },
-        "Eldritch" => Place::Nothing("only a weakness".into()),
-        "Shard" if !c.shard => Place::Nothing("needs Aghanim's Shard".into()),
-        "Scepter" if !c.scepter => Place::Nothing("needs Aghanim's Scepter".into()),
-        "Souvenir" if !c.souvs.contains(&a.target) => Place::Nothing(format!("you don't have {}", a.name)),
-        _ if !a.hero.is_empty() && a.hero != c.hero => Place::Nothing("another hero's skill".into()),
+        "Eldritch" => Place::Nothing(d.tr("only a weakness")),
+        "Shard" if !c.shard => Place::Nothing(d.say("needs {name}", &[("name", &d.name("item_aghanims_shard"))])),
+        "Scepter" if !c.scepter => Place::Nothing(d.say("needs {name}", &[("name", &d.name("item_ultimate_scepter"))])),
+        "Souvenir" if !c.souvs.contains(&a.target) => Place::Nothing(d.say("you don't have {name}", &[("name", &d.name(&a.target))])),
+        _ if !a.hero.is_empty() && a.hero != c.hero => Place::Nothing(d.tr("another hero's skill")),
         // skills and souvenirs work from any socket
         _ => Place::Any,
     }

@@ -96,8 +96,14 @@ impl Data {
     pub fn tr(&self, en: &str) -> String { tongue::tr(&self.lang, en) }
     /// a phrase with {placeholders}
     pub fn say(&self, en: &str, with: &[(&str, &str)]) -> String { tongue::trf(&self.lang, en, with) }
-    /// a phrase that can hold official names: "Aim [sniper_assassinate_dc] at ..."
-    pub fn tip(&self, en: &str) -> String { let t = self.tr(en); let mut o = String::new(); let mut r = t.as_str(); while let Some((a, b)) = r.split_once('[') { let Some((id, c)) = b.split_once(']') else { break }; o.push_str(a); o.push_str(&self.name(id)); r = c; } o + r }
+    /// a phrase that can hold names from the game, written in English in brackets: "[Take Aim]"
+    pub fn tip(&self, en: &str) -> String { let t = self.tr(en); let mut o = String::new(); let mut r = t.as_str(); while let Some((a, b)) = r.split_once('[') { let Some((n, c)) = b.split_once(']') else { break }; o.push_str(a); o.push_str(&self.known(n).unwrap_or_else(|| n.into())); r = c; } o + r }
+    /// the local name of something by its English one
+    pub fn known(&self, en: &str) -> Option<String> { let k = norm(en); if let Some((_, id)) = self.names.iter().find(|n| n.0 == k) { return Some(self.name(id)); } if let Some(s) = self.souvs.values().find(|s| s.key == k) { return Some(self.name(&s.id)); } tongue::words()["names"].as_object()?.iter().find(|(_, w)| w["en"].as_str().is_some_and(|e| norm(e) == k)).map(|(id, _)| self.name(id)) }
+    /// a number the way the language writes it
+    pub fn gold(&self, n: i32) -> String { let g = crate::text::gold(n); match self.lang.as_str() { "ru" => g.replace(',', "\u{a0}"), "es" => g.replace(',', "."), _ => g } }
+    /// the name of a difficulty, 1 to 15
+    pub fn diff(&self, n: i32) -> String { let en = self.t["DIFFS"][(n - 1).max(0) as usize]["n"].as_str().unwrap_or(""); if self.lang.is_empty() || self.lang == "en" { return en.into(); } match n { ..=5 => self.tr(en), 6 => self.tr("Insanity (6)"), _ => self.say("Level {n}", &[("n", &n.to_string())]) } }
     /// the app's language and Dota's
     pub fn speak(&mut self, lang: &str, game: &str) {
         self.lang = if tongue::LANGS.contains(&lang) { lang } else { "en" }.into(); self.game = if tongue::GAME.iter().any(|g| g.0 == game) { game } else { "en" }.into(); let latam = &tongue::words()["latam"];
