@@ -34,32 +34,37 @@ jobs:
         run: |
           gh release view replay-archive >/dev/null 2>&1 || gh release create replay-archive --prerelease --title "Replay archive" --notes "Parsed public event runs and the model trained on them. Used by the app's own update, nothing to install here."
           mkdir -p lean raw new
+          # runs2-*, have2.txt: copies that also hold when each souvenir and augment came. The older runs-* files are not used any more.
           # an empty archive is only fine when it really is empty: a failed download must stop the job, not start the list again
-          gh release view replay-archive --json assets --jq '.assets[].name' > assets.txt
-          if [ -s assets.txt ]; then gh release download replay-archive --dir lean; fi
+          gh release view replay-archive --json assets --jq '.assets[].name' > all.txt
+          grep -E '^(runs2-.*|have2\.txt|win_model\.json)$' all.txt > assets.txt || true
+          if grep -q '^runs2-' assets.txt; then gh release download replay-archive --dir lean --pattern 'runs2-*' --pattern have2.txt --pattern win_model.json; elif [ -s assets.txt ]; then gh release download replay-archive --dir lean --pattern win_model.json; fi
           while read -r f; do [ -s "lean/$f" ] || { echo "missing $f"; exit 1; }; done < assets.txt
-          if grep -q '^runs-' assets.txt && ! grep -qx have.txt assets.txt; then echo "runs without their list; they are collected again, repeats are dropped"; fi
-          touch lean/have.txt
+          if grep -q '^runs2-' assets.txt && ! grep -qx have2.txt assets.txt; then echo "runs without their list; they are collected again, repeats are dropped"; fi
+          touch lean/have2.txt
 
       - name: Get new runs
         run: |
-          node dev/model/dcb-get.mjs raw lean/have.txt
+          node dev/model/dcb-get.mjs raw lean/have2.txt
           ls raw > got.txt
           echo "files=$(wc -l < got.txt)" >> "$GITHUB_ENV"
 
       - name: Shrink and keep them
         if: env.files != '0'
         run: |
-          node dev/model/dcb-lean.mjs raw new data/items.json
-          node dev/model/bundle.mjs new bundles "runs-$(date -u +%Y%m%d-%H%M)"
+          # numbers of items, souvenirs and augments -> names, from the same project
+          curl -sSfL --retry 3 -o item_ids.json https://raw.githubusercontent.com/madonchik123/dc-build-brain/main/data/item_ids.json
+          node dev/model/dcb-lean.mjs raw new data/items.json item_ids.json
+          node dev/model/bundle.mjs new bundles "runs2-$(date -u +%Y%m%d-%H%M)"
           gh release upload replay-archive bundles/*.jsonl.gz
-          cat lean/have.txt got.txt > have.txt
-          gh release upload replay-archive have.txt --clobber
+          cat lean/have2.txt got.txt > have2.txt
+          gh release upload replay-archive have2.txt --clobber
           mv bundles/*.jsonl.gz lean/
 
       - name: Train, test on runs kept aside, publish the model
         if: env.files != '0'
         run: |
           node --max-old-space-size=11000 dev/model/fit.mjs lean data/items.json v401 --test --out win_model.json
+          node --max-old-space-size=8000 dev/model/team.mjs lean win_model.json
           node dev/model/gate.mjs win_model.json lean/win_model.json
           gh release upload replay-archive win_model.json --clobber
