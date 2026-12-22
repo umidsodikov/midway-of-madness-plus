@@ -8,6 +8,10 @@ Three numbers, such as 2.1.1:
 
 The number is set in `app/Cargo.toml` and nowhere else. Every build that gets installed has its own number and an entry here.
 
+## 2.2.0 (2026-12-22)
+- Hero advice learns from whole teams that won and lost. It also says when a hero is weaker with a teammate.
+- Item, souvenir and augment advice in the middle of a run learns from lost runs too.
+
 ## 2.1.1 (2026-12-22)
 - Newest event data built in, clearer wording.
 
