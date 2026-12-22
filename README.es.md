@@ -69,11 +69,18 @@ grande sobre el juego para quien tiene una sola pantalla.
 
 ### Colección y logros
 Las antigüedades y los Souvenirs se marcan cuando los consigues. Haz clic en una antigüedad para ver su receta y los héroes
-a los que les va bien. Señala un logro en Dota y se copia tu progreso. **Mis estadísticas** muestra tus partidas
+a los que les va bien. Señala un logro en Dota y se copia tu progreso. Los consejos siempre buscan ganar: lo que
+te falta solo va primero cuando es casi igual de bueno. **Mis estadísticas** muestra tus partidas
 anteriores, solo a ti.
 
 <img src="docs/screenshots/es/collection.png" alt="Antigüedades y Souvenirs" width="700">
 <img src="docs/screenshots/es/achievements.png" alt="Progreso de los logros" width="700">
+
+### Última partida
+Cuando no hay ninguna partida en curso, la ventana muestra cómo fue la última: duración, muertes, oro, qué salió bien, qué
+salió mal y cada tienda. El valor de tus objetos se compara con partidas públicas de la misma dificultad.
+
+<img src="docs/screenshots/es/last-run.png" alt="La última partida" width="800">
 
 ### Idiomas
 La aplicación está en español, inglés, ruso y chino simplificado, con los nombres oficiales de Dota. El idioma se toma de

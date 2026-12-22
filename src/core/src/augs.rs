@@ -45,5 +45,5 @@ pub fn souvenir(d: &Data, c: &Ctx, id: &str) -> f64 {
     let e = &d.t["ECON_SOUV"][id]; let left = (14 - c.round.clamp(1, 14)) as f64 / 13.0;
     // souvenirs that bring gold pay off over the rounds that are left
     let gold = e["v"].as_f64().map(|v| { let k = e["keep"].as_f64().unwrap_or(0.0); v * (k + (1.0 - k) * left) }).unwrap_or(0.0);
-    tune::SOUVENIR_POINTS + d.souv_points(&c.hero, id) + gold + if c.want_souv && !c.coll.contains(id) { tune::COLLECT_SOUVENIR } else { 0.0 }
+    tune::SOUVENIR_POINTS + d.souv_points(&c.hero, id) + gold + if !c.coll.contains(id) { tune::STILL_NEEDED } else { 0.0 }
 }

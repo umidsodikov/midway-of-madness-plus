@@ -65,10 +65,17 @@ playing on one screen.
 
 ### Collection and achievements
 Antiques and souvenirs are ticked when you get them. Click an antique for its recipe and the heroes it suits. Point at an
-achievement in Dota and your progress is copied. **My stats** shows your own past runs, only to you.
+achievement in Dota and your progress is copied. The advice is always for the win: something you still miss goes first only
+when it is about as good. **My stats** shows your own past runs, only to you.
 
 <img src="docs/screenshots/collection.png" alt="Antiques and souvenirs" width="700">
 <img src="docs/screenshots/achievements.png" alt="Achievement progress" width="700">
+
+### Last run
+While no run is going, the window shows how the last one went: length, deaths, gold, what went well, what went wrong and
+every shop. Your item value is compared with public runs of the same difficulty.
+
+<img src="docs/screenshots/last-run.png" alt="The last run" width="800">
 
 ### Languages
 The app speaks English, Russian, Spanish and Simplified Chinese, with Dota's own names. The language is taken from Dota and

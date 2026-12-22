@@ -19,6 +19,7 @@ THE WINDOW
 Left     your target build, the item you are building, and extras if you have gold left
 Middle   rewards, what to buy next, what the shop offers, your team
 Right    hero tips, skills, next boss, your items, this run
+While no run is going, it shows how the last one went.
 Click a teammate to correct it. Hover over a picture for details. Every feature has a switch in Settings.
 
 KEYS (change them in Settings)

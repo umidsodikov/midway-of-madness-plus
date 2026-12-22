@@ -7,6 +7,7 @@ pub mod engine;
 pub mod game;
 pub mod plan;
 pub mod read;
+pub mod recap;
 pub mod shop;
 pub mod text;
 pub mod tongue;

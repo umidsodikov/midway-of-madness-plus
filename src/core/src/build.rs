@@ -10,7 +10,7 @@ pub struct Ctx { pub hero: String, /// 1 = Clown ... 5 = Puppet King, 6+ = Insan
     pub round: i32, pub bag: Vec<String>, pub gold: i32, pub factor: f64, /// items on offer or pinned now
     pub offered: HashSet<String>, /// limited offers that can be paid now
     pub deals: HashMap<String, i32>, pub team: Vec<String>, pub mate_items: Vec<String>, /// collecting new antiques / souvenirs
-    pub want_ant: bool, pub want_souv: bool, pub coll: HashSet<String>, pub scepter: bool, pub shard: bool, pub souvs: Vec<String>, pub augs: Vec<OwnAug>, pub cap: usize }
+    pub coll: HashSet<String>, pub scepter: bool, pub shard: bool, pub souvs: Vec<String>, pub augs: Vec<OwnAug>, pub cap: usize }
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
 pub struct OwnAug { pub id: String, pub tier: usize, pub on: Option<String> }
 
@@ -67,7 +67,7 @@ fn worth(d: &Data, c: &Ctx, id: &str, share: f64) -> Option<f64> {
     // hardly anyone on this hero finishes it: the general result says little here
     p -= tune::UNUSUAL_POINTS * (1.0 - d.usual(&c.hero, id)) * (1.0 - share);
     if share < 1.0 && !here { let ch = d.reach(&c.hero, id, c.round, share > 0.0); if ch < if started { tune::MIN_CHANCE * 0.6 } else { tune::MIN_CHANCE } { return None; } p *= 0.25 + 0.75 * ch; }
-    if c.want_ant && d.antiques.iter().any(|a| a == id) && !c.coll.contains(id) { p += tune::COLLECT_ANTIQUE; }
+    if d.antiques.iter().any(|a| a == id) && !c.coll.contains(id) { p += tune::STILL_NEEDED; }
     Some(p)
 }
 fn is_new(d: &Data, c: &Ctx, id: &str) -> bool { d.antiques.iter().any(|a| a == id) && !c.coll.contains(id) }
@@ -83,7 +83,7 @@ fn cands(d: &Data, c: &Ctx) -> Vec<Cand> {
 /// parts can only be used once: price the whole set against one bag
 fn set_need(d: &Data, c: &Ctx, ids: &[&str]) -> i32 { let mut bag = c.bag.clone(); let mut o: Vec<&&str> = ids.iter().collect(); o.sort_by_key(|i| need_only(d, i, &c.bag)); o.iter().map(|i| { let n = need(d, i, &mut bag, &mut Vec::new()); c.deals.get(**i).map(|p| n.min((*p as f64 / c.factor) as i32)).unwrap_or(n) }).sum() }
 
-fn score_set(c: &Ctx, s: &[&Cand]) -> f64 { let new = s.iter().filter(|x| x.new).count(); s.iter().map(|x| x.p).sum::<f64>() - if c.want_ant && new > 1 { (new - 1) as f64 * tune::COLLECT_ANTIQUE } else { 0.0 } }
+fn score_set(s: &[&Cand]) -> f64 { let new = s.iter().filter(|x| x.new).count(); s.iter().map(|x| x.p).sum::<f64>() - if new > 1 { (new - 1) as f64 * tune::STILL_NEEDED } else { 0.0 } }
 
 /// late in the run a new item is only added when it will very likely still be offered
 fn sure_soon(d: &Data, c: &Ctx, x: &Cand) -> bool { x.share >= 1.0 || c.offered.contains(&x.id) || c.deals.contains_key(&x.id) || d.reach(&c.hero, &x.id, c.round + 1, x.share > 0.0) >= tune::ADD_CHANCE }
@@ -108,7 +108,7 @@ pub fn choose(d: &Data, c: &Ctx, old: Option<&Build>) -> Build {
         let mut fits = 0;
         for (_, _, v) in &beam { if fits >= 12 { break; } let mut s: Vec<&Cand> = v.iter().map(|i| pool[*i]).collect(); if let Some(b) = b { s.push(b); }
             let ids: Vec<&str> = s.iter().map(|x| x.id.as_str()).collect(); if set_need(d, c, &ids) > budget { continue; } fits += 1;
-            let sc = score_set(c, &s); if sc > best.0 { best = (sc, s); } }
+            let sc = score_set(&s); if sc > best.0 { best = (sc, s); } }
     }
     // keep the shown build unless something is clearly better or it can't be paid any more
     if let Some(o) = old { if !o.goals.is_empty() {
@@ -118,7 +118,7 @@ pub fn choose(d: &Data, c: &Ctx, old: Option<&Build>) -> Build {
         // gold for one more item: add the best that fits
         loop { let ids: Vec<&str> = keep.iter().map(|x| x.id.as_str()).collect(); if ids.iter().filter(|i| !d.boots(i)).count() >= tune::MAX_BIG { break; }
             let Some(x) = all.iter().find(|x| x.p > tune::WORTH_A_SLOT && sure_soon(d, c, x) && !keep.iter().any(|k| clash(d, &k.id, &x.id)) && { let mut v = ids.clone(); v.push(&x.id); set_need(d, c, &v) <= budget }) else { break }; keep.push(x); }
-        let ks = score_set(c, &keep); if keep.len() + 1 >= had.min(4) && best.0 - ks < tune::SWITCH_POINTS { best = (ks, keep); }
+        let ks = score_set(&keep); if keep.len() + 1 >= had.min(4) && best.0 - ks < tune::SWITCH_POINTS { best = (ks, keep); }
     } }
     let mut set = best.1;
     // buying order: finished, then started, then the most points for the gold; the shown order stays for items that were there
@@ -126,7 +126,7 @@ pub fn choose(d: &Data, c: &Ctx, old: Option<&Build>) -> Build {
     set.sort_by(|a, b| { let k = |x: &Cand| (x.share < 1.0, x.share < tune::STARTED); k(a).cmp(&k(b)).then(was(&a.id).cmp(&was(&b.id)))
         .then(((b.p + 1.0) / (b.need.max(400) as f64)).total_cmp(&((a.p + 1.0) / (a.need.max(400) as f64)))) });
     let mut bag = c.bag.clone(); let (mut sum, r0) = (0, c.round.clamp(1, 14)); let hand = c.gold as f64 * tune::GOLD_TO_ITEMS / c.factor.max(0.5);
-    let goal = |x: &Cand, n: i32, by: i32| Goal { id: x.id.clone(), points: (x.p * 10.0).round() / 10.0, need: n, share: 1.0 - n as f64 / d.cost(&x.id).max(1) as f64, by, new: x.new };
+    let goal = |x: &Cand, n: i32, by: i32| Goal { id: x.id.clone(), points: ((x.p - if x.new { tune::STILL_NEEDED } else { 0.0 }) * 10.0).round() / 10.0, need: n, share: 1.0 - n as f64 / d.cost(&x.id).max(1) as f64, by, new: x.new };
     let mut goals = Vec::new();
     for x in &set { let n = need(d, &x.id, &mut bag, &mut Vec::new()); sum += n;
         let by = (r0..=14).find(|r| hand + (d.held(c.diff, *r, 1) - d.held(c.diff, r0, 1)) * d.hero_eco(&c.hero) >= sum as f64).unwrap_or(14); goals.push(goal(x, n, if n == 0 { 0 } else { by })); }

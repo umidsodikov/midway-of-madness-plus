@@ -19,6 +19,7 @@ LA VENTANA
 Izquierda   tu equipamiento objetivo, el objeto en construcción y extras si te sobra oro
 Centro      recompensas, próxima compra, lo que ofrece la tienda, tu equipo
 Derecha     consejos del héroe, habilidades, próximo jefe, tus objetos, esta partida
+Cuando no hay partida, muestra cómo fue la última.
 Haz clic en un aliado para corregirlo. Pasa el ratón por una imagen para ver detalles. Cada función tiene un interruptor en
 Ajustes.
 
