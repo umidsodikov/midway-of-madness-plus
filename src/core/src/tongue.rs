@@ -148,7 +148,7 @@ impl Tongue {
         let en = Self::best(&k, v.iter().map(|x| (&x.0, &x.1))).map(|x| x.1).or_else(|| v.iter().find(|x| k.len() <= x.0.len() + 2 && inside(&k, &x.0).is_some()).map(|x| x.1.as_str()))?; Some(format!("{d} {}", en.to_uppercase()).trim().to_string())
     }
     fn round(&self, s: &str) -> Option<String> {
-        let (k, at) = keyed(s); let up = if inside(&k, self.w("next")).is_some() { "UP NEXT: " } else { "" }; let digits = |t: &str| t.chars().filter_map(|c| match c { '1'..='3' => c.to_digit(10), 'З' | 'з' => Some(3), 'I' | 'l' | '|' | 'І' => Some(1), _ => None }).collect::<Vec<_>>();
+        let (k, at) = keyed(s); /* nothing else is ever written in front of the round, so worn letters there mean the same */ let up = if inside(&k, self.w("next")).is_some() || inside(&k, self.w("stage")).is_some_and(|x| x.0 >= 4) { "UP NEXT: " } else { "" }; let digits = |t: &str| t.chars().filter_map(|c| match c { '1'..='3' => c.to_digit(10), 'З' | 'з' => Some(3), 'I' | 'l' | '|' | 'І' => Some(1), _ => None }).collect::<Vec<_>>();
         let tail = |e: usize| s[at.get(e).copied().unwrap_or(s.len())..].to_string();
         let what = if inside(&k, self.w("grand")).is_some() { "GRAND FINALE".to_string() } else if inside(&k, self.w("encore")).is_some() { "ENCORE".into() }
             else if let Some((_, e)) = inside(&k, self.w("side")) { format!("SIDESHOW {}", digits(&tail(e)).last().unwrap_or(&1)) }
