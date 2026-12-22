@@ -80,7 +80,7 @@ The app reads Dota's texts from the screen, so Dota's own language matters too:
 |---|---|
 | English | tested on screenshots from real runs |
 | Russian, Spanish | new: tested only on screenshots with the English words replaced by Dota's own, not yet in a real run |
-| Simplified Chinese | new: tested only on Dota's texts, not yet on screenshots |
+| Simplified Chinese | new: tested the same way, not yet in a real run. A **?** instead of a price shows up a little more often |
 
 **Playing Dota in Russian or Chinese?** The app needs Windows' text recognition for that language. A Windows in the same
 language usually has it. Otherwise open the Windows settings, **Time & language > Language & region** (**Language** in

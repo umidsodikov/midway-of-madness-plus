@@ -1,12 +1,14 @@
 //! Dota in another language. Every line read from the screen is put into Dota's English words first, so that everything after this file
 //! reads one language only. The words come from Dota's own files (data/words.json, made by tools/update-words.mjs) and the daily data files.
-use crate::{read::Line, text::{lev, norm}};
+use crate::{read::Line, text::{lev, norm, price_like}};
 use serde_json::Value;
 use std::{collections::{BTreeMap, HashMap}, sync::OnceLock};
 
 /// the languages the app is translated into, and what Dota calls them. Dota has two kinds of Spanish.
 pub const LANGS: [&str; 4] = ["en", "ru", "es", "zh"];
 pub const GAME: [(&str, &str); 5] = [("en", "english"), ("ru", "russian"), ("es", "spanish"), ("latam", "latam"), ("zh", "schinese")];
+/// marks a place where a name must be: only the picture next to it can tell which
+pub const BLANK: &str = "ZQXZQQ";
 /// stands for text that was there but is not a known word
 const UNREAD: &str = "zqxzq";
 
@@ -48,6 +50,12 @@ fn inside(h: &[char], w: &[char]) -> Option<(usize, usize)> {
 /// written in capitals (or in signs that have none), the way titles are
 fn caps(s: &str) -> bool { let up = s.chars().filter(|c| c.is_uppercase()).count(); let lo = s.chars().filter(|c| c.is_lowercase()).count(); lo * 4 <= up || lo == 0 }
 
+/// The Chinese reader takes one sign for two ("计" for "讠 十") and puts spaces between all of them.
+fn joined(s: &str) -> String {
+    let c: Vec<char> = s.chars().collect(); let wide = |c: Option<&char>| c.is_some_and(|c| *c >= '\u{2e80}'); let mut o = String::new();
+    for (i, ch) in c.iter().enumerate() { if *ch == ' ' && (wide(i.checked_sub(1).and_then(|i| c.get(i))) || wide(c.get(i + 1))) { continue; } o.push(*ch); }
+    for (a, b) in [("讠十", "计"), ("氵去", "法"), ("氵肖", "消"), ("亻方", "伤"), ("亻害", "伤害"), ("軎", "害"), ("钅艮", "银"), ("币艮", "银")] { o = o.replace(a, b); } o
+}
 /// a line that is only a number: letters that look like digits, and "4 225" -> "4,225"
 fn money(s: &str) -> Option<String> {
     let c: Vec<char> = s.chars().map(|c| match c { '\u{a0}' | '\u{202f}' | '\u{2009}' => ' ', '，' => ',', c if ('\u{ff10}'..='\u{ff19}').contains(&c) => char::from(b'0' + (c as u32 - 0xff10) as u8), c => c }).collect();
@@ -90,29 +98,55 @@ impl Tongue {
     /// an achievement's title, put together from its lines
     pub fn title(&self, s: &str) -> Option<&str> { let k = key(s); if k.len() < 4 { return None; } let mut v: Vec<(i64, &str)> = self.ach.iter().filter_map(|(n, en)| { let k = &k[..k.len().min(n.len() + if k.len() > n.len() + 4 { 0 } else { 4 })]; let max = n.len() / 5; let d = lev(k, n, max); /* some titles begin with the whole of another one, so length counts */ (d <= max).then_some((5 * d as i64 - n.len() as i64, en.as_str())) }).collect(); v.sort(); if v.len() > 1 && v[0].0 == v[1].0 { None } else { v.first().map(|x| x.1) } }
 
+    /// A look at single parts of the screen on top of the look at all of it: the Chinese reader finds short names only there.
+    /// A known line of the parts fills a gap, or takes the place of one that says nothing.
+    pub fn parts(&self, v: Vec<Line>, more: Vec<Line>) -> Vec<Line> {
+        let j = |v: Vec<Line>| v.into_iter().map(|l| Line { s: joined(&l.s), ..l }).collect::<Vec<_>>(); let mut v = j(v);
+        for m in j(more) { if self.line(&m).is_none() { continue; } let over = |a: &Line| { let y = (a.y + a.h / 2.0 - m.y - m.h / 2.0).abs(); let x = (a.x + a.w).min(m.x + m.w) - a.x.max(m.x); y < a.h.max(m.h) * 0.6 && x > a.w.min(m.w) * 0.3 };
+            if v.iter().any(|l| over(l) && self.line(l).is_some()) { continue; } v.retain(|l| !over(l)); v.push(m); } v
+    }
     /// all lines of one look, in the same order, in English
     pub fn screen(&self, v: Vec<Line>) -> Vec<Line> { self.both(v, vec![]) }
     /// The same with a second look by the reader for Latin letters: in Russian the items, souvenirs and skills keep their English names, and the Russian reader
     /// takes many of those letters for Russian ones. A line the second reader knows exactly wins, and one the first could not read is filled in.
     pub fn both(&self, v: Vec<Line>, latin: Vec<Line>) -> Vec<Line> {
+        let zh = self.lang == "zh"; let v: Vec<Line> = if zh { v.into_iter().map(|l| Line { s: joined(&l.s), ..l }).collect() } else { v };
         let put = |l: Line, t: Option<String>| { let hit = t.is_some(); let s = t.unwrap_or_else(|| self.rest(&l)); (if s == l.s { l } else { Line { raw: l.s.clone(), s, ..l } }, hit) };
         let sure = |s: &str| { let k = key(s); self.names.iter().any(|n| n.0 == k) || s.chars().filter(|c| c.is_ascii_digit()).count() >= 2 && !s.chars().any(|c| c.is_alphabetic()) };
         let over = |a: &Line, b: &Line| { let y = (a.y + a.h / 2.0 - b.y - b.h / 2.0).abs(); let x = (a.x + a.w).min(b.x + b.w) - a.x.max(b.x); y < a.h.max(b.h) * 0.6 && x > a.w.min(b.w) * 0.5 };
         // "ВСЕГО: 2 450": the words from the first reader, the number from the second one, which knows digits better
         let value = |l: &Line, t: String| -> String { let Some((head, v)) = t.split_once(": ").filter(|(h, _)| *h == "TOTAL" || self.labels.values().any(|x| x.to_uppercase() == *h)) else { return t }; let n = |s: &str| s.chars().filter(|c| c.is_ascii_digit()).count();
+            // the coins behind the number can look like a letter
+            if zh { let o = latin.iter().filter(|b| over(l, b)).map(|b| b.s.rsplit(':').next().unwrap_or("").trim().trim_end_matches(|c: char| c.is_alphabetic()).trim()).filter(|o| n(o) > 0 && !o.chars().any(|c| c.is_alphabetic() && !"OoIlS".contains(c))).max_by_key(|o| n(o)); return match o { Some(o) if n(o) >= n(v) => { let c: Vec<char> = o.chars().collect(); if head == "TOTAL" { format!("TOTAL: {}", groups(&c)) } else { format!("{head}: {}", worth(&c)) } } _ => t }; }
             let Some(o) = latin.iter().filter(|b| over(l, b)).filter_map(|b| b.s.rsplit_once(':').map(|x| x.1.trim())).max_by_key(|x| n(x)) else { return t }; if n(o) == 0 || n(o) < n(v) || o.chars().any(|c| c.is_alphabetic() && !"OoIlS".contains(c)) { return t; } let c: Vec<char> = o.chars().collect(); if head == "TOTAL" { format!("TOTAL: {}", groups(&c)) } else { format!("{head}: {}", worth(&c)) } };
         let mut second: Vec<Option<(Line, String)>> = latin.iter().cloned().filter_map(|l| self.line(&l).map(|t| Some((l, t)))).collect(); let mut out: Vec<(Line, bool)> = Vec::new();
         for l in v {
             if let Some((b, gold)) = self.button(&l, &latin) { let price = b.s.chars().any(|c| c.is_ascii_digit()); for s in second.iter_mut() { if s.as_ref().is_some_and(|x| over(&l, &x.0) && (price || x.0.x < 0.54)) { *s = None; } } out.push((b, true)); out.extend(gold.map(|g| (g, true))); continue; }
             let t = self.line(&l).map(|t| value(&l, t)); let mine: Vec<usize> = (0..second.len()).filter(|i| second[*i].as_ref().is_some_and(|b| over(&l, &b.0))).collect();
-            if !mine.is_empty() && (t.is_none() || (!sure(&l.s) && mine.iter().any(|i| sure(&second[*i].as_ref().unwrap().0.s)))) { for i in mine { let (b, t) = second[i].take().unwrap(); out.push(put(b, Some(t))); } } else { for i in mine { second[i] = None; } out.push(put(l, t)); } }
+            let price = |s: &str| s.chars().filter(|c| c.is_ascii_digit()).count() >= 2 && money(s).is_some();
+            if !mine.is_empty() && (t.is_none() || (zh && t == money(&l.s) && mine.iter().any(|i| price(&second[*i].as_ref().unwrap().0.s))) || (!sure(&l.s) && mine.iter().any(|i| sure(&second[*i].as_ref().unwrap().0.s)))) { for i in mine { let (b, t) = second[i].take().unwrap(); out.push(put(b, Some(t))); } } else { for i in mine { second[i] = None; } out.push(put(l, t)); } }
         for (b, t) in second.into_iter().flatten() { out.push(put(b, Some(t))); }
         // a card's title on two lines
         let whole = |l: &Line| { let k = key(if l.raw.is_empty() { &l.s } else { &l.raw }); self.cards.iter().any(|c| c.0 == k) };
         for i in 0..out.len() { if !(0.3..0.5).contains(&out[i].0.y) || out[i].0.s.is_empty() || (out[i].1 && whole(&out[i].0)) { continue; } let mid = |l: &Line| l.x + l.w / 2.0; let a = &out[i].0;
             let Some(j) = (0..out.len()).find(|j| { let b = &out[*j].0; !out[*j].1 && b.y > a.y + 0.005 && b.y < a.y + 0.03 && (mid(a) - mid(b)).abs() < 0.04 }) else { continue }; let src = |l: &Line| if l.raw.is_empty() { l.s.clone() } else { l.raw.clone() }; let (ta, tb) = (src(a), src(&out[j].0));
             if let Some((_, en)) = Self::best(&key(&format!("{ta} {tb}")), self.cards.iter().map(|c| (&c.0, &c.1))) { let en = if caps(&ta) { en.to_uppercase() } else { en.into() }; out[i].0.raw = ta; out[i].0.s = en; out[i].1 = true; out[j].0.raw = tb; out[j].0.s = String::new(); out[j].1 = true; } }
-        out.into_iter().map(|x| x.0).collect()
+        let mut out: Vec<Line> = out.into_iter().map(|x| x.0).collect();
+        // a stray sign in front of the sum or the coins behind it move the middle of the line, and the pin is looked for from there
+        if zh { for l in out.iter_mut().filter(|l| l.s.starts_with("TOTAL") && l.w > 0.07 && l.y > 0.19 && l.y < 0.26 && l.x < 0.66) { if !l.raw.starts_with(['总', '计']) { l.x += l.w - 0.068; } l.w = 0.068; } }
+        if zh && out.iter().any(|l| l.s.starts_with("RE-ROLL SHOP") || l.s == "LIMITED TIME OFFER") { // a column's sum in two pieces ("1," and "138"), or without its word
+            let sum = |l: &Line| l.y > 0.205 && l.y < 0.25 && l.x > 0.15 && l.x < 0.66; let digits = |s: &str| s.chars().filter(|c| c.is_ascii_digit()).collect::<String>();
+            for i in 0..out.len() { if !sum(&out[i]) || out[i].s.starts_with("TOTAL") || out[i].s.contains(['%', '+']) { continue; } let d = digits(&out[i].s); if d.len() < 3 || d.len() > 5 { continue; }
+                match (0..out.len()).find(|j| sum(&out[*j]) && out[*j].s.starts_with("TOTAL") && (out[*j].x - out[i].x).abs() < 0.08) {
+                    Some(j) => { let a = digits(&out[j].s); if d.len() == 3 && (1..=2).contains(&a.len()) && out[i].x > out[j].x { out[j].s = format!("TOTAL: {a},{d}"); out[j].w = out[i].x + out[i].w - out[j].x; out[i].s = String::new(); } }
+                    None => { let (x, end) = (out[i].x - 0.033, out[i].x + out[i].w); out[i].s = format!("TOTAL: {d}"); out[i].x = x; out[i].w = end - x; } } } }
+        // The Chinese reader leaves out some short names. Where a card has a price and no name, a stand-in marks the place, so the picture next to it can tell the item.
+        if zh && out.iter().any(|l| l.s.starts_with("TOTAL") && l.y > 0.19 && l.y < 0.26) { let cards = |l: &Line| l.y > 0.26 && l.y < 0.76 && l.x > 0.15 && l.x < 0.66;
+            let named: Vec<(f64, f64)> = out.iter().filter(|l| cards(l) && self.names.iter().any(|n| n.1.eq_ignore_ascii_case(&l.s))).map(|l| (l.x, l.y)).collect();
+            let add: Vec<Line> = out.iter().filter(|p| cards(p) && p.y > 0.28 && price_like(&p.s) && !out.iter().any(|n| n.y > p.y - 0.032 && n.y < p.y - 0.008 && (n.x - p.x).abs() < 0.035 && !price_like(&n.s))).map(|p| {
+                // names of one column start at the same place; the price can lack its first part
+                let x = named.iter().map(|n| n.0).filter(|x| (x - p.x).abs() < 0.035).min_by(|a, b| (a - p.x).abs().total_cmp(&(b - p.x).abs())).unwrap_or(p.x); Line { s: BLANK.into(), x, y: p.y - 0.0172, w: 0.036, h: 0.012, raw: String::new() } }).collect(); out.extend(add); }
+        out
     }
     /// The re-roll button and the gold left of it. The reader takes both for one line when the button's text is long, and the button's icon can cost it the first
     /// letters. Nothing else is ever written there, so the end of the text is enough.
@@ -131,8 +165,11 @@ impl Tongue {
     fn rest(&self, l: &Line) -> String { if l.s.chars().filter(|c| c.is_alphabetic()).count() >= 2 && norm(&l.s).len() < 3 { if caps(&l.s) { UNREAD.to_uppercase() } else { UNREAD.into() } } else { l.s.clone() } }
 
     fn line(&self, l: &Line) -> Option<String> {
-        let s = l.s.as_str(); if let Some(m) = money(s) { return Some(m); }
-        let (k, at) = keyed(s); if k.is_empty() { return None; } let after = |n: usize| s[at.get(n).copied().unwrap_or(s.len())..].to_string(); let num = |t: &str| money(t).unwrap_or_else(|| { let c: Vec<char> = t.chars().collect(); groups(&c) });
+        let s = l.s.as_str(); let num = |t: &str| money(t).unwrap_or_else(|| { let c: Vec<char> = t.chars().collect(); groups(&c) });
+        // the Chinese word before a column's sum is often misread, but nothing else with a colon stands there
+        if self.lang == "zh" && l.y > 0.205 && l.y < 0.25 && l.x < 0.66 && s.contains(['总', '计', '十']) && !s.contains(['%', '+', '％', '＋']) { if let Some((_, r)) = s.rsplit_once([':', '：']) { let r: String = r.chars().map(|c| match c { '乙' => '2', 'L' => '1', '》' | '，' => ',', c => c }).collect(); if r.chars().filter(|c| c.is_ascii_digit()).count() >= 2 { return Some(format!("TOTAL: {}", num(r.trim().trim_end_matches(|c: char| !c.is_ascii_digit())))); } } }
+        if let Some(m) = money(s) { return Some(m); }
+        let (k, at) = keyed(s); if k.is_empty() { return None; } let after = |n: usize| s[at.get(n).copied().unwrap_or(s.len())..].to_string();
         // the top bar: difficulty and round
         if l.x < 0.14 && l.y > 0.03 && l.y < 0.1 { if let Some(t) = self.diff(s) { return Some(t); } }
         if l.y < 0.1 && l.x > 0.28 && l.x < 0.72 { if let Some(t) = self.round(s) { return Some(t); } }

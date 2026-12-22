@@ -65,3 +65,20 @@ fn one(d: &Data, s: &str, x: f64, y: f64) -> String { d.tongue.as_ref().unwrap()
         let r = mom_core::read::read(&d, &s, "npc_dota_hero_hoodwink", &["item_energy_booster".into()], 1.0); let c = r.cols.into_iter().next().unwrap(); (c.sure, c.parts.iter().map(|p| p.price).sum::<i32>()) };
     assert_eq!(see("1,200 A 1,450"), (true, 2450)); assert_eq!(see("1,200 A 11450"), (true, 2450));
 }
+
+/// what Windows really made of a Chinese shop: signs in two pieces, a sum in two lines, a name left out, no rarity word
+#[test] fn chinese_shop() {
+    let l = |s: &str, x: f64, y: f64, w: f64| Line { s: s.into(), x, y, w, h: 0.013, ..Default::default() }; let mut d = Data::from_dir(concat!(env!("CARGO_MANIFEST_DIR"), "/../../data").as_ref()); d.speak("zh", "zh"); let t = d.tongue.clone().unwrap();
+    let whole = vec![l("振 魂 石", 0.218, 0.113, 0.033), l("， 。 、 讠 十 ： 2 ， 450", 0.183, 0.230, 0.101 /* as wide as Windows made another one */), l("密 林 奔 走", 0.203, 0.324, 0.03), l("活 力 之 球", 0.236, 0.43, 0.034), l("能 量 之 球", 0.236, 0.499, 0.036), l("^ 灵 匣", 0.535, 0.113, 0.032), l("总 计 ： 1 ，", 0.535, 0.232, 0.044), l("0 坚 韧 球", 0.521, 0.274, 0.057), l("一 箭 穿 心", 0.518, 0.39, 0.03), l("刷 新 商 店 137", 0.514, 0.815, 0.058)];
+    let parts = vec![l("宝 冕", 0.551, 0.343, 0.017), l("限 时 特 惠", 0.699, 0.271, 0.033)]; let digits = vec![l("1,200 A 1,450", 0.236, 0.296, 0.05), l("+1.5", 0.257, 0.349, 0.014), l("1,000", 0.237, 0.449, 0.021), l("138e", 0.581, 0.235, 0.032), l("v 938", 0.57, 0.362, 0.021), l("+350", 0.553, 0.416, 0.015)];
+    let lines = t.both(t.parts(whole, parts), digits); let has = |s: &str| lines.iter().find(|l| l.s == s); assert!(has("TOTAL: 1,138").is_some() && has("LIMITED TIME OFFER").is_some() && has("DIADEM").is_some(), "{lines:?}");
+    let sum = has("TOTAL: 2,450").expect("sum"); assert!((sum.x - 0.216).abs() < 0.003); let i = lines.iter().position(|l| l.s == mom_core::tongue::BLANK).expect("the place of the missing name"); assert!((lines[i].x - 0.236).abs() < 0.002);
+    let mut s = mom_core::read::Screen { ar: 1.777, lines, ..Default::default() }; s.icons.push(mom_core::read::IconHit { i, id: "item_point_booster".into() });
+    let r = mom_core::read::read(&d, &s, "npc_dota_hero_hoodwink", &["item_energy_booster".into(), "item_pers".into()], 1.0); assert_eq!(r.cols.iter().map(|c| (c.id.as_str(), c.sure, c.total)).collect::<Vec<_>>(), [("item_soul_booster", true, 2450), ("item_phylactery", true, 1138)], "{:?}", r.cols);
+    assert_eq!(r.cols[0].parts.iter().find_map(|p| p.aug.as_ref()).map(|a| a.tier), Some(1));
+}
+/// numbers on the screen of a visitor are no shop
+#[test] fn chinese_visitor_is_no_shop() {
+    let l = |s: &str, x: f64, y: f64| Line { s: s.into(), x, y, w: 0.03, h: 0.013, ..Default::default() }; let mut d = Data::from_dir(concat!(env!("CARGO_MANIFEST_DIR"), "/../../data").as_ref()); d.speak("zh", "zh"); let t = d.tongue.clone().unwrap();
+    let s = mom_core::read::Screen { ar: 1.777, lines: t.both(vec![l("离 开", 0.638, 0.409)], vec![l("1,146", 0.203, 0.23), l("2,000", 0.427, 0.24)]), ..Default::default() }; assert!(!mom_core::read::read(&d, &s, "", &[], 1.0).open); assert!(s.lines.iter().any(|l| l.s == "LEAVE"));
+}

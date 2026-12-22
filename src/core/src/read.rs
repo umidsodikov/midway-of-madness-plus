@@ -40,7 +40,7 @@ impl L<'_> { fn cx(&self) -> f64 { self.x + self.w / 2.0 } }
 
 fn lines(sc: &Screen) -> Vec<L<'_>> {
     let k = if sc.ar > 0.5 { sc.ar / (16.0 / 9.0) } else { 1.0 };
-    sc.lines.iter().enumerate().map(|(i, l)| L { s: &l.s, n: norm(&l.s), x: 0.5 + (l.x - 0.5) * k, y: l.y, w: l.w * k, icon: sc.icons.iter().find(|h| h.i == i).map(|h| h.id.as_str()) }).filter(|l| !l.n.is_empty()).collect()
+    sc.lines.iter().enumerate().map(|(i, l)| L { s: &l.s, n: norm(&l.s), x: 0.5 + (l.x - 0.5) * k, y: l.y, w: l.w * k, icon: sc.icons.iter().find(|h| h.i == i).map(|h| h.id.as_str()) }).filter(|l| !l.n.is_empty() && (l.icon.is_some() || l.s != crate::tongue::BLANK)).collect()
 }
 /// back from 16:9 to the real screen
 pub fn unscale(x: f64, ar: f64) -> f64 { if ar > 0.5 { 0.5 + (x - 0.5) * (16.0 / 9.0) / ar } else { x } }
@@ -60,27 +60,33 @@ fn price(ls: &[L], x: f64, y0: f64, y1: f64, w: f64) -> Option<(i32, i32)> {
     v.last().map(|p| (*p, if v.len() > 1 { v[0] } else { 0 }))
 }
 
+/// every number of a line: "+1.5" -> 1.5
+fn numbers_in(s: &str) -> Vec<f64> { s.split(|c: char| !c.is_ascii_digit() && c != '.').filter_map(|x| x.trim_matches('.').parse().ok()).collect() }
 /// an augment title at line `l` with its stat lines and rarity under it
 fn augment(d: &Data, hero: &str, ls: &[L], l: &L) -> Option<(Aug, f64)> {
     if l.n.len() < 4 { return None; }
     let below: Vec<&L> = ls.iter().filter(|s| s.y > l.y + 0.008 && s.y < l.y + 0.105 && s.x > l.x - 0.012 && s.x < l.x + 0.09).collect();
-    let tl = below.iter().filter(|s| tier(&s.n) > 0 || s.n == "eldritch").min_by(|a, b| a.y.total_cmp(&b.y))?;
-    let t = tier(&tl.n).max(1);
-    let st: Vec<(String, &str)> = below.iter().filter(|s| s.y < tl.y && (s.s.contains(':') || s.s.contains('+') || s.s.contains('-'))).map(|s| (norm(s.s.split([':', '+', '-', '\u{2212}']).next().unwrap_or("")).trim_end_matches(|c: char| c.is_ascii_digit()).to_string(), s.s)).collect();
-    let mut best: Option<(f64, &Affix)> = None;
+    // Windows does not find the short rarity words in Chinese; the numbers of the augment tell the rarity then
+    let tl = match below.iter().filter(|s| tier(&s.n) > 0 || s.n == "eldritch").min_by(|a, b| a.y.total_cmp(&b.y)) { Some(l) => (l.y, tier(&l.n).max(1)), None if d.game == "zh" => (l.y + 0.06, 0), None => return None };
+    let t = tl.1;
+    let st: Vec<(String, &str)> = below.iter().filter(|s| s.y < tl.0 && (s.s.contains(':') || s.s.contains('+') || s.s.contains('-'))).map(|s| (norm(s.s.split([':', '+', '-', '\u{2212}']).next().unwrap_or("")).trim_end_matches(|c: char| c.is_ascii_digit()).to_string(), s.s)).collect();
+    let mut best: Option<(f64, &Affix, usize)> = None;
     for a in d.affixes.iter().filter(|a| a.pool != "EventNPC" && (a.hero.is_empty() || a.hero == hero)) {
         let Some(e) = close(&l.n, &a.key) else { continue };
         let hit = a.stats.iter().filter(|x| st.iter().any(|(k, _)| k.len() >= 3 && (close(k, &x.label).is_some() || (k.len() >= 5 && x.label.starts_with(k.as_str()))))).count();
-        if hit == 0 && a.pool != "Item" { continue; }
+        // without the label, a number only this augment can have will do
+        let hit = if hit == 0 && t == 0 { a.stats.iter().filter(|x| (1..5).any(|t| { let v = x.tiers[t].abs(); v > 0.0 && st.iter().any(|(_, s)| numbers_in(s).contains(&v)) })).count() } else { hit };
+        if hit == 0 && (a.pool != "Item" || t == 0) { continue; }
+        let t = if t > 0 { t } else { let has = |t: usize| a.stats.iter().filter(|x| { let v = x.tiers[t].abs(); v > 0.0 && st.iter().any(|(_, s)| numbers_in(s).iter().any(|n| (n - v).abs() < 0.001)) }).count(); (1..5).rev().max_by_key(|t| has(*t)).unwrap_or(1) };
         // the shown numbers tell two augments with the same labels apart
         let val = a.stats.iter().filter(|x| { let v = x.tiers[t].abs(); v > 0.0 && st.iter().any(|(_, s)| s.contains(&format!("{}", v))) }).count();
         let sc = hit as f64 + 0.5 * val as f64 - 0.3 * (a.stats.len() as f64 - hit as f64) - 0.4 * e as f64;
-        if best.as_ref().is_none_or(|b| sc > b.0) { best = Some((sc, a)); }
+        if best.as_ref().is_none_or(|b| sc > b.0) { best = Some((sc, a, t)); }
     }
-    let a = best?.1;
+    let (_, a, t) = best?;
     // an Eldritch weakness is written under the rarity
-    let pen = ls.iter().find(|s| s.y > tl.y + 0.012 && s.y < tl.y + 0.036 && s.x > l.x - 0.012 && s.x < l.x + 0.03 && s.s.contains(':') && s.s.contains(['-', '\u{2212}'])).map(|s| s.s.split_whitespace().collect::<Vec<_>>().join(" "));
-    Some((Aug { id: a.id.clone(), tier: t, pen }, tl.y))
+    let pen = ls.iter().find(|s| s.y > tl.0 + 0.012 && s.y < tl.0 + 0.036 && s.x > l.x - 0.012 && s.x < l.x + 0.03 && s.s.contains(':') && s.s.contains(['-', '\u{2212}'])).map(|s| s.s.split_whitespace().collect::<Vec<_>>().join(" "));
+    Some((Aug { id: a.id.clone(), tier: t, pen }, tl.0))
 }
 
 /// the shop's price factor: the one most plain prices agree on. `last` breaks ties (it hardly moves within a run).
@@ -118,6 +124,8 @@ pub fn read(d: &Data, sc: &Screen, hero: &str, have: &[String], last_factor: f64
     for t in ls.iter().filter(|t| t.y > 0.205 && t.y < 0.25 && total(&t.n) && t.cx() < right) {
         let v = numbers(&t.s.chars().skip(5).collect::<String>()).last().copied().or_else(|| ls.iter().filter(|x| (x.y - t.y).abs() < 0.01 && x.x > t.x && x.x < t.x + t.w + 0.05 && price_like(x.s)).filter_map(|x| numbers(x.s).last().copied()).next());
         match cs.iter_mut().filter(|c| (c.x - t.cx()).abs() < 0.055).min_by(|a, b| (a.x - t.cx()).abs().total_cmp(&(b.x - t.cx()).abs())) {
+            // Chinese titles are short and can have a stray sign in front, so the sum shows better where the column is
+            Some(c) if d.game == "zh" => { c.total = v.filter(|v| *v >= 100); c.x = t.cx() + 0.005; }
             Some(c) => c.total = v,
             None => cs.push(C { id: None, x: t.cx(), total: v, l: None }),
         }
@@ -145,14 +153,14 @@ pub fn read(d: &Data, sc: &Screen, hero: &str, have: &[String], last_factor: f64
         if let (Some((p, _)), Some(id)) = (bare, &c.id) { plain.push((d.items[id].recipe, *p)); }
         if let (Some(t), Some(id)) = (c.total, &c.id) { plain.push((d.cost(id), t)); }
     }
-    r.factor = factor(&plain, r.factor); let f = r.factor;
+    r.factor = factor(&plain, r.factor); let f = r.factor; let zh = d.game == "zh";
     let ex = |list: i32| (list as f64 * f).round() as i32;
 
     for (c, cards, bare) in cols {
         let pinned = sc.pins.iter().filter(|p| !p.aug).map(|p| (0.5 + (p.x - 0.5) * if sc.ar > 0.5 { sc.ar / (16.0 / 9.0) } else { 1.0 }, p.on)).filter(|p| (p.0 - c.x).abs() < 0.05).min_by(|a, b| (a.0 - c.x).abs().total_cmp(&(b.0 - c.x).abs())).map(|p| p.1);
         // no readable title: the parts and the total can still tell which item it is
         let ids: Vec<String> = match c.id { Some(id) => vec![id], None => {
-            let ps: Vec<&str> = cards.iter().filter_map(|k| find(&k.l.n, d.names.iter().map(|(a, b)| (a.as_str(), b.as_str())))).collect();
+            let ps: Vec<&str> = cards.iter().filter_map(|k| find(&k.l.n, d.names.iter().map(|(a, b)| (a.as_str(), b.as_str()))).or(if zh { k.l.icon } else { None })).collect();
             if ps.len() < 2 { vec![] } else { d.items.values().filter(|i| i.variants.iter().any(|v| { let mut v: Vec<&str> = v.iter().map(|x| x.as_str()).collect(); ps.iter().all(|p| v.iter().position(|q| q == p).map(|k| { v.swap_remove(k); }).is_some()) })).map(|i| i.id.clone()).collect() } } };
         let mut best: Option<(i32, Column)> = None; let one = ids.len() == 1;
         for id in &ids { for v in &d.items[id].variants {
@@ -180,7 +188,7 @@ pub fn read(d: &Data, sc: &Screen, hero: &str, have: &[String], last_factor: f64
             let mut pick: Option<(i32, Vec<i32>)> = None; let mut ix = vec![0usize; opts.len()];
             'all: loop {
                 let (mut sum, mut bad) = (0, 0); for (o, i) in opts.iter().zip(&ix) { sum += o[*i].0; bad += o[*i].1; }
-                let fits = c.total.is_some_and(|t| (t - sum).abs() <= 3); let cost = if fits { bad } else { bad * 3 + 100 };
+                let fits = c.total.is_some_and(|t| (t - sum).abs() <= 3 || /* the first digit was not seen */ (zh && bad <= 1 && (100..1000).contains(&t) && sum > 1000 && (sum % 1000 - t).abs() <= 1)); let cost = if fits { bad } else { bad * 3 + 100 };
                 if pick.as_ref().is_none_or(|p| cost < p.0) { pick = Some((cost, opts.iter().zip(&ix).map(|(o, i)| o[*i].0).collect())); }
                 for k in 0..=ix.len() { if k == ix.len() { break 'all; } ix[k] += 1; if ix[k] < opts[k].len() { break; } ix[k] = 0; }
             }

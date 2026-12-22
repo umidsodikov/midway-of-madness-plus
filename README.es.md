@@ -85,7 +85,7 @@ La aplicación lee los textos de Dota en la pantalla, así que el idioma de Dota
 |---|---|
 | Inglés | probada con capturas de partidas reales |
 | Español, ruso | nueva: probada solo con capturas en las que se cambiaron las palabras inglesas por las de Dota, todavía no en una partida real |
-| Chino simplificado | nueva: probada solo con los textos de Dota, todavía no con capturas |
+| Chino simplificado | nueva: probada de la misma forma, todavía no en una partida real. Aparece un **?** en lugar del precio algo más a menudo |
 
 **¿Juegas a Dota en ruso o en chino?** La aplicación necesita el reconocimiento de texto de Windows en ese idioma. Un Windows
 en el mismo idioma suele tenerlo ya. Si no, abre la configuración de Windows, **Hora e idioma > Idioma y región** (**Idioma**

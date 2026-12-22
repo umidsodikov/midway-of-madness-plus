@@ -24,6 +24,8 @@ only reads the screen and draws.
 - `src/core/data/words.json` holds Dota's own words. After a Dota update that adds or renames something: `node tools/update-words.mjs "<dota 2 beta folder>"`.
 - `src/core/data/phrases.json` holds the app's own texts. A new text needs all three translations; `tests/words.rs` fails without them.
 - In Russian the items, souvenirs and skills keep English names, so a second reader for Latin letters runs next to the Russian one.
+- Chinese needs more: a picture about 3000 pixels wide, a separate look at each part of the shop (`PARTS` in `ocr.rs`), and the Latin reader for all numbers.
+  Windows still leaves out some short words. A missing item name is found from its picture (`BLANK` in `tongue.rs`), a missing rarity from the augment's numbers.
 - `README.*.md` and `docs/USER_GUIDE.*.txt` are translations of the English files: change all four together.
 
 ## State
