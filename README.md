@@ -2,173 +2,165 @@
 
 # Midway of Madness Plus
 
-A live helper for the Dota 2 **Midway of Madness** event. It follows your game and tells you which hero to pick,
-what to build, what to buy or re-roll in each shop, and which skill to level next, with a small overlay on top of the game.
+A live helper for the Dota 2 **Midway of Madness** event. It follows your run and tells you which hero to pick, what to
+buy in each shop and in which order, which reward to take and which skill to learn. The advice is drawn right on the game.
 
-**[Download the latest release](https://github.com/umidsodikov/midway-of-madness-plus/releases/latest)**, unzip it and
-run `Midway of Madness Plus.exe`. Windows 10/11 only.
+**[Download the latest release](https://github.com/umidsodikov/midway-of-madness-plus/releases/latest)**, unzip it and open
+`Midway of Madness Plus v2.exe`. Windows 10/11, nothing to install.
 
-![The advisor window during a run](docs/screenshots/main-window.png)
+![Purchases marked in order on Dota's own shop](docs/screenshots/shop-marks.png)
 
 ## Features
 
-**Before the run**
-- **Pick a hero**: the five best heroes for the allies already chosen, with the reason for each.
-- **Hero tips**: skill order, souvenirs and augments to look for, and which of them go together.
+### In the shop
+The purchases are numbered on Dota's own shop: **BUY 1, 2, 3**, in the order that fits your gold. The marks are only a
+picture: clicks go through to the game, and they disappear as soon as the shop closes.
 
-**In the shop**
-- **Shop advice**: every card marked BUY, PIN, MAYBE or skip, within your gold budget, and when a re-roll is worth it.
-  The plan stays put until you re-roll or open the next shop.
-- **Stars on Dota's own shop**: the same labels drawn right on the cards. Clicks go through to the game.
-- **Augments**: which ones to buy, which fit your souvenirs and items, and which item to socket them into.
-- **Reward screens**: which reward to take from the event's NPCs.
+- **Whole items**: when the big icon at the top is the thing to click, the mark is on that icon. **FINISH** means you
+  already have the parts.
+- **PIN** a column you want later, and **RE-ROLL** when nothing left here helps your build.
+- **Augments** are suggested only when they are worth their gold, with the item to put them in when it matters.
+- **No guessing**: a price that can't be read for certain gets a **?** and not a wrong tip.
 
-**During the run**
-- **Target build** for your hero, how far along each item is and what it still needs.
-- **In-game overlay** with the shop plan, and small pop-ups for the hero pick and for skill points to spend.
-- **Team view**: team strengths and weaknesses. Click a teammate in the game and their items are read from the screen,
-  so aura items they already carry are not suggested to you.
-- **Boss prep** for the next fight.
+<img src="docs/screenshots/buy-next.png" alt="The same plan in the window, with what is still missing" width="560">
 
-**After the run**
-- **Collection**: antiques and souvenirs are marked as soon as you get them. Souvenirs are grouped like the in-game list:
-  the general and flexible pool first, then one card per hero with that hero's own souvenirs and how many you have.
-- **Achievements**: hold the mouse over an achievement on the event's Achievements screen and the app copies your progress:
-  heroes won with on level 5+, antiques built, souvenirs collected. Heroes you still need go up in the pick suggestions.
-- **Run history** and **My stats**: your own results, shown only to you.
-- **Antiques** tab with every recipe.
+### A build you can finish
+A target build for your hero that fits the gold of a run, how far each item is, and which part comes next. Items for
+leftover gold are listed apart.
 
-Every feature can be turned on or off in **Settings**.
+<img src="docs/screenshots/target-build.png" alt="Target build, the item being built, and extras" width="480">
 
-**Learns from real runs**: souvenir and augment advice comes from event replays. A job in this repository reads new
-public event replays every few hours, and the app downloads the results by itself, so the advice keeps improving.
+### Hero pick
+The best heroes for the team you have, with the reason, on the pick screen and in the window. Heroes you still need for
+the achievement move up.
 
-**Replay model**: items, souvenirs and augments are ranked by a model trained on those replays. It compares each player
-with their own team, counts harder runs more, and looks at all choices together, so an item isn't credited for the
-souvenir that came with it. Each player is judged on what their hero's role does (damage, healing, tanking,
-staying alive) and on how fast the team cleared the rounds. You can turn it off in Settings.
+<img src="docs/screenshots/hero-popup.png" alt="Three best heroes on the pick screen" width="700">
+<img src="docs/screenshots/pick-a-hero.png" alt="The longer hero list in the window" width="700">
 
-## Screenshots
+### Rewards
+Which gift, souvenir or augment to take from Crumpy and the clowns.
 
-### Pick a hero
-<img src="docs/screenshots/overlay-pick.png" alt="Pop-up with the three best heroes on the pick screen" width="390"><br>
-<img src="docs/screenshots/pick-a-hero.png" alt="Pick a hero card with the top five heroes" width="520">
+<img src="docs/screenshots/reward-popup.png" alt="The best reward is marked" width="700">
 
-### Stars on Dota's shop
-<img src="docs/screenshots/stars-on-shop.png" alt="BUY, PIN and MAYBE frames drawn on the in-game shop" width="760">
+### Skills, hero tips and the next boss
+A small pop-up when a skill point is free, the order for the next levels, and what helps in the next boss round.
 
-### Shop map and in-game overlay
-<img src="docs/screenshots/shop-map.png" alt="Shop map in the advisor window" width="440"> <img src="docs/screenshots/overlay-shop.png" alt="Shop overlay in game" width="330">
+<img src="docs/screenshots/skill-popup.png" alt="Skill pop-up next to the hero" width="700">
+<img src="docs/screenshots/skills-and-boss.png" alt="Hero tips, skill order and next boss" width="460">
 
-### Target build
-<img src="docs/screenshots/target-build.png" alt="Target build with the parts each item needs" width="540">
+### Your team
+What the team is good at and what it lacks. Click a teammate in the game and the app reads their items, so you are not
+told to buy an aura they already have.
 
-### Skill order
-<img src="docs/screenshots/overlay-skill.png" alt="Skill point pop-up" width="360"><br>
-<img src="docs/screenshots/skills.png" alt="Skills card with the next levels" width="540">
+<img src="docs/screenshots/team.png" alt="Team strengths" width="560">
 
-### Reward screens
-<img src="docs/screenshots/reward-pick.png" alt="PICK star on a reward screen" width="700">
+### Everything in one window
+For a second monitor. There is also a compact window with only the next purchase, skill and reward, and a big overlay for
+playing on one screen.
 
-### Hero tips and team strength
-<img src="docs/screenshots/hero-tips.png" alt="Hero tips card" width="400"> <img src="docs/screenshots/team-strength.png" alt="Team strength bars" width="380">
+<img src="docs/screenshots/main-window.png" alt="The window during a run" width="800">
+<img src="docs/screenshots/compact-window.png" alt="The compact window" width="320">
 
-### Antiques
-<img src="docs/screenshots/antiques-shop.png" alt="Antiques grid with recipe detail" width="760">
+### Collection and achievements
+Antiques and souvenirs are ticked when you get them. Click an antique for its recipe and the heroes it suits. Point at an
+achievement in Dota and your progress is copied. **My stats** shows your own past runs, only to you.
 
-### Souvenir collection by hero
-<img src="docs/screenshots/souvenirs-by-hero.png" alt="Souvenir collection with one card per hero" width="609">
+<img src="docs/screenshots/collection.png" alt="Antiques and souvenirs" width="700">
+<img src="docs/screenshots/achievements.png" alt="Achievement progress" width="700">
 
 ### Settings
-<img src="docs/screenshots/settings.png" alt="Settings with a switch for each feature" width="760">
+Every feature has its own switch.
+
+<img src="docs/screenshots/settings.png" alt="Settings" width="800">
+
+### Learns from real runs
+Items, souvenirs, augments and heroes are ranked with public event runs, wins and losses, with harder runs counting more.
+The app downloads newer results by itself.
 
 ## Setup
 
-1. Download the zip from [Releases](https://github.com/umidsodikov/midway-of-madness-plus/releases), unzip it anywhere
-   and keep the folders together.
-2. Add the Dota 2 launch option in Steam (without it Dota sends no game data):
-   **Library** > right-click **Dota 2** > **Properties...** > **General** > **Launch Options**, and type
-   `-gamestateintegration`. If the box already has options, add it at the end after a space.
-3. Start **`Midway of Madness Plus.exe`**. On first start it finds Dota 2 and installs the game-data file. If Dota was
-   already running, restart it once. The Setup panel checks each step (green = done).
-4. In Dota, set **Display Mode** to **Borderless Window** (Settings > Video) so the overlay can show on top.
+1. Download the zip from [Releases](https://github.com/umidsodikov/midway-of-madness-plus/releases/latest) and unzip it.
+2. Open **`Midway of Madness Plus v2.exe`**. The Setup window shows what is missing, with a button next to each point.
+3. Dota needs a launch option, or it sends no game data. In Steam: **Library** > right-click **Dota 2** >
+   **Properties** > **Launch Options**, and add `-gamestateintegration`. Then restart Dota.
+4. In Dota's video settings choose **Borderless Window**, so the marks can show on top.
 
-Then just play: your hero is detected from the game. Right-click the tray icon for options or to quit.
+Then just play. Your hero and your run are found by themselves.
 
-| Hotkey | Effect |
+**Coming from an older version?** Put the unzipped `v2` folder inside the old program's folder before the first start.
+Your collection, achievements and past runs are copied over, and the old files stay as they are. Close the old program
+first: with both open, the marks show twice.
+
+| Key | Effect |
 |---|---|
-| Ctrl+Alt+O | show or hide the overlay |
-| Ctrl+Alt+R | read the shop again |
+| Ctrl+Alt+M | marks on or off |
+| Ctrl+Alt+K | big overlay on or off |
+| Ctrl+Alt+J | read the shop again |
+
+You can change the keys in Settings.
+
+## FAQ
+
+**Is it safe to use?** It uses only what Dota sends through Valve's official Game State Integration and what is visible on
+your screen. It does not read the game's memory, inject anything, or click or type for you.
+
+**It shows no game data.** Check the launch option from step 3 and restart Dota. **Settings > Check the setup** shows
+which step is missing. The app only listens on your own PC (`localhost:3040`).
+
+**The marks don't show.** Set Dota to Borderless Window and check **Marks on Dota's shop** in Settings.
+
+**It doesn't start.** It needs Microsoft Edge WebView2, which is already on most Windows 10/11 PCs.
+
+**Windows warns about an unknown publisher.** The program is not signed. The full source code is here if you prefer to
+build it yourself.
+
+**Where is my data?** In the `data` folder next to the program. To update, replace the program and keep that folder.
 
 ## Help collect replay data
 
-Anyone with a GitHub account can help the advice get better, at no cost and without leaving a PC on:
+Anyone with a GitHub account can help the advice get better, for free and without leaving a PC on:
 
 1. **Fork** this repository.
 2. In your fork, open the **Actions** tab and enable workflows.
 
-Your copy then reads event replays every few hours as well, and the main project adds your results after checking them.
-That's all: nothing to install and no keys needed.
-
-## FAQ
-
-**Is it safe to use?** It uses only what Dota 2 sends through Valve's official
-[Game State Integration](https://developer.valvesoftware.com/wiki/Counter-Strike:_Global_Offensive_Game_State_Integration)
-and what is visible on your screen. It does not read game memory, inject anything or send input to the game.
-
-**It shows no game data.** Check the launch option from step 2, then restart Dota. The **Setup** button shows which step
-is missing. Allow the app if Windows Firewall asks: it only listens on your own PC (`localhost:3000`).
-
-**The overlay doesn't show.** Set Dota to Borderless Window, and check that the overlay is on in Settings.
-
-**It doesn't start.** It needs Microsoft Edge WebView2, which is already on most Windows 10/11 PCs.
-
-**Do I need an API key?** No. API keys are optional and only used for extra data collection.
-
-**Where are my settings and history?** In the `data` folder next to the app. To update, unzip the new version and copy
-your `data` folder across.
+Your copy then reads public event replays every few hours, and the main project adds your results after checking them.
 
 ## For developers
 
 ```
-rust-src/    the Windows app (Rust)
-mom-html/    the advisor page (embedded in the exe) and the Dota config file
-data/        event data, refreshed by a daily GitHub Action
-cloud/       the replay reader that runs on GitHub Actions (results on the cloud-data branch)
-docs/        the player guide that ships in the zip, and screenshots
-tools/       the daily data update script
+src/core/    the advice: shop reading, build, plan (Rust, no Windows code) and its tests
+src/app/     the Windows program: screen, marks, window, setup
+src/ui/      the page shown in the window
+src/tests/   the whole program against screenshots
+cloud/       the replay reader that runs on GitHub Actions
+data/        event data, refreshed every day
+dev/         how the app is built, model training, checks
+docs/        player guide (README.txt in the zip) and screenshots
+tools/       the daily data update
 logo/        logo files
 ```
 
-### Building from source
+[How the app is built](dev/DESIGN.md) explains the parts.
 
-You need the **Rust GNU toolchain** ([rustup.rs](https://rustup.rs)) and **WinLibs GCC** ([winlibs.com](https://winlibs.com),
-x86_64, POSIX threads), here unzipped to `%USERPROFILE%\winlibs`.
+To build it you need the **Rust GNU toolchain** ([rustup.rs](https://rustup.rs)) and **WinLibs GCC**
+([winlibs.com](https://winlibs.com), x86_64, POSIX threads), here unzipped to `%USERPROFILE%\winlibs`.
 
 ```powershell
-rustup toolchain install stable-x86_64-pc-windows-gnu
 rustup default stable-x86_64-pc-windows-gnu
-cd rust-src
 $env:PATH = "$env:USERPROFILE\winlibs\mingw64\bin;$env:USERPROFILE\.cargo\bin;$env:PATH"
 $env:CARGO_TARGET_X86_64_PC_WINDOWS_GNU_LINKER = "x86_64-w64-mingw32-gcc"
-cargo build --release
-strip -o "Midway of Madness Plus.exe" target\release\mom_advisor.exe
+cd src\core; cargo test --release
+cd ..\app; cargo build --release
 ```
 
-To run it, put the exe next to an `app\` folder holding the two files from `mom-html/` and a `data\` folder with the files
-from `data/`. An `app\index.html` overrides the page embedded in the exe, so you can edit the page without rebuilding.
-
-| Option | Effect |
-|---|---|
-| `--window-only` | advisor window without the overlay |
-| `--overlay-only` | overlay without the advisor window |
-| `--no-ocr` | don't read the shop from the screen |
+The program is `target\release\mom_plus.exe`. It is one file and runs on its own.
 
 ## Credits
 
 Event data from the [Midway of Madness wiki](https://midway-of-madness-wiki.pages.dev/); public match data from
-[OpenDota](https://www.opendota.com). Not affiliated with or endorsed by Valve. Dota 2 is a trademark of Valve Corporation.
+[OpenDota](https://www.opendota.com) and [DC Build Brain](https://github.com/madonchik123/dc-build-brain). Not affiliated
+with or endorsed by Valve. Dota 2 is a trademark of Valve Corporation.
 
 ## License
 
-[MIT](LICENSE). The vendored WebView2 loader binaries in `rust-src/vendor-wv` are Microsoft's and keep their own license.
+[MIT](LICENSE). The WebView2 loader files in `src/vendor-wv` are Microsoft's and keep their own license.
