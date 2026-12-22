@@ -1,4 +1,4 @@
-//! The smaller pieces of advice: which hero, which skill, which reward, how the team stands.
+//! The smaller decisions: which hero, which skill, which reward, how the team stands.
 use crate::{augs, build::Ctx, data::*, game::*, read::*, text::*, tune};
 use serde::Serialize;
 use std::collections::{HashMap, HashSet};
@@ -38,7 +38,7 @@ pub fn odds(d: &Data, diff: i32) -> (&'static str, Vec<(&'static str, String)>) 
 }
 pub const ODDS_TITLE: &str = "No guide wins every run.";
 pub const ODDS: &str = "On {name}, {runs}% of public runs are won. Among players who reached the final boss there, {all}% won. Of those whose items, souvenirs and augments our model rates best, {top}% won, so about {lost} in 100 still lost. How you play, your team and luck count too.";
-pub const ODDS_PLAIN: &str = "The advice follows what won most often in public runs, but even the best-rated choices often lose. How you play, your team and luck count too.";
+pub const ODDS_PLAIN: &str = "Midway of Madness Plus follows what won most often in public runs, but even the best-rated choices often lose. How you play, your team and luck count too.";
 pub const BARS: [&str; 4] = ["Wave clear", "Boss damage", "Control", "Sustain"];
 /// how much of each strength the team has (0 to 1) and which is lowest
 pub fn team(d: &Data, heroes: &[String]) -> ([f64; 4], usize) {

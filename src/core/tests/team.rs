@@ -1,4 +1,4 @@
-//! Hero advice uses what won and lost in every public run.
+//! Hero picks use what won and lost in every public run.
 use mom_core::{advise::picks, data::Data};
 fn data() -> Data { Data::from_dir(concat!(env!("CARGO_MANIFEST_DIR"), "/../../data").as_ref()) }
 #[test]

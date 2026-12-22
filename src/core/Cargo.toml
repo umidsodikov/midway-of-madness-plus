@@ -3,7 +3,7 @@ name = "mom-core"
 version = "40.0.0"
 edition = "2024"
 
-# The advice of Midway of Madness Plus, without any Windows code: everything here runs in tests and on recorded games.
+# What Midway of Madness Plus decides, without any Windows code: everything here runs in tests and on recorded games.
 [dependencies]
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"

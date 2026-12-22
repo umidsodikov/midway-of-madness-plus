@@ -25,7 +25,7 @@ pub const MIN_CHANCE: f64 = 0.45;
 pub const ADD_CHANCE: f64 = 0.80;
 /// a finished item does more than its parts for the same gold; the model can't see unfinished plans, so finishing gets a small bonus
 pub const FINISH_POINTS: f64 = 1.0;
-/// every advice is for the win. Something the collection or an achievement still needs goes first only when it is about as good
+/// the app always aims for the win. Something the collection or an achievement still needs goes first only when it is about as good
 pub const STILL_NEEDED: f64 = 1.0;
 /// any augment in a free socket, before its own points: slope of the model's "number of augments" groups (4 to 16 augments)
 pub const AUGMENT_POINTS: f64 = 1.3;

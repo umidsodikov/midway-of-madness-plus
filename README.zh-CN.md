@@ -61,7 +61,7 @@ Dota 2 **Midway of Madness** 活动的实时助手。它跟随你的对局，告
 <img src="docs/screenshots/zh-CN/compact-window.png" alt="精简窗口" width="320">
 
 ### 收藏与成就
-获得古董和纪念品时会自动勾选。点击古董可查看配方和适合的英雄。在 Dota 中把鼠标移到成就上，进度就会被记录。建议始终以胜利为目标：只有在强度相近时，才会优先推荐你还缺的。**我的数据**显示你过去的对局，只有你自己能看到。
+获得古董和纪念品时会自动勾选。点击古董可查看配方和适合的英雄。在 Dota 中把鼠标移到成就上，进度就会被记录。本应用始终以胜利为目标：只有在强度相近时，才会优先推荐你还缺的。**我的数据**显示你过去的对局，只有你自己能看到。
 
 <img src="docs/screenshots/zh-CN/collection.png" alt="古董和纪念品" width="700">
 <img src="docs/screenshots/zh-CN/achievements.png" alt="成就进度" width="700">
@@ -94,7 +94,7 @@ Dota 2 **Midway of Madness** 活动的实时助手。它跟随你的对局，告
 ### 从真实对局中学习
 物品、纪念品、强化、英雄和整支队伍的评分来自数十万场公开的活动对局，有胜有负，难度越高权重越大。其中大部分来自 [DC Build Brain](https://github.com/madonchik123/dc-build-brain)，它读取公开录像并分享结果。应用会自动下载更新的数据。
 
-**没有任何攻略能赢下每一局。** 建议依据的是公开对局中最常获胜的选择。下表是那些对局的胜率。那些玩家并没有使用本应用，而且高手本来也可能选得更好，所以这只是参考，并不是保证。
+**没有任何攻略能赢下每一局。** 本应用依据的是公开对局中最常获胜的选择。下表是那些对局的胜率。那些玩家并没有使用本应用，而且高手本来也可能选得更好，所以这只是参考，并不是保证。
 
 | 难度 | 所有对局胜率 | 打到最终首领的玩家胜率 | 同上，且选择评分最高 |
 |---|---|---|---|
@@ -148,7 +148,7 @@ Dota 2 **Midway of Madness** 活动的实时助手。它跟随你的对局，告
 
 ## 致谢
 
-- **[DC Build Brain](https://github.com/madonchik123/dc-build-brain)**，作者 madonchik123：建议所学习的对局数据的主要来源。感谢分享。
+- **[DC Build Brain](https://github.com/madonchik123/dc-build-brain)**，作者 madonchik123：本应用所学习的对局数据的主要来源。感谢分享。
 - [OpenDota](https://www.opendota.com)：公开比赛数据。
 - [Midway of Madness wiki](https://midway-of-madness-wiki.pages.dev/)：物品、纪念品、强化和图片。
 

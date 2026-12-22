@@ -1,5 +1,5 @@
 //! Plays made-up runs in which the player does exactly what the app says. Shops are drawn from how often items really showed up in
-//! public runs, gold from what players of that difficulty really had. Shows whether the advice alone leads to finished builds.
+//! public runs, gold from what players of that difficulty really had. Shows whether the app alone leads to finished builds.
 //! usage: follow <data folder> [runs per hero and difficulty]
 use mom_core::{data::*, engine::*, game::*, plan::*, read::*, build::*, tune};
 use std::collections::*;

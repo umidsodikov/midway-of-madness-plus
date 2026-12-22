@@ -3,7 +3,7 @@
 //   mom-cloud run     finds public Midway of Madness runs on OpenDota, downloads the replays OpenDota has a link for
 //                     from Valve's replay servers, and reads them with the reader in replay.rs
 //   mom-cloud merge   takes the results other people's copies of this repository (forks) collected, after checking them
-//   mom-cloud publish writes the combined results and the stats the advisor uses
+//   mom-cloud publish writes the combined results and the stats the app uses
 // Only public match data is used. Player names and Steam ids are never read or kept: each result line holds the match
 // id, start time, length, result, difficulty, round, and per player the hero, souvenirs, augments and items.
 mod replay;
@@ -18,7 +18,7 @@ use std::time::{Duration, Instant};
 const OD: &str = "https://api.opendota.com/api";
 const UPSTREAM: &str = "umidsodikov/midway-of-madness-plus";
 const UA: &str = "midway-of-madness-plus-cloud (github.com/umidsodikov/midway-of-madness-plus)";
-/// The event's 31 heroes (Dota hero ids), as in the advisor's collector
+/// The event's 31 heroes (Dota hero ids), as in the app's collector
 const POOL: [i64; 31] = [2, 5, 9, 21, 23, 25, 35, 40, 50, 55, 70, 71, 72, 74, 90, 95, 98, 104, 105, 111, 113, 123, 126, 128, 129, 135, 136, 138, 145, 150, 155];
 /// match ids per day, roughly (Dota made about 2.4 million matches a day in Dec 2026)
 const IDS_PER_DAY: u64 = 2_400_000;
@@ -96,7 +96,7 @@ fn event_row(r: &Value) -> bool {
     rad.len() == 4 && dire == 0 && rad.iter().all(|h| POOL.contains(h))
 }
 
-// ---------- how each player did (same rules as the advisor's collector.rs perf) ----------
+// ---------- how each player did (same rules as the app's collector.rs perf) ----------
 fn perf(c: &Value) -> Vec<f64> {
     let win = c["win"].as_bool().unwrap_or(false);
     let empty = Vec::new();
@@ -115,7 +115,7 @@ fn perf(c: &Value) -> Vec<f64> {
     ranks.iter().map(|r| if has_perf { if win { 0.6 + 0.4 * r } else { 0.3 * r } } else if win { 0.8 } else { 0.0 }).collect()
 }
 
-/// the run as the advisor's collector keeps it, from an OpenDota match (no names or ids of players)
+/// the run as the app's collector keeps it, from an OpenDota match (no names or ids of players)
 fn run_of(m: &Value) -> Value {
     let ps: Vec<Value> = m["players"].as_array().map(|a| a.iter().filter(|p| p["player_slot"].as_i64().unwrap_or(255) < 128 && p["hero_id"].as_i64().unwrap_or(0) > 0)
         .map(|p| raw_stats(p)).collect()).unwrap_or_default();
@@ -140,7 +140,7 @@ fn put_raw(l: &mut Value, run: &Value) {
 }
 fn has_raw(l: &Value) -> bool { l["p"].as_array().map(|a| a.iter().all(|p| !p["k"].is_null())).unwrap_or(true) }
 
-/// one replay read, in the same line format as the advisor's data/replays/rp_*.jsonl
+/// one replay read, in the same line format as the app's data/replays/rp_*.jsonl
 fn line(run: &Value, r: &replay::ReplayOut) -> Value {
     let ys = perf(run);
     let ps: Vec<Value> = r.players.iter().filter(|p| p.hero > 0).map(|p| {
@@ -164,7 +164,7 @@ fn fetch_read(url: &str) -> Result<replay::ReplayOut, String> {
 }
 
 // ---------- done list: match ids already tried, by anyone ----------
-/// cloud/seed: replays read before the cloud reader existed (by the advisor on the project owner's PC), kept in the repository
+/// cloud/seed: replays read before the cloud reader existed (by the app on the project owner's PC), kept in the repository
 fn seed_dir() -> PathBuf { PathBuf::from(arg("--seed").unwrap_or_else(|| "cloud/seed".into())) }
 fn load_ids(p: &Path) -> HashSet<u64> { std::fs::read_to_string(p).unwrap_or_default().lines().filter_map(|l| l.trim().parse().ok()).collect() }
 fn save_ids(p: &Path, ids: &HashSet<u64>, keep_above: u64) {
@@ -445,7 +445,7 @@ fn merge() {
             if a != b { *why.entry("heroes differ".into()).or_default() += 1; return false; }
             let win = r["radiant_win"].as_bool().unwrap_or(false);
             l["t"] = r["start_time"].clone(); l["dur"] = r["duration"].clone(); l["win"] = json!(win);
-            // a player's own result stays within what the advisor's rule allows for a win or a loss
+            // a player's own result stays within what the app's rule allows for a win or a loss
             if let Some(ps) = l["p"].as_array_mut() { for p in ps { let y = p["y"].as_f64().unwrap_or(0.0); p["y"] = json!(if win { y.clamp(0.6, 1.0) } else { y.clamp(0.0, 0.3) }); } }
             true
         });
@@ -485,7 +485,7 @@ fn merge() {
 }
 fn load_lines_set(p: &Path) -> HashSet<String> { std::fs::read_to_string(p).unwrap_or_default().lines().map(|l| l.trim().to_string()).filter(|l| !l.is_empty()).collect() }
 
-// ---------- publish: every result in one file, and the advisor's replay stats ----------
+// ---------- publish: every result in one file, and the app's replay stats ----------
 fn diff_weight(d: i64) -> f64 { 0.5 + 0.4 * (d.clamp(1, 7) as f64) }
 #[derive(Default)]
 struct Agg { item: HashMap<(i64, String), [f64; 6]>, n: u64, diff: HashMap<i64, (u64, u64)>, heroes: HashMap<i64, (f64, f64, u64)>, souv: HashMap<(i64, String), (f64, f64, u64)>, aug: HashMap<(i64, String), (f64, f64, u64)> }

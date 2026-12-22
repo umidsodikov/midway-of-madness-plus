@@ -5,8 +5,8 @@
 # Midway of Madness Plus
 
 Un ayudante en vivo para el evento **Midway of Madness** de Dota 2. Sigue tu partida y te dice qué héroe elegir, qué
-comprar en cada tienda y en qué orden, qué recompensa tomar y qué habilidad aprender. Los consejos se dibujan sobre el
-propio juego.
+comprar en cada tienda y en qué orden, qué recompensa tomar y qué habilidad aprender. La aplicación lo dibuja sobre
+el propio juego.
 
 **[Descarga la última versión](https://github.com/umidsodikov/midway-of-madness-plus/releases/latest)**, descomprímela y abre
 `Midway of Madness Plus v2.exe`. Windows 10/11, sin instalación.
@@ -74,7 +74,7 @@ grande sobre el juego para quien tiene una sola pantalla.
 
 ### Colección y logros
 Las antigüedades y los Souvenirs se marcan cuando los consigues. Haz clic en una antigüedad para ver su receta y los héroes
-a los que les va bien. Señala un logro en Dota y se copia tu progreso. Los consejos siempre buscan ganar: lo que
+a los que les va bien. Señala un logro en Dota y se copia tu progreso. La aplicación siempre busca ganar: lo que
 te falta solo va primero cuando es casi igual de bueno. **Mis estadísticas** muestra tus partidas
 anteriores, solo a ti.
 
@@ -118,7 +118,7 @@ evento, ganadas y perdidas, y las más difíciles cuentan más. La mayoría vien
 [DC Build Brain](https://github.com/madonchik123/dc-build-brain), que lee repeticiones públicas y comparte los resultados. La
 aplicación descarga sola los datos nuevos.
 
-**Ninguna guía gana todas las partidas.** Los consejos siguen lo que más ganó en partidas públicas. Esta tabla muestra con
+**Ninguna guía gana todas las partidas.** La aplicación sigue lo que más ganó en partidas públicas. Esta tabla muestra con
 qué frecuencia ganaron allí. Esos jugadores no usaban esta aplicación, y los buenos jugadores quizá también eligen mejor,
 así que indica qué esperar y no es una promesa.
 
@@ -183,7 +183,7 @@ La estructura del proyecto y cómo compilarlo están en inglés: [For developers
 ## Créditos
 
 - **[DC Build Brain](https://github.com/madonchik123/dc-build-brain)**, de madonchik123: la fuente principal de los datos de
-  partidas de los que aprenden los consejos. Gracias por compartirlos.
+  partidas de los que aprende la aplicación. Gracias por compartirlos.
 - [OpenDota](https://www.opendota.com): datos públicos de partidas.
 - [Midway of Madness wiki](https://midway-of-madness-wiki.pages.dev/): objetos, Souvenirs, aumentos e imágenes.
 
