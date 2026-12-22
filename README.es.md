@@ -33,7 +33,12 @@ marcas son solo una imagen: los clics pasan al juego y desaparecen en cuanto se 
 Un equipamiento objetivo para tu héroe que cabe en el oro de una partida, cuánto falta para cada objeto y qué pieza va
 después. Los objetos para el oro sobrante se muestran aparte.
 
-<img src="docs/screenshots/es/target-build.png" alt="Equipamiento objetivo, objeto en construcción y extras" width="480">
+**Más opciones** abre los demás objetos que puedes montar, con sus componentes. **Objetos ganadores del final** muestra con
+qué frecuencia se ganaron las partidas públicas con cada objeto completo en tu héroe. Los caros parecen mejores, porque las
+partidas ganadas duran más.
+
+<img src="docs/screenshots/es/target-build.png" alt="Equipamiento objetivo, objeto en construcción, extras y objetos del final" width="480">
+<img src="docs/screenshots/es/more-options.png" alt="Más opciones: cada objeto con sus componentes" width="480">
 
 ### Elección de héroe
 Los mejores héroes para el equipo que tienes, con el motivo, en la pantalla de elección y en la ventana. Los héroes que aún

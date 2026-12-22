@@ -426,5 +426,11 @@
 "You died {n} times.": ["Смертей: {n}.","Moriste {n} veces.","你死亡了 {n} 次。"],
 "{name}: a souvenir that wins more than most on {hero}.": ["{name}: этот сувенир на {hero} побеждает чаще большинства.","{name}: un Souvenir que gana más que la mayoría con {hero}.","{name}：{hero}使用时胜率高于大多数纪念品。"],
 "{name}: a souvenir that wins less than most on {hero}.": ["{name}: этот сувенир на {hero} побеждает реже большинства.","{name}: un Souvenir que gana menos que la mayoría con {hero}.","{name}：{hero}使用时胜率低于大多数纪念品。"],
-"While nothing is running: how the last run went, what was good and what was not.": ["Когда игра не идёт: как прошла последняя игра, что получилось и что нет.","Cuando no hay partida: cómo fue la última, qué salió bien y qué no.","没有对局时：显示上一局的表现、好的地方和不足之处。"]
+"While nothing is running: how the last run went, what was good and what was not.": ["Когда игра не идёт: как прошла последняя игра, что получилось и что нет.","Cuando no hay partida: cómo fue la última, qué salió bien y qué no.","没有对局时：显示上一局的表现、好的地方和不足之处。"],
+"More options": ["Ещё варианты","Más opciones","更多选择"],
+"Under Building: the other items to build, each with its parts.": ["Под сборкой: другие предметы, которые стоит собрать, и их части.","Bajo el objeto en construcción: los demás objetos que puedes montar, con sus componentes.","在“正在合成”下方：其他可合成的物品及其配件。"],
+"Late-game items that win": ["Предметы, побеждающие в конце игры","Objetos ganadores del final","后期胜率高的物品"],
+"Win rates of finished items on your hero in public runs. Costly items look better there, because won runs last longer.": ["Доля побед с готовыми предметами на вашем герое в публичных забегах. Дорогие предметы выглядят лучше, потому что победные забеги длятся дольше.","Porcentaje de victorias con objetos completos en tu héroe en partidas públicas. Los caros parecen mejores, porque las partidas ganadas duran más.","公开对局中你的英雄持有成品物品时的胜率。昂贵物品看起来更好，因为获胜的对局更长。"],
+"wins in public runs": ["победы в публичных забегах","victorias en partidas públicas","公开对局胜率"],
+"{w}% won, in {n}% of the runs with this hero": ["Побед: {w}%, встречается в {n}% забегов с этим героем","{w} % ganadas, en el {n} % de las partidas con este héroe","胜率 {w}%，出现在该英雄 {n}% 的对局中"]
 }

@@ -37,3 +37,9 @@ fn dawn(level: i32, ranks: [i32; 4]) -> Game { Game { event: true, id: "1".into(
     let d = data(); for h in d.heroes() { let c = Ctx { hero: h, diff: 5, round: 1, factor: 1.0, cap: 9, ..Default::default() }; let all = Ctx { coll: d.antiques.iter().cloned().collect(), ..c.clone() }; let score = |b: &Build| b.goals.iter().map(|g| g.points).sum::<f64>(); let (a, b) = (score(&choose(&d, &c, None)), score(&choose(&d, &all, None))); assert!(a >= b - 1.6, "{}: {a} against {b}", c.hero); }
 }
 #[test] fn pieces_of_finale_are_read() { let s = |t: &str| round_of(&Screen { ar: 16.0 / 9.0, lines: vec![Line { s: t.into(), x: 0.47, y: 0.05, w: 0.1, h: 0.02, ..Default::default() }], ..Default::default() }).map(|r| r.0); assert_eq!((s("UP NEXT: STACE 1: LE"), s("UP NEXT: STACE 1: Flu"), s("STAGE 1-1"), s("STAGE 2: FINALE")), (Some(4), Some(4), Some(1), Some(9))); }
+#[test] fn more_options_and_late_items_are_on_the_page() {
+    let mut e = Engine::new(data(), Profile { diff: 5, ..Default::default() }, Run::default(), None); e.game(1000, Game { gold: 900, ..dawn(1, [0; 4]) }); let v = e.view(1000); let now = v["building"]["id"].clone();
+    let o = v["options"].as_array().unwrap(); assert!(o.len() >= 3 && o.iter().all(|x| x["id"] != now && !x["parts"].as_array().unwrap().is_empty()), "{o:?}");
+    let l = v["late"].as_array().unwrap(); assert!(l.len() >= 8 && l.windows(2).all(|w| w[0]["win"].as_i64() >= w[1]["win"].as_i64())); for h in e.d.heroes() { assert!(e.d.late[&h].len() >= 5, "{h}"); }
+    e.p.set.insert("more_options".into(), false); e.p.set.insert("late_items".into(), false); let v = e.view(1000); assert!(v["options"].is_null() && v["late"].is_null());
+}

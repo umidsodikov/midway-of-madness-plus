@@ -22,7 +22,8 @@ pub struct Souv { pub id: String, pub name: String, pub key: String, pub cost: i
 #[derive(Default)]
 pub struct Data {
     pub items: HashMap<String, Item>, pub affixes: Vec<Affix>, pub aff_ix: HashMap<String, usize>, pub souvs: HashMap<String, Souv>,
-    pub icons: Value, pub t: Value, pub model: Value, pub eco: Value, pub rewards: Value, pub skills: Value, pub offers: Value, pub event: Value,
+    pub icons: Value, pub t: Value, pub model: Value, pub eco: Value, pub rewards: Value, pub skills: Value, pub offers: Value, pub event: Value, /// public win rate (%) and share of runs (%) of the finished items of each hero
+    pub late: HashMap<String, Vec<(String, f64, f64)>>,
     /// buildable items by normalised name, for titles; every item by name, for parts
     pub names: Vec<(String, String)>, pub antiques: Vec<String>,
     /// the language of the app and of Dota ("latam" is a second kind of Spanish), set by `speak`
@@ -58,6 +59,10 @@ impl Data {
             d.items.insert(it.id.clone(), it);
         }
         d.names.sort();
+        for (h, v) in js("item_winrates.json")["heroes"].as_object().into_iter().flatten() {
+            let mut l: Vec<(String, f64, f64)> = v["item_stats"].as_array().into_iter().flatten().map(|i| (s(&i["item_id"]), n(&i["winrate"]), n(&i["pickrate"]))).filter(|i| i.2 >= crate::tune::LATE_SHARE && i.1 > 0.0 && d.target(&i.0) && d.cost(&i.0) >= crate::tune::BIG).collect();
+            l.sort_by(|a, b| b.1.total_cmp(&a.1)); l.truncate(crate::tune::LATE_SHOWN); d.late.insert(h.clone(), l);
+        }
         for a in js("affixes.json").as_array().into_iter().flatten() {
             let id = s(&a["id"]); let name = s(&a["name_en"]); let tn = s(&a["target_name_en"]); let pool = s(&a["pool"]);
             d.local.insert(id.clone(), both(&a, if matches!(pool.as_str(), "Item" | "Eldritch" | "EventNPC") { "name" } else { "target_name" }));

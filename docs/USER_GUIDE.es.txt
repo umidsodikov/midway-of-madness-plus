@@ -17,6 +17,7 @@ Las marcas nunca hacen clic por ti, y los clics pasan a través de ellas.
 
 LA VENTANA
 Izquierda   tu equipamiento objetivo, el objeto en construcción y extras si te sobra oro
+            «Más opciones» abre otros objetos con sus componentes; debajo, los objetos ganadores del final
 Centro      recompensas, próxima compra, lo que ofrece la tienda, tu equipo
 Derecha     consejos del héroe, habilidades, próximo jefe, tus objetos, esta partida
 Cuando no hay partida, muestra cómo fue la última.
