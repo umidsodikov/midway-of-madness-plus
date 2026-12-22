@@ -6,12 +6,18 @@ use std::collections::{HashMap, HashSet};
 #[derive(Debug, Clone, Default, Serialize, PartialEq)]
 pub struct Pick { pub id: String, pub score: f64, pub why: Vec<String>, pub need: bool }
 /// heroes for the pick screen, best first. `record`: own (weighted wins, weighted runs) per hero; `need`: heroes an achievement still needs
-pub fn picks(d: &Data, allies: &[String], record: &HashMap<String, (f64, f64)>, need: &HashSet<String>) -> Vec<Pick> {
+pub fn picks(d: &Data, allies: &[String], diff: i32, record: &HashMap<String, (f64, f64)>, need: &HashSet<String>) -> Vec<Pick> {
     let base = d.event["baseline_winrate"].as_f64().unwrap_or(0.0); let st = |h: &str| -> Vec<f64> { d.t["STRENGTH"][d.short(h)].as_array().map(|a| a.iter().map(|x| x.as_f64().unwrap_or(1.0)).collect()).unwrap_or(vec![1.0; 4]) };
     let (bars, low) = team(d, allies); let mut v: Vec<Pick> = d.heroes().into_iter().filter(|h| !allies.contains(h)).map(|h| {
         let e = &d.event["heroes"][&h]; let mut why: Vec<(f64, String)> = Vec::new();
+        // learned from every public run, lost ones too, at equal difficulty and team experience; the plain win rates are only used without it
+        if let Some((own, with)) = d.team_points(&h, allies, diff) {
+            why.push((own, if own >= 0.0 { "wins more runs than most".into() } else { "loses more runs than most".into() }));
+            for (a, x) in allies.iter().zip(with) { why.push((x, format!("{} {}", if x >= 0.0 { "good with" } else { "weaker with" }, d.name(a)))); }
+        } else {
         if let Some(w) = e["winrate"].as_f64() { why.push((((w - base) * 0.6).clamp(-8.0, 8.0), if w >= base { "strong in event runs".into() } else { "weak in event runs".into() })); }
         for a in allies { if let Some(s) = e["synergies"].as_array().into_iter().flatten().find(|s| s["partner"] == a.as_str()) { let n = s["games"].as_f64().unwrap_or(0.0); let x = s["synergy_delta"].as_f64().unwrap_or(0.0) * n / (n + 500.0); why.push((x, format!("{} {}", if x >= 0.0 { "good with" } else { "weaker with" }, d.name(a)))); } }
+        }
         if !allies.is_empty() {
             if bars[low] < 0.5 { let x = (st(&h)[low] - 1.5) * tune::GAP_POINTS; if x > 0.0 { why.push((x, format!("adds {}", BARS[low].to_lowercase()))); } }
             let has = |r: &str| allies.iter().any(|a| d.role(a) == r);
@@ -20,7 +26,7 @@ pub fn picks(d: &Data, allies: &[String], record: &HashMap<String, (f64, f64)>, 
         if let Some((w, n)) = record.get(&h).filter(|r| r.1 >= 1.5) { let x = ((w / n - 0.5) * 6.0 * n / (n + 4.0)).clamp(-3.0, 3.0); why.push((x, if x >= 0.0 { "you do well on it".into() } else { "you lost more on it".into() })); }
         let nd = need.contains(&h); if nd { why.push((3.0, "needed for the achievement".into())); }
         let score = (why.iter().map(|w| w.0).sum::<f64>() * 10.0).round() / 10.0; why.retain(|w| w.0.abs() >= 0.4); why.sort_by(|a, b| b.0.total_cmp(&a.0));
-        Pick { id: h, score, why: why.into_iter().filter(|w| w.0 > 0.0 || score < 0.0).map(|w| w.1).take(3).collect(), need: nd } }).collect();
+        Pick { id: h, score, why: why.into_iter().filter(|w| w.0 > 0.0 || score < 0.0 || w.0 <= -1.0).map(|w| w.1).take(3).collect(), need: nd } }).collect();
     v.sort_by(|a, b| b.score.total_cmp(&a.score).then(a.id.cmp(&b.id))); v
 }
 pub const BARS: [&str; 4] = ["Wave clear", "Boss damage", "Control", "Sustain"];

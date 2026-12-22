@@ -101,6 +101,13 @@ impl Data {
     fn ever(&self, hero: &str, id: &str, from: i32, part: bool) -> f64 { 1.0 - (from..=13).map(|r| 1.0 - self.chance(hero, id, r, part)).product::<f64>() }
     /// chance to get the item offered from round `r` on. The shop shows what your parts build into, so buying a part first opens the way.
     pub fn reach(&self, hero: &str, id: &str, r: i32, part: bool) -> f64 { let r = r.max(1); if part { self.ever(hero, id, r, true) } else { self.ever(hero, id, r, false).max(0.95 * self.ever(hero, id, r + 1, true)) } }
+    /// how a hero does in runs of this difficulty against the average hero, and with each of these teammates (win points); None when the model has no team part
+    pub fn team_points(&self, hero: &str, allies: &[String], diff: i32) -> Option<(f64, Vec<f64>)> {
+        let t = &self.model["team"]; let h = t["h"].as_object()?; let n: f64 = h.values().map(|v| v[1].as_f64().unwrap_or(0.0)).sum(); if n <= 0.0 { return None; }
+        let mean = h.values().map(|v| self.mv(v) * v[1].as_f64().unwrap_or(0.0)).sum::<f64>() / n; let b = if diff <= 4 { "0" } else if diff == 5 { "1" } else { "2" };
+        let own = if h.contains_key(hero) { self.mv(&t["h"][hero]) - mean + t["b"][b][hero].as_f64().unwrap_or(0.0) } else { 0.0 };
+        Some((own, allies.iter().map(|a| { let k = if a.as_str() < hero { format!("{a}|{hero}") } else { format!("{hero}|{a}") }; self.mv(&t["p"][k.as_str()]) }).collect()))
+    }
     /// how usual the item is on this hero: 1 = as common as anything, near 0 = hardly anyone finishes it
     pub fn usual(&self, hero: &str, id: &str) -> f64 { let h = &self.model["h"][hero]["item"]; let top = h.as_object().map(|o| o.values().filter_map(|v| v[1].as_f64()).fold(0.0, f64::max)).unwrap_or(0.0); if top <= 0.0 { 1.0 } else { (h[id][1].as_f64().unwrap_or(0.0) / top / 0.12).min(1.0) } }
     /// last round with a shop's worth of data: 13 on the first three difficulties, 14 above

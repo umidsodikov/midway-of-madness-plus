@@ -242,7 +242,7 @@ impl Engine {
     /// heroes with a win on Puppet King or higher
     pub fn king(&self) -> HashSet<String> { let mut v: HashSet<String> = self.p.ach.get("heroes").map(|a| a.done.iter().cloned().collect()).unwrap_or_default(); for p in &self.p.past { if p.won && p.diff.unwrap_or(0) >= 5 { v.insert(p.hero.clone()); } } for (h, on) in &self.p.hand { if *on { v.insert(h.clone()); } else { v.remove(h); } } v }
     pub fn picks(&self) -> Vec<Pick> { let mut rec: HashMap<String, (f64, f64)> = HashMap::new(); let d = self.p.diff; for p in &self.p.past { let w = match p.diff { None => 0.5, Some(x) if x >= d => 1.0, Some(x) => (1.0 - 0.3 * (d - x) as f64).max(0.15) }; let e = rec.entry(p.hero.clone()).or_default(); e.1 += w; if p.won { e.0 += w; } }
-        let need = if self.p.on("ach_pick") && self.p.diff >= 5 { let k = self.king(); self.d.heroes().into_iter().filter(|h| !k.contains(h)).collect() } else { HashSet::new() }; let mut v = picks(&self.d, &self.allies, &rec, &need); if !self.can.is_empty() { v.retain(|p| self.can.contains(&p.id)); } v }
+        let need = if self.p.on("ach_pick") && self.p.diff >= 5 { let k = self.king(); self.d.heroes().into_iter().filter(|h| !k.contains(h)).collect() } else { HashSet::new() }; let mut v = picks(&self.d, &self.allies, self.p.diff, &rec, &need); if !self.can.is_empty() { v.retain(|p| self.can.contains(&p.id)); } v }
     pub fn shop_open(&self) -> bool { self.shop.is_some() }
 
     pub fn view(&self, t: i64) -> Value {
