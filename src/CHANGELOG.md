@@ -8,6 +8,9 @@ Three numbers, such as 2.1.1:
 
 The number is set in `app/Cargo.toml` and nowhere else. Every build that gets installed has its own number and an entry here.
 
+## 2.3.0 (2026-12-22)
+- My stats says what to expect: how often public runs are won on your difficulty, also with the best-rated choices.
+
 ## 2.2.0 (2026-12-22)
 - Hero advice learns from whole teams that won and lost. It also says when a hero is weaker with a teammate.
 - Item, souvenir and augment advice in the middle of a run learns from lost runs too.

@@ -77,6 +77,23 @@ Every feature has its own switch.
 Items, souvenirs, augments and heroes are ranked with public event runs, wins and losses, with harder runs counting more.
 The app downloads newer results by itself.
 
+**No guide wins every run.** The advice follows what won most often in public runs. This is how often players won there.
+They were not using this app, and good players may also choose better, so it shows what to expect and is not a promise.
+
+| Difficulty | All runs won | Won, of players who reached the final boss | Same, with the best-rated choices |
+|---|---|---|---|
+| Clown | 76% | 85% | 95% |
+| Joker | 69% | 82% | 93% |
+| Jester | 43% | 62% | 79% |
+| Harlequin | 21% | 43% | 60% |
+| Puppet King | 35% | 57% | 74% |
+| Insanity (6) | 21% | 40% | 59% |
+| Level 7 | 20% | 37% | 52% |
+| Level 8 and up | 28% | 46% | 65% |
+
+"Best-rated choices" are the 20% of players whose items, souvenirs and augments the model rates highest, compared with
+players of the same hero, difficulty and similar gold. Measured on runs the model had not learned from.
+
 ## Setup
 
 1. Download the zip from [Releases](https://github.com/umidsodikov/midway-of-madness-plus/releases/latest) and unzip it.

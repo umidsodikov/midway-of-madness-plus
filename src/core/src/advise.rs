@@ -29,6 +29,16 @@ pub fn picks(d: &Data, allies: &[String], diff: i32, record: &HashMap<String, (f
         Pick { id: h, score, why: why.into_iter().filter(|w| w.0 > 0.0 || score < 0.0 || w.0 <= -1.0).map(|w| w.1).take(3).collect(), need: nd } }).collect();
     v.sort_by(|a, b| b.score.total_cmp(&a.score).then(a.id.cmp(&b.id))); v
 }
+/// what to expect on a difficulty: the text and what goes into its {placeholders}. The win rates come with the model, so they follow its daily training
+pub fn odds(d: &Data, diff: i32) -> (&'static str, Vec<(&'static str, String)>) {
+    let r = &d.model["rates"]; let k = diff.clamp(1, 8).to_string(); let n = |v: &serde_json::Value| v[0].as_f64().filter(|x| (0.0..=100.0).contains(x)).map(|x| x.round() as i32);
+    let (Some(runs), Some(all), Some(top)) = (n(&r["runs"]["by_diff"][&k]), n(&r["by_diff"][&k]["all"]), n(&r["by_diff"][&k]["top"])) else { return (ODDS_PLAIN, vec![]) };
+    let name = if diff >= 8 { "level 8 and up".to_string() } else { d.t["DIFFS"][diff.max(1) as usize - 1]["n"].as_str().unwrap_or("").to_string() };
+    (ODDS, vec![("name", name), ("runs", runs.to_string()), ("all", all.to_string()), ("top", top.to_string()), ("lost", (100 - top).to_string())])
+}
+pub const ODDS_TITLE: &str = "No guide wins every run.";
+pub const ODDS: &str = "On {name}, {runs}% of public runs are won. Among players who reached the final boss there, {all}% won. Of those whose items, souvenirs and augments our model rates best, {top}% won, so about {lost} in 100 still lost. How you play, your team and luck count too.";
+pub const ODDS_PLAIN: &str = "The advice follows what won most often in public runs, but even the best-rated choices often lose. How you play, your team and luck count too.";
 pub const BARS: [&str; 4] = ["Wave clear", "Boss damage", "Control", "Sustain"];
 /// how much of each strength the team has (0 to 1) and which is lowest
 pub fn team(d: &Data, heroes: &[String]) -> ([f64; 4], usize) {
