@@ -1,8 +1,7 @@
 //! What is drawn over the game: `layout` turns the view into tiles (no window, no clock), `paint` turns one tile into a picture.
-use crate::{capture::Shot, pics};
+use crate::{capture::{RECT, Shot}, letters::Face, pics};
 use mom_core::tongue::{tr, trf};
 use serde_json::Value;
-use windows::{core::PCWSTR, Win32::{Foundation::*, Graphics::Gdi::*}};
 
 /// colours are 0xAARRGGBB
 #[derive(Debug, Clone, PartialEq)]
@@ -66,13 +65,8 @@ fn plan_panel(v: &Value, x: f32, y: f32, u: f32) -> Option<Panel> {
 }
 
 // ---- painting: straight BGRA with premultiplied alpha, the way layered windows want it ----
-/// Chinese signs are not in Segoe UI; asking for their font keeps Windows from picking a Japanese one
 fn cjk(s: &str) -> bool { s.chars().any(|c| ('\u{2e80}'..='\u{ffef}').contains(&c)) }
-fn font(px: f32, bold: bool, zh: bool) -> HFONT { let n: Vec<u16> = if zh { "Microsoft YaHei UI\0" } else { "Segoe UI\0" }.encode_utf16().collect(); unsafe { CreateFontW(-(px.round() as i32).max(1), 0, 0, 0, if bold { 700 } else { 500 }, 0, 0, 0, DEFAULT_CHARSET.0 as u32, OUT_TT_PRECIS.0 as u32, CLIP_DEFAULT_PRECIS.0 as u32, ANTIALIASED_QUALITY.0 as u32, 0, PCWSTR(n.as_ptr())) } }
-struct Dc(HDC, HFONT, HGDIOBJ);
-impl Dc { fn new(px: f32, bold: bool, zh: bool) -> Dc { unsafe { let d = CreateCompatibleDC(None); let f = font(px, bold, zh); let o = SelectObject(d, f); Dc(d, f, o) } } fn w(&self, s: &str) -> f32 { let v: Vec<u16> = s.encode_utf16().collect(); let mut z = SIZE::default(); unsafe { let _ = GetTextExtentPoint32W(self.0, &v, &mut z); } z.cx as f32 } }
-impl Drop for Dc { fn drop(&mut self) { unsafe { SelectObject(self.0, self.2); let _ = DeleteObject(self.1); let _ = DeleteDC(self.0); } } }
-pub fn text_w(s: &str, px: f32, bold: bool) -> f32 { Dc::new(px, bold, cjk(s)).w(s) }
+pub fn text_w(s: &str, px: f32, bold: bool) -> f32 { Face::new(px, bold, cjk(s)).w(s) }
 
 /// where a line may break: at spaces, and in Chinese after every sign except in front of a closing mark. (a space stood in front, the piece)
 fn pieces(s: &str) -> Vec<(bool, String)> {
@@ -88,18 +82,14 @@ impl Canvas {
         for py in (y - 1.0) as i32..=(y + h + 1.0) as i32 { for px in (x - 1.0) as i32..=(x + w + 1.0) as i32 { let (dx, dy) = (((px as f32 + 0.5 - cx).abs() - hw + r), ((py as f32 + 0.5 - cy).abs() - hh + r)); let d = dx.max(0.0).hypot(dy.max(0.0)) + dx.max(dy).min(0.0) - r; let out = (0.5 - d).clamp(0.0, 1.0); if out <= 0.0 { continue; } let inn = (0.5 - d - lw).clamp(0.0, 1.0); if fill >> 24 > 0 { self.mix(px, py, fill, out); } if line >> 24 > 0 && lw > 0.0 { self.mix(px, py, line, out - inn); } } }
     }
     fn text(&mut self, x: f32, y: f32, w: f32, h: f32, s: &str, px: f32, bold: bool, color: u32, mid: bool, lines: usize) {
-        let d = Dc::new(px, bold, cjk(s)); let mut v: Vec<String> = Vec::new(); let mut cur = String::new();
+        let d = Face::new(px, bold, cjk(s)); let mut v: Vec<String> = Vec::new(); let mut cur = String::new();
         if lines > 1 { for (gap, wd) in pieces(s) { let wd = wd.as_str(); let t = if cur.is_empty() { wd.to_string() } else if gap { format!("{cur} {wd}") } else { format!("{cur}{wd}") }; if cur.is_empty() || d.w(&t) <= w { cur = t; } else { v.push(std::mem::replace(&mut cur, wd.into())); } } if !cur.is_empty() { v.push(cur); } } else { v.push(s.into()); }
         if v.len() > lines { let rest = v[lines - 1..].join(if cjk(s) { "" } else { " " }); v.truncate(lines - 1); v.push(rest); }
         for l in v.iter_mut() { if d.w(l) > w { while !l.is_empty() && d.w(&format!("{}\u{2026}", l.trim_end())) > w { l.pop(); } *l = format!("{}\u{2026}", l.trim_end()); } }
         let (iw, ih) = (w.ceil() as i32, h.ceil() as i32); if iw <= 0 || ih <= 0 { return; }
-        unsafe {
-            let mut tm = TEXTMETRICW::default(); let _ = GetTextMetricsW(d.0, &mut tm); let lh = tm.tmHeight; let mut bi = BITMAPINFO::default(); bi.bmiHeader = BITMAPINFOHEADER { biSize: size_of::<BITMAPINFOHEADER>() as u32, biWidth: iw, biHeight: -ih, biPlanes: 1, biBitCount: 32, biCompression: BI_RGB.0, ..Default::default() }; let mut bits = std::ptr::null_mut();
-            let Ok(b) = CreateDIBSection(d.0, &bi, DIB_RGB_COLORS, &mut bits, None, 0) else { return }; let o = SelectObject(d.0, b); SetTextColor(d.0, COLORREF(0xFFFFFF)); SetBkColor(d.0, COLORREF(0)); SetBkMode(d.0, TRANSPARENT); let y0 = if mid { (ih - lh * v.len() as i32) / 2 } else { 0 };
-            for (i, l) in v.iter().enumerate() { let t: Vec<u16> = l.encode_utf16().collect(); let tx = if mid { (iw - d.w(l) as i32) / 2 } else { 0 }; let _ = TextOutW(d.0, tx, y0 + lh * i as i32, &t); } let _ = GdiFlush();
-            let m = std::slice::from_raw_parts(bits as *const u8, (iw * ih * 4) as usize); for yy in 0..ih { for xx in 0..iw { let c = m[((yy * iw + xx) * 4 + 1) as usize]; if c > 0 { self.mix(x.round() as i32 + xx, y.round() as i32 + yy, color, c as f32 / 255.0); } } }
-            SelectObject(d.0, o); let _ = DeleteObject(b);
-        }
+        let lh = d.line(); let y0 = if mid { (ih - lh * v.len() as i32) / 2 } else { 0 };
+        let m = d.cover(iw, ih, &v.iter().enumerate().map(|(i, l)| (if mid { (iw - d.w(l) as i32) / 2 } else { 0 }, y0 + lh * i as i32, l.as_str())).collect::<Vec<_>>());
+        for yy in 0..ih { for xx in 0..iw { let c = m[(yy * iw + xx) as usize]; if c > 0 { self.mix(x.round() as i32 + xx, y.round() as i32 + yy, color, c as f32 / 255.0); } } }
     }
     fn pic(&mut self, x: f32, y: f32, w: f32, h: f32, p: &pics::Pic) {
         // whole picture inside the box, middle; every target pixel is the average of what falls on it

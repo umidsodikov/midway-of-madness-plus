@@ -25,7 +25,7 @@ fn answer(r: &mut Request) -> R {
         (true, "/api/quit") => { hub::quit(); js(json!({"ok": true})) }
         (false, "/") => send(PAGE, "text/html; charset=utf-8", false), (false, "/favicon.ico") => send(LOGO, "image/x-icon", true),
         (false, "/api/view") => { let (n, t) = hub::view(q.strip_prefix("rev=").and_then(|x| x.parse().ok()).unwrap_or(0)); send(format!("{{\"rev\":{n},\"view\":{t}}}"), "application/json", false) }
-        (false, "/api/book") => { let (mut b, lang) = hub::with(|e| (e.book(), e.d.lang.clone())); b["hotkeys"] = overlay::HOTKEYS.iter().map(|k| json!({"key": k.0, "def": k.1, "name": mom_core::tongue::tr(&lang, k.2)})).collect::<Vec<_>>().into(); js(b) }
+        (false, "/api/book") => { let (mut b, lang) = hub::with(|e| (e.book(), e.d.lang.clone())); b["hotkeys"] = crate::keys::HOTKEYS.iter().map(|k| json!({"key": k.0, "def": k.1, "name": mom_core::tongue::tr(&lang, k.2)})).collect::<Vec<_>>().into(); js(b) }
         (false, "/api/words") => js(json!({"lang": hub::with(|e| e.d.lang.clone()), "words": mom_core::tongue::phrases()})),
         (false, "/api/setup") => js(jobs::setup()),
         (false, p) if p.starts_with("/icons/") => match pics::bytes(&p[1..]) { Some(b) => { let k = if b.starts_with(b"\x89PNG") { "image/png" } else if b.starts_with(b"RIFF") { "image/webp" } else if b.starts_with(b"<") { "image/svg+xml" } else { "image/jpeg" }; send(b, k, true) } None => no(404) },

@@ -161,6 +161,19 @@ Cierra antes el programa antiguo: con los dos abiertos, las marcas salen dos vec
 
 Puedes cambiar las teclas en Ajustes. Si otro programa ya usa una, la ventana lo indica.
 
+## Linux
+
+Es nueva y todavía no se ha probado en una partida real: se probó en X11, GNOME, KDE Plasma y sway con capturas de tiendas reales.
+[Cuéntanos](https://github.com/umidsodikov/midway-of-madness-plus/issues) qué funciona y qué no.
+
+1. Descarga el archivo `linux` de [Releases](https://github.com/umidsodikov/midway-of-madness-plus/releases/latest), descomprímelo e inicia `./midway-of-madness-plus` en una terminal.
+   `./add-to-menu.sh` lo añade al menú de programas.
+2. En Steam, pon como parámetros de lanzamiento de Dota `SDL_VIDEO_DRIVER=x11 %command% -gamestateintegration`. En escritorios Wayland, sin la primera parte no se pueden dibujar las marcas sobre Dota.
+3. En la ventana de configuración pulsa el botón junto al archivo de Dota, reinicia Dota y elige la ventana sin bordes en sus ajustes de vídeo.
+
+La ventana se abre en Chrome, Chromium, Brave, Vivaldi o Edge sin pestañas, o si no en tu navegador habitual. En Steam Deck solo
+funciona en el modo escritorio. Para leer Dota en ruso o chino no hace falta instalar nada más aquí.
+
 ## Preguntas frecuentes
 
 **¿Es seguro?** Solo usa lo que Dota envía por la Game State Integration oficial de Valve y lo que se ve en tu pantalla. No

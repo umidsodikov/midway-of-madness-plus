@@ -1,5 +1,5 @@
 //! Small see-through windows over the game, one per tile, that clicks go through; plus the tray icon and the hotkeys.
-use crate::{capture::Shot, draw::{self, Tile}, hub, log, now};
+use crate::{capture::Shot, draw::{self, Tile}, hub, keys::HOTKEYS, log, now};
 use std::{cell::RefCell, sync::{atomic::{AtomicBool, AtomicI64, AtomicIsize, Ordering::SeqCst}, Mutex}};
 use mom_core::tongue::{tr, trf};
 use windows::{core::{w, HSTRING, PCWSTR}, Win32::{Foundation::*, Graphics::Gdi::*, System::LibraryLoader::GetModuleHandleW, UI::{Input::KeyboardAndMouse::*, Shell::*, WindowsAndMessaging::*}}};
@@ -45,7 +45,6 @@ fn apply() {
 }
 
 // ---- hotkeys ----
-pub const HOTKEYS: [(&str, &str, &str); 3] = [("key_marks", "Ctrl+Alt+M", "Marks on or off"), ("key_overlay", "Ctrl+Alt+K", "Big overlay on or off"), ("key_scan", "Ctrl+Alt+J", "Read the shop again")];
 /// "Ctrl+Alt+M" -> modifiers and key
 pub fn parse_key(s: &str) -> Option<(u32, u32)> { let mut m = 0; let mut k = 0; for p in s.split('+').map(|p| p.trim().to_uppercase()) { match p.as_str() { "CTRL" => m |= MOD_CONTROL.0, "ALT" => m |= MOD_ALT.0, "SHIFT" => m |= MOD_SHIFT.0, p if p.len() == 1 && p.as_bytes()[0].is_ascii_alphanumeric() => k = p.as_bytes()[0] as u32, p if p.starts_with('F') => { let n: u32 = p[1..].parse().ok()?; if !(1..=12).contains(&n) { return None; } k = 0x6F + n } _ => return None } } if k == 0 || (m == 0 && k < 0x70) { None } else { Some((m, k)) } }
 fn keys(h: HWND) { let (on, t, l) = hub::with(|e| (e.p.on("hotkeys"), e.p.text.clone(), e.d.lang.clone())); let mut bad = Vec::new(); for (i, (k, d, n)) in HOTKEYS.iter().enumerate() { unsafe { let _ = UnregisterHotKey(h, i as i32 + 1); } if !on { continue; } let s = t.get(*k).map(|s| s.as_str()).filter(|s| !s.is_empty()).unwrap_or(d); match parse_key(s) { Some((m, v)) => unsafe { if RegisterHotKey(h, i as i32 + 1, HOT_KEY_MODIFIERS(m) | MOD_NOREPEAT, v).is_err() { bad.push(trf(&l, "{key} ({name}) is used by another program", &[("key", s), ("name", &tr(&l, n))])); } }, None => bad.push(trf(&l, "{key} is not a key the app can use", &[("key", s)])) } } hub::app("keys", bad.into()); }

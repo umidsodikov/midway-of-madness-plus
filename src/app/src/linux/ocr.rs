@@ -1,0 +1,29 @@
+//! Dota's texts from a picture, turned into the lines the reader works with. The networks are inside the program, so nothing has to be installed.
+use crate::{capture::Shot, nn::{Eyes, Piece}};
+use mom_core::{read::*, tongue::Tongue};
+use std::sync::{Arc, Mutex};
+
+const DET: &[u8] = include_bytes!("../../res/linux/PP-OCRv6_det_small.onnx");
+/// Latin letters and Chinese signs / Russian and Latin letters
+const REC: &[u8] = include_bytes!("../../res/linux/PP-OCRv6_rec_small.onnx"); const ABC: &str = include_str!("../../res/linux/letters.txt");
+const RU: &[u8] = include_bytes!("../../res/linux/eslav_PP-OCRv5_rec_mobile.onnx"); const RU_ABC: &str = include_str!("../../res/linux/letters_ru.txt");
+/// height of the small picture in which text is looked for; the letters are then read in the full one. 540 misses short words, 720 takes a third longer and finds no more.
+const HIGH: f64 = 630.0;
+
+pub struct Reader { e: Arc<Eyes>, tongue: Option<Arc<Tongue>>, ru: bool }
+pub fn reader(game: &str, tongue: Option<Arc<Tongue>>) -> Result<Reader, String> {
+    // the networks stay in memory once: they do not depend on the names, which change with the app's data
+    static LAST: Mutex<Option<(bool, Arc<Eyes>)>> = Mutex::new(None); let ru = game == "ru"; let mut l = LAST.lock().unwrap_or_else(|e| e.into_inner());
+    let e = match l.as_ref() { Some((r, e)) if *r == ru => e.clone(), _ => { let e = Arc::new(if ru { Eyes::new(DET, &[(RU, RU_ABC), (REC, ABC)])? } else { Eyes::new(DET, &[(REC, ABC)])? }); e.warm(2000, 1125, (HIGH * 16.0 / 9.0) as i32); *l = Some((ru, e.clone())); e } };
+    Ok(Reader { e, tongue, ru })
+}
+impl Reader { /// how wide the picture of the screen should be at most
+    pub fn width(&self) -> i32 { 2000 }
+    pub fn title(&self, s: &str) -> String { self.tongue.as_ref().and_then(|t| t.title(s)).map(String::from).unwrap_or_else(|| s.into()) } }
+
+pub fn lines(r: &Reader, s: &Shot) -> Result<Vec<Line>, String> {
+    let (w, h) = (s.w as f64, s.h as f64); let r4 = |v: f64| (v * 10000.0).round() / 10000.0;
+    let line = |p: Piece| Line { s: p.s, x: r4(p.x as f64 / w), y: r4(p.y as f64 / h), w: r4(p.w as f64 / w), h: r4(p.h as f64 / h), ..Default::default() };
+    let mut v = r.e.read(s, (HIGH * w / h) as i32)?.into_iter().map(|v| v.into_iter().map(line).collect::<Vec<_>>()); let first = v.next().unwrap_or_default();
+    Ok(match &r.tongue { Some(t) => t.both(first, if r.ru { v.next().unwrap_or_default() } else { vec![] }), None => first })
+}

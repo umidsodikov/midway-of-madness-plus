@@ -130,6 +130,19 @@ Dota 2 **Midway of Madness** 活动的实时助手。它跟随你的对局，告
 
 可以在设置中更改按键。如果某个按键已被其他程序占用，窗口会提示。
 
+## Linux
+
+新版本，尚未在真实对局中测试：已在 X11、GNOME、KDE Plasma 和 sway 上用真实商店截图测试。
+欢迎[反馈](https://github.com/umidsodikov/midway-of-madness-plus/issues)哪些功能正常、哪些不正常。
+
+1. 从 [Releases](https://github.com/umidsodikov/midway-of-madness-plus/releases/latest) 下载 `linux` 压缩包，解压后在终端中运行 `./midway-of-madness-plus`。
+   `./add-to-menu.sh` 可把它加入程序菜单。
+2. 在 Steam 中把 Dota 的启动选项设为 `SDL_VIDEO_DRIVER=x11 %command% -gamestateintegration`。在 Wayland 桌面上，缺少前半部分就无法在 Dota 上显示标记。
+3. 在设置窗口中点击 Dota 文件旁边的按钮，重新启动 Dota，并在其视频设置中选择无边框窗口。
+
+窗口会在 Chrome、Chromium、Brave、Vivaldi 或 Edge 中以无标签页的方式打开，否则使用默认浏览器。在 Steam Deck 上仅支持桌面模式。
+在 Linux 上读取俄语或中文的 Dota 无需另外安装任何东西。
+
 ## 常见问题
 
 **使用安全吗？** 应用只使用 Dota 通过 Valve 官方 Game State Integration 发送的数据，以及你屏幕上可见的内容。它不读取游戏内存，不注入任何东西，也不会替你点击或输入。

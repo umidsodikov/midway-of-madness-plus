@@ -13,6 +13,9 @@ only reads the screen and draws.
 - `src/core`: Rust library, no Windows code. `Engine` takes events (`game state`, `screen read`, `shop closed`, `click`, `setting`) with a time
   and returns a `View`. Same events in, same view out: tests and recorded games use exactly the code the player uses.
 - `src/app`: the Windows program: capture, text reading, shop watch, windows, tray, hotkeys, local server, data jobs, import from older versions.
+- Linux: `src/app/src/linux` holds the parts that differ (`capture`, `overlay`, `letters`, `ocr` + `nn`, `window`, `sys`, `standin`); `main.rs` picks the files, everything
+  else is shared. Marks, hotkeys and the picture of Dota go through X11, on Wayland through XWayland, so Dota has to run there too (`sys::option`). Text is read by
+  PaddleOCR networks inside the program (`res/linux`, see its `NOTICE.md`). The page opens in a browser window.
 - `src/ui`: one page (html, css, js) that draws the `View`. No decisions, no storage.
 - `dev/model`: model training. `src/core/examples`: `replay` (recorded games), `follow` (made-up runs that follow the app), `readcheck`, `shots`, `sample`.
 - `src/tests/e2e.mjs`: the whole program against screenshots shown full screen by a stand-in for the game (`--show`).

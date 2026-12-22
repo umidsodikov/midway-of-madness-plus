@@ -1,4 +1,7 @@
 fn main() {
+    println!("cargo:rerun-if-changed=build.rs");
+    // the program icon is a Windows matter
+    if std::env::var("CARGO_CFG_TARGET_OS").as_deref() != Ok("windows") { return; }
     let out = std::env::var("OUT_DIR").unwrap();
     let obj = format!("{}/app_res.o", out);
     let lib = format!("{}/libapp_res.a", out);
@@ -18,5 +21,4 @@ fn main() {
     }
     println!("cargo:rerun-if-changed=res/app.rc");
     println!("cargo:rerun-if-changed=res/app.ico");
-    println!("cargo:rerun-if-changed=build.rs");
 }
