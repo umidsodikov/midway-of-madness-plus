@@ -157,15 +157,6 @@ build it yourself.
 
 **Where is my data?** In the `data` folder next to the program. To update, replace the program and keep that folder.
 
-## Help collect replay data
-
-Anyone with a GitHub account can help the advice get better, for free and without leaving a PC on:
-
-1. **Fork** this repository.
-2. In your fork, open the **Actions** tab and enable workflows.
-
-Your copy then reads public event replays every few hours, and the main project adds your results after checking them.
-
 ## For developers
 
 ```

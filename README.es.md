@@ -164,16 +164,6 @@ compilarlo.
 **¿Dónde están mis datos?** En la carpeta `data`, junto al programa. Para actualizar, reemplaza el programa y conserva esa
 carpeta.
 
-## Ayuda a reunir datos
-
-Cualquiera con una cuenta de GitHub puede ayudar a mejorar los consejos, gratis y sin dejar un PC encendido:
-
-1. Haz un **Fork** de este repositorio.
-2. En tu copia, abre la pestaña **Actions** y activa los workflows.
-
-Tu copia leerá repeticiones públicas del evento cada pocas horas, y el proyecto principal añadirá tus resultados después de
-comprobarlos.
-
 ## Para desarrolladores
 
 La estructura del proyecto y cómo compilarlo están en inglés: [For developers](README.md#for-developers).
