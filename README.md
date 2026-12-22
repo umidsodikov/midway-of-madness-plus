@@ -97,7 +97,7 @@ first: with both open, the marks show twice.
 | Ctrl+Alt+K | big overlay on or off |
 | Ctrl+Alt+J | read the shop again |
 
-You can change the keys in Settings.
+You can change the keys in Settings. If another program already uses one, the window says so.
 
 ## FAQ
 
