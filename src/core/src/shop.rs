@@ -52,6 +52,9 @@ impl Shop {
     /// enough was read to decide: everything adds up, or this is the third look
     pub fn ready(&self) -> bool { !self.now.cols.is_empty() && ((self.now.unread == 0 && self.now.cols.iter().all(|c| c.sure)) || self.looks >= 3) || (self.looks >= 3 && self.now.offers.iter().any(|o| o.sure)) }
 
+    /// three looks have been enough time to wait for anything
+    pub fn late(&self) -> bool { self.looks >= 3 }
+
     /// gold or bag changed: tick off what was bought. Returns true when something else was bought than planned.
     pub fn bought(&mut self, d: &Data, gold: i32, bag: &[String]) -> bool {
         if gold == self.gold && bag.len() == self.bag.len() && bag.iter().all(|b| self.bag.contains(b)) { return false; }

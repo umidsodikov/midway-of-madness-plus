@@ -179,13 +179,13 @@ impl Engine {
         if self.run.id.is_empty() || self.run.id != self.g.id || !self.g.live() { return; }
         if let Some(d) = diff_of(sc) { if d != self.run.diff || !self.run.diff_sure { let changed = d != self.run.diff; self.run.diff = d; self.run.diff_sure = true; self.p.diff = d; self.dirty = true; if changed && self.shop.is_none() { self.rebuild("difficulty read"); } } }
         // the number behind SIDESHOW is often not readable: after Stage 2 has begun it is the second one
-        if let Some((r, _)) = round_of(sc) { let r = if r == 5 && self.run.round >= 8 { 10 } else { r }; if r != self.run.round && (r > self.run.round || self.round_wait == r) && (r - self.run.round <= 2 || self.round_wait == r) { let far = (r - self.run.round).abs() > 2; self.run.round = r; self.dirty = true;
+        let mut round_open = false; if let Some((r, _)) = round_of(sc) { let r = if r == 5 && self.run.round >= 8 { 10 } else { r }; if r != self.run.round && (r > self.run.round || self.round_wait == r) && (r - self.run.round <= 2 || self.round_wait == r) { let far = (r - self.run.round).abs() > 2; self.run.round = r; self.dirty = true;
             // the app was started in the middle of a run: the first plan was made for round 1
-            if far && self.shop.as_ref().is_some_and(|s| s.bought.is_empty() && s.made > 0) { self.rebuild("round read"); self.replan(true, "round read"); } } self.round_wait = r; }
+            if far && self.shop.as_ref().is_some_and(|s| s.bought.is_empty() && s.made > 0) { self.rebuild("round read"); self.replan(true, "round read"); } } self.round_wait = r; round_open = r != self.run.round; }
         if let Some(l) = sc.lines.iter().find(|l| l.y < 0.06 && l.x > 0.42 && l.x < 0.58 && l.s.trim().len() <= 5 && l.s.contains([':', '.'])) { let v: Vec<i32> = l.s.split(|c: char| !c.is_ascii_digit()).filter_map(|x| x.parse().ok()).collect(); if v.len() == 2 && v[0] < 5 && v[1] < 60 { self.timer = Some((t, v[0] * 60 + v[1])); } }
         self.read_team(x, sc); self.read_feed(sc);
         let text_open = read_open(sc); let open = shop.unwrap_or(text_open);
-        if open && text_open && t >= self.closed { self.look(t, sc); } else if !open { self.close(t); }
+        if open && text_open && t >= self.closed { self.look(t, sc, round_open); } else if !open { self.close(t); }
         if !open && self.p.on("reward_pick") { let r = reward(&self.d, sc, &self.ctx());
             // a tooltip over one of the cards: what was read before still stands while the same visitor is there
             let fewer = self.reward.as_ref().is_some_and(|(_, o)| { let there = norm(&o.npc); let has = sc.lines.iter().any(|l| l.y > 0.25 && l.y < 0.4 && norm(&l.s).contains(&there)); match &r { None => has, Some(n) => n.npc == o.npc && n.opts.len() < o.opts.len() && n.opts.iter().all(|x| o.opts.iter().any(|y| y.id == x.id)) } });
@@ -207,13 +207,14 @@ impl Engine {
     fn read_feed(&mut self, sc: &Screen) { let me = norm(&self.g.me); if me.len() < 2 { return; } let mut got = Vec::new();
         for l in &sc.lines { let low = l.s.to_lowercase(); let Some((who, rest)) = low.split_once("received a") else { continue }; if !norm(who).contains(&me) { continue; } let n = norm(rest.trim_start_matches('n').split("souven").next().unwrap_or("")); if let Some(id) = find(&n, self.d.souvs.values().map(|v| (v.key.as_str(), v.id.as_str()))) { got.push(id.to_string()); } } for g in got { self.got_souv(&g); } }
 
-    fn look(&mut self, t: i64, sc: &Screen) {
+    fn look(&mut self, t: i64, sc: &Screen, round_open: bool) {
         let r = read(&self.d, sc, &self.run.hero, &self.g.items, self.run.factor); if !r.open { return; }
         if self.shop.is_none() { self.shop = Some(Shop::new(t, self.g.gold, &self.g.items)); self.reward = None; }
         let plain = r.cols.iter().filter(|c| c.sure).count(); if plain >= 2 { self.run.factor = r.factor; }
         // augments under parts you own are yours
         for c in &r.cols { for p in c.parts.iter().filter(|p| p.owned) { if let Some(a) = &p.aug { if !self.run.augs.iter().any(|x| x.id == a.id && x.on.as_deref() == Some(&p.id)) { if let Some(x) = self.run.augs.iter_mut().find(|x| x.id == a.id && x.on.is_none()) { x.on = Some(p.id.clone()); } else { self.run.augs.push(OwnAug { id: a.id.clone(), tier: a.tier, on: Some(p.id.clone()) }); } } } } }
-        let mut s = self.shop.take().unwrap(); let first = s.made == 0; let ch = s.look(&self.d, t, &r); let ready = s.ready();
+        let mut s = self.shop.take().unwrap(); let first = s.made == 0; let ch = s.look(&self.d, t, &r); // a new round that still needs a second look: a plan made now would change a moment later
+        let ready = s.ready() && !(first && round_open && !s.late());
         // a price that was read wrong only matters when it is on the plan
         let fix = ch.price.iter().any(|id| s.plan.iter().any(|p| !p.done && (p.id == *id || p.col.as_deref() == Some(id)) && { let now = s.now.cols.iter().find(|c| c.id == p.id).map(|c| c.total).or_else(|| s.now.offers.iter().find(|o| o.id == p.id).map(|o| o.price)); p.price > 0 && now.is_none_or(|n| (n - p.price).abs() > 3) }));
         self.shop = Some(s);

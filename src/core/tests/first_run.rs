@@ -60,3 +60,13 @@ fn dawn(level: i32, ranks: [i32; 4]) -> Game { Game { event: true, id: "1".into(
     e.act("teamhas", "heal", &false.into()); assert!(!on(&e, "heal")); assert!(!e.act("teamhas", "nothing", &true.into()));
     e.p.set.insert("team_items".into(), false); assert!(e.view(1000)["team"]["has"].is_null());
 }
+#[test] fn started_in_the_middle_of_a_run_the_first_shop_shows_one_plan() {
+    // the round is far from what the app thought, so it is only believed at the second look; the plan has to wait for it
+    let l = |s: &str, x: f64, y: f64, w: f64| Line { s: s.into(), x, y, w, h: 0.012, ..Default::default() };
+    let sc = Screen { ar: 16.0 / 9.0, lines: vec![l("UP NEXT: STAGE 2-3", 0.469, 0.068, 0.061), l("SOUL BOOSTER", 0.22, 0.116, 0.085), l("TOTAL: 2,450", 0.228, 0.234, 0.057), l("POINT BOOSTER", 0.236, 0.278, 0.06), l("1,450", 0.26, 0.295, 0.025), l("VITALITY BOOSTER", 0.236, 0.432, 0.069), l("1,000", 0.236, 0.449, 0.021), l("ENERGY BOOSTER", 0.236, 0.501, 0.066),
+        l("QUICKENING CHARM", 0.374, 0.116, 0.107), l("TOTAL: 600", 0.389, 0.235, 0.049), l("PERSEVERANCE", 0.394, 0.28, 0.057), l("600", 0.422, 0.35, 0.02), l("PHYLACTERY", 0.545, 0.116, 0.066), l("TOTAL: 1,138", 0.542, 0.235, 0.06), l("PERSEVERANCE", 0.551, 0.28, 0.057), l("DIADEM", 0.551, 0.345, 0.029), l("938", 0.57, 0.362, 0.021), l("200", 0.58, 0.504, 0.013), l("Re-roll Shop 137", 0.504, 0.817, 0.082)], ..Default::default() };
+    let mut e = Engine::new(data(), Profile { diff: 5, ..Default::default() }, Run::default(), None);
+    e.game(1000, Game { hero: "npc_dota_hero_hoodwink".into(), level: 12, gold: 2148, skills: vec![], items: ["item_force_staff", "item_lesser_crit", "item_bracer", "item_pers", "item_boots", "item_energy_booster"].map(String::from).to_vec(), ..dawn(12, [0; 4]) });
+    for i in 0..5 { e.screen(2000 + i * 300, &sc, &Extra::default(), Some(true)); }
+    let plans: Vec<&String> = e.log.iter().filter(|l| l.starts_with("plan (")).collect(); assert_eq!((e.run.round, plans.len()), (8, 1), "{plans:?}");
+}
