@@ -58,10 +58,15 @@ Dota 2 **Midway of Madness** 活动的实时助手。它跟随你的对局，告
 <img src="docs/screenshots/zh-CN/compact-window.png" alt="精简窗口" width="320">
 
 ### 收藏与成就
-获得古董和纪念品时会自动勾选。点击古董可查看配方和适合的英雄。在 Dota 中把鼠标移到成就上，进度就会被记录。**我的数据**显示你过去的对局，只有你自己能看到。
+获得古董和纪念品时会自动勾选。点击古董可查看配方和适合的英雄。在 Dota 中把鼠标移到成就上，进度就会被记录。建议始终以胜利为目标：只有在强度相近时，才会优先推荐你还缺的。**我的数据**显示你过去的对局，只有你自己能看到。
 
 <img src="docs/screenshots/zh-CN/collection.png" alt="古董和纪念品" width="700">
 <img src="docs/screenshots/zh-CN/achievements.png" alt="成就进度" width="700">
+
+### 上一局
+没有对局时，窗口会显示上一局的表现：时长、死亡次数、金钱、做得好的地方、不足之处以及每次商店。你的物品价值会与相同难度的公开对局比较。
+
+<img src="docs/screenshots/zh-CN/last-run.png" alt="上一局" width="800">
 
 ### 语言
 应用支持简体中文、英语、俄语和西班牙语，并使用 Dota 的官方名称。语言默认取自 Dota，也可以在 **设置 > 语言** 中更改。

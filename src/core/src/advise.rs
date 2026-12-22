@@ -24,7 +24,7 @@ pub fn picks(d: &Data, allies: &[String], diff: i32, record: &HashMap<String, (f
             for (r, t) in [("front", "team has no frontliner"), ("heal", "team has no healer")] { if !has(r) && d.role(&h) == r { why.push((tune::GAP_POINTS, d.tr(t))); } }
         }
         if let Some((w, n)) = record.get(&h).filter(|r| r.1 >= 1.5) { let x = ((w / n - 0.5) * 6.0 * n / (n + 4.0)).clamp(-3.0, 3.0); why.push((x, if x >= 0.0 { d.tr("you do well on it") } else { d.tr("you lost more on it") })); }
-        let nd = need.contains(&h); if nd { why.push((3.0, d.tr("needed for the achievement"))); }
+        let nd = need.contains(&h); if nd { why.push((tune::STILL_NEEDED, d.tr("needed for the achievement"))); }
         let score = (why.iter().map(|w| w.0).sum::<f64>() * 10.0).round() / 10.0; why.retain(|w| w.0.abs() >= 0.4); why.sort_by(|a, b| b.0.total_cmp(&a.0));
         Pick { id: h, score, why: why.into_iter().filter(|w| w.0 > 0.0 || score < 0.0 || w.0 <= -1.0).map(|w| w.1).take(3).collect(), need: nd } }).collect();
     v.sort_by(|a, b| b.score.total_cmp(&a.score).then(a.id.cmp(&b.id))); v
@@ -51,14 +51,17 @@ pub fn team(d: &Data, heroes: &[String]) -> ([f64; 4], usize) {
 pub struct Skills { pub free: i32, pub next: Option<String>, /// (hero level, skill)
     pub plan: Vec<(i32, String)>, pub list: Vec<Skill> }
 fn bare(s: &str) -> &str { s.trim_end_matches("_dc") }
-fn learnable(ult: bool, rank: i32, lvl: i32, early: bool) -> bool { if ult { let r: &[i32] = if early { &[1, 6, 12, 18] } else { &[6, 12, 18] }; (rank as usize) < r.len() && lvl >= r[rank as usize] } else { rank < 4 && lvl > 2 * rank } }
+/// `early`: a souvenir lets the ultimate be learned at level 1, up to this many ranks. The next ranks then come at 6, 12 and 18
+fn learnable(ult: bool, rank: i32, lvl: i32, early: Option<i32>) -> bool { if ult { let r: &[i32] = match early { Some(m) => &[1, 6, 12, 18][..m.clamp(1, 4) as usize], None => &[6, 12, 18] }; (rank as usize) < r.len() && lvl >= r[rank as usize] } else { rank < 4 && lvl > 2 * rank } }
 /// `base`: the hero's own four skills, seen before Scepter or Shard added others; `gift`: levels that cost no point
-pub fn skills(d: &Data, g: &Game, base: &[String], gift: i32, early_ult: bool) -> Skills {
+pub fn skills(d: &Data, g: &Game, base: &[String], gift: i32, early_ult: Option<i32>) -> Skills {
     let own: Vec<&Skill> = g.skills.iter().filter(|s| base.contains(&s.name)).collect(); if own.len() < base.len() || own.len() < 4 { return Skills { list: g.skills.clone(), ..Default::default() }; }
     let order: Vec<String> = d.skills[&g.hero]["o"].as_array().into_iter().flatten().filter_map(|x| x.as_str().map(|s| bare(s).to_string())).collect();
     let mut rank: HashMap<&str, i32> = own.iter().map(|s| (s.name.as_str(), s.level)).collect(); let spent: i32 = own.iter().map(|s| s.level).sum(); let free = (g.level - spent - g.attr + gift).max(0);
     let next = |rank: &HashMap<&str, i32>, lvl: i32| -> Option<String> {
         let ok = |s: &&&Skill| learnable(s.ult, rank[s.name.as_str()], lvl, early_ult);
+        // with such a souvenir the ultimate comes first: the order below is from runs without it
+        if early_ult.is_some() { if let Some(s) = own.iter().filter(ok).find(|s| s.ult) { return Some(s.name.clone()); } }
         // the order that won most, as far as it goes
         let mut n: HashMap<&str, i32> = HashMap::new();
         for o in &order { let k = n.entry(o.as_str()).or_insert(0); *k += 1; if let Some(s) = own.iter().find(|s| bare(&s.name) == o) { if rank[s.name.as_str()] < *k && ok(&s) { return Some(s.name.clone()); } } }
@@ -95,9 +98,9 @@ pub fn reward(d: &Data, sc: &Screen, c: &Ctx) -> Option<Reward> {
         for (n, l) in &ls { if !title(&l.s) || l.y < 0.33 || l.y > 0.46 { continue; }
             if n.contains("souvenir") && n.contains("augment") { let v = if c.souvs.is_empty() { -1.0 } else { measured(d, "SouvenirDealer", "souvenir_augment", &c.hero).map(|m| m.0).unwrap_or(1.0) }; if !o.iter().any(|x| x.id == "augment") { o.push(mk("augment", d.tr("Souvenir augment"), v, if c.souvs.is_empty() { d.tr("you have no souvenir for it") } else { d.tr("for a souvenir you have") }, l)); } continue; }
             let Some(id) = find(n, d.souvs.values().map(|v| (v.key.as_str(), v.id.as_str()))) else { continue }; if o.iter().any(|x| x.id == id) { continue; }
-            let m = measured(d, "SouvenirDealer", &format!("relic:{}", id.trim_start_matches(REL)), &c.hero); let new = c.want_souv && !c.coll.contains(id);
+            let m = measured(d, "SouvenirDealer", &format!("relic:{}", id.trim_start_matches(REL)), &c.hero); let new = !c.coll.contains(id);
             let s = if c.souvs.iter().any(|s| s == id) { -5.0 } else { m.map(|m| m.0 * m.1 / (m.1 + 600.0)).unwrap_or(0.0) * 0.5 + d.souv_points(&c.hero, id) * 0.5 + (augs::souvenir(d, c, id) - tune::SOUVENIR_POINTS - d.souv_points(&c.hero, id)).max(0.0) };
-            let e = &d.t["ECON_SOUV"][id]["why"]; let why = if new { d.tr("new for your collection") } else if let Some(w) = e.as_str() { d.tr(w) } else { m.map(|m| runs(m.1)).unwrap_or_default() }; o.push(mk(id, d.name(id), s, why, l)); }
+            let e = &d.t["ECON_SOUV"][id]["why"]; let mut why = if let Some(w) = e.as_str() { d.tr(w) } else { m.map(|m| runs(m.1)).unwrap_or_default() }; if new { if !why.is_empty() { why += " · "; } why += &d.tr("new for your collection"); } o.push(mk(id, d.name(id), s, why, l)); }
         // the choices stand in one row; a list of souvenirs somewhere else on screen does not
         let row = o.len() >= 2 && o.len() <= 4 && o.iter().all(|x| (x.y - o[0].y).abs() < 0.015) && o.iter().any(|x| x.id != "augment");
         if row && let Some(r) = done(if has("crumpy") || has("freesouvenir") { "Crumpy" } else { "Door Prize" }, o) { return Some(r); }

@@ -22,7 +22,7 @@ pub fn take(p: &mut Profile, set: &Value, got: &Value) -> (usize, usize, usize) 
     p.past.sort_by_key(|x| x.t);
     for (h, v) in k("achAuto").as_object().into_iter().flatten() { if v["lv"].as_i64().unwrap_or(0) >= 5 { p.hand.entry(hero(h)).or_insert(true); } } for (h, v) in k("achMan").as_object().into_iter().flatten() { if let Some(b) = v.as_bool() { p.hand.insert(hero(h), b); } }
     let l = |v: &Value| words(v); let old: Vec<_> = p.ach.values().map(|a| (a.title.clone(), a.n, a.m, a.at, a.done.clone(), a.todo.clone())).chain(k("achGame").as_object().into_iter().flatten().map(|(k, v)| { let t = match k.as_str() { "heroes" | "antiques" | "souvenirs" | "all" => k.clone(), _ => v["t"].as_str().unwrap_or(k).to_string() }; (t, v["n"].as_i64().unwrap_or(0), v["m"].as_i64().unwrap_or(0), v["at"].as_i64().unwrap_or(0), l(&v["done"]), l(&v["todo"])) }).collect::<Vec<_>>()).collect(); p.ach = ach::tidy(old);
-    if p.mode.is_empty() { p.mode = k("mode").as_str().unwrap_or("win").into(); } if p.diff == 0 { p.diff = k("diff").as_i64().map(|d| d as i32 + 1).unwrap_or(1).clamp(1, 15); }
+    if p.diff == 0 { p.diff = k("diff").as_i64().map(|d| d as i32 + 1).unwrap_or(1).clamp(1, 15); }
     (p.past.len() - r0, p.coll.len() - c0, p.ach.len())
 }
 fn copy() -> Option<(Value, Value, PathBuf)> { let o = old_dir()?; let c = data_dir().join("from_v39"); std::fs::create_dir_all(&c).ok()?; std::fs::copy(o.join("settings.json"), c.join("settings.json")).ok()?; let mut got = json_of(&o.join("collected.json")); if let Some(m) = got.as_object_mut() { m.remove("acct"); let _ = std::fs::write(c.join("collected.json"), Value::Object(m.clone()).to_string()); } Some((json_of(&c.join("settings.json")), got, o)) }

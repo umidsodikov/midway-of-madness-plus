@@ -89,8 +89,8 @@ impl Data {
         if let Some(a) = self.local.get(id) { if latam { if let Some(n) = tongue::words()["latam"][&a[0].0].as_str() { return Some(n.into()); } } return Some(a[l].0.replace('\u{a0}', " ")).filter(|n| !n.is_empty()); }
         own(id).or_else(|| own(&format!("{HERO}{id}")))
     }
-    /// a hero's skill or a boss by its id, in the app's language; None in English or when Dota has no name for it
-    pub fn official(&self, id: &str) -> Option<String> { self.local(id) }
+    /// a hero's skill or a boss by its id, the way Dota names it; the ids often say something else ("fire_wreath" is Starbreaker). None when Dota has no name for it
+    pub fn official(&self, id: &str) -> Option<String> { self.local(id).or_else(|| tongue::words()["names"][id]["en"].as_str().map(String::from)) }
     /// the description in the app's language
     pub fn about(&self, id: &str) -> String { let a = self.local.get(id); let l = tongue::LANGS.iter().position(|l| *l == self.lang).unwrap_or(0); a.map(|a| if a[l].1.is_empty() { a[0].1.clone() } else { a[l].1.clone() }).unwrap_or_default() }
     pub fn tr(&self, en: &str) -> String { tongue::tr(&self.lang, en) }

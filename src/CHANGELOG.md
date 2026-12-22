@@ -8,6 +8,14 @@ Three numbers, such as 2.1.1:
 
 The number is set in `app/Cargo.toml` and nowhere else. Every build that gets installed has its own number and an entry here.
 
+## 2.5.0 (2026-12-22)
+- Last run: while nothing is running, the window shows how the last run went, with numbers, what went well, what went wrong and every shop.
+- All advice is for the win. The choice between win, antiques and souvenirs is gone. Something still missing in the collection, or a hero an achievement needs, is marked and goes first only when it is about as good.
+- No free re-roll is suggested when too little gold is left to buy anything.
+- With a souvenir that unlocks the ultimate at level 1, the ultimate is suggested first.
+- Skills carry the names Dota shows; 13 were wrong.
+- The stage is read more often, and a purchase in the last moment of a shop is counted.
+
 ## 2.4.0 (2026-12-22)
 - The app speaks Russian, Spanish and Simplified Chinese: window, marks, pop-ups and tips, with Dota's own names for items, heroes, skills and souvenirs.
 - It also reads the screen when Dota runs in one of these languages. Both languages are found automatically and can be set in Settings.

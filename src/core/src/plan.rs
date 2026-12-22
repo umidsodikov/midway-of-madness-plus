@@ -64,7 +64,7 @@ pub fn plan(d: &Data, ctx: &Ctx, build: &Build, shop: &ShopRead, before: &[Step]
             else if d.souvs.contains_key(&x.id) { let mut st = Step::new(Kind::Souvenir, &x.id, x.price); st.lto = x.lto; o.push((augs::souvenir(d, &s.c, &x.id), st)); }
         }
         // a life is there after a free re-roll too, a good item column is not: re-roll first
-        if let Some(p) = shop.life.filter(|_| !shop.reroll.is_some_and(|r| r.0 == 0) || shop.cols.is_empty()) { if p <= s.c.gold - keep && !before.iter().chain(&s.steps).any(|t| t.kind == Kind::Life) { let v = tune::LIFE_POINTS[2] * if s.c.diff <= 2 { 0.5 } else { 1.0 }; o.push((v, Step::new(Kind::Life, "life", p))); } }
+        if let Some(p) = shop.life.filter(|_| !shop.reroll.is_some_and(|r| r.0 == 0 && s.c.gold >= tune::FREE_REROLL_KEEP) || shop.cols.is_empty()) { if p <= s.c.gold - keep && !before.iter().chain(&s.steps).any(|t| t.kind == Kind::Life) { let v = tune::LIFE_POINTS[2] * if s.c.diff <= 2 { 0.5 } else { 1.0 }; o.push((v, Step::new(Kind::Life, "life", p))); } }
         let best = o.into_iter().map(|(p, st)| (1000.0 * p / st.price.max(250) as f64, p, st)).filter(|x| x.1 > 0.0 && x.0 >= bar).max_by(|a, b| a.0.total_cmp(&b.0));
         let Some((_, _, st)) = best else { break }; if st.kind == Kind::Augment { s.c.augs.push(OwnAug { id: st.id.clone(), tier: st.tier, on: st.on.clone() }); } if st.kind == Kind::Souvenir { s.c.souvs.push(st.id.clone()); } if st.id == "item_aghanims_shard" { s.c.shard = true; } s.pay(st);
     };
@@ -105,7 +105,7 @@ pub fn plan(d: &Data, ctx: &Ctx, build: &Build, shop: &ShopRead, before: &[Step]
     if !before.iter().any(|b| matches!(b.kind, Kind::Reroll | Kind::Save) && !b.done) {
         let on_offer = goals.iter().any(|g| !s.c.bag.contains(&g.id) && cols.iter().any(|c| c.id == g.id || (d.inside(&c.id, &g.id) && !s.c.bag.contains(&c.id))));
         match shop.reroll {
-            Some((0, _)) => s.steps.push(Step { why: d.tr("free, pinned columns stay"), ..Step::new(Kind::Reroll, "reroll", 0) }),
+            Some((0, _)) if s.c.gold >= tune::FREE_REROLL_KEEP => s.steps.push(Step { why: d.tr("free, pinned columns stay"), ..Step::new(Kind::Reroll, "reroll", 0) }),
             Some((c, _)) if !on_offer && !goals.is_empty() && keep == 0 && s.c.gold - c >= tune::REROLL_KEEP && c as f64 <= tune::REROLL_SHARE * if s.c.round >= 13 { 2.0 } else { 1.0 } * s.c.gold as f64 => s.pay(Step { why: d.tr("nothing for your build here"), ..Step::new(Kind::Reroll, "reroll", c) }),
             _ => if s.c.gold >= 100 { if let Some(l) = later.as_ref().filter(|l| !before.iter().chain(&s.steps).any(|t| t.kind == Kind::Part && t.goal.as_deref() == Some(&l.id))) { s.steps.push(Step { why: d.say("{g} gold still missing", &[("g", &d.gold(l.price))]), goal: Some(l.id.clone()), ..Step::new(Kind::Save, &l.id, s.c.gold) }); } }
         }

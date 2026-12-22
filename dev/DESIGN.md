@@ -43,12 +43,13 @@ only reads the screen and draws.
   steps with the gold before it returns them.
 
 - Price rule: list price x one shop factor (about 0.9 to 1.1) + the augment premium by rarity. It is used to tell a misread price from a real one.
-- The first two re-rolls of a shop are free and pinned columns stay, so an empty shop ends with a re-roll, not with "save".
+- The first two re-rolls of a shop are free and pinned columns stay, so an empty shop ends with a re-roll, not with "save". Below 450 gold there is no re-roll: nothing it brings could be bought.
 - A re-roll is noticed by new titles, or by the re-roll button moving on while a column is gone (two looks in a row).
 
 ## Build
 - Budget: item gold a run really has per round and difficulty (public event runs, low quartile). Build = the set of big items with the best
   model value that fits, one pair of boots, no double jobs, no aura the team has; fillers for the other slots; extras listed apart.
+- All advice is for the win. Something the collection or an achievement still needs gets one point, so it only breaks near ties.
 - Kept for the run. Swapped only when another choice is better by a named margin, or the item can't be finished any more.
 
 ## Model

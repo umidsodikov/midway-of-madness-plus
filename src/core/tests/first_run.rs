@@ -1,0 +1,39 @@
+//! What the first real run with this version showed.
+use mom_core::{build::*, data::*, engine::*, game::*, plan::*, read::*, recap::recap};
+fn data() -> Data { Data::from_dir(concat!(env!("CARGO_MANIFEST_DIR"), "/../../data").as_ref()) }
+const DAWN: &str = "npc_dota_hero_dawnbreaker";
+const OWN: [&str; 4] = ["dawnbreaker_fire_wreath", "dawnbreaker_celestial_hammer", "dawnbreaker_luminosity_dc", "dawnbreaker_solar_guardian"];
+fn dawn(level: i32, ranks: [i32; 4]) -> Game { Game { event: true, id: "1".into(), state: "game_in_progress".into(), hero: DAWN.into(), level, alive: true, skills: OWN.iter().zip(ranks).enumerate().map(|(i, (n, r))| Skill { name: n.to_string(), level: r, ult: i == 3 }).collect(), ..Default::default() } }
+
+#[test] fn a_free_reroll_needs_gold_for_what_it_brings() {
+    let d = data(); let shop = |g: i32| { let c = Ctx { hero: DAWN.into(), diff: 5, round: 8, gold: g, factor: 1.0, cap: 9, ..Default::default() }; plan(&d, &c, &Build::default(), &ShopRead { open: true, factor: 1.0, reroll: Some((0, 2)), ..Default::default() }, &[]) };
+    assert!(shop(148).iter().all(|s| s.kind != Kind::Reroll)); assert!(shop(0).iter().all(|s| s.kind != Kind::Reroll)); assert!(shop(900).iter().any(|s| s.kind == Kind::Reroll));
+}
+#[test] fn skills_carry_dotas_own_names() {
+    let mut e = Engine::new(data(), Profile::default(), Run::default(), None); e.game(1000, dawn(1, [0; 4])); let v = e.view(1000); assert_eq!(v["skills"]["list"][0]["name"], "Starbreaker");
+    for (h, o) in e.d.skills.as_object().unwrap() { for s in o["o"].as_array().into_iter().flatten() { let s = s.as_str().unwrap(); assert!(e.d.official(s).is_some(), "{h}: {s}"); } }
+}
+#[test] fn a_souvenir_for_the_ultimate_puts_it_first() {
+    let learn = |souv: &str, lvl: i32, ranks: [i32; 4]| { let mut e = Engine::new(data(), Profile::default(), Run::default(), None); e.game(1000, dawn(1, [0; 4])); if !souv.is_empty() { e.act("souv", &format!("{REL}{souv}"), &true.into()); } e.game(2000, dawn(lvl, ranks)); e.skills().next.unwrap_or_default() };
+    assert_eq!(learn("pulsar_explosion", 1, [0; 4]), OWN[3]); assert_eq!(learn("gleaming_hammer", 1, [0; 4]), OWN[3]); assert_ne!(learn("", 1, [0; 4]), OWN[3]);
+    assert_eq!(learn("pulsar_explosion", 6, [2, 1, 1, 1]), OWN[3]); assert_eq!(learn("pulsar_explosion", 18, [4, 4, 4, 3]), OWN[3]); assert_ne!(learn("gleaming_hammer", 18, [4, 4, 3, 3]), OWN[3]);   // only the first of the two adds a rank
+    let mut e = Engine::new(data(), Profile::default(), Run::default(), None); for (l, r) in [(1, [0; 4]), (3, [1, 1, 0, 1]), (6, [2, 1, 1, 1])] { e.game(l as i64 * 1000, dawn(l, r)); } assert_eq!(e.skills().next.unwrap(), OWN[3]);   // the souvenir was not seen, the early ultimate gives it away
+}
+#[test] fn the_last_run_stays_on_show() {
+    let mut e = Engine::new(data(), Profile { diff: 5, ..Default::default() }, Run::default(), None); let bag = |v: &[&str]| v.iter().map(|s| s.to_string()).collect::<Vec<_>>();
+    e.game(1000, dawn(1, [0; 4])); e.game(2000, Game { alive: false, ..dawn(2, [1, 0, 0, 0]) }); e.game(3000, Game { items: bag(&["item_satanic"]), ..dawn(3, [1, 0, 0, 0]) }); assert!(e.view(3000)["recap"].is_null());
+    e.game(4000, Game { won: Some(true), state: "post_game".into(), items: bag(&["item_satanic"]), ..dawn(3, [1, 0, 0, 0]) }); let v = e.view(4000); assert_eq!(v["state"], "done"); assert_eq!((&v["recap"]["won"], &v["recap"]["deaths"]), (&true.into(), &1.into()));
+    // a new start of the app, no game: it is still there
+    let p: Profile = serde_json::from_str(&serde_json::to_string(&e.p).unwrap()).unwrap(); let e = Engine::new(data(), p, Run::default(), None); assert_eq!(e.view(5000)["recap"]["hero"]["name"], "Dawnbreaker");
+}
+#[test] fn the_recap_tells_good_from_bad() {
+    let d = data(); let shop = |round, left, worth, bought: &[&str]| ShopLog { round, gold: 3000, left, worth, bought: bought.iter().map(|s| s.to_string()).collect(), ..Default::default() }; let name = |i: &str| serde_json::json!({"id": i});
+    let r = Run { hero: DAWN.into(), diff: 5, round: 12, won: Some(false), counted: true, deaths: vec![3, 7, 7, 7, 9], items: vec!["item_satanic".into()], shops: vec![shop(7, 2000, 4000, &[]), shop(8, 100, 12000, &["item_boots"])], ..Default::default() };
+    let v = recap(&d, &r, &[], &name); let s = v["bad"].to_string(); assert!(s.contains("4,000") && s.contains("2,000 gold") && s.contains("Stage 2-2 (3)"), "{s}"); assert!(v["good"].to_string().contains("Satanic"));
+    // gold that finished an item in the next shop was well kept
+    let r = Run { shops: vec![shop(7, 2000, 11000, &[]), shop(8, 100, 14000, &["item_satanic"])], ..r }; assert!(!recap(&d, &r, &[], &name)["bad"].to_string().contains("next shop"));
+}
+#[test] fn something_still_missing_only_breaks_a_tie() {
+    let d = data(); for h in d.heroes() { let c = Ctx { hero: h, diff: 5, round: 1, factor: 1.0, cap: 9, ..Default::default() }; let all = Ctx { coll: d.antiques.iter().cloned().collect(), ..c.clone() }; let score = |b: &Build| b.goals.iter().map(|g| g.points).sum::<f64>(); let (a, b) = (score(&choose(&d, &c, None)), score(&choose(&d, &all, None))); assert!(a >= b - 1.6, "{}: {a} against {b}", c.hero); }
+}
+#[test] fn pieces_of_finale_are_read() { let s = |t: &str| round_of(&Screen { ar: 16.0 / 9.0, lines: vec![Line { s: t.into(), x: 0.47, y: 0.05, w: 0.1, h: 0.02, ..Default::default() }], ..Default::default() }).map(|r| r.0); assert_eq!((s("UP NEXT: STACE 1: LE"), s("UP NEXT: STACE 1: Flu"), s("STAGE 1-1"), s("STAGE 2: FINALE")), (Some(4), Some(4), Some(1), Some(9))); }

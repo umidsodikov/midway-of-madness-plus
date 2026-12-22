@@ -25,9 +25,8 @@ pub const MIN_CHANCE: f64 = 0.45;
 pub const ADD_CHANCE: f64 = 0.80;
 /// a finished item does more than its parts for the same gold; the model can't see unfinished plans, so finishing gets a small bonus
 pub const FINISH_POINTS: f64 = 1.0;
-/// a new antique in a collecting mode is worth this many points (about one strong item), so the build stays competitive
-pub const COLLECT_ANTIQUE: f64 = 6.0;
-pub const COLLECT_SOUVENIR: f64 = 4.0;
+/// every advice is for the win. Something the collection or an achievement still needs goes first only when it is about as good
+pub const STILL_NEEDED: f64 = 1.0;
 /// any augment in a free socket, before its own points: slope of the model's "number of augments" groups (4 to 16 augments)
 pub const AUGMENT_POINTS: f64 = 1.3;
 /// any souvenir, before its own points: slope of the model's "number of souvenirs" groups (2 to 6), halved because runs that last longer hold more
@@ -48,6 +47,12 @@ pub const NAMED_ITEM_LEAD: f64 = 1.25;
 pub const REROLL_SHARE: f64 = 0.16;
 /// gold that must be left after a re-roll for it to make sense (the cheapest useful parts)
 pub const REROLL_KEEP: i32 = 600;
+/// a free re-roll helps only when this much gold is left for what it brings (the cheapest parts, a life)
+pub const FREE_REROLL_KEEP: i32 = 450;
+/// the look back at a run: points from which an item counts as strong, a weak choice, and gold that lay idle
+pub const RECAP_STRONG: f64 = 5.0;
+pub const RECAP_WEAK: f64 = 1.5;
+pub const RECAP_IDLE: i32 = 1500;
 /// a teammate's strength gap or missing role moves a hero pick by about this much
 pub const GAP_POINTS: f64 = 1.5;
 /// an item that hardly anyone on this hero finishes loses up to this many points: the model has little to go on there
