@@ -21,4 +21,8 @@ let a = [0, 0], lo = [0, 0], hi = [0, 0]; for (const L of C.values()) { if (L.le
 const pc = x => +(100 * x[1] / x[0]).toFixed(2); console.log(`teams, ${nr} runs (${Y.filter(y => !y).length} lost): top fifth won ${pc(hi)}%, bottom fifth ${pc(lo)}%, all ${pc(a)}%`);
 const b = solve(() => true), cnt = new Int32Array(F); for (const j of I) cnt[j]++; const R = x => Math.round(x * 1000) / 10, T = {runs: nr, lost: Y.filter(y => !y).length, h: {}, b: {}, p: {}};
 names.forEach((k, j) => { const [x, y] = k.slice(1).split("|"); if (k[0] === "H") T.h[x] = [R(b[j]), cnt[j]]; else if (k[0] === "B") (T.b[x] ||= {})[y] = R(b[j]); else if (k[0] === "P" && Math.abs(b[j]) >= 0.0005) T.p[k.slice(1)] = [R(b[j]), cnt[j]]; });
-const m = JSON.parse(fs.readFileSync(file)); m.team = T; (m.test ||= {}).team = +(pc(hi) - pc(lo)).toFixed(2); fs.writeFileSync(file, JSON.stringify(m)); console.log("team model added,", Object.keys(T.p).length, "pairs,", fs.statSync(file).size, "bytes");
+const m = JSON.parse(fs.readFileSync(file)); m.team = T;
+// share of all runs that were won, at each difficulty (8 = level 8 and up)
+const rw = {}; let won = 0; for (let i = 0; i < nr; i++) { const e = rw[Math.floor(G[i] / 20)] ||= [0, 0]; e[0] += Y[i]; e[1]++; won += Y[i]; } const wr = (w, n) => [+(100 * w / n).toFixed(1), n];
+(m.rates ||= {}).runs = {all: wr(won, nr), by_diff: Object.fromEntries(Object.entries(rw).map(([d, e]) => [d, wr(...e)]))};
+(m.test ||= {}).team = +(pc(hi) - pc(lo)).toFixed(2); fs.writeFileSync(file, JSON.stringify(m)); console.log("team model added,", Object.keys(T.p).length, "pairs,", fs.statSync(file).size, "bytes");

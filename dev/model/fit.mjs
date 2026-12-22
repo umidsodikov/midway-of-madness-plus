@@ -65,11 +65,12 @@ if (!isMainThread) {
   }
   const isChoice = names.map(k => /^(g|h|b)/.test(k)), heroOf = Int32Array.from({length: nr}, (_, i) => I[P[i]]), diffOf = Int32Array.from({length: nr}, (_, i) => I[P[i] + 1]);
   const itemCost = Object.fromEntries(JSON.parse(fs.readFileSync(itemsFile)).map(i => [i.id, i.cost || 0]));
-  function report(label, score, byWealth, kind = 0) {   // top fifth within the same hero and difficulty (and the same wealth fifth of that group)
+  function report(label, score, byWealth, kind = 0, keep = null) {   // keep: an object that gets the win rates, {all: [won %, players], top: [...]}, for each difficulty too   // top fifth within the same hero and difficulty (and the same wealth fifth of that group)
     const G = new Map(); for (let i = 0; i < nr; i++) if (FO[i] === 0 && KD[i] === kind) { const k = heroOf[i] * 1e6 + diffOf[i]; (G.get(k) || G.set(k, []).get(k)).push(i); }
-    let n = 0, w = 0, a = 0, aw = 0, lo = 0, lw = 0, hn = 0, hw = 0, ha = 0, haw = 0; for (let L of G.values()) { const cells = []; if (byWealth) { L.sort((x, y) => WL[x] - WL[y]); const c = Math.ceil(L.length / 5); for (let k = 0; k < L.length; k += c) cells.push(L.slice(k, k + c)); } else cells.push(L);
-      for (const C of cells) { if (C.length < 10) continue; C.sort((x, y) => score[y] - score[x]); const t = Math.round(C.length / 5); C.forEach((i, k) => { a++; aw += Y[i]; ha += W[i]; haw += W[i] * Y[i]; if (k < t) { n++; w += Y[i]; hn += W[i]; hw += W[i] * Y[i]; } if (k >= C.length - t) { lo++; lw += Y[i]; } }); } }
+    const by = {}; let n = 0, w = 0, a = 0, aw = 0, lo = 0, lw = 0, hn = 0, hw = 0, ha = 0, haw = 0; for (let L of G.values()) { const cells = []; if (byWealth) { L.sort((x, y) => WL[x] - WL[y]); const c = Math.ceil(L.length / 5); for (let k = 0; k < L.length; k += c) cells.push(L.slice(k, k + c)); } else cells.push(L);
+      for (const C of cells) { if (C.length < 10) continue; C.sort((x, y) => score[y] - score[x]); const t = Math.round(C.length / 5); C.forEach((i, k) => { a++; aw += Y[i]; const e = by[names[diffOf[i]].replace(/^.*d/, "")] ||= [0, 0, 0, 0]; e[0]++; e[1] += Y[i]; if (k < t) { e[2]++; e[3] += Y[i]; } ha += W[i]; haw += W[i] * Y[i]; if (k < t) { n++; w += Y[i]; hn += W[i]; hw += W[i] * Y[i]; } if (k >= C.length - t) { lo++; lw += Y[i]; } }); } }
     say(`${label}${byWealth ? " at equal wealth" : ""}: top 20% win ${(100 * w / n).toFixed(1)}%, bottom 20% ${(100 * lw / lo).toFixed(1)}%, all ${(100 * aw / a).toFixed(1)}% (${n} of ${a} players); hard runs counted more: ${(100 * hw / hn).toFixed(1)}% against ${(100 * haw / ha).toFixed(1)}%`);
+    if (keep) { const r = (y, m) => [+(100 * y / m).toFixed(1), m], o = (m, y, tm, ty) => ({all: r(y, m), top: r(ty, tm)}); Object.assign(keep, o(a, aw, n, w)); if (!kind) keep.by_diff = Object.fromEntries(Object.entries(by).filter(([, e]) => e[2] >= 200).map(([d, e]) => [d, o(...e)])); }
     return +(100 * (w / n - aw / a)).toFixed(2);
   }
   const scoreOf = val => { const s = new Float64Array(nr); for (let i = 0; i < nr; i++) if (FO[i] === 0) { let t = 0; for (let q = P[i]; q < P[i + 1]; q++) t += val[I[q]]; s[i] = t; } return s; };
@@ -81,11 +82,12 @@ if (!isMainThread) {
     const cnt = new Int32Array(names.length); for (let i = 0; i < nr; i++) if (!KD[i]) for (let q = P[i]; q < P[i + 1]; q++) cnt[I[q]]++;
     names.forEach((k, j) => { const a = k.split("|"); if (a[0] === "hitem" && big[a[2]]) { s += cnt[j] * (b[j] + b[dict.get("gitem|" + a[2])]); n += cnt[j]; } });
     const c = s / n - ITEM_MEAN / 100; say(`items ${(100 * c).toFixed(2)} points down to the usual level`); return Float64Array.from(b, (x, j) => names[j].startsWith("gitem|") ? x - c : x); }
+  const rates = {};   // win rates behind these tests, shown in the app: players at equal wealth, and the fifth whose choices rate best
   const lift = {};   // how many more in 100 the best-rated fifth wins than everyone, on the runs kept aside (saved in the model file)
   if (opt("--test")) {
     const b = level(solve(i => FO[i] !== 0)), l = lam(b); if (l) say(`1,000 gold more is worth ${(100 * l).toFixed(2)} win points`);
     const val = Float64Array.from(names, (k, j) => isChoice[j] ? b[j] + (l && k.startsWith("gitem|") ? l * (itemCost[k.slice(6)] || 0) / 1000 : 0) : 0), s = scoreOf(val); report(variant, s); report(variant, s, true);
-    if (l) { const v2 = Float64Array.from(names, (k, j) => isChoice[j] ? b[j] : 0), s2 = scoreOf(v2); lift.r0 = report(asked + " (choices only)", s2, true); for (const k of [8, 12]) if (KD.includes(k)) lift["r" + k] = report(`${asked} bag after round ${k}`, s2, true, k); }
+    if (l) { const v2 = Float64Array.from(names, (k, j) => isChoice[j] ? b[j] : 0), s2 = scoreOf(v2); lift.r0 = report(asked + " (choices only)", s2, true, 0, rates.final = {}); for (const k of [8, 12]) if (KD.includes(k)) lift["r" + k] = report(`${asked} bag after round ${k}`, s2, true, k, rates["r" + k] = {}); }
     if (opt("--base")) { const O = JSON.parse(fs.readFileSync(opt("--base"))), fit = O.fit || O; const v = new Float64Array(names.length); names.forEach((k, j) => { const m = k.match(/^h(item|souv|aug)\|([^|]+)\|(.+)$/); if (!m) return; const f = fit[m[2]]; if (!f) return; const id = m[1] === "souv" ? REL + m[3] : m[1] === "aug" ? AUG + m[3] : m[3]; if (f[id]) v[j] = f[id][0]; }); const s = scoreOf(v); if (l) for (const a of [0.0025, 0.005, 0.01]) report(`${variant} + ${a * 100} x file`, scoreOf(Float64Array.from(val, (x, j) => x + a * v[j])), true); report("file " + opt("--base").split(/[\\/]/).pop(), s); report("file", s, true); }
   }
   if (opt("--out")) { const b = level(solve(() => true)), l = lam(b), cnt = new Int32Array(names.length); let m = 0; for (let i = 0; i < nr; i++) if (!KD[i]) { m += Y[i]; for (let q = P[i]; q < P[i + 1]; q++) cnt[I[q]]++; } m /= nf;   // counts and base rate: final round only
@@ -93,7 +95,7 @@ if (!isMainThread) {
     names.forEach((k, j) => { const a = k.split("|"); if (a[0] === "g2aug") g2[a[1]] = [R(b[j]), cnt[j]]; else if (/^g(item|souv|aug|pair)$/.test(a[0])) (out.g[a[0].slice(1)] ||= {})[a[1]] = [R(b[j]), cnt[j]]; else if (k[0] === "h") { if (cnt[j] >= 30) ((out.h[a[1]] ||= {})[a[0].slice(1)] ||= {})[a[2]] = [R(b[j]), cnt[j]]; } else if (k.startsWith("bitem")) (out.b[a[1]] ||= {})[a[2]] = R(b[j]); });
     out.g.aug2 = g2; out.hero = {}; out.mate = {}; names.forEach((k, j) => { if (/^ch/.test(k)) out.hero[k.slice(2)] = R(b[j]); if (/^m/.test(k)) out.mate[k.slice(1)] = R(b[j]); });
     out.count = {}; names.forEach((k, j) => { if (/^c[sail]\d+$/.test(k)) out.count[k.slice(1)] = R(b[j]); });   // souvenirs held, augments (in fours), items, rarity steps
-    if (Object.keys(lift).length) out.test = lift;
+    if (Object.keys(lift).length) { out.test = lift; const {by_diff, ...f} = rates.final || {}; out.rates = {...rates, final: f, by_diff}; }
     fs.writeFileSync(opt("--out"), JSON.stringify(out)); say("wrote", opt("--out"), fs.statSync(opt("--out")).size); }
   process.exit(0);
 }
