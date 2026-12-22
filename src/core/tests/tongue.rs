@@ -58,3 +58,10 @@ fn one(d: &Data, s: &str, x: f64, y: f64) -> String { d.tongue.as_ref().unwrap()
     assert_eq!(see("zh", vec![at("2,148", 0.433, 0.034), at("刷新商店 137", 0.504, 0.068)], vec![]), (Some(2148), Some((137, 0))));
     assert_eq!(see("zh", vec![at("885", 0.433, 0.034), at("刷新商店 免费 (2)", 0.504, 0.068)], vec![]), (Some(885), Some((0, 2))));
 }
+/// a price and the augment under it both misread: the column's TOTAL still gives the price
+#[test] fn total_repairs_a_price() {
+    let l = |s: &str, x: f64, y: f64| Line { s: s.into(), x, y, w: 0.05, h: 0.012, ..Default::default() }; let d = Data::from_dir(concat!(env!("CARGO_MANIFEST_DIR"), "/../../data").as_ref());
+    let see = |price: &str| { let s = mom_core::read::Screen { ar: 1.777, lines: vec![l("SOUL BOOSTER", 0.22, 0.119), l("TOTAL: 2,450", 0.228, 0.234), l("POINT BOOSTER", 0.236, 0.279), l(price, 0.236, 0.295), l("VITALITY BOOSTER", 0.236, 0.434), l("1,000", 0.236, 0.449), l("ENERGY BOOSTER", 0.236, 0.501), l("LIMITED TIME OFFER", 0.70, 0.276)], ..Default::default() };
+        let r = mom_core::read::read(&d, &s, "npc_dota_hero_hoodwink", &["item_energy_booster".into()], 1.0); let c = r.cols.into_iter().next().unwrap(); (c.sure, c.parts.iter().map(|p| p.price).sum::<i32>()) };
+    assert_eq!(see("1,200 A 1,450"), (true, 2450)); assert_eq!(see("1,200 A 11450"), (true, 2450));
+}

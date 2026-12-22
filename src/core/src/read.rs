@@ -164,11 +164,11 @@ pub fn read(d: &Data, sc: &Screen, hero: &str, have: &[String], last_factor: f64
                 let card = at.map(|(_, i)| left.remove(i)); let mine = bag.iter().position(|h| h == p);
                 let owned = card.is_some_and(|k| k.owned); if let Some(i) = mine { bag.remove(i); }
                 let aug = card.and_then(|k| k.aug.clone()); let e = ex(d.cost(p) + aug.as_ref().map(|a| tune::AUG_PREMIUM[a.tier]).unwrap_or(0));
-                let mut o = Vec::new();
+                let mut o = Vec::new(); let base = d.cost(p);
                 if owned { o.push((0, 0)); } else {
                     // the price of the part alone or with an augment of any rarity is exact, even when the augment itself was not read
                     let exact = |v: i32| tune::AUG_PREMIUM.iter().any(|m| (v - ex(d.cost(p) + m)).abs() <= 1);
-                    match card.and_then(|k| k.price) { Some((p, _)) if p > 0 => { o.push((p, if exact(p) { 0 } else if p < e * 12 / 10 && p > e / 3 { 1 } else { 3 })); if (p - e).abs() > 1 { o.push((e, 2)); } }
+                    match card.and_then(|k| k.price) { Some((p, _)) if p > 0 => { o.push((p, if exact(p) { 0 } else if p < e * 12 / 10 && p > e / 3 { 1 } else { 3 })); if (p - e).abs() > 1 { o.push((e, 2)); } /* price and augment both misread: TOTAL can still tell */ if aug.is_none() && !exact(p) { for m in &tune::AUG_PREMIUM[1..] { o.push((ex(base + m), 3)); } } }
                         _ => { o.push((e, if card.is_some() { 1 } else { 2 })); if aug.is_none() { for m in &tune::AUG_PREMIUM[1..] { o.push((ex(d.cost(p) + m), 3)); } } } }
                     if card.and_then(|k| k.price).is_none() { o.push((0, if mine.is_some() { 0 } else { 3 })); }
                 }

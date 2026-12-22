@@ -11,6 +11,7 @@ The number is set in `app/Cargo.toml` and nowhere else. Every build that gets in
 ## 2.4.0 (2026-12-22)
 - The app speaks Russian, Spanish and Simplified Chinese: window, marks, pop-ups and tips, with Dota's own names for items, heroes, skills and souvenirs.
 - It also reads the screen when Dota runs in one of these languages. Both languages are found automatically and can be set in Settings.
+- A price is found from the column's total also when both the price and its augment were misread.
 
 ## 2.3.0 (2026-12-22)
 - My stats says what to expect: how often public runs are won on your difficulty, also with the best-rated choices.
