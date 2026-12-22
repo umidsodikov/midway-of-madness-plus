@@ -4,7 +4,7 @@ use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
 
-pub const FEATURES: [(&str, bool, &str, &str, &str); 25] = [
+pub const FEATURES: [(&str, bool, &str, &str, &str); 27] = [
     ("marks", true, "In the shop", "Marks on Dota's shop", "Draws BUY 1, 2, 3 and PIN on the shop itself. Clicks go through to Dota."),
     ("skip_marks", false, "In the shop", "Mark what to skip", "Also labels columns that are not for your build."),
     ("lives", true, "In the shop", "Suggest extra lives", "Suggests a life when it is worth the gold."),
@@ -16,6 +16,8 @@ pub const FEATURES: [(&str, bool, &str, &str, &str); 25] = [
     ("backstage", true, "During the run", "Backstage timer", "Time left and what is still to buy."),
     ("team_bars", true, "During the run", "Team strengths", "Wave clear, boss damage, control and sustain of your team."),
     ("mate_read", true, "During the run", "Read teammates' items", "Click a teammate to let the app see their items."),
+    ("more_options", true, "During the run", "More options", "Under Building: the other items to build, each with its parts."),
+    ("late_items", true, "During the run", "Late-game items that win", "Win rates of finished items on your hero in public runs. Costly items look better there, because won runs last longer."),
     ("recap", true, "During the run", "Last run", "While nothing is running: how the last run went, what was good and what was not."),
     ("hero_tips", true, "During the run", "Hero tips", "Short tips for your hero."),
     ("pick_popup", true, "Hero pick", "Hero pop-up", "The 3 best heroes while heroes are being picked."),
@@ -278,8 +280,13 @@ impl Engine {
         v["hero"] = self.thing(&r.hero); v["diff"] = json!({"n": r.diff, "name": self.d.diff(r.diff), "sure": r.diff_sure}); v["round"] = r.round.into(); v["gold"] = self.g.gold.into(); v["level"] = self.g.level.into();
         if let Some(b) = &r.build {
             v["build"] = json!({"goals": b.goals.iter().map(|g| self.goal(g)).collect::<Vec<_>>(), "fill": b.fill.iter().map(|g| self.goal(g)).collect::<Vec<_>>(), "extra": b.extra.iter().map(|g| self.goal(g)).collect::<Vec<_>>(), "alt": b.alt.iter().map(|g| self.goal(g)).collect::<Vec<_>>(), "budget": b.budget, "cost": b.goals.iter().map(|g| g.need).sum::<i32>()});
-            if let Some(g) = b.open().next() { let mut bag = self.g.items.clone(); let mut parts = Vec::new(); for p in self.d.parts(&g.id) { let had = bag.contains(p); let n = need(&self.d, p, &mut bag, &mut Vec::new()); let mut o = self.thing(p); o["have"] = (had || n == 0).into(); o["need"] = n.into(); parts.push(o); }
-                let mut o = self.goal(g); o["parts"] = parts.into(); o["recipe"] = self.d.items[&g.id].recipe.into(); v["building"] = o; } }
+            // an item with its parts, priced against what is in the bag
+            let made = |g: &Goal| { let mut bag = self.g.items.clone(); let mut parts = Vec::new(); for p in self.d.parts(&g.id) { let had = bag.contains(p); let n = need(&self.d, p, &mut bag, &mut Vec::new()); let mut o = self.thing(p); o["have"] = (had || n == 0).into(); o["need"] = n.into(); parts.push(o); }
+                let mut o = self.goal(g); o["parts"] = parts.into(); o["recipe"] = self.d.items.get(&g.id).map(|i| i.recipe).unwrap_or(0).into(); o };
+            if let Some(g) = b.open().next() { v["building"] = made(g); }
+            // the rest of the build first, then what else suits the hero
+            if self.p.on("more_options") { v["options"] = b.open().skip(1).chain(b.alt.iter().chain(&b.extra).filter(|g| g.need > 0)).take(tune::MORE_OPTIONS).map(made).collect::<Vec<_>>().into(); } }
+        if self.p.on("late_items") { v["late"] = self.d.late.get(&r.hero).into_iter().flatten().map(|(id, win, share)| { let mut o = self.thing(id); o["win"] = (win.round() as i32).into(); o["share"] = (share.round() as i32).into(); o["have"] = self.g.items.contains(id).into(); o }).collect::<Vec<_>>().into(); }
         if let Some(s) = &self.shop {
             v["plan"] = json!({"ready": s.made > 0, "steps": s.plan.iter().map(|p| self.step(p)).collect::<Vec<_>>()});
             let c = self.ctx(); let mut o: Vec<Value> = s.now.cols.iter().map(|c| { let mut o = self.thing(&c.id); o["total"] = c.total.into(); o["sure"] = c.sure.into(); o["pinned"] = c.pinned.into(); o["kind"] = "item".into(); o["for"] = r.build.as_ref().is_some_and(|b| b.goals.iter().any(|g| g.id == c.id || self.d.inside(&c.id, &g.id))).into(); o["left"] = c.parts.iter().filter(|p| !p.owned).count().into(); o }).collect();

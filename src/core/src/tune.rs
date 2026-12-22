@@ -49,6 +49,11 @@ pub const REROLL_SHARE: f64 = 0.16;
 pub const REROLL_KEEP: i32 = 600;
 /// a free re-roll helps only when this much gold is left for what it brings (the cheapest parts, a life)
 pub const FREE_REROLL_KEEP: i32 = 450;
+/// the list of late items: share of the hero's runs (%) an item needs so that its win rate means something, and how many are shown
+pub const LATE_SHARE: f64 = 3.0;
+pub const LATE_SHOWN: usize = 12;
+/// other items under "More options"
+pub const MORE_OPTIONS: usize = 6;
 /// the look back at a run: points from which an item counts as strong, a weak choice, and gold that lay idle
 pub const RECAP_STRONG: f64 = 5.0;
 pub const RECAP_WEAK: f64 = 1.5;

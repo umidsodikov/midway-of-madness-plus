@@ -8,6 +8,10 @@ Three numbers, such as 2.1.1:
 
 The number is set in `app/Cargo.toml` and nowhere else. Every build that gets installed has its own number and an entry here.
 
+## 2.6.0 (2026-12-22)
+- Building has "More options" again: the other items to build, each with its parts.
+- "Late-game items that win" is back: finished items on your hero with their win rate in public runs.
+
 ## 2.5.0 (2026-12-22)
 - Last run: while nothing is running, the window shows how the last run went, with numbers, what went well, what went wrong and every shop.
 - All advice is for the win. The choice between win, antiques and souvenirs is gone. Something still missing in the collection, or a hero an achievement needs, is marked and goes first only when it is about as good.

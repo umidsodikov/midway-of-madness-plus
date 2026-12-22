@@ -5,8 +5,8 @@ use serde_json::{Value, json};
 use std::{path::{Path, PathBuf}, sync::atomic::Ordering::Relaxed, time::Duration};
 const WIKI: &str = "https://midway-of-madness-wiki.pages.dev/data/"; const REPO: &str = "umidsodikov/midway-of-madness-plus";
 /// (file, smallest number of entries that makes sense)
-const FILES: [(&str, usize); 6] = [("win_model.json", 8), ("items.json", 150), ("souvenirs.json", 50), ("affixes.json", 150), ("winrates.json", 3), ("icons_manifest.json", 3)];
-pub fn built_in(f: &str) -> Option<String> { Some(match f { "items.json" => include_str!("../../../data/items.json"), "souvenirs.json" => include_str!("../../../data/souvenirs.json"), "affixes.json" => include_str!("../../../data/affixes.json"), "winrates.json" => include_str!("../../../data/winrates.json"), "icons_manifest.json" => include_str!("../../../data/icons_manifest.json"), _ => return None }.into()) }
+const FILES: [(&str, usize); 7] = [("win_model.json", 8), ("items.json", 150), ("souvenirs.json", 50), ("affixes.json", 150), ("winrates.json", 3), ("item_winrates.json", 3), ("icons_manifest.json", 3)];
+pub fn built_in(f: &str) -> Option<String> { Some(match f { "items.json" => include_str!("../../../data/items.json"), "souvenirs.json" => include_str!("../../../data/souvenirs.json"), "affixes.json" => include_str!("../../../data/affixes.json"), "winrates.json" => include_str!("../../../data/winrates.json"), "item_winrates.json" => include_str!("../../../data/item_winrates.json"), "icons_manifest.json" => include_str!("../../../data/icons_manifest.json"), _ => return None }.into()) }
 fn get(url: &str) -> Result<String, String> { ureq::get(url).set("User-Agent", AGENT).timeout(Duration::from_secs(40)).call().map_err(|e| match e { ureq::Error::Status(c, _) => format!("answer {c}"), _ => "no connection".into() })?.into_string().map_err(|e| e.to_string()) }
 fn nap(s: u64) { for _ in 0..s * 4 { if QUIT.load(Relaxed) { return; } std::thread::sleep(Duration::from_millis(250)); } }
 

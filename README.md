@@ -30,7 +30,11 @@ picture: clicks go through to the game, and they disappear as soon as the shop c
 A target build for your hero that fits the gold of a run, how far each item is, and which part comes next. Items for
 leftover gold are listed apart.
 
-<img src="docs/screenshots/target-build.png" alt="Target build, the item being built, and extras" width="480">
+**More options** opens the other items to build, each with its parts. **Late-game items that win** shows how often public runs
+with a finished item were won on your hero. Costly items look better there, because won runs last longer.
+
+<img src="docs/screenshots/target-build.png" alt="Target build, the item being built, extras and late-game items" width="480">
+<img src="docs/screenshots/more-options.png" alt="More options, each item with its parts" width="480">
 
 ### Hero pick
 The best heroes for the team you have, with the reason, on the pick screen and in the window. It knows which heroes win
