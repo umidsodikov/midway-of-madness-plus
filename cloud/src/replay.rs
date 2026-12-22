@@ -4,12 +4,12 @@ use source2_demo::prelude::*;
 
 #[derive(Default, Debug, Clone)]
 pub struct PlayerOut { pub hero: i64, pub souvs: Vec<String>, pub augs: Vec<(String, i64)>, pub items: Vec<(String, Vec<String>)>,
-    /// v39.5: damage to monsters (all rounds) and during boss rounds (4, 9, 14 and later), from the combat log
+    /// damage to monsters (all rounds) and during boss rounds (4, 9, 14 and later), from the combat log
     pub md: u64, pub bd: u64 }
 #[derive(Default, Debug, Clone)]
 pub struct ReplayOut { pub diff: i64, pub round: i64, pub players: Vec<PlayerOut>, pub winner: i64, pub dur: i64,
-    /// v39.5: seconds each round took, round 1 first (the last one runs to the end of the replay)
-    pub rt: Vec<i64> }   // v38: winner 2 = the players (Radiant), dur in seconds
+    /// seconds each round took, round 1 first (the last one runs to the end of the replay)
+    pub rt: Vec<i64> }   // winner 2 = the players (Radiant), dur in seconds
 
 fn flt(e: &Entity, name: &str) -> Option<f64> { match e.get_property(name).ok()? { FieldValue::Float(v) => Some(*v as f64), _ => None } }
 fn num(e: &Entity, name: &str) -> Option<i64> {
@@ -24,7 +24,7 @@ fn num(e: &Entity, name: &str) -> Option<i64> {
 
 #[derive(Default)]
 struct Reader { out: Option<ReplayOut>, ever: Vec<(i64, String)>,
-    // v39.5: round starts (round, tick), current round, damage by hero unit name: [all, in boss rounds]
+    // round starts (round, tick), current round, damage by hero unit name: [all, in boss rounds]
     starts: Vec<(i64, u32)>, round: i64, dmg: std::collections::HashMap<String, [u64; 2]> }
 
 const BOSS_ROUND: [i64; 3] = [4, 9, 14];
@@ -118,7 +118,7 @@ impl Reader {
             }
         }
         for (pid, n) in &self.ever { if let Some(p) = o.players.get_mut((*pid / 2) as usize) { if !p.souvs.contains(n) { p.souvs.push(n.clone()); } } }
-        // v39.5: hero unit name -> player, from the hero entities' own player ids
+        // hero unit name -> player, from the hero entities' own player ids
         let mut hero_of: std::collections::HashMap<String, usize> = Default::default();
         for e in ents.iter() { if !e.class().name().starts_with("CDOTA_Unit_Hero_") { continue; }
             let (n, pid) = (name_of(e), num(e, "m_iPlayerID").unwrap_or(-1));
