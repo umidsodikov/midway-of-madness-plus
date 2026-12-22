@@ -30,8 +30,9 @@ Ctrl+Alt+J   leer la tienda otra vez
 IDIOMAS
 La aplicación está en español, inglés, ruso y chino simplificado, y lee Dota en los mismos idiomas. Toma el idioma de Dota.
 Para elegirlo tú: Ajustes > Idioma.
-Para el ruso y el chino, Windows necesita su propio reconocimiento de texto. La aplicación avisa si falta: añade el idioma en
-la configuración de Windows, en Hora e idioma, Idioma.
+Para jugar a Dota en ruso o en chino hace falta el reconocimiento de texto de Windows en ese idioma. La aplicación avisa si falta.
+Para añadirlo: configuración de Windows > Hora e idioma > Idioma y región ("Idioma" en Windows 10) > Agregar un idioma > ruso o
+chino (simplificado, China). No hace falta cambiar el idioma de Windows.
 La lectura de Dota en español, ruso y chino es nueva y todavía no se ha probado en una partida real. Si algo se lee mal, pon
 Dota en inglés. La aplicación puede seguir en español.
 

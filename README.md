@@ -78,12 +78,16 @@ The app reads Dota's texts from the screen, so Dota's own language matters too:
 
 | Dota's language | Reading the screen |
 |---|---|
-| English | proven in real runs |
+| English | tested on screenshots from real runs |
 | Russian, Spanish | new: tested only on screenshots with the English words replaced by Dota's own, not yet in a real run |
 | Simplified Chinese | new: tested only on Dota's texts, not yet on screenshots |
 
-Russian and Chinese need Windows' text recognition for that language. The app says what to add when it is missing. If
-something is read wrong, please [report it](https://github.com/umidsodikov/midway-of-madness-plus/issues) with a screenshot.
+**Playing Dota in Russian or Chinese?** The app needs Windows' text recognition for that language. A Windows in the same
+language usually has it. Otherwise open the Windows settings, **Time & language > Language & region** (**Language** in
+Windows 10), choose **Add a language** and add **Russian** or **Chinese (Simplified, China)**. You don't have to change the
+language of Windows. The app says when it is missing and has a button to these settings.
+
+If something is read wrong, please [report it](https://github.com/umidsodikov/midway-of-madness-plus/issues) with a screenshot.
 Until then you can play Dota in English and keep the app in your language.
 
 ### Settings

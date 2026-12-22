@@ -83,11 +83,15 @@ La aplicación lee los textos de Dota en la pantalla, así que el idioma de Dota
 
 | Idioma de Dota | Lectura de la pantalla |
 |---|---|
-| Inglés | probada en partidas reales |
+| Inglés | probada con capturas de partidas reales |
 | Español, ruso | nueva: probada solo con capturas en las que se cambiaron las palabras inglesas por las de Dota, todavía no en una partida real |
 | Chino simplificado | nueva: probada solo con los textos de Dota, todavía no con capturas |
 
-El ruso y el chino necesitan el reconocimiento de texto de Windows en ese idioma. Si falta, la aplicación te dice qué añadir.
+**¿Juegas a Dota en ruso o en chino?** La aplicación necesita el reconocimiento de texto de Windows en ese idioma. Un Windows
+en el mismo idioma suele tenerlo ya. Si no, abre la configuración de Windows, **Hora e idioma > Idioma y región** (**Idioma**
+en Windows 10), elige **Agregar un idioma** y añade **ruso** o **chino (simplificado, China)**. No hace falta cambiar el
+idioma de Windows. Si falta, la aplicación avisa y tiene un botón que abre esa configuración.
+
 Si algo se lee mal, [avísanos](https://github.com/umidsodikov/midway-of-madness-plus/issues) con una captura. Mientras tanto
 puedes jugar a Dota en inglés y dejar la aplicación en español.
 
