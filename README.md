@@ -10,6 +10,8 @@ buy in each shop and in which order, which reward to take and which skill to lea
 **[Download the latest release](https://github.com/umidsodikov/midway-of-madness-plus/releases/latest)**, unzip it and open
 `Midway of Madness Plus v2.exe`. Windows 10/11, nothing to install.
 
+[![ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/A3V32CX8CF)
+
 ![Purchases marked in order on Dota's own shop](docs/screenshots/shop-marks.png)
 
 ## Features
@@ -197,6 +199,14 @@ cd ..\app; cargo build --release
 ```
 
 The program is `target\release\mom_plus.exe`. It is one file and runs on its own.
+
+## Support
+
+The app is free. If it helps you, you can support it on Ko-fi, with the button or by scanning the code.
+
+[![ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/A3V32CX8CF)
+
+<a href="https://ko-fi.com/A3V32CX8CF"><img src="docs/support-qr.png" alt="QR code that opens the Ko-fi page" width="160"></a>
 
 ## Credits
 
