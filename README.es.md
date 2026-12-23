@@ -139,6 +139,19 @@ así que indica qué esperar y no es una promesa.
 Las «elecciones mejor valoradas» son el 20 % de jugadores cuyos objetos, Souvenirs y aumentos puntúa más alto el modelo,
 comparados con jugadores del mismo héroe, dificultad y oro parecido. Medido en partidas de las que el modelo no aprendió.
 
+## Lo que no hace
+
+Dota no da a las aplicaciones tu progreso en el evento, así que la aplicación no puede cargarlo todo por sí sola:
+
+- **Los logros no se sincronizan solos.** Abre en Dota la pantalla de logros del evento y pasa el ratón por un logro: la aplicación
+  copia el progreso del recuadro que aparece. Repítelo para actualizarlo.
+- **Tu colección no se carga al iniciar por primera vez.** Pasa el ratón por los logros de antigüedades y de Souvenirs para copiar lo
+  que ya tienes, o márcalos con un clic en la aplicación.
+- **Faltan las partidas anteriores al uso de la aplicación.** **Mis estadísticas** solo muestra partidas en las que estaba abierta.
+- **Las antigüedades y los Souvenirs nuevos solo se registran con la aplicación abierta.** Un Souvenir cuenta tras vencer al primer jefe.
+- **Puede pasar algo por alto**, porque los logros y los Souvenirs se leen de la pantalla. Además, dos parejas de Souvenirs tienen
+  exactamente la misma imagen, así que alguna vez tendrás que marcar uno a mano.
+
 ## Configuración
 
 1. Descarga el zip desde [Releases](https://github.com/umidsodikov/midway-of-madness-plus/releases/latest) y descomprímelo.

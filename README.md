@@ -130,6 +130,19 @@ They were not using this app, and good players may also choose better, so it sho
 "Best-rated choices" are the 20% of players whose items, souvenirs and augments the model rates highest, compared with
 players of the same hero, difficulty and similar gold. Measured on runs the model had not learned from.
 
+## What it doesn't do
+
+Dota doesn't give apps your event progress, so the app can't load all of it by itself:
+
+- **Achievements don't sync on their own.** Open the event's Achievements screen in Dota and point at an achievement: the app copies
+  the progress from its tooltip. Do it again to update it.
+- **Your collection isn't loaded at the first start.** Point at the antique and souvenir achievements to copy what you already have,
+  or click antiques and souvenirs in the app to tick them.
+- **Runs from before you used the app are missing.** **My stats** shows only runs the app was open for.
+- **New antiques and souvenirs are tracked only while the app is running.** A souvenir counts once the first boss is beaten.
+- **It can miss something**, because achievements and souvenirs are read from the screen. Two pairs of souvenirs also look exactly
+  the same, so now and then you may have to tick one yourself.
+
 ## Setup
 
 1. Download the zip from [Releases](https://github.com/umidsodikov/midway-of-madness-plus/releases/latest) and unzip it.
