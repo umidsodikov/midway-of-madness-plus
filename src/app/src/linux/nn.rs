@@ -43,7 +43,13 @@ impl Eyes {
     }
     /// all text of a picture, once for every reader; `wide` = width of the smaller picture in which text is looked for
     pub fn read(&self, s: &Shot, wide: i32) -> Result<Vec<Vec<Piece>>, String> {
-        let boxes = self.places(s, wide)?; let mut k = self.known.lock().unwrap_or_else(|e| e.into_inner()); k.0 += 1; let now = k.0;
+        let boxes = self.places(s, wide)?; let out = self.texts(s, &boxes)?;
+        Ok((0..self.recs.len()).map(|r| boxes.iter().zip(&out).map(|(b, t)| (b, t[r].clone())).filter(|(_, t)| !t.is_empty()).map(|(b, s)| Piece { s, x: b.x0 as f32, y: b.y0 as f32, w: b.w() as f32, h: b.h() as f32 }).collect()).collect())
+    }
+    /// what stands in one place that is known, once for every reader; `at` = left, top, right, bottom
+    pub fn one(&self, s: &Shot, at: [i32; 4]) -> Result<Vec<String>, String> { let r = Rect { x0: at[0].max(0), y0: at[1].max(0), x1: at[2].min(s.w), y1: at[3].min(s.h) }; if r.w() < 3 || r.h() < 3 { return Ok(vec![]); } Ok(self.texts(s, &[r])?.remove(0)) }
+    fn texts(&self, s: &Shot, boxes: &[Rect]) -> Result<Vec<Vec<String>>, String> {
+        let mut k = self.known.lock().unwrap_or_else(|e| e.into_inner()); k.0 += 1; let now = k.0;
         let mut out: Vec<Option<Vec<String>>> = Vec::with_capacity(boxes.len()); let mut todo = Vec::new();
         for (i, b) in boxes.iter().enumerate() {
             let look = look(s, b); let old = k.1.iter_mut().find(|o| (o.w - b.w()).abs() <= 2 && (o.h - b.h()).abs() <= 1 && same(&o.look, &look));
@@ -59,8 +65,8 @@ impl Eyes {
         }); }); if let Some(e) = bad.into_inner().unwrap() { return Err(e); }
         let new = new.into_inner().unwrap();
         for (i, t) in new { out[i] = Some(t.clone()); if let Some((_, look)) = todo.iter().find(|x| x.0 == i) { k.1.push(Known { w: boxes[i].w(), h: boxes[i].h(), look: look.clone(), s: t, at: now }); } }
-        k.1.retain(|o| now - o.at < 40); let n = k.1.len(); if n > 600 { k.1.drain(..n - 600); }
-        Ok((0..self.recs.len()).map(|r| boxes.iter().zip(&out).filter_map(|(b, t)| Some((b, t.as_ref()?[r].clone()))).filter(|(_, t)| !t.is_empty()).map(|(b, s)| Piece { s, x: b.x0 as f32, y: b.y0 as f32, w: b.w() as f32, h: b.h() as f32 }).collect()).collect())
+        k.1.retain(|o| now - o.at < 80); let n = k.1.len(); if n > 600 { k.1.drain(..n - 600); }
+        Ok(out.into_iter().map(|t| t.unwrap_or_else(|| vec![String::new(); self.recs.len()])).collect())
     }
     fn places(&self, s: &Shot, wide: i32) -> Result<Vec<Rect>, String> {
         let k = (wide as f64 / s.w as f64).min(1.0); let r32 = |v: f64| ((v / 32.0).round() as usize).max(1) * 32; let (w, h) = (r32(s.w as f64 * k), r32(s.h as f64 * k));

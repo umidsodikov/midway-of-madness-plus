@@ -33,6 +33,19 @@ pub fn lines(r: &Reader, s: &Shot) -> Result<Vec<Line>, String> {
     let mut v = r.e.read(s, wide(w, h))?.into_iter().map(|v| v.into_iter().map(line).collect::<Vec<_>>()); let first = v.next().unwrap_or_default();
     Ok(match &r.tongue { Some(t) => t.both(first, if r.ru { v.next().unwrap_or_default() } else { vec![] }), None => first })
 }
+/// A second look at the hero's name above the portrait. It is small, and souvenirs count only when it was read: on a screen under 900 lines and for names of
+/// two Chinese signs it is often not found. It always stands in the same place, so it is read there without looking for it.
+pub fn name(r: &Reader, s: &Shot) -> Option<Line> {
+    let (w, h) = (s.w as f64, s.h as f64); let (x0, x1) = (0.27 * w, 0.41 * w); let (y0, y1) = ((0.850 * h) as i32, (0.8625 * h) as i32);
+    let col: Vec<f32> = (x0 as i32..x1 as i32).map(|x| (y0..=y1).map(|y| { let c = s.px(x, y); c.0 * 0.3 + c.1 * 0.59 + c.2 * 0.11 }).fold(0.0, f32::max)).collect();
+    // the middle of the name; on a 16:10 screen the shop's picture stands a little further right
+    let (a, b) = ((0.312 * w - x0) as usize, (0.352 * w - x0) as usize); let top = col.get(a..b)?.iter().copied().fold(0.0, f32::max); if top < 90.0 { return None; }
+    let at = a + col[a..b].iter().position(|c| *c == top)?; let lit = |i: &usize| col[*i] > top * 0.6; let gap = (0.011 * w) as usize;
+    let mut l = at; while let Some(i) = (l.saturating_sub(gap)..l).find(lit) { l = i; } let mut e = at; while let Some(i) = (e + 1..(e + 1 + gap).min(col.len())).rev().find(lit) { e = i; }
+    let side = 0.0045 * h; let (l, e) = (x0 + l as f64, x0 + e as f64 + 1.0); let t = r.e.one(s, [(l - side) as i32, (0.848 * h).round() as i32, (e + side).ceil() as i32, (0.8665 * h).round() as i32]).ok()?;
+    let line = |s: &String| Line { s: s.clone(), x: l / w, y: 0.8525, w: (e - l) / w, h: 0.009, ..Default::default() }; let v = |i: usize| t.get(i).filter(|s| !s.is_empty()).map(line).into_iter().collect::<Vec<_>>();
+    let v = match &r.tongue { Some(k) => k.both(v(0), if r.ru { v(1) } else { vec![] }), None => v(0) }; v.into_iter().find(|l| l.s.chars().any(char::is_alphabetic))
+}
 #[cfg(test)]
 mod t { use super::wide;
     #[test] fn a_tall_cut_out_is_not_shrunk() { assert_eq!(wide(1920.0, 1080.0), 1120); assert_eq!(wide(1280.0, 1024.0), 787); assert_eq!(wide(1050.0, 1390.0), 1120); }

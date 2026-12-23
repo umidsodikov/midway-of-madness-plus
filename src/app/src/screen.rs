@@ -38,6 +38,7 @@ fn slow() {
         if ph != 2 && ph != 1 { let s = small(&shot); let same = last.len() == s.len() && last.iter().zip(&s).filter(|(a, b)| (**a as i32 - **b as i32).abs() > 10).count() < 12; last = s; if !achread::missed() && same && !std::mem::take(&mut again) { continue; } }
         let row = if ph == 2 { capture::grab(p.souvenirs(), 0) } else { None };
         let lines = match ocr::lines(en, &shot) { Ok(l) => { fails = 0; l } Err(e) => { fails += 1; if fails == 3 { log(&format!("reading the screen fails: {e}")); } continue } };
+        #[cfg(not(windows))] let lines = { let mut l = lines; if ph == 2 { l.extend(ocr::name(en, &shot)); } l };
         let mut sc = Screen { ar: shot.w as f64 / shot.h as f64, lines, ..Default::default() }; let text = read_open(&sc); let mut x = Extra::default();
         let open = if let (2, Some(st)) = (ph, &st) { if let Some(on) = watch(|w| w.text(text, st)) { turned(on, t); on } else { open } } else { false };
         if open { sc.pins = pins::pins(&shot, &sc.lines); if on("icon_match") { sc.icons = iconmatch::scan(&shot, &sc.lines); } }
