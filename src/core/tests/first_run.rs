@@ -96,3 +96,17 @@ fn dawn(level: i32, ranks: [i32; 4]) -> Game { Game { event: true, id: "1".into(
     see(&mut e, "MARS", "STAGE 1-FINALE", &[&a, &b]); see(&mut e, "MARS", "SIDESHOW 1", &[&b, &pair]); assert_eq!(e.run.souvs, [a.clone(), b.clone(), id("proximity_mine")]); assert!(e.run.souvs.iter().all(|s| e.p.coll.contains(s)));
     e.act("coll", &a, &serde_json::json!(false)); see(&mut e, "MARS", "SIDESHOW 1", &[&a, &b]); assert!(!e.p.coll.contains(&a));
 }
+/// the last run is for the time between two games: from the hero pick on it makes room
+#[test] fn the_last_run_hides_while_a_game_is_on() {
+    let mut e = Engine::new(data(), Profile::default(), Run::default(), None); e.game(1000, dawn(1, [0; 4])); e.game(2000, Game { won: Some(true), state: "post_game".into(), ..dawn(3, [1, 0, 0, 0]) }); assert!(!e.view(2000)["recap"].is_null());
+    e.game(3000, Game::default()); let v = e.view(3000); assert!(!v["recap"].is_null() && !v["build"].is_null() && !v["skills"].is_null());   // the menu: the last run and the usual cards
+    let next = |state: &str, hero: &str| Game { event: true, id: "2".into(), state: state.into(), hero: hero.into(), level: 1, alive: true, ..Default::default() };
+    for (i, (s, h)) in [("wait_for_players_to_load", ""), ("hero_selection", ""), ("strategy_time", DAWN), ("pre_game", DAWN), ("game_in_progress", DAWN)].into_iter().enumerate() { let t = 4000 + i as i64 * 1000; e.game(t, next(s, h)); assert!(e.view(t)["recap"].is_null(), "{s}"); }
+    assert_eq!(e.view(9000)["state"], "run"); e.game(10000, Game::default()); assert!(!e.view(10000)["recap"].is_null());
+}
+#[test] fn an_added_picture_only_adds() {
+    let mut e = Engine::new(data(), Profile::default(), Run::default(), None); let id = |s: &str| format!("{REL}{s}"); let l = |v: &[&str]| v.iter().map(|s| id(s)).collect::<Vec<_>>(); e.p.coll.insert(id("boomstick"));
+    let v = e.picture(1000, &[("souvenirs".into(), 2, 4, vec![], vec![]), ("souvenirs".into(), 2, 4, l(&["colosseum", "gatling_core"]), l(&["boomstick", "sea_legs"]))]); assert_eq!((v.len(), &v[0]["read"], &v[0]["new"]), (1, &4.into(), &2.into())); assert_eq!(e.p.coll.len(), 3); assert_eq!(e.p.ach["souvenirs"].n, 2);
+    e.picture(2000, &[("souvenirs".into(), 1, 4, l(&["colosseum"]), l(&["gatling_core", "boomstick", "sea_legs"]))]); assert_eq!((e.p.ach["souvenirs"].n, e.p.coll.len()), (2, 3));   // an older one
+    e.picture(3000, &[("souvenirs".into(), 3, 4, l(&["sea_legs", "tailwind", "curiosity", "overload", "tag_team"]), vec![])]); assert_eq!(e.p.coll.len(), 3);   // more than the game counts
+}

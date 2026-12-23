@@ -211,6 +211,18 @@ impl Engine {
             let fewer = self.reward.as_ref().is_some_and(|(_, o)| { let there = norm(&o.npc); let has = sc.lines.iter().any(|l| l.y > 0.25 && l.y < 0.4 && norm(&l.s).contains(&there)); match &r { None => has, Some(n) => n.npc == o.npc && n.opts.len() < o.opts.len() && n.opts.iter().all(|x| o.opts.iter().any(|y| y.id == x.id)) } });
             match r { _ if fewer => self.reward.as_mut().unwrap().0 = t, Some(r) => { let k = r.opts.iter().map(|o| o.id.as_str()).collect::<Vec<_>>().join("|"); if self.reward_wait == k || self.reward.is_none() { self.reward = Some((t, r)); } self.reward_wait = k; } None => { if self.reward.as_ref().is_some_and(|r| t - r.0 > 900) { self.reward = None; } self.reward_wait.clear(); } } } else { self.reward = None; }
     }
+    /// Achievements from a picture the player added. It can be older than what is known, so it only adds. Gives back what was read.
+    pub fn picture(&mut self, t: i64, v: &[(String, i64, i64, Vec<String>, Vec<String>)]) -> Vec<Value> {
+        let mut out: Vec<Value> = Vec::new();
+        for (title, n, m, done, todo) in v.iter().filter(|x| !x.3.is_empty() || !x.4.is_empty()) {
+            let mut one = ach::Book::new(); if !ach::add(&mut one, title, *n, *m, t, done, todo) { continue; } let Some(a) = one.into_values().next() else { continue }; let read = known(&a); let mut new = 0;
+            if self.p.ach.get(&a.key).is_none_or(|o| a.n >= o.n) { let at = t.max(self.p.ach.get(&a.key).map_or(0, |o| o.at)); ach::add(&mut self.p.ach, title, *n, *m, at, done, todo); }
+            // more coloured pictures than the game counts: the list was not read well enough to tick anything
+            if a.done.len() as i64 <= a.n + 1 && matches!(a.key.as_str(), "antiques" | "souvenirs") { for i in &a.done { if self.p.coll.insert(i.clone()) { new += 1; } } }
+            self.dirty = true; self.note(format!("picture: {} {}/{}, {read} read, {new} new", a.key, a.n, a.m)); let v = json!({"key": a.key, "n": a.n, "m": a.m, "read": read, "new": new});
+            match out.iter_mut().find(|o| o["key"] == v["key"]) { Some(o) => if o["read"].as_u64() < v["read"].as_u64() { *o = v }, None => out.push(v) }
+        } out
+    }
     fn coll_from_ach(&mut self) { for k in ["antiques", "souvenirs"] { if let Some(a) = self.p.ach.get(k) { if a.at == self.t && !a.done.is_empty() && (a.done.len() + a.todo.len()) as i64 * 10 >= a.m * 9 && (a.done.len() as i64 - a.n).abs() <= 3 { for i in &a.done { self.p.coll.insert(i.clone()); } if a.done.len() as i64 >= a.n && a.done.len() + a.todo.len() >= a.m as usize { for i in &a.todo { self.p.coll.remove(i); } } } } } }
     fn read_team(&mut self, x: &Extra, sc: &Screen) {
         let mates: Vec<String> = x.team.iter().filter(|h| **h != self.run.hero).cloned().collect();
@@ -303,11 +315,11 @@ impl Engine {
     pub fn shop_open(&self) -> bool { self.shop.is_some() }
 
     pub fn view(&self, t: i64) -> Value {
-        let r = &self.run; let live = self.g.live() && self.g.id == r.id && r.won.is_none(); let pick = self.g.picking() && self.g.hero.is_empty();
+        let r = &self.run; let mine = !r.hero.is_empty() && self.g.id == r.id && r.won.is_none(); let live = mine && (self.g.live() || (self.g.picking() && !self.g.hero.is_empty())); let playing = self.g.event && self.g.won.is_none() && !self.g.state.is_empty() && self.g.state != "post_game" && !(self.g.id == r.id && r.won.is_some()); let pick = self.g.picking() && self.g.hero.is_empty();
         let mut v = json!({"lang": self.d.lang, "game": self.d.game, "state": if live { "run" } else if pick { "pick" } else if r.won.is_some() && self.g.event && self.g.id == r.id { "done" } else { "idle" }, "shop": self.shop.is_some(), "wide": self.shop.as_ref().is_some_and(|s| s.wide()), "compact": self.p.on("compact"), "set": FEATURES.iter().map(|f| (f.0.to_string(), Value::from(self.p.on(f.0)))).collect::<serde_json::Map<_, _>>()});
         if pick { let p = self.picks(); v["pick"] = json!({"allies": self.allies.iter().map(|a| self.thing(a)).collect::<Vec<_>>(), "best": p.iter().take(8).map(|x| { let mut o = self.thing(&x.id); o["score"] = x.score.into(); o["why"] = x.why.clone().into(); o["need"] = x.need.into(); o }).collect::<Vec<_>>()}); }
         // nothing is running: the run that ended last
-        if !live && !pick && self.p.on("recap") { if let Some(l) = Some(r).filter(|r| r.won.is_some()).into_iter().chain(&self.p.last).max_by_key(|r| r.t0) { v["recap"] = recap::recap(&self.d, l, &self.p.past, &|i| self.thing(i)); } }
+        if !live && !pick && !playing && self.p.on("recap") { if let Some(l) = Some(r).filter(|r| r.won.is_some()).into_iter().chain(&self.p.last).max_by_key(|r| r.t0) { v["recap"] = recap::recap(&self.d, l, &self.p.past, &|i| self.thing(i)); } }
         if r.hero.is_empty() { return v; }
         v["hero"] = self.thing(&r.hero); v["diff"] = json!({"n": r.diff, "name": self.d.diff(r.diff), "sure": r.diff_sure}); v["round"] = r.round.into(); v["gold"] = self.g.gold.into(); v["level"] = self.g.level.into();
         if let Some(b) = &r.build {
@@ -351,7 +363,7 @@ impl Engine {
         json!({"note": {"title": self.d.tr(ODDS_TITLE), "text": say}, "antiques": self.d.antiques.iter().filter(|a| self.d.item(a).is_some()).map(|a| { let mut o = told(a); if text { o["gives"] = self.d.gives(a).into(); o["about"] = self.d.about(a).trim().into(); } o["have"] = has(a).into(); o["parts"] = self.d.parts(a).iter().map(|p| told(p)).collect::<Vec<_>>().into(); o["recipe"] = self.d.items[a].recipe.into(); let mut h: Vec<(f64, &String)> = self.d.items[a].heroes.iter().map(|h| (self.d.item_runs(h, a) / 100.0 * 0.2 + self.d.item_points(h, a, 5), h)).collect(); h.sort_by(|a, b| b.0.total_cmp(&a.0).then(a.1.cmp(b.1))); o["heroes"] = h.iter().take(8).map(|h| self.thing(h.1)).collect::<Vec<_>>().into(); o }).collect::<Vec<_>>(),
             "souvenirs": all_s.iter().map(|s| { let mut o = self.thing(&s.id); o["have"] = has(&s.id).into(); o["core"] = s.core.clone().into(); o["flex"] = s.flex.clone().into(); o["tip"] = self.d.about(&s.id).into(); o }).collect::<Vec<_>>(),
             "heroes": self.d.heroes().iter().map(|h| { let mut o = self.thing(h); o["king"] = king.contains(h).into(); let p: Vec<&Past> = self.p.past.iter().filter(|p| p.hero == *h).collect(); o["runs"] = p.len().into(); o["wins"] = p.iter().filter(|p| p.won).count().into(); o }).collect::<Vec<_>>(),
-            "achievements": self.p.ach.values().map(|a| json!({"key": a.key, "title": self.d.tr(&a.title), "n": a.n, "m": a.m})).collect::<Vec<_>>(),
+            "achievements": self.p.ach.values().map(|a| json!({"key": a.key, "title": self.d.tr(&a.title), "n": a.n, "m": a.m, "read": known(a)})).collect::<Vec<_>>(),
             "past": self.p.past.iter().rev().map(|p| { let mut o = serde_json::to_value(p).unwrap(); o["hero"] = self.thing(&p.hero); o["items"] = p.items.iter().filter(|i| self.d.cost(i) >= 1000).map(|i| self.thing(i)).collect::<Vec<_>>().into(); o["souvs"] = p.souvs.iter().map(|i| self.thing(i)).collect::<Vec<_>>().into(); o["diff_name"] = p.diff.map(|d| self.d.diff(d).into()).unwrap_or(Value::Null); o }).collect::<Vec<_>>(),
             "features": FEATURES.iter().map(|f| json!({"key": f.0, "on": self.p.on(f.0), "group": f.2, "name": self.d.tr(f.3), "text": self.d.tr(f.4)})).collect::<Vec<_>>(), "text": self.p.text})
     }
@@ -373,3 +385,5 @@ impl Engine {
 pub fn read_open(sc: &Screen) -> bool { let mut tot = 0; for l in &sc.lines { let n = norm(&l.s); if n.contains("rerollshop") || n.contains("reroiishop") || n.contains("limitedtimeoffer") || (n.contains("roll") && n.contains("shop")) { return true; } if n.starts_with("total") && l.y < 0.3 { tot += 1; } } tot >= 2 }
 pub fn skill_name(hero: &str, id: &str) -> String { let h = hero.trim_start_matches(HERO); let s = id.trim_start_matches(h).trim_start_matches('_').trim_end_matches("_dc"); s.split('_').map(|w| { let mut c = w.chars(); c.next().map(|f| f.to_ascii_uppercase().to_string() + c.as_str()).unwrap_or_default() }).collect::<Vec<_>>().join(" ") }
 const _: f64 = tune::GOLD_BAR;
+/// how much of a list is known: once everything you have is found, the rest is what you don't have
+fn known(a: &ach::Ach) -> usize { let r = a.done.len() + a.todo.len(); if r > 0 && a.done.len() as i64 == a.n { a.m as usize } else { r } }

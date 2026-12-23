@@ -17,7 +17,9 @@ pub fn start() -> bool {
 fn answer(r: &mut Request) -> R {
     let head = |k: &'static str| r.headers().iter().find(|h| h.field.equiv(k)).map(|h| h.value.to_string()); let own = [format!("127.0.0.1:{}", port()), format!("localhost:{}", port())];
     let no = |c: u16| send("", "text/plain", false).with_status_code(c); if !head("Host").is_some_and(|h| own.contains(&h)) || head("Origin").is_some_and(|o| !own.iter().any(|h| o == format!("http://{h}"))) { return no(403); }
-    let url = r.url().to_string(); let (path, q) = url.split_once('?').unwrap_or((&url, "")); let post = *r.method() == Method::Post; let mut body = String::new(); if post && r.as_reader().take(8_000_000).read_to_string(&mut body).is_err() { return no(400); } let v: Value = serde_json::from_str(&body).unwrap_or(Value::Null);
+    let url = r.url().to_string(); let (path, q) = url.split_once('?').unwrap_or((&url, "")); let post = *r.method() == Method::Post;
+    if post && path == "/api/picture" { let mut b = Vec::new(); if r.as_reader().take(60_000_000).read_to_end(&mut b).is_err() { return no(400); } return js(crate::check::picture(b)); }
+    let mut body = String::new(); if post && r.as_reader().take(8_000_000).read_to_string(&mut body).is_err() { return no(400); } let v: Value = serde_json::from_str(&body).unwrap_or(Value::Null);
     match (post, path) {
         (true, "/gsi" | "/") => { if v.is_object() { hub::gsi(&v); } send("", "text/plain", false) }
         (true, "/api/act") => { let (w, k) = (v["what"].as_str().unwrap_or(""), v["key"].as_str().unwrap_or("")); let ok = hub::with(|e| e.act(w, k, &v["val"])); if w == "text" || k == "hotkeys" { overlay::keys_changed(); } if k == "compact" { window::compact(v["val"] == true); } js(json!({"ok": ok})) }

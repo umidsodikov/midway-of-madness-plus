@@ -40,7 +40,7 @@ fn programs() {
     while !QUIT.load(Relaxed) { let dota = capture::running(sys::DOTA); hub::app("old", (capture::running(sys::OLD) == Some(true)).into()); hub::app("dota_on", (dota == Some(true)).into());
         #[cfg(target_os = "linux")] hub::app("hidden", if dota == Some(true) && now() - hub::LAST_GSI.load(Relaxed) < 30_000 && capture::hidden() { sys::option().into() } else { Value::Null });
         // two looks in a row, so a hiccup of the system never closes the app in a game
-        match dota { Some(true) => { if !had { look_language(); } had = true; gone = 0; } Some(false) => gone += 1, None => {} } if had && gone >= 3 && now() - hub::LAST_GSI.load(Relaxed) > 20_000 && hub::with(|e| e.p.on("auto_exit")) { log("Dota was closed"); hub::quit(); return; } nap(5); }
+        match dota { Some(true) => { if !had { look_language(); } had = true; gone = 0; } Some(false) => { gone += 1; if gone == 2 && now() - hub::LAST_GSI.load(Relaxed) > 8_000 { hub::with(|e| e.game(now(), Default::default())); } } None => {} } if had && gone >= 3 && now() - hub::LAST_GSI.load(Relaxed) > 20_000 && hub::with(|e| e.p.on("auto_exit")) { log("Dota was closed"); hub::quit(); return; } nap(5); }
 }
 
 // ---- first setup ----

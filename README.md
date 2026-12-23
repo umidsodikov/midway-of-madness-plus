@@ -70,7 +70,7 @@ playing on one screen.
 
 ### Collection and achievements
 Antiques and souvenirs are ticked when you get them. Click an antique for its bonuses, recipe and the heroes it suits. Point at an
-achievement in Dota and your progress is copied. The app always aims for the win: something you still miss goes first only
+achievement in Dota and your progress is copied, or add a screenshot of it with **Add screenshot**. The app always aims for the win: something you still miss goes first only
 when it is about as good. **My stats** shows your own past runs, only to you.
 
 <img src="docs/screenshots/collection.png" alt="Antiques and souvenirs" width="700">
@@ -135,7 +135,7 @@ players of the same hero, difficulty and similar gold. Measured on runs the mode
 Dota doesn't give apps your event progress, so the app can't load all of it by itself:
 
 - **Achievements don't sync on their own.** Open the event's Achievements screen in Dota and point at an achievement: the app copies
-  the progress from its tooltip. Do it again to update it.
+  the progress from its tooltip. A screenshot taken while the list is open works too. Do it again to update it.
 - **Your collection isn't loaded at the first start.** Point at the antique and souvenir achievements to copy what you already have,
   or click antiques and souvenirs in the app to tick them.
 - **Runs from before you used the app are missing.** **My stats** shows only runs the app was open for.

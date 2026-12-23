@@ -9,7 +9,8 @@ use std::sync::{atomic::{AtomicBool, Ordering}, OnceLock};
 
 const N: usize = 6;
 const LEN: usize = N * N * 3;
-struct Ref { id: String, col: Vec<f32>, lum: Vec<f32>, mean: f32 }
+struct Ref { id: String, /// its place in a list sorted by id (souvenirs) and by name (heroes)
+    rank: [usize; 2], col: Vec<f32>, lum: Vec<f32> }
 #[derive(Clone, Copy, PartialEq)]
 enum Kind { Hero, Antique, Souvenir }
 static REFS: [OnceLock<Vec<Ref>>; 3] = [const { OnceLock::new() }; 3];
@@ -17,7 +18,7 @@ static LOADING: AtomicBool = AtomicBool::new(false);
 const BG: (f32, f32, f32) = (24.0, 29.0, 32.0);   // the tooltip's background, #181d20
 
 /// part of the picture that is compared: the middle, so frames, borders and round corners stay out
-fn inner(k: Kind) -> (f64, f64) { match k { Kind::Hero => (0.08, 0.92), Kind::Antique => (0.08, 0.92), Kind::Souvenir => (0.17, 0.83) } }
+fn inner(k: Kind) -> (f64, f64) { match k { Kind::Hero => (0.08, 0.92), Kind::Antique => (0.08, 0.92), Kind::Souvenir => (0.2, 0.8) } }
 fn sample(k: Kind, px: impl Fn(f64, f64) -> (f32, f32, f32)) -> Vec<f32> {
     let (a, b) = inner(k); let mut f = vec![0f32; LEN];
     for gy in 0..N { for gx in 0..N { let i = (gy * N + gx) * 3;
@@ -33,8 +34,8 @@ fn norm(v: &[f32]) -> Vec<f32> {
     let sd = (v.iter().map(|x| (x - m) * (x - m)).sum::<f32>() / v.len() as f32).sqrt().max(0.5);
     v.iter().map(|x| (x - m) / sd).collect()
 }
-fn luma(v: &[f32]) -> Vec<f32> { v.chunks_exact(3).map(|c| 0.3 * c[0] + 0.59 * c[1] + 0.11 * c[2]).collect() }
-fn mean(v: &[f32]) -> f32 { v.iter().sum::<f32>() / v.len() as f32 }
+/// Dota makes what you don't have yet grey by taking the strongest of the three colours
+fn luma(v: &[f32]) -> Vec<f32> { v.chunks_exact(3).map(|c| c[0].max(c[1]).max(c[2])).collect() }
 fn chroma(v: &[f32]) -> f32 { v.chunks_exact(3).map(|c| c[0].max(c[1]).max(c[2]) - c[0].min(c[1]).min(c[2])).sum::<f32>() / (v.len() / 3) as f32 }
 fn dist(a: &[f32], b: &[f32]) -> f32 { a.iter().zip(b).map(|(x, y)| (x - y).abs()).sum::<f32>() / a.len() as f32 }
 
@@ -56,11 +57,12 @@ fn load(k: Kind) -> Vec<Ref> {
             { if let Some(rel) = man["items"][id].as_str() { src.push(wiki(id, rel)); } } } }
         Kind::Souvenir => for (id, rel) in man["souvenirs"].as_object().into_iter().flatten() { if let Some(rel) = rel.as_str() { src.push(wiki(id, rel)); } },
     }
+    let d = crate::hub::data(); let order = [0, 1].map(|by| { let mut v: Vec<(String, &String)> = src.iter().map(|s| (if by == 0 { s.0.to_uppercase() } else { d.en(&s.0).to_uppercase() }, &s.0)).collect(); v.sort(); v.into_iter().enumerate().map(|(i, x)| (x.1, i)).collect::<std::collections::HashMap<&String, usize>>() });
     src.iter().filter_map(|(id, file, url)| {
         let img = picture(file, url)?; let (w, h) = (img.width() as f64, img.height() as f64);
         let raw = sample(k, |u, v| { let p = img.get_pixel(((u * w) as u32).min(img.width() - 1), ((v * h) as u32).min(img.height() - 1)); let a = p[3] as f32 / 255.0;
             (p[0] as f32 * a + BG.0 * (1.0 - a), p[1] as f32 * a + BG.1 * (1.0 - a), p[2] as f32 * a + BG.2 * (1.0 - a)) });
-        let l = luma(&raw); Some(Ref { id: id.clone(), col: norm(&raw), lum: norm(&l), mean: mean(&l) })
+        let l = luma(&raw); Some(Ref { id: id.clone(), rank: [order[0][id], order[1][id]], col: norm(&raw), lum: norm(&l) })
     }).collect()
 }
 fn refs(k: Kind) -> Option<&'static Vec<Ref>> {
@@ -80,10 +82,24 @@ fn progress(s: &str) -> Option<(i64, i64)> {
     let (a, b) = (num(a)?, num(b)?); if b > 0 { Some((a, b)) } else { None }
 }
 
-struct Grid { ids: Vec<(String, bool)>, d: f32, loose: usize }
-fn read_grid(s: &Shot, k: Kind, left: f64, top: f64, u: f64) -> Option<Grid> {
+struct Grid { ids: Vec<(String, bool)> }
+/// how many pixels one unit of Dota's style file is, taken from the list itself: a saved picture can be cut out, made smaller, or have a window edge around it.
+/// The middle of the progress line stays where it is, every size around `u` is tried on the first row.
+fn size_of(s: &Shot, k: Kind, px: f64, mid: f64, u: f64) -> Option<(f32, f64)> {
+    let r = refs(k)?; if r.len() < 2 { return None; } let (w, h, ox, sx, _) = cells(k); let cols = (676.0 / sx).floor() as usize - 1;
+    let fit = |u: f64, dx: f64, dy: f64| { let (mut t, mut n) = (0.0, 0); for c in 0..cols { let (x0, y0) = (px + (ox - 1.0 + c as f64 * sx + dx) * u, mid + (24.5 + ox + dy) * u); if x0 < 0.0 || y0 < 0.0 || x0 + w * u >= s.w as f64 || y0 + h * u >= s.h as f64 { return f32::MAX; }
+        let f = sample(k, |a, b| s.px((x0 + a * w * u) as i32, (y0 + b * h * u) as i32)); let l = luma(&f); let grey = chroma(&f) < 7.0; let (fc, fl) = (norm(&f), norm(&l)); t += r.iter().map(|q| if grey { dist(&fl, &q.lum) } else { dist(&fc, &q.col) }).fold(f32::MAX, f32::min); n += 1; } t / n as f32 };
+    let mut best = (f32::MAX, u, 0.0, 0.0);
+    for i in -34..=34 { let v = u * 1.0075f64.powi(i); for dy in -2..=2 { for dx in -1..=1 { let (dx, dy) = (dx as f64 * 2.0, dy as f64 * 2.0); let d = fit(v, dx, dy); if d < best.0 { best = (d, v, dx, dy); } } } }
+    let c = best; for i in -5..=5 { let v = c.1 * (1.0 + i as f64 * 0.0015); for dy in -1..=1 { for dx in -1..=1 { let (dx, dy) = (c.2 + dx as f64, c.3 + dy as f64); let d = fit(v, dx, dy); if d < best.0 { best = (d, v, dx, dy); } } } }
+    if best.0 < 0.4 { Some((best.0, best.1)) } else { None }
+}
+/// width and height of a picture in the list, its margin, and the steps to the next one
+fn cells(k: Kind) -> (f64, f64, f64, f64, f64) { match k { Kind::Hero => (40.0, 40.0, 2.0, 44.0, 44.0), Kind::Antique => (44.0, 32.0, 2.0, 48.0, 36.0), Kind::Souvenir => (36.0, 36.0, 8.0, 52.0, 52.0) } }
+/// `m`: how many the list should have
+fn read_grid(s: &Shot, k: Kind, left: f64, top: f64, u: f64, m: usize) -> Option<Grid> {
     let r = refs(k)?; if r.is_empty() { return None; }
-    let (w, h, ox, sx, sy) = match k { Kind::Hero => (40.0, 40.0, 2.0, 44.0, 44.0), Kind::Antique => (44.0, 32.0, 2.0, 48.0, 36.0), Kind::Souvenir => (36.0, 36.0, 8.0, 52.0, 52.0) };
+    let (w, h, ox, sx, sy) = cells(k);
     let cell = |c: usize, row: usize, dx: f64, dy: f64| -> Option<Vec<f32>> {
         let (x0, y0) = (left + (ox + c as f64 * sx + dx) * u, top + (ox + row as f64 * sy + dy) * u);
         if x0 < 0.0 || y0 < 0.0 || x0 + w * u >= s.w as f64 || y0 + h * u >= s.h as f64 { return None; }
@@ -94,7 +110,7 @@ fn read_grid(s: &Shot, k: Kind, left: f64, top: f64, u: f64) -> Option<Grid> {
     let find = |f: &[f32]| { let l = luma(f); let grey = chroma(f) < 7.0; let (fc, fl) = (norm(f), norm(&l));
         let mut b = (f32::MAX, 0usize); let mut b2 = (f32::MAX, 0usize);
         for (i, q) in r.iter().enumerate() { let d = if grey { dist(&fl, &q.lum) } else { dist(&fc, &q.col) }; if d < b.0 { b2 = b; b = (d, i); } else if d < b2.0 { b2 = (d, i); } }
-        (b.0, b.1, b2.0, b2.1, mean(&l) / r[b.1].mean.max(1.0), grey) };
+        (b.0, b.1, b2.0, b2.1, grey) };
     let cols = (676.0 / sx).floor() as usize;
     // line the grid up on the first row: text boxes are a pixel or two off
     let mut best = (f32::MAX, 0.0, 0.0);
@@ -105,25 +121,42 @@ fn read_grid(s: &Shot, k: Kind, left: f64, top: f64, u: f64) -> Option<Grid> {
     let (dx, dy) = (best.1, best.2);
     // the last column can wrap when the row fits exactly (13 souvenirs = 676 px)
     let cols = match cell(cols - 1, 0, dx, dy) { Some(f) if !empty(&f) && find(&f).0 < 0.6 => cols, _ => cols - 1 };
-    // row by row until a row has no known picture; a cell that can't be told stays out, it doesn't end the list
-    let mut raw: Vec<(usize, usize, f32, bool)> = Vec::new(); let mut loose = 0;   // picture, runner-up, runner-up's lead, earned
-    let mut sum = 0.0;
-    for row in 0..40 { let (mut good, mut bad) = (Vec::new(), 0);
-        for c in 0..cols { match cell(c, row, dx, dy) { Some(f) if !empty(&f) => { let (d, i, d2, i2, ratio, grey) = find(&f); if d > 0.6 { bad += 1; } else { good.push((i, i2, d2 - d, !(ratio < 0.68 && grey))); sum += d; } } _ => {} } }
-        if good.is_empty() { break; }
-        if bad > good.len() * 2 { break; }   // below the list: other things on the screen
-        loose += good.iter().filter(|g| g.2 < 0.04).count(); raw.extend(good);
+    // row by row until a row has no known picture
+    let mut raw: Vec<(Vec<f32>, Cell)> = Vec::new();
+    for row in 0..40 { let (mut good, mut bad, mut line) = (0, 0, Vec::new());
+        for c in 0..cols { if let Some(f) = cell(c, row, dx, dy).filter(|f| !empty(f)) { let x = find(&f); if x.0 > 0.6 { bad += 1; } else { good += 1; } line.push((f, Cell { d: x.0, i: x.1, i2: x.3, lead: x.2 - x.0, on: !x.4 })); } }
+        if good == 0 || (bad > good * 2 && raw.len() + line.len() != m) { break; }   // below the list: other things on the screen
+        raw.extend(line); if raw.len() == m { break; }
     }
     if raw.is_empty() { return None; }
-    // two souvenirs share one picture: the second one found is the other of the pair; when only one of them is earned, neither is claimed
-    let mut g = Grid { ids: Vec::new(), d: sum / raw.len() as f32, loose };
-    let mut seen: std::collections::HashMap<usize, usize> = Default::default(); let mut drop = std::collections::HashSet::new();
-    for (i, i2, lead, on) in raw { let mut id = i;
-        if let Some(&at) = seen.get(&i) { if lead > 0.02 || seen.contains_key(&i2) { drop.insert(at); continue; } id = i2; if g.ids[at].1 != on { drop.insert(at); drop.insert(g.ids.len()); } }
-        seen.insert(id, g.ids.len()); g.ids.push((r[id].id.clone(), on));
-    }
-    let mut n = 0; g.ids.retain(|_| { n += 1; !drop.contains(&(n - 1)) });
-    Some(g)
+    let far: Vec<Vec<f32>> = raw.iter().map(|(f, c)| if c.on { let f = norm(f); r.iter().map(|q| dist(&f, &q.col)).collect() } else { let f = norm(&luma(f)); r.iter().map(|q| dist(&f, &q.lum)).collect() }).collect();
+    let raw: Vec<Cell> = raw.into_iter().map(|x| x.1).collect(); let ids = [0, 1].into_iter().filter_map(|by| in_order(r, by, &raw, &far)).min_by_key(|x| x.0).map(|x| x.1).unwrap_or_else(|| one_by_one(&raw)); Some(Grid { ids: ids.into_iter().map(|(i, on)| (r[i].id.clone(), on)).collect() })
+}
+/// one picture of the list: its distance to the closest known one, which that is, the runner-up and its lead, and whether you have it (in colour)
+struct Cell { d: f32, i: usize, i2: usize, lead: f32, on: bool }
+/// The list is sorted: first what you have, then the rest, both sorted. So a picture that is hard to tell has to stand between its neighbours.
+/// Gives how many clear ones are out of order too; `None` when it is too many.
+fn in_order(r: &[Ref], by: usize, raw: &[Cell], far: &[Vec<f32>]) -> Option<(usize, Vec<(usize, bool)>)> {
+    let clear = |on: bool| raw.iter().filter(|c| c.on == on && c.d < 0.4 && c.lead > 0.12).map(|c| r[c.i].rank[by]).collect::<Vec<_>>(); let (mut n, mut wrong) = (0, 0); for on in [true, false] { let v = clear(on); n += v.len(); wrong += v.windows(2).filter(|w| w[0] >= w[1]).count(); }
+    if n < 6 || wrong * 20 > n { return None; }
+    let mut all: Vec<usize> = (0..r.len()).collect(); all.sort_by_key(|i| r[*i].rank[by]); let mut out: Vec<(usize, bool)> = Vec::new();
+    for on in [true, false] { let rows: Vec<usize> = (0..raw.len()).filter(|i| raw[*i].on == on).collect(); let free: Vec<usize> = all.iter().copied().filter(|i| !out.iter().any(|o| o.0 == *i)).collect(); if rows.is_empty() { continue; } if rows.len() > free.len() { return None; }
+        // the cheapest way to put every cell on a picture, each one further down the list than the one before
+        let w = free.len(); let mut cost = vec![0f32; w + 1]; let mut took = vec![vec![false; w + 1]; rows.len()];
+        for (a, row) in rows.iter().enumerate() { let mut next = vec![f32::MAX; w + 1]; for b in 1..=w { let here = if cost[b - 1] == f32::MAX { f32::MAX } else { cost[b - 1] + far[*row][free[b - 1]] }; if here < next[b - 1] { next[b] = here; took[a][b] = true; } else { next[b] = next[b - 1]; } } cost = next; }
+        let mut b = w; let mut got = Vec::new(); for a in (0..rows.len()).rev() { while b > 0 && !took[a][b] { b -= 1; } if b == 0 { return None; } if far[rows[a]][free[b - 1]] < 0.8 { got.push((free[b - 1], on)); } b -= 1; } got.reverse(); out.extend(got); }
+    // two souvenirs can share one picture: when they could just as well stand the other way round, neither is claimed
+    let fits = |v: &[(usize, bool)]| [true, false].iter().all(|on| v.iter().filter(|x| x.1 == *on).map(|x| r[x.0].rank[by]).collect::<Vec<_>>().windows(2).all(|w| w[0] < w[1])); let mut drop = Vec::new();
+    for a in 0..r.len() { for b in 0..a { if dist(&r[a].col, &r[b].col) > 0.02 { continue; } let on = |i: usize| out.iter().find(|x| x.0 == i).map(|x| x.1); if on(a) == on(b) { continue; } let other: Vec<_> = out.iter().map(|x| (if x.0 == a { b } else if x.0 == b { a } else { x.0 }, x.1)).collect(); if fits(&other) { drop.extend([a, b]); } } }
+    out.retain(|x| !drop.contains(&x.0)); Some((wrong, out))
+}
+/// every picture by itself, where the order is of no help. Of two that share a picture the second one found is the other of the pair; when only one of them is earned, neither is claimed.
+fn one_by_one(raw: &[Cell]) -> Vec<(usize, bool)> {
+    let mut ids: Vec<(usize, bool)> = Vec::new(); let mut seen: std::collections::HashMap<usize, usize> = Default::default(); let mut drop = std::collections::HashSet::new();
+    for c in raw.iter().filter(|c| c.d <= 0.6) { let mut id = c.i;
+        if let Some(&at) = seen.get(&c.i) { if c.lead > 0.02 || seen.contains_key(&c.i2) { drop.insert(at); continue; } id = c.i2; if ids[at].1 != c.on { drop.insert(at); drop.insert(ids.len()); } }
+        seen.insert(id, ids.len()); ids.push((id, c.on)); }
+    let mut n = 0; ids.retain(|_| { n += 1; !drop.contains(&(n - 1)) }); ids
 }
 
 /// The row under SOUVENIRS next to your gold: every souvenir of the selected hero, 44 apart, four in a line, the lines 72 apart and the last one at the
@@ -145,23 +178,56 @@ pub const ROW: (f64, f64) = (260.0, 230.0); const KNOWN: f32 = 0.38;
 /// the souvenirs in that row; "a|b" when two of them share one picture
 pub fn row(s: &Shot) -> Vec<String> { row_raw(s).into_iter().map(|c| if c.3 <= 0.005 { format!("{}|{}", c.0, c.2) } else { c.0 }).collect() }
 
+/// how high the reader's box around "Progress 93 / 184" is, in units of the style file
+const TEXT: f64 = 13.0;
+/// the size found last on a screen of this shape
+static KEPT: std::sync::Mutex<Option<((i32, i32), f64)>> = std::sync::Mutex::new(None);
+/// the plain dark ground of a tooltip is left of the list, so a search is worth it
+fn on_list(s: &Shot, px: f64, mid: f64, u: f64) -> bool { [18.0, 30.0, 42.0].iter().filter(|dy| { let (x, y) = ((px - 5.0 * u) as i32, (mid + **dy * u) as i32); if x < 0 || y < 0 || x >= s.w || y >= s.h { return false; } let c = s.px(x, y); (c.0 - BG.0).abs().max((c.1 - BG.1).abs()).max((c.2 - BG.2).abs()) < 14.0 }).count() >= 2 }
+fn key_of(k: Option<Kind>, tl: &str, title: &str) -> String { match k { Some(Kind::Hero) => "heroes", Some(Kind::Antique) => "antiques", Some(Kind::Souvenir) => "souvenirs", None if tl.contains("every achievement") => "all", None => title }.into() }
+/// A picture from a file: its text and the lists in it. `None`: it can't be opened or read.
+pub fn from_file(b: &[u8], r: &crate::ocr::Reader) -> Option<Vec<Seen>> {
+    let i = image::load_from_memory(b).ok()?; let k = i.width().max(i.height()) as f64 / 3840f64.min(crate::ocr::most() as f64); let i = if k > 1.0 { i.resize((i.width() as f64 / k) as u32, (i.height() as f64 / k) as u32, image::imageops::FilterType::Triangle) } else { i };
+    let i = i.to_rgba8(); let mut s = Shot { w: i.width() as i32, h: i.height() as i32, bgra: i.into_raw() }; s.bgra.chunks_exact_mut(4).for_each(|p| p.swap(0, 2)); if s.w < 60 || s.h < 60 { return None; }
+    for k in [Kind::Hero, Kind::Antique, Kind::Souvenir] { REFS[k as usize].get_or_init(|| load(k)); }
+    // small letters are read better enlarged
+    let mut out = None; for k in [1.0, 2.0, 1.5, 3.0] { if k > 1.0 && s.w.max(s.h) as f64 * k > 4100f64.min(crate::ocr::most() as f64) { continue; } let big; let s = if k > 1.0 { big = s.sized(k); &big } else { &s };
+        let Ok(l) = crate::ocr::lines(r, s) else { continue }; let v = read(s, &l, r, true); let done = v.iter().any(|x| !x.3.is_empty() || !x.4.is_empty()); if done || out.is_none() { out = Some(v); } if done { break; } } out
+}
+
 /// (title, done, of, what is done, what is open)
 pub type Seen = (String, i64, i64, Vec<String>, Vec<String>);
 /// every "Progress n / m" on the screen with its title; the list tooltips also give what is in them
-pub fn scan(s: &Shot, lines: &[Line], r: &crate::ocr::Reader) -> Vec<Seen> {
+pub fn scan(s: &Shot, lines: &[Line], r: &crate::ocr::Reader) -> Vec<Seen> { read(s, lines, r, false) }
+/// The same for the live screen, with a second look at twice the size: the progress line of a list is small and grey, and on many screens it is not read at once.
+pub fn live(s: &Shot, lines: &[Line], r: &crate::ocr::Reader) -> Vec<Seen> {
+    let v = scan(s, lines, r); if v.iter().any(|x| !x.3.is_empty() || !x.4.is_empty()) || !tooltip(s) || s.w.max(s.h) * 2 > crate::ocr::most() { return v; }
+    let mut v = v; for k in [2.0, 1.5] { let b = s.sized(k); let Ok(l) = crate::ocr::lines(r, &b) else { continue }; let mut n = scan(&b, &l, r); let done = n.iter().any(|x| !x.3.is_empty() || !x.4.is_empty()); n.extend(v); v = n; if done { break; } } v
+}
+/// a good part of the screen has the plain ground of a tooltip with a list
+fn tooltip(s: &Shot) -> bool { let mut n = 0; for y in 0..45 { for x in 0..80 { let c = s.px((2 * x + 1) * s.w / 160, (2 * y + 1) * s.h / 90); if (c.0 - BG.0).abs().max((c.1 - BG.1).abs()).max((c.2 - BG.2).abs()) < 6.0 { n += 1; } } } n > 36 }
+/// `saved`: a picture from a file, where the size of things has to be found out first
+pub fn read(s: &Shot, lines: &[Line], r: &crate::ocr::Reader, saved: bool) -> Vec<Seen> {
     let (w, h) = (s.w as f64, s.h as f64); let u = h / 1080.0;
     let mut out = Vec::new();
     for p in lines { let Some((n, m)) = progress(&p.s) else { continue };
-        let (px, py) = (p.x * w, p.y * h);
+        let (px, py) = (p.x * w, p.y * h); let u = if saved { p.h * h / TEXT } else { u };
         let mut t: Vec<&Line> = lines.iter().filter(|l| (l.x * w - px).abs() < 8.0 * u && l.y * h < py - 4.0 * u && l.y * h > py - 66.0 * u).collect();
         t.sort_by(|a, b| a.y.total_cmp(&b.y));
         let title = t.iter().map(|l| if l.raw.is_empty() { l.s.trim() } else { l.raw.trim() }).collect::<Vec<_>>().join(" "); let title = r.title(&title); let tl = title.to_lowercase();
-        if title.is_empty() { continue; }
+        if title.is_empty() && !saved { continue; }
         let kind = if tl.contains("every hero") && !tl.contains("unlock") { Some(Kind::Hero) } else if tl.contains("different antique") { Some(Kind::Antique) } else if tl.contains("every souvenir") { Some(Kind::Souvenir) } else { None };
+        // the title could not be read, but there is a list: its pictures tell which one it is
+        let kind = if kind.is_none() && saved && on_list(s, px, py + p.h * h / 2.0, u) { [Kind::Hero, Kind::Antique, Kind::Souvenir].into_iter().filter_map(|k| size_of(s, k, px, py + p.h * h / 2.0, u).map(|x| (x.0, k))).min_by(|a, b| a.0.total_cmp(&b.0)).map(|x| x.1) } else { kind }; if title.is_empty() && kind.is_none() { continue; }
         let (mut done, mut todo) = (vec![], vec![]);
         // the list starts 24.5 px under the middle of the progress line
-        if let Some(k) = kind { if let Some(g) = read_grid(s, k, px - 1.0 * u, py + p.h * h / 2.0 + 24.5 * u, u) { let l = |on: bool| g.ids.iter().filter(|x| x.1 == on).map(|x| x.0.clone()).collect::<Vec<_>>(); (done, todo) = (l(true), l(false)); } }
-        let key = match kind { Some(Kind::Hero) => "heroes".into(), Some(Kind::Antique) => "antiques".into(), Some(Kind::Souvenir) => "souvenirs".into(), None if tl.contains("every achievement") => "all".into(), None => title };
+        if let Some(k) = kind { let mid = py + p.h * h / 2.0; let at = |u: f64| read_grid(s, k, px - 1.0 * u, mid + 24.5 * u, u, m as usize); let all = |g: &Option<Grid>| g.as_ref().is_some_and(|g| g.ids.len() as i64 * 10 >= m.min(200) * 8);
+            // Dota can draw its picture smaller than its window, with black next to it
+            let shape = (s.w, s.h); let kept = *KEPT.lock().unwrap_or_else(|e| e.into_inner()); let known = if saved { None } else { Some(kept.filter(|x| x.0 == shape).map_or(u, |x| x.1)) };
+            let mut g = known.and_then(&at); if !all(&g) && refs(k).is_some() && on_list(s, px, mid, known.unwrap_or(u)) { if let Some(v) = size_of(s, k, px, mid, u) { let v = v.1; let n = at(v); if n.as_ref().map_or(0, |n| n.ids.len()) > g.as_ref().map_or(0, |g| g.ids.len()) { if !saved { *KEPT.lock().unwrap_or_else(|e| e.into_inner()) = Some((shape, v)); } g = n; } } }
+            // a handful of a long list is something else on the screen that looks a little like one
+            if let Some(g) = g.filter(|g| g.ids.len() as i64 * 3 >= m.min(200)) { let l = |on: bool| g.ids.iter().filter(|x| x.1 == on).map(|x| x.0.clone()).collect::<Vec<_>>(); (done, todo) = (l(true), l(false)); } }
+        let key = key_of(kind, &tl, &title);
         out.push((key, n, m, done, todo));
     }
     out

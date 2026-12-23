@@ -43,7 +43,7 @@ fn slow() {
         if open { sc.pins = pins::pins(&shot, &sc.lines); if on("icon_match") { sc.icons = iconmatch::scan(&shot, &sc.lines); } }
         if ph == 1 { x.allies = iconmatch::pick_slots(&shot); x.can = match p.row_of_heroes(&capture::grab) { Some((s, h)) => iconmatch::can_pick(&s, Some(h), &sc.lines), None if p.full <= (a.right - a.left) as f64 * 1.012 => iconmatch::can_pick(&shot, None, &sc.lines), None => vec![] }; }
         if ph == 2 { x.souvs = row.map(|s| achread::row(&s)).unwrap_or_default(); x.team = iconmatch::mates(&shot); x.lives = iconmatch::lives(&shot); if on("mate_read") { x.inv = iconmatch::inventory(&shot); } }
-        if on("ach_read") && !open { x.ach = achread::scan(&shot, &sc.lines, en); }
+        if on("ach_read") && !open { x.ach = if ph == 0 { achread::live(&shot, &sc.lines, en) } else { achread::scan(&shot, &sc.lines, en) }; }
         if ph != 0 { let body = serde_json::json!({"k": "look", "shop": open, "screen": &sc, "x": &x}).to_string(); if body != told { hub::record(t, &body); told = body; } }
         let took = now() - t; hub::with(|e| e.screen(t, &sc, &x, Some(open))); if open && looks <= 1 { log(&format!("first shop look: {} ms to read, {} ms in all", took, now() - t)); }
     }

@@ -77,7 +77,7 @@ grande sobre el juego para quien tiene una sola pantalla.
 
 ### Colección y logros
 Las antigüedades y los Souvenirs se marcan cuando los consigues. Haz clic en una antigüedad para ver sus bonificaciones, su receta y los héroes
-a los que les va bien. Señala un logro en Dota y se copia tu progreso. La aplicación siempre busca ganar: lo que
+a los que les va bien. Señala un logro en Dota y se copia tu progreso, o añade una captura con **Añadir captura**. La aplicación siempre busca ganar: lo que
 te falta solo va primero cuando es casi igual de bueno. **Mis estadísticas** muestra tus partidas
 anteriores, solo a ti.
 
@@ -144,7 +144,7 @@ comparados con jugadores del mismo héroe, dificultad y oro parecido. Medido en 
 Dota no da a las aplicaciones tu progreso en el evento, así que la aplicación no puede cargarlo todo por sí sola:
 
 - **Los logros no se sincronizan solos.** Abre en Dota la pantalla de logros del evento y pasa el ratón por un logro: la aplicación
-  copia el progreso del recuadro que aparece. Repítelo para actualizarlo.
+  copia el progreso del recuadro que aparece. También sirve una captura con la lista abierta. Repítelo para actualizarlo.
 - **Tu colección no se carga al iniciar por primera vez.** Pasa el ratón por los logros de antigüedades y de Souvenirs para copiar lo
   que ya tienes, o márcalos con un clic en la aplicación.
 - **Faltan las partidas anteriores al uso de la aplicación.** **Mis estadísticas** solo muestra partidas en las que estaba abierta.

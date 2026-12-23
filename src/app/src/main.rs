@@ -48,7 +48,7 @@ pub fn add_line(name: &str, line: &str, cap: u64, keep: usize) {
 fn main() {
     sys::prepare();
     let a: Vec<String> = std::env::args().skip(1).collect();
-    match a.first().map(|s| s.as_str()) { Some("--check") => return check::run(&a[1..]), Some("--crop") => return check::crop(&a[1..]), Some("--marks") => return check::marks(&a[1..]), Some("--souvenirs") => return check::souvenirs(&a[1..]), Some("--import") => { import::cli(&a[1], &a[2]); return } Some("--grab") => return check::grab(&a[1]), Some("--show") => return standin::show(&a[1..]), Some("--trial") => { overlay_trial(&a[1]); return } _ => {} }
+    match a.first().map(|s| s.as_str()) { Some("--check") => return check::run(&a[1..]), Some("--crop") => return check::crop(&a[1..]), Some("--marks") => return check::marks(&a[1..]), Some("--souvenirs") => return check::souvenirs(&a[1..]), Some("--achievements") => return check::achievements(&a[1..]), Some("--import") => { import::cli(&a[1], &a[2]); return } Some("--grab") => return check::grab(&a[1]), Some("--show") => return standin::show(&a[1..]), Some("--trial") => { overlay_trial(&a[1]); return } _ => {} }
     if !sys::first() && std::env::var("MOM_PORT").is_err() { window::show_other(); return; }
     // what went wrong ends up in the log and, as a short note, in the window
     std::panic::set_hook(Box::new(|i| { let m = i.payload().downcast_ref::<&str>().map(|s| s.to_string()).or_else(|| i.payload().downcast_ref::<String>().cloned()).unwrap_or_default(); log(&format!("ERROR in {}: {m} at {}", std::thread::current().name().unwrap_or("?"), i.location().map(|l| format!("{}:{}", l.file(), l.line())).unwrap_or_default())); }));

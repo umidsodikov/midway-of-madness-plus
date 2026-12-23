@@ -8,6 +8,12 @@ Three numbers, such as 2.1.1:
 
 The number is set in `app/Cargo.toml` and nowhere else. Every build that gets installed has its own number and an entry here.
 
+## 2.11.0 (2026-12-23)
+- Achievements: "Add screenshot" reads a picture taken while a list is open (several at once, or Ctrl+V). It only adds to the collection, it never takes anything away.
+- Achievements: each list says how much of it was read.
+- Run page: without a game it shows the last run with the usual cards under it. In a game, from the hero pick on, only the cards of the run.
+- Fixed: lists of achievements were often not copied, or missing souvenirs and heroes were taken for earned ones. They are now read on every screen shape, also when Dota's picture is smaller than its window.
+
 ## 2.10.1 (2026-12-23)
 - Every souvenir you have is recorded, whether it came from a visitor, the shop or a prize: the app reads the row next to your gold. Before, only some of them were noticed.
 - A souvenir counts for the collection after the first boss, as in the game.
