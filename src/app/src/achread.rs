@@ -80,7 +80,10 @@ pub fn warm_blocking() { for k in [Kind::Hero, Kind::Antique, Kind::Souvenir] { 
 /// "Progress 58 / 186" -> (58, 186)
 fn progress(s: &str) -> Option<(i64, i64)> {
     let t = s.trim(); if !t.to_lowercase().starts_with("progress") { return None; }
-    let (a, b) = t[8..].split_once('/')?;
+    // the thin slash is often read as an apostrophe or as nothing: then two numbers with a gap between them will do
+    let Some((a, b)) = t.get(8..)?.split_once('/') else { let v: Vec<&str> = t.get(8..)?.split(|c: char| !(c.is_ascii_digit() || c == 'O' || c == 'o')).filter(|x| !x.is_empty()).collect(); let [a, b] = v[..] else { return None }; if a.len() > 3 || b.len() > 3 { return None; } let n = |x: &str| x.to_lowercase().replace('o', "0").parse::<i64>().ok(); let (a, b) = (n(a)?, n(b)?);
+        // "201 31": the slash became a 1
+        let a = if a > b + 10 && a % 10 == 1 { a / 10 } else { a }; return if b > 0 && a <= b + 10 { Some((a, b)) } else { None }; };
     let num = |x: &str| { let d: String = x.chars().filter_map(|c| match c { 'O' | 'o' => Some('0'), 'l' | 'I' | '|' => Some('1'), c if c.is_ascii_digit() => Some(c), _ => None }).collect(); d.parse::<i64>().ok() };
     let (a, b) = (num(a)?, num(b)?); if b > 0 { Some((a, b)) } else { None }
 }
@@ -229,9 +232,15 @@ pub fn read(s: &Shot, lines: &[Line], r: &crate::ocr::Reader, saved: bool) -> Ve
             let shape = (s.w, s.h); let kept = *KEPT.lock().unwrap_or_else(|e| e.into_inner()); let known = if saved { None } else { Some(kept.filter(|x| x.0 == shape).map_or(u, |x| x.1)) };
             let mut g = known.and_then(&at); if !all(&g) && refs(k).is_some() && on_list(s, px, mid, known.unwrap_or(u)) { if let Some(v) = size_of(s, k, px, mid, u) { let v = v.1; let n = at(v); if n.as_ref().map_or(0, |n| n.ids.len()) > g.as_ref().map_or(0, |g| g.ids.len()) { if !saved { *KEPT.lock().unwrap_or_else(|e| e.into_inner()) = Some((shape, v)); } g = n; } } }
             // a handful of a long list is something else on the screen that looks a little like one
-            if let Some(g) = g.filter(|g| g.ids.len() as i64 * 3 >= m.min(200)) { let l = |on: bool| g.ids.iter().filter(|x| x.1 == on).map(|x| x.0.clone()).collect::<Vec<_>>(); (done, todo) = (l(true), l(false)); } }
+            if let Some(g) = g.filter(|g| g.ids.len() as i64 * 3 >= m.min(200)) { let l = |on: bool| g.ids.iter().filter(|x| x.1 == on).map(|x| x.0.clone()).collect::<Vec<_>>(); (done, todo) = (l(true), l(false));
+                // antiques you have never built are tents without a name: once all of yours are found, the others are what is missing
+                if k == Kind::Antique { todo = if done.len() as i64 == n { refs(k).into_iter().flatten().filter(|r| !done.contains(&r.id)).map(|r| r.id.clone()).collect() } else { vec![] }; } } }
+        // without a clean slash the count has to agree with the pictures
+        if kind.is_some() && !p.s.contains('/') && (done.len() as i64 - n).abs() > 1 { continue; }
         let key = key_of(kind, &tl, &title);
         out.push((key, n, m, done, todo));
     }
     out
 }
+#[cfg(test)] mod t { use super::progress;
+    #[test] fn a_slash_that_was_not_read() { for (s, v) in [("Progress 23 / 22", Some((23, 22))), ("Progress 23,' 22", Some((23, 22))), ("PROGRESS 20 31", Some((20, 31))), ("PROGRESS 65 f 80", Some((65, 80))), ("PROGRESS I2/ 3l", Some((12, 31))), ("PROGRESS 201 31", Some((20, 31))), ("PROGRESS 184", None), ("PROGRESS 9 3 184", None), ("Progress", None), ("PROGRESS 93184", None)] { assert_eq!(progress(s), v, "{s}"); } } }

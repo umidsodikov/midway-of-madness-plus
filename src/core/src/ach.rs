@@ -32,17 +32,18 @@ pub fn key(title: &str) -> Option<(String, String, i64)> {
     Some((n, c, 0))
 }
 /// numbers that can be true: the reader likes to add a digit ("184" -> "1840")
-fn sane(n: i64, m: i64, real: i64) -> Option<(i64, i64)> {
+/// `over`: the count may go past the goal, as in "23 / 22" for "Build 22 different antiques"
+fn sane(n: i64, m: i64, real: i64, over: bool) -> Option<(i64, i64)> {
     let mut m = m; if real > 0 && m != real { if m / 10 == real || m == real * 10 + m % 10 { m = real } else { return None; } }
     if m > 400 && n * 10 < m { m /= 10; }
-    if m <= 0 || n < 0 || n > m { None } else { Some((n, m)) }
+    if m <= 0 || n < 0 || n > if over { m + 10 } else { m } { None } else { Some((n, m)) }
 }
 pub type Book = BTreeMap<String, Ach>;
 
 /// put one reading into the book; false when it can't be right or says nothing new
 pub fn add(book: &mut Book, title: &str, n: i64, m: i64, at: i64, done: &[String], todo: &[String]) -> bool {
     let k = alias(title).map(|k| { let x = KNOWN.iter().find(|x| x.0 == k).unwrap(); (x.0.to_string(), x.1.to_string(), x.3) }).or_else(|| key(title)); let Some((mut k, t, real)) = k else { return false };
-    let Some((n, m)) = sane(n, m, real) else { return false };
+    let Some((n, m)) = sane(n, m, real, k == "antiques") else { return false };
     // the same unknown title with a misread letter
     if real == 0 && !book.contains_key(&k) { if let Some(o) = book.keys().find(|o| { let max = (k.len().min(o.len()) / 6).max(1); crate::text::lev(o.as_bytes(), k.as_bytes(), max) <= max || (k.len() >= 12 && o.len() >= 12 && (o.contains(&k) || k.contains(o.as_str()))) }) { k = o.clone(); } }
     let old = book.get(&k).cloned(); if old.as_ref().is_some_and(|o| o.at > at) { return false; }
@@ -66,5 +67,6 @@ mod t {
             e("Collect every souvenir (Requires defeating the first boss to count)", 89, 1840, 5), e("Unlock every hero", 9, 22, 3), e("all", 23, 21, 4), e("Win 10 runs without losing a life", 3, 10, 4), e("Win 10 runs vvithout losing a life", 4, 10, 5)]);
         assert_eq!(b.keys().collect::<Vec<_>>().len(), 5, "{b:?}"); assert_eq!((b["upgrades"].n, b["heroes"].n), (64, 19)); assert_eq!((b["souvenirs"].n, b["souvenirs"].m), (90, 184)); assert!(b.values().all(|a| a.n <= a.m));
     }
+    #[test] fn more_antiques_than_the_goal() { let mut b = Book::new(); assert!(add(&mut b, "Build 22 different antiques", 23, 22, 1, &[], &[])); assert_eq!((b["antiques"].n, b["antiques"].m), (23, 22)); assert!(!add(&mut b, "Unlock every hero", 23, 22, 1, &[], &[])); }
     #[test] fn worst3_live_readings_do_not_pile_up() { let mut b = Book::new(); for i in 0..40 { add(&mut b, &format!("PROGRESS {} / 31 0 Earn 80 upgrade points", i), 50 + i / 4, 80, i, &[], &[]); } assert_eq!(b.len(), 1); assert_eq!(b["upgrades"].n, 59); }
 }
