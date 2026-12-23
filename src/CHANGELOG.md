@@ -8,6 +8,9 @@ Three numbers, such as 2.1.1:
 
 The number is set in `app/Cargo.toml` and nowhere else. Every build that gets installed has its own number and an entry here.
 
+## 2.12.2 (2026-12-23)
+- Fixed: souvenirs of teammates, and effects passing over the row, were sometimes counted as yours.
+
 ## 2.12.1 (2026-12-23)
 - Achievements: the antiques are a line with the others again, without pictures, since the Collection shows them. Before Dota's list is read, the count is that of the Collection.
 - Fixed: a hero that was once unticked by hand stayed unticked after a Puppet King win.

@@ -128,3 +128,14 @@ fn dawn(level: i32, ranks: [i32; 4]) -> Game { Game { event: true, id: "1".into(
 #[test] fn antiques_are_the_last_line_and_counted_from_the_collection() {
     let mut e = Engine::new(data(), Profile::default(), Run::default(), None); let a = e.d.antiques[0].clone(); e.act("coll", &a, &true.into()); let b = e.book(); let r = b["achievements"].as_array().unwrap().last().unwrap(); assert_eq!((r["key"].as_str(), r["n"].as_i64(), r["m"].as_i64(), r["read"].as_i64()), (Some("antiques"), Some(1), Some(22), Some(0)));
 }
+/// a real run: two souvenirs of its own and four that were taken from teammates or from an effect over the row
+#[test] fn souvenirs_of_teammates_are_not_mine() {
+    let line = |s: &str, x, y| Line { s: s.into(), x, y, w: 0.05, h: 0.015, ..Default::default() }; let id = |s: &str| format!("{REL}{s}"); let hero = "npc_dota_hero_keeper_of_the_light".to_string();
+    let mut e = Engine::new(data(), Profile::default(), Run::default(), None); e.game(0, Game { event: true, id: "1".into(), state: "game_in_progress".into(), hero, level: 1, gold: 100, alive: true, ..Default::default() }); e.run.mates = vec!["npc_dota_hero_lina".into()]; let mut t = 0;
+    let mut see = |e: &mut Engine, who: &str, v: &[&str], n: usize| for _ in 0..n { t += 800; e.screen(t, &Screen { ar: 1.777, lines: vec![line(who, 0.301, 0.853), line("STAGE 2-2", 0.48, 0.07)], ..Default::default() }, &Extra { souvs: v.iter().map(|s| id(s)).collect(), ..Default::default() }, Some(false)); };
+    see(&mut e, "KEEPER", &["celestial_saddle"], 4); assert_eq!(e.run.souvs, [id("celestial_saddle")]);
+    see(&mut e, "KEEPER OF THE LIGHT", &["sugarsnaps", "celestial_saddle", "sugarsnaps"], 5);
+    see(&mut e, "KEEPER", &["brightest_core", "side_gunner"], 1); see(&mut e, "1'44", &["brightest_core", "side_gunner"], 6); see(&mut e, "", &["wisp_spirits"], 30);
+    see(&mut e, "KEEPER OF THE LIGHT", &["brightest_core", "side_gunner"], 1); see(&mut e, "LINA", &["brightest_core", "side_gunner"], 9); assert_eq!(e.run.souvs, [id("celestial_saddle")]);
+    see(&mut e, "THE LIGHT", &["celestial_saddle", "goblins_greed"], 4); assert_eq!(e.run.souvs, [id("celestial_saddle"), id("goblins_greed")]);
+}

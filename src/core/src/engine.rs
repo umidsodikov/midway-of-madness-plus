@@ -76,8 +76,7 @@ pub struct Extra { /// heroes in the pick bar: (slot, hero, only hovered)
     pub ach: Vec<(String, i64, i64, Vec<String>, Vec<String>)> }
 
 #[derive(Default)]
-pub struct Engine { pub d: Data, pub p: Profile, pub run: Run, pub shop: Option<Shop>, pub g: Game, pub t: i64, pub reward: Option<(i64, Reward)>, reward_wait: String, timer: Option<(i64, i32)>, seat: HashMap<usize, (String, i32)>, pub allies: Vec<String>, pub can: Vec<String>, seen_ach: Vec<(String, i64, i64)>, team_wait: Vec<String>, round_wait: i32, mate_wait: String, souv_wait: Vec<String>, /// a teammate is selected: the row next to the gold shows their souvenirs
-    other: bool, /// closed at (a late look at the old shop must not open it again)
+pub struct Engine { pub d: Data, pub p: Profile, pub run: Run, pub shop: Option<Shop>, pub g: Game, pub t: i64, pub reward: Option<(i64, Reward)>, reward_wait: String, timer: Option<(i64, i32)>, seat: HashMap<usize, (String, i32)>, pub allies: Vec<String>, pub can: Vec<String>, seen_ach: Vec<(String, i64, i64)>, team_wait: Vec<String>, round_wait: i32, mate_wait: String, souv_wait: Vec<(String, u32, i64)>, /// closed at (a late look at the old shop must not open it again)
     closed: i64, pub dirty: bool, pub log: Vec<String>, /// Dota's own language when it could be found out ("" = not known)
     pub dota: String }
 
@@ -175,13 +174,20 @@ impl Engine {
     fn got_souv(&mut self, id: &str) { if !self.d.souvs.contains_key(id) || self.run.souvs.iter().any(|s| s == id) { return; } self.run.souvs.push(id.into()); self.log.push(format!("souvenir: {id}")); self.dirty = true; self.collect_souvs(); }
     /// a souvenir counts for the collection once the first boss is beaten, as in the game
     fn collect_souvs(&mut self) { if !self.p.on("auto_collect") || (self.run.round < 5 && self.run.won != Some(true)) { return; } for s in &self.run.souvs { if self.run.saved.contains(s) { continue; } self.run.saved.push(s.clone()); if self.p.coll.insert(s.clone()) { self.log.push(format!("collected {s}")); self.dirty = true; } } }
-    /// Every souvenir you have stands next to your gold, wherever it came from: a visitor, the shop or a prize. Two looks have to agree.
+    /// Every souvenir you have stands next to your gold, wherever it came from: a visitor, the shop or a prize.
+    /// The row belongs to the selected hero, so it counts only when your own name is read above the portrait. It is cut a moment after the picture with
+    /// the name, and effects pass over it, so three such looks in a row have to agree.
     fn read_souvs(&mut self, x: &Extra, sc: &Screen) {
-        let who = sc.lines.iter().filter(|l| l.y > 0.8 && l.x > 0.25 && l.x < 0.5).find_map(|l| { let n = norm(&l.s); std::iter::once(&self.run.hero).chain(&self.run.mates).position(|m| close(&n, &norm(&self.d.en(m))).is_some()) });
-        if let Some(i) = who { self.other = i > 0; } if self.other { self.souv_wait.clear(); return; }
+        let names: Vec<String> = sc.lines.iter().filter(|l| l.y > 0.8 && l.x > 0.25 && l.x < 0.5).map(|l| norm(&l.s)).filter(|n| n.len() > 2).collect();
+        let is = |h: &String| { let h = norm(&self.d.en(h)); names.iter().any(|n| close(n, &h).is_some()) }; let part = |h: &String| { let h = norm(&self.d.en(h)); names.iter().any(|n| n.len() > 3 && h.contains(n.as_str())) };
+        if self.run.mates.iter().any(is) { self.souv_wait.clear(); return; }
+        if !is(&self.run.hero) && (!part(&self.run.hero) || self.run.mates.iter().any(part)) { return; }
         let suits = |i: &str| self.d.souvs.get(i).is_some_and(|v| v.core.contains(&self.run.hero) || v.flex.contains(&self.run.hero));
         let now: Vec<String> = x.souvs.iter().filter_map(|s| match s.split_once('|') { None => Some(s.clone()), Some((a, b)) => match (suits(a), suits(b)) { (true, false) => Some(a.into()), (false, true) => Some(b.into()), _ => None } }).collect();
-        for s in &now { if self.souv_wait.contains(s) { self.got_souv(s); } } self.souv_wait = now;
+        // nobody has the same souvenir twice: that is something else on the screen
+        if (1..now.len()).any(|i| now[..i].contains(&now[i])) { return; }
+        self.souv_wait = now.into_iter().map(|s| { let w = self.souv_wait.iter().find(|w| w.0 == s); (s, w.map_or(0, |w| w.1) + 1, w.map_or(self.t, |w| w.2)) }).collect();
+        for (s, n, since) in self.souv_wait.clone() { if n >= 3 && self.t - since >= 1000 { self.got_souv(&s); } }
     }
     fn finish(&mut self, won: bool) {
         self.close(self.t); self.run.won = Some(won); self.collect_souvs(); let r = &self.run;
