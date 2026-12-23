@@ -120,3 +120,11 @@ fn dawn(level: i32, ranks: [i32; 4]) -> Game { Game { event: true, id: "1".into(
     for o in v["late"].as_array().unwrap() { let h = &o["how"][0]; assert_eq!(h["id"], o["id"]); let sum: i64 = h["parts"].as_array().unwrap().iter().map(|p| p["need"].as_i64().unwrap()).sum::<i64>() + h["recipe"].as_i64().unwrap(); assert_eq!(sum, h["need"].as_i64().unwrap(), "{}", o["id"]); assert!(v["does"][o["id"].as_str().unwrap()].is_string()); }
     e.run.won = Some(true); e.run.items = vec!["item_cyclone".into()]; e.g.items.clear(); let v = e.view(1000); assert_eq!(v["items"][0]["id"], "item_cyclone"); let n = v["build"]["goals"].as_array().unwrap().len(); assert!(n > 0); let k = v["team"]["has"][0]["key"].as_str().unwrap().to_string(); e.act("teamhas", &k, &true.into()); assert_eq!(e.view(1000)["build"]["goals"].as_array().unwrap().len(), n);
 }
+#[test] fn a_hero_unticked_by_hand_counts_again_once_dota_or_a_win_says_so() {
+    let mut p = Profile::default(); for h in ["npc_dota_hero_invoker", "npc_dota_hero_largo"] { p.hand.insert(h.into(), false); }
+    mom_core::ach::add(&mut p.ach, "Defeat Cogliacci on Puppet King or higher with every hero", 1, 31, 5, &["npc_dota_hero_invoker".into()], &["npc_dota_hero_largo".into()]);
+    let e = Engine::new(data(), p, Run::default(), None); let k = e.king(); assert!(k.contains("npc_dota_hero_invoker") && !k.contains("npc_dota_hero_largo"));
+}
+#[test] fn antiques_are_the_last_line_and_counted_from_the_collection() {
+    let mut e = Engine::new(data(), Profile::default(), Run::default(), None); let a = e.d.antiques[0].clone(); e.act("coll", &a, &true.into()); let b = e.book(); let r = b["achievements"].as_array().unwrap().last().unwrap(); assert_eq!((r["key"].as_str(), r["n"].as_i64(), r["m"].as_i64(), r["read"].as_i64()), (Some("antiques"), Some(1), Some(22), Some(0)));
+}

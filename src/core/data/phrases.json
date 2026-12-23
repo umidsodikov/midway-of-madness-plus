@@ -148,8 +148,6 @@
 "About {n} more wins in 100 runs than with other items for the same gold": ["Примерно на {n} побед больше на 100 игр, чем с другими предметами за то же золото","Unas {n} victorias más cada 100 partidas que con otros objetos por el mismo oro","与同等金钱的其他物品相比，每100局约多赢{n}局"],
 "About {n} fewer wins in 100 runs than with other items for the same gold": ["Примерно на {n} побед меньше на 100 игр, чем с другими предметами за то же золото","Unas {n} victorias menos cada 100 partidas que con otros objetos por el mismo oro","与同等金钱的其他物品相比，每100局约少赢{n}局"],
 "Wins about as often as other items for the same gold": ["Побеждает примерно так же часто, как другие предметы за то же золото","Gana más o menos lo mismo que otros objetos por el mismo oro","胜率与同等金钱的其他物品差不多"],
-"Click if you have not built it yet": ["Нажмите, если вы её ещё не собирали","Haz clic si aún no la has construido","如果还没有合成过，请点击"],
-"Not built yet. Click if you have built it": ["Ещё не собрана. Нажмите, если вы её уже собирали","Aún sin construir. Haz clic si ya la construiste","尚未合成。如果已经合成过，请点击"],
 "Click to see how it is built": ["Нажмите, чтобы увидеть, из чего он собирается","Haz clic para ver cómo se construye","点击查看合成方式"],
 "Should be done by round {n}": ["Собрать к бою {n}","Debería estar listo para la ronda {n}","应在第 {n} 回合前完成"],
 "FINISH {n}": ["СОБРАТЬ {n}","ACABAR {n}","合成 {n}"],

@@ -210,7 +210,10 @@ pub fn scan(s: &Shot, lines: &[Line], r: &crate::ocr::Reader) -> Vec<Seen> { rea
 /// The same for the live screen, with a second look at twice the size: the progress line of a list is small and grey, and on many screens it is not read at once.
 pub fn live(s: &Shot, lines: &[Line], r: &crate::ocr::Reader) -> Vec<Seen> {
     let v = scan(s, lines, r); if v.iter().any(|x| !x.3.is_empty() || !x.4.is_empty()) || !tooltip(s) || s.w.max(s.h) * 2 > crate::ocr::most() { return v; }
-    let mut v = v; for k in [2.0, 1.5] { let b = s.sized(k); let Ok(l) = crate::ocr::lines(r, &b) else { continue }; let mut n = scan(&b, &l, r); let done = n.iter().any(|x| !x.3.is_empty() || !x.4.is_empty()); n.extend(v); v = n; if done { break; } } v
+    let mut v = v; for k in [2.0, 1.5] { let b = s.sized(k); let Ok(l) = crate::ocr::lines(r, &b) else { continue }; let mut n = scan(&b, &l, r); let done = n.iter().any(|x| !x.3.is_empty() || !x.4.is_empty()); n.extend(v); v = n; if done { return v; } }
+    // for the log: what stood there when a list was open but could not be read
+    static SAID: std::sync::Mutex<String> = std::sync::Mutex::new(String::new()); let say = lines.iter().map(|l| l.s.trim()).filter(|s| { let s = s.to_lowercase(); s.starts_with("prog") || s.contains("antique") }).take(8).collect::<Vec<_>>().join(" | ");
+    let mut said = SAID.lock().unwrap_or_else(|e| e.into_inner()); if !say.is_empty() && !MISSED.load(Ordering::Relaxed) && *said != say { crate::log(&format!("achievement list not read: {say}")); *said = say; } v
 }
 /// a good part of the screen has the plain ground of a tooltip with a list
 fn tooltip(s: &Shot) -> bool { let mut n = 0; for y in 0..45 { for x in 0..80 { let c = s.px((2 * x + 1) * s.w / 160, (2 * y + 1) * s.h / 90); if (c.0 - BG.0).abs().max((c.1 - BG.1).abs()).max((c.2 - BG.2).abs()) < 6.0 { n += 1; } } } n > 36 }

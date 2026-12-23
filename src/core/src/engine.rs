@@ -112,7 +112,7 @@ impl Shop { /// four columns: everything right of them stands further out
 fn column(x: f64) -> Option<f64> { THREE.into_iter().chain(FOUR).find(|m| (m - x).abs() < 0.03) }
 
 impl Engine {
-    pub fn new(d: Data, p: Profile, run: Run, shop: Option<Shop>) -> Engine { let mut p = p; if p.diff == 0 { p.diff = 1; } let mut e = Engine { d, p, run, shop, ..Default::default() }; e.speak(); e }
+    pub fn new(d: Data, p: Profile, run: Run, shop: Option<Shop>) -> Engine { let mut p = p; if p.diff == 0 { p.diff = 1; } let mut e = Engine { d, p, run, shop, ..Default::default() }; e.speak(); e.settle(); e }
     /// newer event data
     pub fn renew(&mut self, d: Data) { self.d = d; self.speak(); }
     /// the languages: what is chosen in the settings, else Dota's own
@@ -186,7 +186,7 @@ impl Engine {
     fn finish(&mut self, won: bool) {
         self.close(self.t); self.run.won = Some(won); self.collect_souvs(); let r = &self.run;
         let e = Past { id: r.id.clone(), hero: r.hero.clone(), won, t: self.t, diff: if r.diff_sure { Some(r.diff) } else { None }, level: r.level, items: r.items.clone(), souvs: r.souvs.clone(), mins: r.clock / 60, planned: r.build.as_ref().map(|b| b.goals.iter().map(|g| g.id.clone()).collect()).unwrap_or_default() };
-        self.note(format!("run {} ended: {}", e.id, if won { "won" } else { "lost" })); self.p.past.retain(|p| p.id != e.id); self.p.past.push(e); self.p.last = Some(self.run.clone()); self.dirty = true;
+        self.note(format!("run {} ended: {}", e.id, if won { "won" } else { "lost" })); if won && e.diff.unwrap_or(0) >= 5 { self.p.hand.remove(&e.hero); } self.p.past.retain(|p| p.id != e.id); self.p.past.push(e); self.p.last = Some(self.run.clone()); self.dirty = true;
     }
 
     /// one look at the screen; `shop`: the fast watcher's word on whether the shop is up (None = go by the text)
@@ -195,7 +195,7 @@ impl Engine {
         if self.g.picking() && !x.can.is_empty() { self.can = x.can.clone(); }
         if self.g.picking() { for (s, h, hover) in &x.allies { if *hover && self.g.state != "strategy_time" { continue; } let e = self.seat.entry(*s).or_default(); if e.0 == *h { e.1 += 1; } else { *e = (h.clone(), 1); } }
             let mut v: Vec<(usize, String)> = self.seat.iter().filter(|(_, e)| e.1 >= 2 && e.0 != self.g.hero).map(|(s, e)| (*s, e.0.clone())).collect(); v.sort(); let v: Vec<String> = v.into_iter().map(|x| x.1).collect(); if v != self.allies { self.allies = v; if self.run.id == self.g.id && self.run.mates.len() < 3 { self.run.mates = self.allies.iter().take(3).cloned().collect(); } } }
-        if self.p.on("ach_read") { let mut now = Vec::new(); for (title, n, m, d, o) in &x.ach { let k = (title.clone(), *n, *m); if self.seen_ach.contains(&k) && ach::add(&mut self.p.ach, title, *n, *m, t, d, o) { self.dirty = true; } now.push(k); } self.seen_ach = now; self.coll_from_ach(); }
+        if self.p.on("ach_read") { let mut now = Vec::new(); for (title, n, m, d, o) in &x.ach { let k = (title.clone(), *n, *m); if self.seen_ach.contains(&k) && ach::add(&mut self.p.ach, title, *n, *m, t, d, o) { self.dirty = true; } now.push(k); } self.seen_ach = now; self.coll_from_ach(); self.settle(); }
         if self.run.id.is_empty() || self.run.id != self.g.id || !self.g.live() { return; }
         if let Some(d) = diff_of(sc) { if d != self.run.diff || !self.run.diff_sure { let changed = d != self.run.diff; self.run.diff = d; self.run.diff_sure = true; self.p.diff = d; self.dirty = true; if changed && self.shop.is_none() { self.rebuild("difficulty read"); } } }
         // the number behind SIDESHOW is often not readable: after Stage 2 has begun it is the second one
@@ -222,6 +222,14 @@ impl Engine {
             self.dirty = true; self.note(format!("picture: {} {}/{}, {read} read, {new} new", a.key, a.n, a.m)); let v = json!({"key": a.key, "n": a.n, "m": a.m, "read": read, "new": new});
             match out.iter_mut().find(|o| o["key"] == v["key"]) { Some(o) => if o["read"].as_u64() < v["read"].as_u64() { *o = v }, None => out.push(v) }
         } out
+    }
+    /// A hero unticked by hand stays so only until Dota's own list has it as done.
+    fn settle(&mut self) { if let Some(a) = self.p.ach.get("heroes").filter(|a| a.done.len() as i64 <= a.n) { for h in &a.done { if self.p.hand.get(h) == Some(&false) { self.p.hand.remove(h); self.dirty = true; } } } }
+    /// The progress read from Dota. Antiques come last, and until Dota's list was read their number is that of the collection.
+    fn ach_rows(&self) -> Vec<Value> {
+        let mut v: Vec<Value> = self.p.ach.values().filter(|a| a.key != "antiques").map(|a| json!({"key": a.key, "title": self.d.tr(&a.title), "n": a.n, "m": a.m, "read": known(a)})).collect();
+        let have = self.d.antiques.iter().filter(|a| self.p.coll.contains(*a)).count() as i64; let a = self.p.ach.get("antiques");
+        v.push(json!({"key": "antiques", "title": self.d.tr("Build different antiques"), "n": a.map_or(have, |a| a.n.max(have)), "m": a.map_or(22, |a| a.m), "read": a.map_or(0, known)})); v
     }
     fn coll_from_ach(&mut self) { for k in ["antiques", "souvenirs"] { if let Some(a) = self.p.ach.get(k) { if a.at == self.t && !a.done.is_empty() && (a.done.len() + a.todo.len()) as i64 * 10 >= a.m * 9 && (a.done.len() as i64 - a.n).abs() <= 3 { for i in &a.done { self.p.coll.insert(i.clone()); } if a.done.len() as i64 >= a.n && a.done.len() + a.todo.len() >= a.m as usize { for i in &a.todo { self.p.coll.remove(i); } } } } } }
     fn read_team(&mut self, x: &Extra, sc: &Screen) {
@@ -373,7 +381,7 @@ impl Engine {
         json!({"note": {"title": self.d.tr(ODDS_TITLE), "text": say}, "antiques": self.d.antiques.iter().filter(|a| self.d.item(a).is_some()).map(|a| { let mut o = self.thing(a); if text { o["gives"] = self.d.gives(a).into(); o["about"] = self.d.about(a).trim().into(); } o["have"] = has(a).into(); o["parts"] = self.d.parts(a).iter().map(|p| self.thing(p)).collect::<Vec<_>>().into(); o["recipe"] = self.d.items[a].recipe.into(); let mut h: Vec<(f64, &String)> = self.d.items[a].heroes.iter().map(|h| (self.d.item_runs(h, a) / 100.0 * 0.2 + self.d.item_points(h, a, 5), h)).collect(); h.sort_by(|a, b| b.0.total_cmp(&a.0).then(a.1.cmp(b.1))); o["heroes"] = h.iter().take(8).map(|h| self.thing(h.1)).collect::<Vec<_>>().into(); o }).collect::<Vec<_>>(),
             "souvenirs": all_s.iter().map(|s| { let mut o = self.thing(&s.id); o["have"] = has(&s.id).into(); o["core"] = s.core.clone().into(); o["flex"] = s.flex.clone().into(); o }).collect::<Vec<_>>(),
             "heroes": self.d.heroes().iter().map(|h| { let mut o = self.thing(h); o["king"] = king.contains(h).into(); let p: Vec<&Past> = self.p.past.iter().filter(|p| p.hero == *h).collect(); o["runs"] = p.len().into(); o["wins"] = p.iter().filter(|p| p.won).count().into(); o }).collect::<Vec<_>>(),
-            "achievements": self.p.ach.values().map(|a| json!({"key": a.key, "title": self.d.tr(&a.title), "n": a.n, "m": a.m, "read": known(a)})).collect::<Vec<_>>(),
+            "achievements": self.ach_rows(),
             "past": self.p.past.iter().rev().map(|p| { let mut o = serde_json::to_value(p).unwrap(); o["hero"] = self.thing(&p.hero); o["items"] = p.items.iter().filter(|i| self.d.cost(i) >= 1000).map(|i| self.thing(i)).collect::<Vec<_>>().into(); o["souvs"] = p.souvs.iter().map(|i| self.thing(i)).collect::<Vec<_>>().into(); o["diff_name"] = p.diff.map(|d| self.d.diff(d).into()).unwrap_or(Value::Null); o }).collect::<Vec<_>>(),
             "features": FEATURES.iter().map(|f| json!({"key": f.0, "on": self.p.on(f.0), "group": f.2, "name": self.d.tr(f.3), "text": self.d.tr(f.4)})).collect::<Vec<_>>(), "text": self.p.text})
     }

@@ -25,7 +25,7 @@ fn small(s: &Shot) -> Vec<u8> { let mut v = Vec::with_capacity(64 * 36); for y i
 fn slow() {
     sys::reader_thread();
     let mut rd: Option<(String, usize, i64, Option<ocr::Reader>)> = None;
-    let (mut last, mut told, mut looks, mut fails) = (Vec::new(), String::new(), 0, 0);
+    let (mut last, mut told, mut looks, mut fails) = (Vec::new(), String::new(), 0, 0); let (mut again, mut had) = (false, Vec::new());
     while !QUIT.load(Relaxed) {
         let ph = PHASE.load(Relaxed); let open = watch(|w| w.open); looks = if open { looks + 1 } else { 0 };
         { let g = GO.0.lock().unwrap_or_else(|e| e.into_inner()); let ms = match ph { 2 if open => if looks <= 6 { 30 } else { 350 }, 2 => 600, 1 => 700, _ => 1500 }; let (mut g, _) = GO.1.wait_timeout_while(g, Duration::from_millis(ms), |b| !*b).unwrap_or_else(|e| e.into_inner()); *g = false; }
@@ -35,7 +35,7 @@ fn slow() {
         let Some(en) = rd.as_ref().and_then(|r| r.3.as_ref()) else { continue }; let Some(h) = capture::dota_shown() else { continue }; let on = |k: &str| hub::with(|e| e.p.on(k)); if ph == 0 && !on("ach_read") { continue; }
         let a = capture::dota_area(h); let t = now(); let open = watch(|w| w.open); let st = if ph == 2 { strip(a, open) } else { None }; let p = Place::of(a);
         let Some(shot) = p.shot(match ph { 2 if open => Part::Shop, 2 => Part::Run, 1 => Part::Pick, _ => Part::Menu }, en.width(), &capture::grab) else { continue };
-        if ph != 2 && ph != 1 { let s = small(&shot); let same = last.len() == s.len() && last.iter().zip(&s).filter(|(a, b)| (**a as i32 - **b as i32).abs() > 10).count() < 12; last = s; if !achread::missed() && same { continue; } }
+        if ph != 2 && ph != 1 { let s = small(&shot); let same = last.len() == s.len() && last.iter().zip(&s).filter(|(a, b)| (**a as i32 - **b as i32).abs() > 10).count() < 12; last = s; if !achread::missed() && same && !std::mem::take(&mut again) { continue; } }
         let row = if ph == 2 { capture::grab(p.souvenirs(), 0) } else { None };
         let lines = match ocr::lines(en, &shot) { Ok(l) => { fails = 0; l } Err(e) => { fails += 1; if fails == 3 { log(&format!("reading the screen fails: {e}")); } continue } };
         let mut sc = Screen { ar: shot.w as f64 / shot.h as f64, lines, ..Default::default() }; let text = read_open(&sc); let mut x = Extra::default();
@@ -43,7 +43,9 @@ fn slow() {
         if open { sc.pins = pins::pins(&shot, &sc.lines); if on("icon_match") { sc.icons = iconmatch::scan(&shot, &sc.lines); } }
         if ph == 1 { x.allies = iconmatch::pick_slots(&shot); x.can = match p.row_of_heroes(&capture::grab) { Some((s, h)) => iconmatch::can_pick(&s, Some(h), &sc.lines), None if p.full <= (a.right - a.left) as f64 * 1.012 => iconmatch::can_pick(&shot, None, &sc.lines), None => vec![] }; }
         if ph == 2 { x.souvs = row.map(|s| achread::row(&s)).unwrap_or_default(); x.team = iconmatch::mates(&shot); x.lives = iconmatch::lives(&shot); if on("mate_read") { x.inv = iconmatch::inventory(&shot); } }
-        if on("ach_read") && !open { x.ach = if ph == 0 { achread::live(&shot, &sc.lines, en) } else { achread::scan(&shot, &sc.lines, en) }; }
+        if on("ach_read") && !open { x.ach = if ph == 0 { achread::live(&shot, &sc.lines, en) } else { achread::scan(&shot, &sc.lines, en) };
+            // a list counts when two looks agree, so a new one gets its second look even when nothing moves on the screen
+            let lists: Vec<_> = x.ach.iter().filter(|a| !a.3.is_empty() || !a.4.is_empty()).map(|a| (a.0.clone(), a.1, a.2)).collect(); again = !lists.is_empty() && lists != had; had = lists; }
         if ph != 0 { let body = serde_json::json!({"k": "look", "shop": open, "screen": &sc, "x": &x}).to_string(); if body != told { hub::record(t, &body); told = body; } }
         let took = now() - t; hub::with(|e| e.screen(t, &sc, &x, Some(open))); if open && looks <= 1 { log(&format!("first shop look: {} ms to read, {} ms in all", took, now() - t)); }
     }
