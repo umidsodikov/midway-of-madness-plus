@@ -77,3 +77,9 @@ fn dawn(level: i32, ranks: [i32; 4]) -> Game { Game { event: true, id: "1".into(
     for i in 0..5 { e.screen(2000 + i * 300, &sc, &Extra::default(), Some(true)); }
     let plans: Vec<&String> = e.log.iter().filter(|l| l.starts_with("plan (")).collect(); assert_eq!((e.run.round, plans.len()), (8, 1), "{plans:?}");
 }
+/// an augment is shown on the item that was built from the part it was put in
+#[test] fn augments_stay_with_their_item() {
+    let d = data(); let aug = |on: &str| OwnAug { id: d.affixes[0].id.clone(), tier: 1, on: Some(on.into()) };
+    let r = Run { hero: DAWN.into(), diff: 1, round: 9, won: Some(true), items: vec!["item_satanic".into(), "item_phase_boots".into()], augs: vec![aug("item_phase_boots"), aug("item_blades_of_attack"), aug("item_cloak")], ..Default::default() };
+    let v = recap(&d, &r, &[], &|i: &str| serde_json::json!({"id": i})); assert_eq!(v["augments"].as_array().unwrap().iter().map(|a| a["on"].as_u64()).collect::<Vec<_>>(), [Some(1), Some(1), None]);
+}

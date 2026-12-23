@@ -18,6 +18,12 @@ fn beside(shops: &[ShopLog]) -> Vec<i32> {
 /// Every stage has one shop. Two in a row for the same one mean that the sign with the next stage was not readable.
 fn rounds(shops: &[ShopLog]) -> Vec<i32> { let mut v: Vec<i32> = Vec::new(); for s in shops { let r = match v.last() { Some(l) if s.round <= *l => (*l + if [4, 9].contains(l) { 2 } else { 1 }).min(14), _ => s.round }; v.push(r); } v }
 
+/// Where an augment sits at the end: its item, or the only item of the bag that was built from it.
+fn holder(d: &Data, bag: &[String], on: Option<&str>) -> Option<usize> {
+    fn inside(d: &Data, id: &str, part: &str, deep: usize) -> bool { deep > 0 && d.parts(id).iter().any(|p| *p == part || inside(d, p, part, deep - 1)) }
+    let on = on?; if let Some(i) = bag.iter().position(|b| b == on) { return Some(i); } let v: Vec<usize> = (0..bag.len()).filter(|i| inside(d, &bag[*i], on, 4)).collect(); if v.len() == 1 { Some(v[0]) } else { None }
+}
+
 /// value of everything in the bag
 pub fn worth(d: &Data, bag: &[String]) -> i32 { bag.iter().map(|i| d.cost(i)).sum() }
 
@@ -59,7 +65,7 @@ pub fn recap(d: &Data, r: &Run, past: &[Past], thing: &dyn Fn(&str) -> Value) ->
     let (beside, rounds) = (beside(&r.shops), rounds(&r.shops));
     json!({"won": won, "hero": thing(&r.hero), "diff": if r.diff_sure { d.diff(r.diff) } else { String::new() }, "mins": r.clock / 60, "level": r.level, "round": r.round, "t": r.t0,
         "good": pick(good), "bad": pick(bad), "items": r.items.iter().map(|i| thing(i)).collect::<Vec<_>>(), "souvenirs": r.souvs.iter().map(|i| thing(i)).collect::<Vec<_>>(),
-        "augments": r.augs.iter().map(|a| { let mut o = thing(&a.id); o["tier"] = d.tr(TIERS[a.tier.min(4)]).into(); o }).collect::<Vec<_>>(), "mates": r.mates.iter().map(|i| thing(i)).collect::<Vec<_>>(),
+        "augments": r.augs.iter().map(|a| { let mut o = thing(&a.id); o["tier"] = d.tr(TIERS[a.tier.min(4)]).into(); o["rank"] = a.tier.min(4).into(); o["on"] = holder(d, &r.items, a.on.as_deref()).into(); o }).collect::<Vec<_>>(), "mates": r.mates.iter().map(|i| thing(i)).collect::<Vec<_>>(),
         "deaths": if r.counted { json!(r.deaths.len()) } else { Value::Null }, "spent": spent, "rolls": r.shops.iter().map(|s| s.rolls).sum::<i32>(), "worth": worth(d, &r.items), "beside": beside.last().copied().unwrap_or(0),
         "runs": same.len(), "wins": same.iter().filter(|p| p.won).count(),
         "shops": r.shops.iter().enumerate().map(|(i, s)| { let mut b = s.bought.clone(); b.dedup(); json!({"round": rounds[i], "beside": beside[i], "gold": s.gold, "left": s.left, "worth": s.worth, "public": if s.worth > 0 { d.held(r.diff, rounds[i], 2) as i32 } else { 0 }, "bought": b.iter().map(|i| thing(i)).collect::<Vec<_>>()}) }).collect::<Vec<_>>()})

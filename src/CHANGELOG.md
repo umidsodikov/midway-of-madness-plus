@@ -8,6 +8,9 @@ Three numbers, such as 2.1.1:
 
 The number is set in `app/Cargo.toml` and nowhere else. Every build that gets installed has its own number and an entry here.
 
+## 2.10.0 (2026-12-23)
+- The last run has a new look: your bag with the augments on each item in the colour of their rarity, souvenirs, augments and team side by side, and one timeline with gold, purchases and the public runs.
+
 ## 2.9.0 (2026-12-23)
 - Suggestions for Keeno, Zappy, Smitty, Recycleseus, Ditto, Fortuna, Eggmund and Asmodeal's gold trade.
 - A shop without anything to buy says so next to your gold.
