@@ -91,9 +91,11 @@ impl Eyes {
 }
 
 /// letters with the place where each was seen. An arrow between an old and a new price is no letter, but it leaves a gap between two digits.
+/// In "93 / 184" the 1s are narrow, so an ordinary step looks wide next to them; the round sign behind such a count stands more than half a line's height away.
 fn spaced(v: &[(&str, f32)]) -> String {
     let digit = |s: &str| s.len() == 1 && s.as_bytes()[0].is_ascii_digit(); let mut g: Vec<f32> = v.windows(2).filter(|w| digit(w[0].0) && digit(w[1].0)).map(|w| w[1].1 - w[0].1).collect(); g.sort_by(f32::total_cmp); let usual = g.get(g.len().saturating_sub(1) / 2).copied().unwrap_or(f32::MAX);
-    let mut o = String::new(); for (i, (s, x)) in v.iter().enumerate() { if i > 0 && digit(s) && digit(v[i - 1].0) && g.len() > 2 && x - v[i - 1].1 > usual * 1.7 { o.push(' '); } o.push_str(s); } o
+    let wide = if v.iter().any(|x| x.0 == "/") { (usual * 1.7).max(H as f32 / 2.0) } else { usual * 1.7 };
+    let mut o = String::new(); for (i, (s, x)) in v.iter().enumerate() { if i > 0 && digit(s) && digit(v[i - 1].0) && g.len() > 2 && x - v[i - 1].1 > wide { o.push(' '); } o.push_str(s); } o
 }
 /// two prices side by side ("3,672 2,772") can come out as one word; a comma is always followed by exactly three digits
 pub fn tidy(s: &str) -> String {
@@ -128,5 +130,6 @@ fn same(a: &[u8], b: &[u8]) -> bool { a.len() == b.len() && a.iter().zip(b).all(
 mod t { use super::*;
     #[test] fn two_prices_in_one_word() { assert_eq!(tidy("3,6722,772"), "3,672 2,772"); assert_eq!(tidy("TOTAL: 2,040"), "TOTAL: 2,040"); assert_eq!(tidy("1,266"), "1,266"); assert_eq!(tidy("250"), "250"); assert_eq!(tidy("1,6691"), "1,669"); assert_eq!(tidy("STAGE 2"), "STAGE 2"); }
     #[test] fn a_gap_parts_two_prices() { let v: Vec<(&str, f32)> = ["2", "5", "5", "5", "7", "8"].into_iter().zip([0.0, 24.0, 48.0, 120.0, 144.0, 168.0]).collect(); assert_eq!(spaced(&v), "255 578"); }
+    #[test] fn a_count_stays_whole() { let t = |s: &'static [(&str, f32)]| tidy(&spaced(s)); assert_eq!(t(&[("9", 120.0), ("3", 128.0), (" ", 136.0), ("/", 144.0), (" ", 152.0), ("1", 160.0), ("8", 168.0), ("4", 184.0)]), "93 / 184"); assert_eq!(t(&[("2", 160.0), ("0", 176.0), (" ", 184.0), ("/", 200.0), (" ", 208.0), ("3", 216.0), ("1", 232.0), ("0", 272.0)]), "20 / 31"); }
     #[test] fn a_changed_digit_is_seen() { let mk = |on: bool| { let mut b = vec![20u8; 40 * 20 * 4]; for y in 4..16 { for x in 10..14 { let i = (y * 40 + x) * 4; b[i..i + 3].fill(230); } } if on { for x in 14..20 { let i = (9 * 40 + x) * 4; b[i..i + 3].fill(230); b[i + 160..i + 163].fill(230); } } Shot { w: 40, h: 20, bgra: b } }; let r = Rect { x0: 0, y0: 0, x1: 40, y1: 20 }; assert!(same(&look(&mk(false), &r), &look(&mk(false), &r))); assert!(!same(&look(&mk(false), &r), &look(&mk(true), &r))); }
 }
