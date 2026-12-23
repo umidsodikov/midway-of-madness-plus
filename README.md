@@ -44,7 +44,7 @@ and lose together. Heroes you still need for the achievement move up.
 <img src="docs/screenshots/pick-a-hero.png" alt="The longer hero list in the window" width="700">
 
 ### Rewards
-Which gift, souvenir or augment to take from Crumpy and the clowns.
+What to take from Crumpy, the clowns and other visitors such as Smitty, Ditto or Eggmund.
 
 <img src="docs/screenshots/reward-popup.png" alt="The best reward is marked" width="700">
 

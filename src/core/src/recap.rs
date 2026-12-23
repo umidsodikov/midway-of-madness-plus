@@ -6,6 +6,18 @@ use std::collections::BTreeMap;
 /// lines under "went well" and "went wrong", most telling first
 const LINES: usize = 5;
 
+/// everybody starts with boots
+const START: i32 = 500;
+
+/// Gold that went into something other than items after each shop: augments (many parts are sold with one inside), lives, re-rolls.
+/// Taken from what was paid and what the bag is worth, so it needs no price of a single purchase.
+fn beside(shops: &[ShopLog]) -> Vec<i32> {
+    let start = shops.first().map(|s| if s.round > 2 { (s.worth - (s.gold - s.left).max(0)).max(START) } else { START }).unwrap_or(0); let (mut paid, mut most) = (0, 0);
+    shops.iter().map(|s| { paid += (s.gold - s.left).max(0); most = most.max(paid + start - s.worth); most }).collect()
+}
+/// Every stage has one shop. Two in a row for the same one mean that the sign with the next stage was not readable.
+fn rounds(shops: &[ShopLog]) -> Vec<i32> { let mut v: Vec<i32> = Vec::new(); for s in shops { let r = match v.last() { Some(l) if s.round <= *l => (*l + if [4, 9].contains(l) { 2 } else { 1 }).min(14), _ => s.round }; v.push(r); } v }
+
 /// value of everything in the bag
 pub fn worth(d: &Data, bag: &[String]) -> i32 { bag.iter().map(|i| d.cost(i)).sum() }
 
@@ -23,10 +35,9 @@ pub fn recap(d: &Data, r: &Run, past: &[Past], thing: &dyn Fn(&str) -> Value) ->
     if goals.len() >= 3 && fin == goals.len() { good.push((2.0, d.say("Every item of the last plan was finished, {n} of {m}.", &[("n", &fin.to_string()), ("m", &goals.len().to_string())]))); }
     else if r.round >= 12 && goals.len() >= 3 && fin + 2 <= goals.len() { bad.push((2.5, d.say("Only {n} of {m} planned items were finished.", &[("n", &fin.to_string()), ("m", &goals.len().to_string())]))); }
 
-    // item value after each shop against the middle public run
+    // Item value after the last shop against the middle public run. Only praise: public runs come without the gold in their augments, so less in items says nothing about the player.
     let rows: Vec<(i32, i32, i32)> = r.shops.iter().filter(|s| s.worth > 0).map(|s| (s.round, s.worth, d.held(r.diff, s.round, 2) as i32)).filter(|x| x.2 > 0).collect();
     let late: Vec<&(i32, i32, i32)> = rows.iter().filter(|x| x.0 >= 4).collect();
-    if let Some(x) = late.iter().min_by(|a, b| (a.1 as f64 / a.2 as f64).total_cmp(&(b.1 as f64 / b.2 as f64))) { if (x.1 as f64) < 0.8 * x.2 as f64 { bad.push((4.0, d.say("After the shop for {round} your items were worth {a} gold. Half of the public runs had more than {b}.", &[("round", &stage(d, x.0)), ("a", &g(x.1)), ("b", &g(x.2))]))); } }
     if let Some(x) = late.last() { if x.0 >= 8 && x.1 as f64 >= 1.05 * x.2 as f64 { good.push((4.0, d.say("Your items were worth {a} gold after the last shop, more than in most public runs ({b} in the middle).", &[("a", &g(x.1)), ("b", &g(x.2))]))); } }
 
     // gold carried out of a shop that did not finish anything in the next one
@@ -45,12 +56,13 @@ pub fn recap(d: &Data, r: &Run, past: &[Past], thing: &dyn Fn(&str) -> Value) ->
 
     let pick = |mut v: Vec<(f64, String)>| { v.sort_by(|a, b| b.0.total_cmp(&a.0)); v.into_iter().take(LINES).map(|x| x.1).collect::<Vec<_>>() };
     let same: Vec<&Past> = past.iter().filter(|p| p.hero == r.hero).collect(); let spent: i32 = r.shops.iter().map(|s| (s.gold - s.left).max(0)).sum();
+    let (beside, rounds) = (beside(&r.shops), rounds(&r.shops));
     json!({"won": won, "hero": thing(&r.hero), "diff": if r.diff_sure { d.diff(r.diff) } else { String::new() }, "mins": r.clock / 60, "level": r.level, "round": r.round, "t": r.t0,
         "good": pick(good), "bad": pick(bad), "items": r.items.iter().map(|i| thing(i)).collect::<Vec<_>>(), "souvenirs": r.souvs.iter().map(|i| thing(i)).collect::<Vec<_>>(),
         "augments": r.augs.iter().map(|a| { let mut o = thing(&a.id); o["tier"] = d.tr(TIERS[a.tier.min(4)]).into(); o }).collect::<Vec<_>>(), "mates": r.mates.iter().map(|i| thing(i)).collect::<Vec<_>>(),
-        "deaths": if r.counted { json!(r.deaths.len()) } else { Value::Null }, "spent": spent, "rolls": r.shops.iter().map(|s| s.rolls).sum::<i32>(), "worth": worth(d, &r.items),
+        "deaths": if r.counted { json!(r.deaths.len()) } else { Value::Null }, "spent": spent, "rolls": r.shops.iter().map(|s| s.rolls).sum::<i32>(), "worth": worth(d, &r.items), "beside": beside.last().copied().unwrap_or(0),
         "runs": same.len(), "wins": same.iter().filter(|p| p.won).count(),
-        "shops": r.shops.iter().map(|s| { let mut b = s.bought.clone(); b.dedup(); json!({"round": s.round, "gold": s.gold, "left": s.left, "worth": s.worth, "public": if s.worth > 0 { d.held(r.diff, s.round, 2) as i32 } else { 0 }, "bought": b.iter().map(|i| thing(i)).collect::<Vec<_>>()}) }).collect::<Vec<_>>()})
+        "shops": r.shops.iter().enumerate().map(|(i, s)| { let mut b = s.bought.clone(); b.dedup(); json!({"round": rounds[i], "beside": beside[i], "gold": s.gold, "left": s.left, "worth": s.worth, "public": if s.worth > 0 { d.held(r.diff, rounds[i], 2) as i32 } else { 0 }, "bought": b.iter().map(|i| thing(i)).collect::<Vec<_>>()}) }).collect::<Vec<_>>()})
 }
 /// a round the way Dota names it
 pub fn stage(d: &Data, r: i32) -> String {

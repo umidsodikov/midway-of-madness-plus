@@ -280,16 +280,20 @@ pub fn lives(s: &Shot) -> Option<i32> {
 // Four groups, each in the order of Valve's names; places measured on 4K screenshots.
 const ROW: [(f64, &[&str]); 4] = [(40.0, &["axe", "dawnbreaker", "kunkka", "largo", "legion_commander", "mars", "shredder", "spirit_breaker"]), (968.0, &["gyrocopter", "hoodwink", "kez", "mirana", "sniper", "troll_warlord", "ursa"]),
     (1784.0, &["bex", "crystal_maiden", "dark_seer", "invoker", "keeper_of_the_light", "lina", "muerta", "oracle"]), (2712.0, &["arc_warden", "dazzle", "marci", "snapfire", "techies", "venomancer", "void_spirit", "windrunner"])];
-/// (hero, how colourful its portrait is)
-pub fn row_raw(s: &Shot) -> Vec<(String, f32)> {
-    let k = s.h as f64 / 2160.0; let mut v = Vec::new();
-    for (x0, g) in ROW { for (i, h) in g.iter().enumerate() { let (mut t, mut n) = (0.0, 0.0); for yy in 0..20 { for xx in 0..20 { let (r, g, b) = s.px(((x0 + 112.0 * i as f64 + 8.0 + 80.0 * xx as f64 / 20.0) * k) as i32, ((1734.0 + 100.0 * yy as f64 / 20.0) * k) as i32); t += r.max(g).max(b) - r.min(g).min(b); n += 1.0; } } v.push((format!("npc_dota_hero_{h}"), t / n)); } }
+/// on 21:9 and wider the portraits and the room between the groups are larger; from the middle of the screen
+const WIDE: [f64; 4] = [-2172.0, -1084.0, -125.0, 962.0];
+/// the strip of the screen with the row: (top, bottom), fractions of the height
+pub const ROW_AT: (f64, f64) = (0.8, 0.86);
+/// (hero, how colourful its portrait is). `s` is the whole 16:9 screen, or the strip with the row when `tall` (the height of the screen) is given
+pub fn row_raw(s: &Shot, tall: Option<f64>) -> Vec<(String, f32)> {
+    let mut v = Vec::new(); let k = tall.unwrap_or(s.h as f64) / 2160.0; let big = s.w as f64 / k / 2160.0 > 2.28; let (step, side) = if big { (128.0, 96.0) } else { (112.0, 80.0) }; let up = if tall.is_some() { ROW_AT.0 * 2160.0 } else { 0.0 };
+    for (n, (x0, g)) in ROW.into_iter().enumerate() { let x0 = s.w as f64 / k / 2.0 + if big { WIDE[n] } else { x0 - 1920.0 }; for (i, h) in g.iter().enumerate() { let (mut t, mut n) = (0.0, 0.0); for yy in 0..20 { for xx in 0..20 { let (r, g, b) = s.px(((x0 + step * i as f64 + 8.0 + side * xx as f64 / 20.0) * k) as i32, ((1734.0 - up + 100.0 * yy as f64 / 20.0) * k) as i32); t += r.max(g).max(b) - r.min(g).min(b); n += 1.0; } } v.push((format!("npc_dota_hero_{h}"), t / n)); } }
     v
 }
 /// heroes that can be picked; empty when the row can't be read for certain
-pub fn can_pick(s: &Shot, lines: &[Line]) -> Vec<String> {
-    if (s.w as f64 / s.h as f64 - 16.0 / 9.0).abs() > 0.02 || !lines.iter().any(|l| l.y > 0.7 && l.s.to_lowercase().contains("your hero")) { return vec![]; }
-    let r = row_raw(s); if r.iter().any(|x| x.1 > GREY && x.1 < COLOUR) { return vec![]; } let v: Vec<String> = r.into_iter().filter(|x| x.1 >= COLOUR).map(|x| x.0).collect(); if v.len() >= 3 { v } else { vec![] }
+pub fn can_pick(s: &Shot, tall: Option<f64>, lines: &[Line]) -> Vec<String> {
+    if !lines.iter().any(|l| l.y > 0.7 && l.s.to_lowercase().contains("your hero")) { return vec![]; }
+    let r = row_raw(s, tall); if r.iter().any(|x| x.1 > GREY && x.1 < COLOUR) { return vec![]; } let v: Vec<String> = r.into_iter().filter(|x| x.1 >= COLOUR).map(|x| x.0).collect(); if v.len() >= 3 { v } else { vec![] }
 }
 /// measured: 12 and less when grey or locked, 29 and more in colour
 const GREY: f32 = 17.0; const COLOUR: f32 = 24.0;

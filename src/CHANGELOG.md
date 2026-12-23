@@ -8,6 +8,14 @@ Three numbers, such as 2.1.1:
 
 The number is set in `app/Cargo.toml` and nowhere else. Every build that gets installed has its own number and an entry here.
 
+## 2.9.0 (2026-12-23)
+- Suggestions for Keeno, Zappy, Smitty, Recycleseus, Ditto, Fortuna, Eggmund and Asmodeal's gold trade.
+- A shop without anything to buy says so next to your gold.
+- The last run shows the gold that went into augments, lives and re-rolls, and no longer calls a low item value a mistake.
+- Fixed: a shop with four item columns had marks in the wrong place, or none at all. The marks also follow a column that is scrolled.
+- Fixed: on ultrawide screens the pick screen shows only heroes you can still pick.
+- Fixed: the Grand Finale was sometimes taken for the stage before it.
+
 ## 2.8.1 (2026-12-23)
 - Fixed: on ultrawide screens (21:9, 32:9) the marks and pop-ups stood in the wrong place and the screen was read badly. They now follow Dota's own layout, also on 16:10 and when a 16:9 picture is stretched over the screen.
 

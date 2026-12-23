@@ -27,6 +27,8 @@ pub fn layout(v: &Value, marks: &[Value], p: Place, big: bool) -> Vec<Tile> {
         let frame = kind == "buy"; let fr = |x: f32, y: f32| Op::Box { x: x + 1.5 * u, y: y + 1.5 * u, w: w - 3.0 * u, h: h - 3.0 * u, r: 5.0 * u, fill: 0, line: c, lw: 3.0 * u };
         let pill = |x: f32, y: f32| vec![Op::Box { x, y, w: pw, h: ph, r: ph / 2.0, fill: c, line: INK, lw: 1.5 * u }, Op::Text { x, y, w: pw, h: ph, s: t.clone(), px, bold: true, color: INK, mid: true, lines: 1 }];
         let gap = 3.0 * u; let mut ops = Vec::new();
+        // a line of text left of the gold
+        if kind == "note" { let px = 15.0 * u; let (w, h) = ((text_w(&t, px, true) + 28.0 * u).min(420.0 * u), 30.0 * u); out.push(tile(x0 - 190.0 * u - w, y0 + 1.0 * u, w, h, true, vec![Op::Box { x: 1.0, y: 1.0, w: w - 2.0, h: h - 2.0, r: h / 2.0, fill: PANEL, line: AMBER, lw: 1.5 * u }, Op::Text { x: 0.0, y: 0.0, w, h, s: t.clone(), px, bold: true, color: WHITE, mid: true, lines: 1 }])); continue; }
         match m["at"].as_str().unwrap_or("in") {
             "left" => { let d = pw + gap; if frame { ops.push(fr(d, 0.0)); } ops.extend(pill(0.0, (h - ph) / 2.0)); out.push(tile(x0 - d, y0, w + d, h, true, ops)); }
             "right" => { if frame { ops.push(fr(0.0, 0.0)); } let hh = h.max(ph); ops.extend(pill(w + gap, (hh - ph) / 2.0)); out.push(tile(x0, y0, w + gap + pw, hh, true, ops)); }
@@ -49,7 +51,8 @@ pub fn layout(v: &Value, marks: &[Value], p: Place, big: bool) -> Vec<Tile> {
         out.push(tile(sx(p["x"].as_f64().unwrap_or(0.5)) - w / 2.0, (sy(p["y"].as_f64().unwrap_or(0.4) - 0.125) - h).max(a.top as f32), w, h, false, ops)); } } }
     if on("backstage") && v["shop"] == true { if let Some(l) = v["timer"].as_i64().filter(|l| *l <= 20) { let n = v["plan"]["steps"].as_array().map(|a| a.iter().filter(|x| x["done"] != true && matches!(x["kind"].as_str(), Some("item" | "part" | "finish" | "augment" | "souvenir"))).count()).unwrap_or(0);
         if n > 0 { let (w, h) = (300.0 * u, 34.0 * u); out.push(tile(sx(0.5) - w / 2.0, sy(0.086), w, h, true, vec![Op::Box { x: 1.0, y: 1.0, w: w - 2.0, h: h - 2.0, r: h / 2.0, fill: PANEL, line: AMBER, lw: 2.0 * u }, Op::Text { x: 0.0, y: 0.0, w, h, s: trf(lang, "{l} seconds left, {n} still to buy", &[("l", &l.to_string()), ("n", &n.to_string())]), px: 16.0 * u, bold: true, color: AMBER, mid: true, lines: 1 }])); } } }
-    if big && v["state"] == "run" { out.extend(plan_panel(v, edge(0.829), sy(p.list()), u).into_iter().map(|(x, y, w, h, o)| tile(x, y, w, h, false, o))); }
+    // on a 16:9 screen a shop with four columns leaves no room for it
+    if big && v["state"] == "run" && !(v["wide"] == true && edge(0.829) < sx(0.912)) { out.extend(plan_panel(v, edge(0.829), sy(p.list()), u).into_iter().map(|(x, y, w, h, o)| tile(x, y, w, h, false, o))); }
     out
 }
 type Panel = (f32, f32, f32, f32, Vec<Op>);

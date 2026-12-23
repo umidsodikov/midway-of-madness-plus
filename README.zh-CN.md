@@ -41,7 +41,7 @@ Dota 2 **Midway of Madness** 活动的实时助手。它跟随你的对局，告
 <img src="docs/screenshots/zh-CN/pick-a-hero.png" alt="窗口中更完整的英雄列表" width="700">
 
 ### 奖励
-告诉你该选炸毛怪和小丑的哪个礼物、纪念品或强化。
+告诉你在炸毛怪、小丑以及老铁、复印哥、蛋叔等访客那里该选什么。
 
 <img src="docs/screenshots/zh-CN/reward-popup.png" alt="标出最佳奖励" width="700">
 

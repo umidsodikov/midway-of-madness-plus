@@ -38,6 +38,8 @@ impl Shop {
                 Some(o) => { let pin = c.pinned.or(o.pinned); let x = c.x;
                     if c.sure { if !o.sure { ch.new = true; } else if (o.total - c.total).abs() > 3 { ch.price.push(c.id.clone()); }
                         let ys: Vec<f64> = o.parts.iter().map(|p| p.y).collect(); *o = c; for (p, y) in o.parts.iter_mut().zip(ys) { if p.y == 0.0 { p.y = y; } } }
+                    // a long column can be scrolled, and its cards change their height: the places always follow the last look
+                    else { for p in o.parts.iter_mut() { if let Some(n) = c.parts.iter().find(|n| n.id == p.id && n.y > 0.0) { p.y = n.y; } } }
                     o.pinned = pin; o.x = x; }
                 // in the middle of a re-roll that has not been confirmed yet, wait
                 None => if c.sure && !self.now.cols.iter().any(|o| (o.x - c.x).abs() < SAME_X) || self.now.cols.len() < 5 && !self.now.cols.iter().any(|o| (o.x - c.x).abs() < SAME_X) { if c.sure { ch.new = true; } self.now.cols.push(c); }
@@ -46,7 +48,7 @@ impl Shop {
         self.now.cols.sort_by(|a, b| a.x.total_cmp(&b.x));
         for o in offers { match self.now.offers.iter_mut().find(|x| x.id == o.id) { Some(x) => if o.sure { if !x.sure { ch.new = true; } else if (x.price - o.price).abs() > 3 { ch.price.push(o.id.clone()); } *x = o; }, None => { if o.sure { ch.new = true; } self.now.offers.push(o); } } }
         if r.life.is_some() { if self.now.life.is_none() { ch.new = true; } self.now.life = r.life; } if r.life_max { self.now.life = None; self.now.life_max = true; }
-        if r.reroll.is_some() && (!step || rolled) { self.now.reroll = r.reroll; } if !r.craft.is_empty() { self.now.craft = r.craft.clone(); } self.now.aug_pin = r.aug_pin.or(self.now.aug_pin);
+        if r.reroll.is_some() && (!step || rolled) { self.now.reroll = r.reroll; } if !r.craft.is_empty() { self.now.craft = r.craft.clone(); self.now.craft_at = r.craft_at.clone(); } self.now.aug_pin = r.aug_pin.or(self.now.aug_pin);
         self.wait = wait; ch
     }
     /// enough was read to decide: everything adds up, or this is the third look

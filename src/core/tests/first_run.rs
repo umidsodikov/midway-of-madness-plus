@@ -29,10 +29,17 @@ fn dawn(level: i32, ranks: [i32; 4]) -> Game { Game { event: true, id: "1".into(
 #[test] fn the_recap_tells_good_from_bad() {
     let d = data(); let shop = |round, left, worth, bought: &[&str]| ShopLog { round, gold: 3000, left, worth, bought: bought.iter().map(|s| s.to_string()).collect(), ..Default::default() }; let name = |i: &str| serde_json::json!({"id": i});
     let r = Run { hero: DAWN.into(), diff: 5, round: 12, won: Some(false), counted: true, deaths: vec![3, 7, 7, 7, 9], items: vec!["item_satanic".into()], shops: vec![shop(7, 2000, 4000, &[]), shop(8, 100, 12000, &["item_boots"])], ..Default::default() };
-    let v = recap(&d, &r, &[], &name); let s = v["bad"].to_string(); assert!(s.contains("4,000") && s.contains("2,000 gold") && s.contains("Stage 2-2 (3)"), "{s}"); assert!(v["good"].to_string().contains("Satanic"));
+    let v = recap(&d, &r, &[], &name); let s = v["bad"].to_string(); assert!(!s.contains("4,000") && s.contains("2,000 gold") && s.contains("Stage 2-2 (3)"), "{s}"); assert!(v["good"].to_string().contains("Satanic"));
     // gold that finished an item in the next shop was well kept
     let r = Run { shops: vec![shop(7, 2000, 11000, &[]), shop(8, 100, 14000, &["item_satanic"])], ..r }; assert!(!recap(&d, &r, &[], &name)["bad"].to_string().contains("next shop"));
 }
+/// parts are sold with an augment inside: what was paid above the value of the bag is shown, and a stage that could not be read is not listed twice
+#[test] fn the_recap_counts_gold_in_augments() {
+    let d = data(); let shop = |round, gold, left, worth| ShopLog { round, gold, left, worth, ..Default::default() };
+    let r = Run { hero: DAWN.into(), diff: 1, round: 14, won: Some(true), shops: vec![shop(2, 1116, 416, 950), shop(3, 1713, 163, 2150), shop(13, 4637, 112, 5000), shop(13, 5287, 268, 7000)], ..Default::default() };
+    let v = recap(&d, &r, &[], &|i: &str| serde_json::json!({"id": i})); let s = v["shops"].as_array().unwrap(); assert_eq!(s.iter().map(|x| x["beside"].as_i64().unwrap()).collect::<Vec<_>>(), [250, 600, 2275, 5294]); assert_eq!(s[3]["round"], 14); assert_eq!(v["beside"], 5294);
+}
+#[test] fn a_worn_grand_finale_is_read() { let l = Line { s: "up NEXT: CRAND FINALE".into(), x: 0.4615, y: 0.0676, w: 0.08, h: 0.01, ..Default::default() }; assert_eq!(round_of(&Screen { ar: 16.0 / 9.0, lines: vec![l], ..Default::default() }), Some((14, true))); }
 #[test] fn something_still_missing_only_breaks_a_tie() {
     let d = data(); for h in d.heroes() { let c = Ctx { hero: h, diff: 5, round: 1, factor: 1.0, cap: 9, ..Default::default() }; let all = Ctx { coll: d.antiques.iter().cloned().collect(), ..c.clone() }; let score = |b: &Build| b.goals.iter().map(|g| g.points).sum::<f64>(); let (a, b) = (score(&choose(&d, &c, None)), score(&choose(&d, &all, None))); assert!(a >= b - 1.6, "{}: {a} against {b}", c.hero); }
 }

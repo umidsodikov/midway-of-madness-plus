@@ -89,7 +89,7 @@ pub fn round_of(sc: &Screen) -> Option<(i32, bool)> {
             let Some(s) = dig(r.first()) else { continue }; let rest: String = r[1..].iter().collect(); // only pieces of "FINALE" are readable at times: "FLU", "LE"
             if rest.starts_with('F') || rest.len() >= 2 && rest.ends_with('E') { return Some((STAGE[s][3], up)); } if let Some(k) = dig(r.get(1)) { return Some((STAGE[s][k - 1], up)); } }
         if let Some(i) = n.find("SIDESH") { return Some((if n[i..].ends_with('2') { 10 } else { 5 }, up)); }
-        if n.contains("GRANDF") { return Some((14, up)); } if n.contains("ENCORE") || n.contains("ENC0RE") { return Some((15, up)); } }
+        if n.contains("GRANDF") || n.contains("ANDFINALE") || n.contains("NEXT") && n.ends_with("FINALE") { return Some((14, up)); } if n.contains("ENCORE") || n.contains("ENC0RE") { return Some((15, up)); } }
     None
 }
 /// "5 PUPPET KING" -> 5
@@ -100,6 +100,13 @@ pub fn diff_of(sc: &Screen) -> Option<i32> {
         return Some(if w == 5 { near.filter(|n| *n >= 6).unwrap_or(6) } else { w as i32 + 1 }); }
     None
 }
+
+/// The columns of a shop always stand in the same places, three of them or four; a title only says roughly which one it is. Fractions of a 16:9 screen.
+const THREE: [f64; 3] = [0.2628, 0.4203, 0.5773];
+const FOUR: [f64; 4] = [0.1844, 0.3417, 0.499, 0.6563];
+impl Shop { /// four columns: everything right of them stands further out
+    fn wide(&self) -> bool { self.now.cols.iter().any(|c| column(c.x).is_some_and(|m| FOUR.contains(&m))) } }
+fn column(x: f64) -> Option<f64> { THREE.into_iter().chain(FOUR).find(|m| (m - x).abs() < 0.03) }
 
 impl Engine {
     pub fn new(d: Data, p: Profile, run: Run, shop: Option<Shop>) -> Engine { let mut p = p; if p.diff == 0 { p.diff = 1; } let mut e = Engine { d, p, run, shop, ..Default::default() }; e.speak(); e }
@@ -256,17 +263,19 @@ impl Engine {
         let mut v = Vec::new(); let Some(s) = &self.shop else { return v }; if s.made == 0 || !self.p.on("marks") { return v; }
         // a re-roll is shown when nothing is left to buy before it
         let todo = s.plan.iter().any(|p| p.buys() && p.kind != Kind::Reroll && !p.done);
-        let mut n = 0; let mut used = HashSet::new();
+        let mut n = 0; let mut used = HashSet::new(); let wide = s.wide();
         for p in &s.plan { let col = p.col.as_ref().and_then(|c| s.now.cols.iter().find(|x| x.id == *c)); let offer = s.now.offers.iter().find(|o| o.id == p.id); if p.buys() && p.kind != Kind::Reroll { n += 1; }
-            // the three columns always stand in the same places; the title only says which one it is
-            let mid = |x: f64| [0.2628, 0.4203, 0.5773].into_iter().find(|m| (m - x).abs() < 0.03).unwrap_or(x);
+            let mid = |x: f64| column(x).unwrap_or(x);
             let head = |c: &Column| (mid(c.x), 0.197, 0.05, 0.066); let card = |x: f64, y: f64| (x, y + 0.011, 0.142, 0.052);
-            let (pos, text) = match p.kind { Kind::Finish if offer.is_none() => (col.map(head), self.d.say("FINISH {n}", &[("n", &n.to_string())])), Kind::Item if offer.is_none() => (col.map(head), self.d.say("BUY {n}", &[("n", &n.to_string())])), Kind::Part => (col.and_then(|c| c.parts.iter().find(|x| x.id == p.id && x.y > 0.0).map(|x| card(mid(c.x), x.y))), self.d.say("BUY {n}", &[("n", &n.to_string())])),
-                Kind::Item | Kind::Finish | Kind::Souvenir | Kind::Augment => (offer.map(|o| card(o.x, o.y)), self.d.say("BUY {n}", &[("n", &n.to_string())])), Kind::Pin => (col.filter(|c| c.pinned != Some(true)).map(|c| (mid(c.x), 0.146, 0.03, 0.026)), self.d.tr("PIN")), Kind::Reroll => (Some((0.536, 0.824, 0.112, 0.036)), self.d.tr("RE-ROLL")), Kind::Life => (Some((0.737, 0.738, 0.142, 0.1)), self.d.say("BUY {n}", &[("n", &n.to_string())])), _ => (None, String::new()) };
+            let (pos, text) = match p.kind { Kind::Finish if offer.is_none() => (col.map(head).or_else(|| s.now.craft.iter().position(|x| (x - p.price).abs() <= 2).and_then(|i| s.now.craft_at.get(i)).map(|c| (c.0, c.1, 0.086, 0.05))), self.d.say("FINISH {n}", &[("n", &n.to_string())])), Kind::Item if offer.is_none() => (col.map(head), self.d.say("BUY {n}", &[("n", &n.to_string())])), Kind::Part => (col.and_then(|c| c.parts.iter().find(|x| x.id == p.id && x.y > 0.0).map(|x| card(mid(c.x), x.y))), self.d.say("BUY {n}", &[("n", &n.to_string())])),
+                Kind::Item | Kind::Finish | Kind::Souvenir | Kind::Augment => (offer.map(|o| card(o.x, o.y)), self.d.say("BUY {n}", &[("n", &n.to_string())])), Kind::Pin => (col.filter(|c| c.pinned != Some(true)).map(|c| (mid(c.x), 0.146, 0.03, 0.026)), self.d.tr("PIN")), Kind::Reroll => (Some((0.536, 0.824, 0.112, 0.036)), self.d.tr("RE-ROLL")), Kind::Life => (Some((if wide { 0.8155 } else { 0.737 }, 0.738, 0.142, 0.1)), self.d.say("BUY {n}", &[("n", &n.to_string())])), _ => (None, String::new()) };
             if p.kind == Kind::Reroll && (todo || p.done) { continue; }
             let at = match p.kind { Kind::Reroll | Kind::Pin => "right", Kind::Item | Kind::Finish if offer.is_none() => "left", _ => "in" };
             if let Some((x, y, w, h)) = pos { if p.kind != Kind::Pin { if let Some(c) = &p.col { used.insert(c.clone()); } } v.push(json!({"kind": if p.done { "done" } else if p.kind == Kind::Pin { "pin" } else { "buy" }, "text": if p.done { "\u{2713}".into() } else { text }, "x": x, "y": y, "w": w, "h": h, "id": p.id, "at": at})); } }
-        for c in s.now.cols.iter() { if !c.sure && c.total > 0 { v.push(json!({"kind": "unsure", "text": "?", "x": c.x, "y": 0.197, "w": 0.05, "h": 0.066, "id": c.id, "at": "left"})); } else if self.p.on("skip_marks") && !used.contains(&c.id) && !s.plan.iter().any(|p| p.col.as_deref() == Some(&c.id)) && c.total > 0 { v.push(json!({"kind": "skip", "text": self.d.tr("skip"), "x": c.x, "y": 0.197, "w": 0.05, "h": 0.066, "id": c.id, "at": "left"})); } }
+        for c in s.now.cols.iter() { if !c.sure && c.total > 0 { v.push(json!({"kind": "unsure", "text": "?", "x": column(c.x).unwrap_or(c.x), "y": 0.197, "w": 0.05, "h": 0.066, "id": c.id, "at": "left"})); } else if self.p.on("skip_marks") && !used.contains(&c.id) && !s.plan.iter().any(|p| p.col.as_deref() == Some(&c.id)) && c.total > 0 { v.push(json!({"kind": "skip", "text": self.d.tr("skip"), "x": column(c.x).unwrap_or(c.x), "y": 0.197, "w": 0.05, "h": 0.066, "id": c.id, "at": "left"})); } }
+        // a shop without anything to buy says so, next to the gold
+        if !v.iter().any(|m| m["kind"] == "buy" || m["kind"] == "pin") && !todo { let t = s.plan.iter().find(|p| p.kind == Kind::Save).or_else(|| s.plan.iter().find(|p| p.kind == Kind::Later)).map(|p| self.say(p)).unwrap_or_else(|| self.d.tr("Nothing to buy now"));
+            v.push(json!({"kind": "note", "text": t, "x": 0.5, "y": 0.824, "w": 0.0, "h": 0.03, "id": "", "at": "note"})); }
         v
     }
     pub fn skills(&self) -> Skills {
@@ -282,7 +291,7 @@ impl Engine {
 
     pub fn view(&self, t: i64) -> Value {
         let r = &self.run; let live = self.g.live() && self.g.id == r.id && r.won.is_none(); let pick = self.g.picking() && self.g.hero.is_empty();
-        let mut v = json!({"lang": self.d.lang, "game": self.d.game, "state": if live { "run" } else if pick { "pick" } else if r.won.is_some() && self.g.event && self.g.id == r.id { "done" } else { "idle" }, "shop": self.shop.is_some(), "compact": self.p.on("compact"), "set": FEATURES.iter().map(|f| (f.0.to_string(), Value::from(self.p.on(f.0)))).collect::<serde_json::Map<_, _>>()});
+        let mut v = json!({"lang": self.d.lang, "game": self.d.game, "state": if live { "run" } else if pick { "pick" } else if r.won.is_some() && self.g.event && self.g.id == r.id { "done" } else { "idle" }, "shop": self.shop.is_some(), "wide": self.shop.as_ref().is_some_and(|s| s.wide()), "compact": self.p.on("compact"), "set": FEATURES.iter().map(|f| (f.0.to_string(), Value::from(self.p.on(f.0)))).collect::<serde_json::Map<_, _>>()});
         if pick { let p = self.picks(); v["pick"] = json!({"allies": self.allies.iter().map(|a| self.thing(a)).collect::<Vec<_>>(), "best": p.iter().take(8).map(|x| { let mut o = self.thing(&x.id); o["score"] = x.score.into(); o["why"] = x.why.clone().into(); o["need"] = x.need.into(); o }).collect::<Vec<_>>()}); }
         // nothing is running: the run that ended last
         if !live && !pick && self.p.on("recap") { if let Some(l) = Some(r).filter(|r| r.won.is_some()).into_iter().chain(&self.p.last).max_by_key(|r| r.t0) { v["recap"] = recap::recap(&self.d, l, &self.p.past, &|i| self.thing(i)); } }
@@ -303,7 +312,7 @@ impl Engine {
             for x in &s.now.offers { let mut o_ = self.thing(&x.id); o_["total"] = x.price.into(); o_["sure"] = x.sure.into(); o_["lto"] = x.lto.into(); o_["tier"] = self.d.tr(TIERS[x.tier.min(4)]).into(); o_["kind"] = if self.d.affix(&x.id).is_some() { "augment" } else if self.d.souvs.contains_key(&x.id) { "souvenir" } else { "item" }.into();
                 if self.d.affix(&x.id).is_some() { o_["tip"] = match augs::place(&self.d, &c, &x.id) { Place::Any => self.d.tr("Works in any item"), Place::Item(i, w) => self.d.say("Best in {name}: {why}", &[("name", &self.d.name(&i)), ("why", &w)]), Place::Nothing(w) => self.d.say("Skip: {why}", &[("why", &w)]) }.into(); } o.push(o_); }
             v["offers"] = o.into(); }
-        if let Some((at, rw)) = &self.reward { if t - at < 2500 { let mut o = serde_json::to_value(rw).unwrap(); for x in o["opts"].as_array_mut().unwrap() { let id = x["id"].as_str().unwrap_or("").to_string(); x["icon"] = self.icon(&id).into(); } o["npc"] = self.d.tr(if rw.npc == "Life Broker" { "Asmodeal" } else if rw.npc == "Tonko" && self.d.lang != "en" { "Keeno" } else { &rw.npc }).into(); v["reward"] = o; } }
+        if let Some((at, rw)) = &self.reward { if t - at < 2500 { let mut o = serde_json::to_value(rw).unwrap(); for x in o["opts"].as_array_mut().unwrap() { let id = x["id"].as_str().unwrap_or("").to_string(); x["icon"] = self.icon(&id).into(); } o["npc"] = self.d.tr(if rw.npc == "Life Broker" { "Asmodeal" } else { &rw.npc }).into(); v["reward"] = o; } }
         if let Some((at, left)) = self.timer { let l = left as i64 - (t - at) / 1000; if t - at < 6000 && l >= 0 && self.p.on("backstage") { v["timer"] = l.into(); } }
         let all: Vec<String> = std::iter::once(r.hero.clone()).chain(r.mates.iter().cloned()).collect(); let (bars, low) = team(&self.d, &all);
         v["team"] = json!({"heroes": all.iter().map(|h| { let mut o = self.thing(h); o["role"] = self.d.tr(match self.d.role(h) { "front" => "Frontline", "heal" => "Support", "rphys" => "Ranged attacker", "magic" => "Caster", _ => "" }).into(); o["items"] = r.mate_items.get(h).map(|v| v.iter().map(|i| self.thing(i)).collect::<Vec<_>>()).unwrap_or_default().into(); o }).collect::<Vec<_>>(), "bars": BARS.iter().zip(bars).map(|(n, b)| json!({"name": self.d.tr(n), "v": (b * 100.0).round()})).collect::<Vec<_>>(), "gap": if all.len() > 1 && bars[low] < 0.5 { self.d.tr(BARS[low]) } else { String::new() }});

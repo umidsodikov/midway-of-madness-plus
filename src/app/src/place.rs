@@ -6,6 +6,11 @@ use std::sync::atomic::{AtomicBool, Ordering::Relaxed};
 
 /// Dota runs in 16:9 and the picture is stretched over a screen of another shape
 static STRETCHED: AtomicBool = AtomicBool::new(false);
+/// whether the shop on screen has four columns
+static FOUR: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+pub fn four() -> bool { FOUR.load(std::sync::atomic::Ordering::Relaxed) }
+/// from one column of the shop to the next, on a 16:9 screen
+const COLUMN: f64 = 302.0 / 1920.0;
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub enum Part { /// the menu, where things can be anywhere
     Menu, Pick, Run, Shop }
@@ -27,8 +32,13 @@ impl Place {
     /// from the 16:9 layout to the screen: things around the middle, things that keep to the right edge
     pub fn mid(&self, x: f64) -> f64 { self.a.left as f64 + self.w() / 2.0 + (x - 0.5) * self.full }
     pub fn right(&self, x: f64) -> f64 { self.a.right as f64 - (1.0 - x) * self.full }
-    /// the strip with the SHOP sign
-    pub fn sign(&self) -> RECT { let (m, h, t) = (self.mid(0.5) + self.shop, self.h(), self.a.top as f64); let r = |v: f64| v.round() as i32; let (left, right) = (r(m - 0.657 * 9.0 / 16.0 * self.full), r(m - 0.583 * 9.0 / 16.0 * self.full));
+    /// the row of heroes on the pick screen, over the whole width, when the screen is not 16:9; and how high the screen is
+    pub fn row_of_heroes(&self, grab: &dyn Fn(RECT, i32) -> Option<Shot>) -> Option<(Shot, f64)> {
+        let h = self.h(); if self.plain() || (self.full - self.w()).abs() < 1.0 || self.full > self.w() { return None; }
+        let y = |v: f64| self.a.top + (v * h).round() as i32; let at = crate::iconmatch::ROW_AT; grab(RECT { left: self.a.left, top: y(at.0), right: self.a.right, bottom: y(at.1) }, 0).map(|s| (s, h))
+    }
+    /// the strip with the SHOP sign; with a fourth column the shop is wider and the sign stands half a column further out
+    pub fn sign(&self, wide: bool) -> RECT { let (h, t) = (self.h(), self.a.top as f64); let m = self.mid(0.5) + self.shop - if wide { COLUMN / 2.0 * self.full } else { 0.0 }; let r = |v: f64| v.round() as i32; let (left, right) = (r(m - 0.657 * 9.0 / 16.0 * self.full), r(m - 0.583 * 9.0 / 16.0 * self.full));
         // on a nearly square screen the sign is cut off: the strip stays on the screen
         let over = (self.a.left - left).max(0); RECT { left: left + over, top: r(t + 0.176 * h), right: right + over, bottom: r(t + 0.407 * h) } }
     /// on 16:10 and narrower the pick screen's player row stands 34 units nearer to the edge
@@ -60,7 +70,10 @@ fn squeeze(s: Shot, max: i32) -> Shot {
 }
 /// The strip with the SHOP sign. While no shop is known, both ways Dota can fill a screen that is not 16:9 are looked at; the sign tells which it is.
 pub fn strip(a: RECT, open: bool, grab: &dyn Fn(RECT, i32) -> Option<Shot>) -> Option<sign::Sig> {
-    let was = STRETCHED.load(Relaxed); let look = |s: bool| grab(Place::with(a, s).sign(), 0).map(|p| sign::sig(&p)); let now = look(was)?;
+    let was = STRETCHED.load(Relaxed); // one picture with both places the sign can have; the better one counts
+    let look = |s: bool| { let p = Place::with(a, s); let (n, w) = (p.sign(false), p.sign(true)); let both = RECT { left: w.left.min(n.left), ..n }; let shot = grab(both, 0)?; let all = (both.right - both.left) as f64;
+        let cut = |r: RECT| sign::sig(&shot.part(((r.left - both.left) as f64 / all, 0.0, (r.right - both.left) as f64 / all, 1.0))); let (n, w) = (cut(n), cut(w)); if sign::is(&w) || sign::is(&n) { FOUR.store(sign::sign(&w) < sign::sign(&n), std::sync::atomic::Ordering::Relaxed); } Some(if sign::is(&w) && sign::sign(&w) < sign::sign(&n) { w } else { n }) };
+    let now = look(was)?;
     if open || Place::with(a, false).plain() || sign::is(&now) { return Some(now); }
     match look(!was) { Some(o) if sign::is(&o) => { STRETCHED.store(!was, Relaxed); crate::log(if was { "Dota's picture fits the screen" } else { "Dota's picture is stretched over the screen" }); Some(o) } _ => Some(now) }
 }
@@ -78,7 +91,7 @@ mod t { use super::*;
     }
     #[test] fn a_usual_screen_is_taken_as_it_is() { for (w, h) in [(1920, 1080), (2560, 1440), (3840, 2160), (1366, 768)] { let p = Place::with(r(w, h), false); assert!(p.plain()); let s = p.shot(Part::Shop, 0, &screen).unwrap(); assert_eq!((s.w, s.h), (w, h)); assert_eq!(p.shop, 0.0); } }
     #[test] fn a_narrow_screen_gets_edges() { let p = Place::with(r(1920, 1200), false); assert!((p.shop - 37.78).abs() < 0.1); let s = p.shot(Part::Run, 8000, &screen).unwrap(); assert_eq!((s.w, s.h), (2133, 1200)); assert_eq!(x_of(&s, 1000, 600), 1000 - (2133 - 1920 + 1) / 2); }
-    #[test] fn the_sign_strip_is_never_off_the_screen() { for (w, h) in [(1280, 1024), (1024, 768), (1920, 1200), (2560, 1080), (5120, 1440)] { let s = Place::with(r(w, h), false).sign(); assert!(s.left >= 0 && s.right <= w && s.right > s.left, "{w}x{h}"); } }
+    #[test] fn the_sign_strip_is_never_off_the_screen() { for (w, h) in [(1280, 1024), (1024, 768), (1920, 1200), (2560, 1080), (5120, 1440)] { for wide in [false, true] { let s = Place::with(r(w, h), false).sign(wide); assert!(s.left >= 0 && s.right <= w && s.right > s.left, "{w}x{h}"); } } }
     #[test] fn the_player_row_on_16_10() { let s = Place::with(r(1920, 1200), false).shot(Part::Pick, 8000, &screen).unwrap(); assert_eq!(x_of(&s, 138, 10), 100); }
     #[test] fn a_stretched_picture_gets_its_shape_back() { let p = Place::with(r(3440, 1440), true); assert_eq!(p.full, 3440.0); assert!((p.mid(0.25) - 860.0).abs() < 0.01); let s = p.shot(Part::Shop, 2000, &screen).unwrap(); assert!((s.w as f64 / s.h as f64 - 16.0 / 9.0).abs() < 0.01 && s.w <= 2001); }
 }

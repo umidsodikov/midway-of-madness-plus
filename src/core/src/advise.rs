@@ -80,7 +80,16 @@ pub struct Opt { pub id: String, pub name: String, pub score: f64, pub why: Stri
 #[derive(Debug, Clone, Default, Serialize, PartialEq)]
 pub struct Reward { pub npc: String, pub opts: Vec<Opt>, /// nothing is clearly better
     pub close: bool }
-const NPC: [(&str, &str, &str, &str); 7] = [("event_npc_tiny_", "Tubby", "Tubby", ""), ("event_npc_tonko_", "Tonko", "Tonko", ""), ("event_npc_glass_cannon", "Bashy", "Bashy", "glass_cannon"), ("event_npc_splashy_", "Splashy", "Splashy", ""), ("event_npc_zappy_", "Zappy", "Zappy", ""), ("event_npc_life_broker_", "LifeBroker", "Life Broker", "trade_shop_discount"), ("event_npc_", "", "", "")];
+const NPC: [(&str, &str, &str, &str); 7] = [("event_npc_tiny_", "Tubby", "Tubby", ""), ("event_npc_tonko_", "Tonko", "Keeno", ""), ("event_npc_glass_cannon", "Bashy", "Bashy", "glass_cannon"), ("event_npc_splashy_", "Splashy", "Splashy", ""), ("event_npc_zappy_", "Zappy", "Zappy", ""), ("event_npc_life_broker_", "LifeBroker", "Life Broker", "trade_shop_discount"), ("event_npc_", "", "", "")];
+
+/// Visitors who offer a service or a gamble: (title of the card, visitor, visitor and option in the measured results, name, what it does)
+const CARDS: [(&str, &str, &str, &str, &str, &str); 11] = [
+    ("scrapitem", "Recycleseus", "Scrappy", "scrap", "Scrap Item", "only with an item your build doesn't need"), ("tuneaugments", "Smitty", "AugmentTuner", "reroll", "Tune Augments", "best with augments of skills you hardly use"),
+    ("duplicateaugment", "Ditto", "Ditto", "duplicate", "Duplicate Augment", "best with an item that holds good augments"), ("fillaugmentslots", "Shifty", "AugmentSmith", "fill", "Fill Augment Slots", ""),
+    ("reachforthechest", "Fortuna", "OgreMagi", "random_gold", "Reach for the Chest", "more gold than the safe option in most runs"), ("safeoption", "Fortuna", "OgreMagi", "gain", "Safe Option", ""),
+    ("taketheegg", "Eggmund", "EggKeeper", "take_egg", "Take the Egg", "less healing, gold for the team after the next boss"), ("turnintheegg", "Eggmund", "EggKeeper", "turn_in_egg", "TURN IN THE EGG", "gold for the team now"),
+    ("doubleornothing", "Eggmund", "EggKeeper", "double_or_nothing", "Double or Nothing", "twice the gold if nobody breaks it"),
+    ("purchasethetome", "Rubick", "Rubick", "buy_item_dark_carnival_tome_of_aghanim", "Purchase the Tome", ""), ("purchasethescroll", "Rubick", "Rubick", "buy_item_dark_carnival_scroll_of_aghanim", "Purchase the Scroll", "")];
 
 fn measured(d: &Data, npc: &str, opt: &str, hero: &str) -> Option<(f64, f64)> { let e = &d.rewards[npc][opt]; let v = e["v"].as_f64()?; Some((e["h"][hero].as_f64().unwrap_or(v), e["n"].as_f64().unwrap_or(0.0))) }
 
@@ -124,15 +133,28 @@ pub fn reward(d: &Data, sc: &Screen, c: &Ctx) -> Option<Reward> {
     // two traders whose offers have a price, a life or gold; walking away costs nothing
     if let Some(leave) = ls.iter().find(|l| l.0 == "leave") {
         let mut o = vec![mk("leave", d.tr("Leave"), 0.0, String::new(), leave.1)]; let mut who = "Asmodeal"; let price = |l: &Line| ls_price(sc, l);
-        for (n, l) in &ls { if n.contains("hexedbargain") && title(&l.s) { let m = measured(d, "LifeBroker", "trade_shop_discount", &c.hero).unwrap_or((0.0, 0.0)); o.push(mk("hexed", d.tr("Hexed Bargain"), m.0, d.tr("cheaper shops, costs 1 max life"), l)); }
+        for (n, l) in &ls { if n == "gold" && title(&l.s) && (l.y - leave.1.y).abs() < 0.015 && has("maxlife") { o.push(mk("gold", d.tr("Gold"), measured(d, "LifeBroker", "trade_gold", &c.hero).map(|m| m.0).unwrap_or(-0.5), d.tr("costs 1 max life"), l)); }
+            else if n.contains("hexedbargain") && title(&l.s) { let m = measured(d, "LifeBroker", "trade_shop_discount", &c.hero).unwrap_or((0.0, 0.0)); o.push(mk("hexed", d.tr("Hexed Bargain"), m.0, d.tr("cheaper shops, costs 1 max life"), l)); }
             else if n.contains("itemcharge") && title(&l.s) { who = "Doozy"; o.push(mk("charge", d.tr("Item charge"), measured(d, "Doozy", "item_extra_charge", &c.hero).map(|m| m.0).unwrap_or(-1.0), String::new(), l)); }
-            else if n.contains("augmentamplifier") && title(&l.s) { who = "Doozy"; let p = price(l); let ok = p > 0 && p <= c.gold && c.augs.len() >= 3; o.push(mk("amplifier", d.tr("Augment Amplifier"), if ok { measured(d, "Doozy", "universal_amplifier", &c.hero).map(|m| m.0).unwrap_or(0.0) } else { -1.0 }, if ok { d.say("makes your {n} augments stronger", &[("n", &c.augs.len().to_string())]) } else if p > c.gold { d.tr("you can't pay it") } else { d.tr("you have few augments") }, l)); } }
+            else if n.contains("augmentamplifier") && title(&l.s) && !o.iter().any(|x| x.id == "amplifier") { who = "Doozy"; let p = price(l); let ok = p > 0 && p <= c.gold && c.augs.len() >= 3; o.push(mk("amplifier", d.tr("Augment Amplifier"), if ok { measured(d, "Doozy", "universal_amplifier", &c.hero).map(|m| m.0).unwrap_or(0.0) } else { -1.0 }, if ok { d.say("makes your {n} augments stronger", &[("n", &c.augs.len().to_string())]) } else if p > c.gold { d.tr("you can't pay it") } else { d.tr("you have few augments") }, l)); } }
         if o.len() > 1 { return done(who, o); }
+    }
+    // a service for gold or an item, the chest and the egg
+    {
+        let mut o: Vec<Opt> = Vec::new(); let mut who = "";
+        for (n, l) in ls.iter().filter(|l| title(&l.1.s) && l.1.y > 0.38 && l.1.y < 0.46) {
+            let Some(k) = CARDS.iter().find(|k| n.contains(k.0) || close(n, k.0).is_some()) else { continue }; if o.iter().any(|x| x.id == k.3) || !who.is_empty() && who != k.1 { continue; } who = k.1;
+            let mut v = measured(d, k.2, k.3, &c.hero).map(|m| m.0).unwrap_or(0.0); let mut why = k.5; let mid = l.x + l.w / 2.0;
+            let price = sc.lines.iter().filter(|x| x.y > l.y && x.y < l.y + 0.24 && (x.x + x.w / 2.0 - mid).abs() < 0.03 && x.s.chars().all(|c| c.is_ascii_digit() || ",. ".contains(c))).flat_map(|x| numbers(&x.s)).find(|n| *n >= 100).unwrap_or(0);
+            if price > c.gold { v = -3.0; why = "you can't pay it"; } else if k.3 == "scrap" { /* the item is gone afterwards */ v -= 1.0; }
+            o.push(mk(k.3, d.tr(k.4), v, d.tr(why), l)); }
+        if !o.is_empty() { if let Some(l) = ls.iter().find(|l| l.0 == "leave" && l.1.y > 0.38 && l.1.y < 0.46) { let why = if who == "Recycleseus" { "keep your items" } else if o.iter().any(|x| x.score <= -3.0) { "you can't pay it" } else { "" }; o.push(mk("leave", d.tr("Leave"), 0.0, d.tr(why), l.1)); } return done(who, o); }
     }
     // the clowns: an effect with a downside, or gold
     let mut o: Vec<Opt> = Vec::new(); let mut npc = ("", "");
     for (n, l) in &ls { let key = n.trim_end_matches("augment");
-        for a in d.affixes.iter().filter(|a| a.pool == "EventNPC") { if close(key, &a.key).is_none_or(|e| e > 0 && a.key.len() < 9) || o.iter().any(|x| x.id == a.id) { continue; }
+        for a in d.affixes.iter().filter(|a| a.pool == "EventNPC") { /* the card leaves out whose effect it is: "COOLDOWN REDUCTION" for "Keeno's Cooldown Reduction" */ let own = a.key.trim_start_matches("keenos").trim_start_matches("zappys"); let card = own != a.key && title(&l.s) && l.y > 0.38 && l.y < 0.46 && close(key, own).is_some();
+            if !card && close(key, &a.key).is_none_or(|e| e > 0 && a.key.len() < 9) || o.iter().any(|x| x.id == a.id) { continue; }
             // "Plunge: +STR / −AGI" and its mirror differ by a few letters: only an exact read counts
             if a.short.contains("splashy") && key != a.key { continue; }
             let Some(p) = NPC.iter().find(|p| a.short.starts_with(p.0)) else { continue }; npc = (p.1, p.2); let opt = if p.3.is_empty() { a.short.trim_start_matches(p.0).to_string() } else { p.3.to_string() };

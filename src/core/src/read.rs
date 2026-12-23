@@ -33,7 +33,8 @@ pub struct Offer { pub id: String, pub price: i32, pub was: i32, pub tier: usize
 pub struct ShopRead { pub open: bool, pub factor: f64, pub cols: Vec<Column>, pub offers: Vec<Offer>, pub life: Option<i32>, pub life_max: bool, pub reroll: Option<(i32, i32)>, pub gold: Option<i32>,
     pub aug_pin: Option<bool>, /// a column title was there but could not be read
     pub unread: usize, /// price of the item in the "craftable from inventory" strip
-    pub craft: Vec<i32> }
+    pub craft: Vec<i32>, /// where the cards of that strip are (middle), in the same order
+    #[serde(default)] pub craft_at: Vec<(f64, f64)> }
 
 struct L<'a> { s: &'a str, n: String, x: f64, y: f64, w: f64, icon: Option<&'a str> }
 impl L<'_> { fn cx(&self) -> f64 { self.x + self.w / 2.0 } }
@@ -232,6 +233,8 @@ pub fn read(d: &Data, sc: &Screen, hero: &str, have: &[String], last_factor: f64
         r.life_max = ls.iter().any(|l| l.y > h.y && l.n.contains("maxlives"));
         if !r.life_max { r.life = ls.iter().filter(|l| l.y > h.y + 0.06 && l.y < h.y + 0.125 && (l.cx() - h.cx()).abs() < 0.05 && price_like(l.s)).filter_map(|l| numbers(l.s).last().copied()).find(|p| (200..4000).contains(p)); }
     }
-    if let Some(c) = ls.iter().find(|l| l.n.contains("craftablefrom")) { r.craft = ls.iter().filter(|l| (l.y - c.y).abs() < 0.05 && l.x > c.x + c.w * 0.5 && l.x < c.x + c.w + 0.25 && price_like(l.s)).flat_map(|l| numbers(l.s)).filter(|v| *v >= 50).collect(); }
+    if let Some(c) = ls.iter().find(|l| l.n.contains("craftablefrom")) { (r.craft, r.craft_at) = ls.iter().filter(|l| (l.y - c.y).abs() < 0.05 && l.x > c.x + c.w * 0.5 && l.x < c.x + c.w + 0.25 && price_like(l.s)).flat_map(|l| numbers(l.s).into_iter().map(move |v| (v, l))).filter(|v| v.0 >= 50).map(|(v, l)| {
+        // the price ends 40 units before the card does, and the card is 160 wide
+        let wide = v.to_string().len() as f64 * 9.3 + if v > 999 { 4.5 } else { 0.0 }; (v, (l.x + (wide + 40.0 - 80.0) / 1920.0, l.y + 0.0075)) }).unzip(); }
     r
 }

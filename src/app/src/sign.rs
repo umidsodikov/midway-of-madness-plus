@@ -19,7 +19,8 @@ pub fn is(s: &Sig) -> bool { sign(s) < SIGN_MAX }
 /// decides from strips and text reads whether the shop is open. No screen and no clock in here.
 #[derive(Default)]
 pub struct Watch { /// the sign and the text agreed on an open shop once: the sign can be trusted on this screen
-    pub trusted: bool, pub open: bool, learned: Option<Sig>, off: u32 }
+    pub trusted: bool, pub open: bool, learned: Option<Sig>, off: u32, /// text of a shop, but no sign: how often in a row
+    lost: u32 }
 impl Watch {
     /// a new strip. Some(false) = the shop just went away, Some(true) = it just came up
     pub fn strip(&mut self, s: &Sig) -> Option<bool> {
@@ -31,6 +32,8 @@ impl Watch {
     /// what a full text read said about a picture taken when the watch said `then`
     pub fn text(&mut self, shop: bool, strip: &Sig) -> Option<bool> {
         if shop && sign(strip) < SIGN_MAX { self.trusted = true; }
+        // the sign was found before, but this shop has it somewhere else
+        if shop && !self.open && self.trusted { self.lost += 1; if self.lost >= 2 { self.trusted = false; } } else { self.lost = 0; }
         if shop && !self.trusted && !self.open { self.open = true; self.off = 0; self.learned = Some(*strip); return Some(true); }
         if !shop && self.open && !self.trusted && self.learned.is_some() { self.open = false; self.learned = None; return Some(false); }
         None
@@ -41,5 +44,6 @@ mod t {
     use super::*;
     fn flat(v: f32) -> Sig { let mut s = [v; 192]; for i in 0..96 { s[i] = -v; } s }
     #[test] fn known_sign_opens_and_closes_within_two_looks() { let mut w = Watch::default(); assert_eq!(w.strip(&SIGN_REF), Some(true)); w.text(true, &SIGN_REF); assert!(w.trusted); assert_eq!(w.strip(&flat(40.0)), None); assert_eq!(w.strip(&flat(40.0)), Some(false)); }
+    #[test] fn a_shop_with_its_sign_elsewhere_opens_at_the_second_look() { let mut w = Watch::default(); w.strip(&SIGN_REF); w.text(true, &SIGN_REF); let a = flat(40.0); w.strip(&a); w.strip(&a); assert!(!w.open); assert_eq!(w.text(true, &a), None); assert_eq!(w.text(true, &a), Some(true)); w.strip(&a); assert!(w.open); }
     #[test] fn unknown_screen_learns_the_strip() { let mut w = Watch::default(); let a = flat(40.0); assert_eq!(w.strip(&a), None); assert_eq!(w.text(true, &a), Some(true)); assert_eq!(w.strip(&a), None); let b = flat(-40.0); w.strip(&b); assert_eq!(w.strip(&b), Some(false)); assert_eq!(w.strip(&a), Some(true)); }
 }

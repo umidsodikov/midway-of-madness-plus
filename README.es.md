@@ -50,7 +50,7 @@ necesitas para el logro suben en la lista.
 <img src="docs/screenshots/es/pick-a-hero.png" alt="La lista más larga en la ventana" width="700">
 
 ### Recompensas
-Qué regalo, Souvenir o aumento elegir de Crumpy y de los payasos.
+Qué elegir con Crumpy, los payasos y otros visitantes como Smitty, Ditto o Eggmund.
 
 <img src="docs/screenshots/es/reward-popup.png" alt="La mejor recompensa está marcada" width="700">
 
