@@ -35,7 +35,7 @@ fn slow() {
         let Some(en) = rd.as_ref().and_then(|r| r.3.as_ref()) else { continue }; let Some(h) = capture::dota_shown() else { continue }; let on = |k: &str| hub::with(|e| e.p.on(k)); if ph == 0 && !on("ach_read") { continue; }
         let a = capture::dota_area(h); let t = now(); let open = watch(|w| w.open); let st = if ph == 2 { strip(a, open) } else { None }; let p = Place::of(a);
         let Some(shot) = p.shot(match ph { 2 if open => Part::Shop, 2 => Part::Run, 1 => Part::Pick, _ => Part::Menu }, en.width(), &capture::grab) else { continue };
-        if ph != 2 && ph != 1 { let s = small(&shot); let same = last.len() == s.len() && last.iter().zip(&s).filter(|(a, b)| (**a as i32 - **b as i32).abs() > 10).count() < 12; last = s; if same { continue; } }
+        if ph != 2 && ph != 1 { let s = small(&shot); let same = last.len() == s.len() && last.iter().zip(&s).filter(|(a, b)| (**a as i32 - **b as i32).abs() > 10).count() < 12; last = s; if !achread::missed() && same { continue; } }
         let row = if ph == 2 { capture::grab(p.souvenirs(), 0) } else { None };
         let lines = match ocr::lines(en, &shot) { Ok(l) => { fails = 0; l } Err(e) => { fails += 1; if fails == 3 { log(&format!("reading the screen fails: {e}")); } continue } };
         let mut sc = Screen { ar: shot.w as f64 / shot.h as f64, lines, ..Default::default() }; let text = read_open(&sc); let mut x = Extra::default();

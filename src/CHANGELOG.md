@@ -12,6 +12,7 @@ The number is set in `app/Cargo.toml` and nowhere else. Every build that gets in
 - Point at any item, augment or souvenir to see what it does, in Dota's own words, with an augment's numbers for its tier. Price, wins and the other facts are below it.
 - "Win points" are now said in plain words: how many more or fewer wins in 100 runs than with other items for the same gold.
 - Late-game items that win: click an item to see how it is built, down to the smallest parts.
+- Fixed: the first list of achievements after a start could be missed until the mouse moved to another one.
 - Fixed: "My items" was empty after a run while its augments and souvenirs were still listed.
 
 ## 2.11.0 (2026-12-23)

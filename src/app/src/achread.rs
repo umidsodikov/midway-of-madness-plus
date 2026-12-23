@@ -13,6 +13,7 @@ struct Ref { id: String, /// its place in a list sorted by id (souvenirs) and by
     rank: [usize; 2], col: Vec<f32>, lum: Vec<f32> }
 #[derive(Clone, Copy, PartialEq)]
 enum Kind { Hero, Antique, Souvenir }
+static MISSED: AtomicBool = AtomicBool::new(false);
 static REFS: [OnceLock<Vec<Ref>>; 3] = [const { OnceLock::new() }; 3];
 static LOADING: AtomicBool = AtomicBool::new(false);
 const BG: (f32, f32, f32) = (24.0, 29.0, 32.0);   // the tooltip's background, #181d20
@@ -70,8 +71,10 @@ fn refs(k: Kind) -> Option<&'static Vec<Ref>> {
     if c.get().is_none() && !LOADING.swap(true, Ordering::Relaxed) {
         std::thread::spawn(move || { let v = load(k); crate::log(&format!("achievement reader: {} pictures ready", v.len())); let _ = REFS[k as usize].set(v); LOADING.store(false, Ordering::Relaxed); });
     }
-    c.get()
+    if c.get().is_none() { MISSED.store(true, Ordering::Relaxed); } c.get()
 }
+/// A list was on the screen while its pictures were still being loaded: the same screen is worth another look.
+pub fn missed() -> bool { MISSED.swap(false, Ordering::Relaxed) }
 pub fn warm_blocking() { for k in [Kind::Hero, Kind::Antique, Kind::Souvenir] { let _ = REFS[k as usize].set(load(k)); } }
 
 /// "Progress 58 / 186" -> (58, 186)
