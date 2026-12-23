@@ -13,7 +13,7 @@ pub struct Item { pub id: String, pub name: String, pub key: String, pub cost: i
     pub values: HashMap<String, f64>, pub active: bool, pub cooldown: f64, pub desc: String, pub heroes: HashSet<String> }
 #[derive(Debug, Clone, Default)]
 pub struct Stat { pub label: String, /// the label as written, in the order of tongue::LANGS
-    pub said: [String; 4], pub show: String, pub tiers: [f64; 5], pub pct: bool, /// the number is taken away: a shorter cooldown, a smaller threshold
+    pub said: [String; 5], pub show: String, pub tiers: [f64; 5], pub pct: bool, /// the number is taken away: a shorter cooldown, a smaller threshold
     pub less: bool }
 #[derive(Debug, Clone, Default)]
 pub struct Affix { pub id: String, pub short: String, pub pool: String, pub name: String, pub key: String, pub target: String, pub hero: String, pub npc: String, pub stats: Vec<Stat>, pub desc: String }
@@ -30,11 +30,11 @@ pub struct Data {
     /// the language of the app and of Dota ("latam" is a second kind of Spanish), set by `speak`
     pub lang: String, pub game: String, /// reads the screen when Dota is not in English
     pub tongue: Option<Arc<Tongue>>, /// (name, description) by id, in the order of tongue::LANGS
-    local: HashMap<String, [(String, String); 4]>, /// what an item adds to the hero ("+15 Strength"), by id, in the same order
-    gives: HashMap<String, [Vec<String>; 4]>,
+    local: HashMap<String, [(String, String); 5]>, /// what an item adds to the hero ("+15 Strength"), by id, in the same order
+    gives: HashMap<String, [Vec<String>; 5]>,
 }
 /// the lines of an item's own numbers, in Dota's words. An item with levels has one number for each: "8 14 20"
-fn adds(i: &Value) -> [Vec<String>; 4] {
+fn adds(i: &Value) -> [Vec<String>; 5] {
     let id = s(&i["id"]); let level = id.rsplit('_').next().and_then(|x| x.parse::<usize>().ok()).unwrap_or(1).max(1); let pct = list(&i["stat_pct_keys"]);
     tongue::LANGS.map(|l| i["stat_labels_en"].as_object().into_iter().flatten().filter_map(|(k, _)| {
         let v = &i["values"][k]; let v = if v.is_object() { &v["value"] } else { v }; let v = v.as_str().map(String::from).unwrap_or_else(|| v.to_string());
@@ -47,8 +47,8 @@ fn adds(i: &Value) -> [Vec<String>; 4] {
 }
 /// "SPEAR DAMAGE" as "Spear damage"; short forms stay
 fn calm(w: &str) -> String { if w.to_uppercase() != w || w.to_lowercase() == w { return w.into(); } let l: Vec<String> = w.split(' ').enumerate().map(|(i, x)| if ["HP", "AOE", "DPS", "PV", "MP", "DC"].contains(&x) { x.into() } else { let x = x.to_lowercase(); if i > 0 { x } else { let mut c = x.chars(); c.next().map(|a| a.to_uppercase().to_string() + c.as_str()).unwrap_or_default() } }).collect(); l.join(" ") }
-fn said(v: &Value, k: &str) -> [String; 4] { tongue::LANGS.map(|l| s(&v[format!("{k}_{l}")])) }
-fn both(v: &Value, name: &str) -> [(String, String); 4] { let (a, b) = (said(v, name), said(v, "description")); std::array::from_fn(|i| (a[i].clone(), b[i].clone())) }
+fn said(v: &Value, k: &str) -> [String; 5] { tongue::LANGS.map(|l| s(&v[format!("{k}_{l}")])) }
+fn both(v: &Value, name: &str) -> [(String, String); 5] { let (a, b) = (said(v, name), said(v, "description")); std::array::from_fn(|i| (a[i].clone(), b[i].clone())) }
 
 fn s(v: &Value) -> String { v.as_str().unwrap_or("").to_string() }
 fn n(v: &Value) -> f64 { v.as_f64().or_else(|| v.as_str().and_then(|x| x.split_whitespace().last().and_then(|x| x.trim_end_matches('%').parse().ok()))).unwrap_or(0.0) }
@@ -121,7 +121,7 @@ impl Data {
         let Some(a) = self.affix(id) else { let (g, t) = (self.gives(id), self.about(id)); return [g.join("\n"), t].into_iter().filter(|x| !x.is_empty()).collect::<Vec<_>>().join("\n\n") };
         let l = tongue::LANGS.iter().position(|l| *l == self.lang).unwrap_or(0); let tier = tier.min(4); let mut t = self.about(id);
         // "Drag this augment to an item ...": the kind of use comes first and says nothing here
-        for u in ["Use: Socket", "Использование: вставить", "Uso: Engarzar", "使用：镶嵌"] { if let Some(x) = t.strip_prefix(u) { t = x.trim().to_string(); } }
+        for u in ["Use: Socket", "Использование: вставить", "Uso: Engarzar", "使用：镶嵌", "Usar: Acoplar"] { if let Some(x) = t.strip_prefix(u) { t = x.trim().to_string(); } }
         if a.pool == "EventNPC" { return t; }
         // a text that lists the numbers of all tiers keeps the one that counts
         let mut told = false; if tier > 0 { for v in a.stats.iter().map(|s| s.tiers).chain([[0.0, 25.0, 50.0, 75.0, 100.0]]) { let n: Vec<String> = v[1..].iter().map(|x| x.to_string()).collect(); let some: Vec<String> = v[1..].iter().filter(|x| **x > 0.0).map(|x| format!("{x}%")).collect();
@@ -141,13 +141,13 @@ impl Data {
     /// the local name of something by its English one
     pub fn known(&self, en: &str) -> Option<String> { let k = norm(en); if let Some((_, id)) = self.names.iter().find(|n| n.0 == k) { return Some(self.name(id)); } if let Some(s) = self.souvs.values().find(|s| s.key == k) { return Some(self.name(&s.id)); } tongue::words()["names"].as_object()?.iter().find(|(_, w)| w["en"].as_str().is_some_and(|e| norm(e) == k)).map(|(id, _)| self.name(id)) }
     /// a number the way the language writes it
-    pub fn gold(&self, n: i32) -> String { let g = crate::text::gold(n); match self.lang.as_str() { "ru" => g.replace(',', "\u{a0}"), "es" => g.replace(',', "."), _ => g } }
+    pub fn gold(&self, n: i32) -> String { let g = crate::text::gold(n); match self.lang.as_str() { "ru" => g.replace(',', "\u{a0}"), "es" | "pt" => g.replace(',', "."), _ => g } }
     /// the name of a difficulty, 1 to 15
     pub fn diff(&self, n: i32) -> String { let en = self.t["DIFFS"][(n - 1).max(0) as usize]["n"].as_str().unwrap_or(""); if self.lang.is_empty() || self.lang == "en" { return en.into(); } match n { ..=5 => self.tr(en), 6 => self.tr("Insanity (6)"), _ => self.say("Level {n}", &[("n", &n.to_string())]) } }
     /// the app's language and Dota's
     pub fn speak(&mut self, lang: &str, game: &str) {
         self.lang = if tongue::LANGS.contains(&lang) { lang } else { "en" }.into(); self.game = if tongue::GAME.iter().any(|g| g.0 == game) { game } else { "en" }.into(); let latam = &tongue::words()["latam"];
-        let g = tongue::LANGS.iter().position(|l| *l == if self.game == "latam" { "es" } else { &self.game }).unwrap_or(0); let far = |a: &[String; 4]| if self.game == "latam" { latam[&a[0]].as_str().map(String::from).unwrap_or_else(|| a[g].clone()) } else { a[g].clone() };
+        let g = tongue::LANGS.iter().position(|l| *l == if self.game == "latam" { "es" } else { &self.game }).unwrap_or(0); let far = |a: &[String; 5]| { let s = if self.game == "latam" { latam[&a[0]].as_str().map(String::from).unwrap_or_else(|| a[g].clone()) } else { a[g].clone() }; if s.is_empty() { a[0].clone() } else { s } };
         let names = self.local.values().filter(|a| !a[0].0.is_empty()).map(|a| (a[0].0.clone(), far(&std::array::from_fn(|i| a[i].0.clone())))); let labels = self.affixes.iter().flat_map(|a| &a.stats).map(|x| (x.said[0].clone(), far(&x.said)));
         let mut names: Vec<(String, String)> = names.collect(); names.sort(); self.tongue = (g > 0).then(|| Arc::new(Tongue::new(&self.game, names.into_iter(), labels)));
         let l = tongue::LANGS.iter().position(|l| *l == self.lang).unwrap_or(0); let t = self.tongue.clone(); let keys: Vec<Vec<String>> = self.affixes.iter().map(|a| a.stats.iter().map(|x| norm(t.as_ref().and_then(|t| t.label(&far(&x.said))).unwrap_or(&x.said[0]))).collect()).collect();

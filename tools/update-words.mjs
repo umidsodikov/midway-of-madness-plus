@@ -7,7 +7,7 @@
 // Items, souvenirs and augments in Russian, Spanish and Chinese come with the daily data files (data/*.json).
 import fs from "node:fs"; import path from "node:path";
 const dota = process.argv[2]; if (!dota) { console.log("usage: node tools/update-words.mjs <folder of dota 2 beta>"); process.exit(1); }
-const here = path.join(import.meta.dirname, ".."), LANG = { en: "english", ru: "russian", es: "spanish", latam: "latam", zh: "schinese" };
+const here = path.join(import.meta.dirname, ".."), LANG = { en: "english", ru: "russian", es: "spanish", latam: "latam", zh: "schinese", pt: "brazilian" };
 
 /* ---- Valve's archive format, version 1 and 2 ---- */
 function archive(dir) {
@@ -24,7 +24,7 @@ function table(name) {
   return o;
 }
 const T = Object.fromEntries(Object.entries(LANG).map(([l, n]) => [l, Object.assign({}, ...["dota", "abilities", "dark_carnival_game_mode"].map((f) => table(`resource/localization/${f}_${n}.txt`)))]));
-const all = (key, f = (x) => x) => { const o = {}; for (const l in LANG) { const v = T[l][key]; if (v === undefined) throw new Error(`${key} is missing in ${LANG[l]}`); o[l] = f(v); } return o; };
+const all = (key, f = (x) => x) => { const o = {}; for (const l in LANG) { const v = T[l][key]; if (v === undefined) { if (l === "en") throw new Error(`${key} is missing in ${LANG[l]}`); console.log(`fallback to en for ${key} in ${LANG[l]}`); o[l] = f(T.en[key]); } else o[l] = f(v); } return o; };
 
 const S = "darkcarnival_shop_", N = "npc_dota_dark_carnival_funhouse_event_npc_", A = "dota_darkcarnivalachievement_", bare = (x) => x.replace(/\{[^}]*\}/g, "").replace(/[()（）:：]/g, " ").trim();
 const ui = {
@@ -43,7 +43,7 @@ for (const k of Object.keys(T.en)) if (k.startsWith(A) && !/_secret/.test(k) && 
 
 const js = (f) => JSON.parse(fs.readFileSync(path.join(here, f), "utf8")), names = {}, icons = js("data/icons_manifest.json"), put = (id, o) => { if (Object.values(o).every(Boolean)) names[id] = o; };
 for (const h of Object.keys(js("src/core/data/tables.json").NAMES)) put("npc_dota_hero_" + h, all("npc_dota_hero_" + h));
-for (const s of new Set([...Object.keys(icons.abilities).filter((k) => !/^dark_carnival_|clown|frog|jester|pie_/.test(k)), ...Object.values(js("src/core/data/skills.json")).flatMap((x) => x.o || [])])) { const k = [s, s.replace(/_dc$/, ""), s + "_dc", s.replace("_dc_", "_")].map((x) => "dota_tooltip_ability_" + x).find((x) => x in T.en && T.ru[x] !== undefined); if (k && T.en[k]) put(s, all(k)); else { const a = js("data/affixes.json").find((a) => a.target_id === s && a.target_name_en); if (a) put(s, { en: a.target_name_en, ru: a.target_name_ru, es: a.target_name_es, latam: a.target_name_es, zh: a.target_name_zh }); else console.log("no name for skill", s); } }
+for (const s of new Set([...Object.keys(icons.abilities).filter((k) => !/^dark_carnival_|clown|frog|jester|pie_/.test(k)), ...Object.values(js("src/core/data/skills.json")).flatMap((x) => x.o || [])])) { const k = [s, s.replace(/_dc$/, ""), s + "_dc", s.replace("_dc_", "_")].map((x) => "dota_tooltip_ability_" + x).find((x) => x in T.en && T.ru[x] !== undefined); if (k && T.en[k]) put(s, all(k)); else { const a = js("data/affixes.json").find((a) => a.target_id === s && a.target_name_en); if (a) put(s, { en: a.target_name_en, ru: a.target_name_ru, es: a.target_name_es, latam: a.target_name_es, zh: a.target_name_zh, pt: a.target_name_pt || a.target_name_en }); else console.log("no name for skill", s); } }
 for (const [id, k] of Object.entries({ boss_messiah: "npc_dota_pugna_automaton", boss_maelrawn: "npc_dota_tidehunter_automaton", boss_toothy: "npc_dota_toothy_toothums", boss_teethy: "darkcarnival_bossname_teethyteethums", boss_silk: "npc_dota_dark_carnival_broodmother", boss_ethreain: "npc_dota_lich_automaton", boss_replica: "npc_dota_sven_automaton", boss_mimictron: "npc_dota_morphling_automaton", boss_jester: "npc_dota_dark_carnival_undying_clown", boss_mane: "npc_dota_creature_primal_beast", boss_king: "npc_dota_boss_cogliacci", cogliacci: "dota_chatwheel_source_cogliacci" })) put(id, all(k));
 
 // Latin American names of what the data files hold: the same Valve key, found through the English and the Spanish text

@@ -1,6 +1,6 @@
 <p align="center"><img src="logo/logo_128.png" alt="Логотип Midway of Madness Plus" width="96"></p>
 
-<p align="center"><a href="README.md">English</a> · <b>Русский</b> · <a href="README.es.md">Español</a> · <a href="README.zh-CN.md">简体中文</a></p>
+<p align="center"><a href="README.md">English</a> · <b>Русский</b> · <a href="README.es.md">Español</a> · <a href="README.pt-BR.md">Português (Brasil)</a> · <a href="README.zh-CN.md">简体中文</a></p>
 
 # Midway of Madness Plus
 

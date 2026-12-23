@@ -9,7 +9,7 @@ pub struct Reader { e: OcrEngine, /// a second reader: for the English names in 
     latin: Option<OcrEngine>, tongue: Option<Arc<Tongue>>, /// Chinese signs need a larger picture, and a look at single parts: one engine each, because an engine reads one picture at a time
     big: bool, more: Vec<OcrEngine> }
 /// Windows' names for the languages that can read Dota's language, best first. The English reader knows Spanish letters well enough, and every Windows can have it.
-pub fn wants(game: &str) -> &'static [&'static str] { match game { "ru" => &["ru", "ru-RU"], "zh" => &["zh-Hans-CN", "zh-Hans", "zh-CN"], "es" | "latam" => &["en-US", "en-GB", "es-ES", "es-MX", "es"], _ => &["en-US"] } }
+pub fn wants(game: &str) -> &'static [&'static str] { match game { "ru" => &["ru", "ru-RU"], "zh" => &["zh-Hans-CN", "zh-Hans", "zh-CN"], "es" | "latam" => &["en-US", "en-GB", "es-ES", "es-MX", "es"], "pt" => &["pt-BR", "en-US", "en-GB", "pt-PT", "pt"], _ => &["en-US"] } }
 pub fn reader(game: &str, tongue: Option<Arc<Tongue>>) -> windows::core::Result<Reader> {
     let first = |v: &[&str]| v.iter().find_map(|w| { let l = Language::CreateLanguage(&HSTRING::from(*w)).ok()?; if OcrEngine::IsLanguageSupported(&l).unwrap_or(false) { OcrEngine::TryCreateFromLanguage(&l).ok() } else { None } });
     if let Some(e) = first(wants(game)) { return Ok(Reader { e, latin: if matches!(game, "ru" | "zh") { first(&["en-US", "en-GB", "es-ES", "de-DE", "fr-FR"]) } else { None }, tongue, big: game == "zh", more: if game == "zh" { WIDE.iter().filter_map(|_| first(wants(game))).collect() } else { vec![] } }); }

@@ -6,7 +6,7 @@ fn marks(s: &str, a: char, b: char) -> BTreeSet<String> { s.split(a).skip(1).fil
 fn known(en: &str) -> bool { phrases().contains_key(en) || words()["ui"].as_object().unwrap().values().any(|w| w["en"].as_str().is_some_and(|e| mom_core::text::norm(e) == mom_core::text::norm(en))) }
 
 #[test] fn placeholders_and_names_are_kept() {
-    let all: Vec<Data> = ["ru", "es", "zh"].map(data).into();
+    let all: Vec<Data> = ["ru", "es", "zh", "pt"].map(data).into();
     for (en, p) in phrases() { for (i, t) in p.iter().enumerate() { assert!(!t.trim().is_empty(), "{en}"); assert_eq!(marks(en, '{', '}'), marks(t, '{', '}'), "{en}"); for n in marks(t, '[', ']') { assert!(all[i].known(&n).is_some_and(|x| !x.is_empty()), "no name for {n} in {en}"); } let s = all[i].tip(en); assert!(!s.contains('['), "{s}"); } }
 }
 /// the texts written as "..." behind these words in the code
@@ -20,7 +20,7 @@ fn known(en: &str) -> bool { phrases().contains_key(en) || words()["ui"].as_obje
     for m in more { if !known(&m) { miss.insert(m); } } assert!(n > 150, "only {n} texts found"); assert!(miss.is_empty(), "{miss:#?}");
 }
 #[test] fn difficulties_and_the_win_rate_note() {
-    for (l, five, nine) in [("en", "Puppet King", "Level 9"), ("ru", "Король кукол", "Уровень 9"), ("es", "Rey Marioneta", "Nivel 9"), ("zh", "木偶王", "9 级")] { let d = data(l); assert_eq!(d.diff(5), five); assert_eq!(d.diff(9), nine);
+    for (l, five, nine) in [("en", "Puppet King", "Level 9"), ("ru", "Король кукол", "Уровень 9"), ("es", "Rey Marioneta", "Nivel 9"), ("zh", "木偶王", "9 级"), ("pt", "Rei Boneco", "Nível 9")] { let d = data(l); assert_eq!(d.diff(5), five); assert_eq!(d.diff(9), nine);
         for k in [1, 5, 6, 8, 12] { let (t, v) = odds(&d, k); let v: Vec<(&str, &str)> = v.iter().map(|x| (x.0, x.1.as_str())).collect(); let s = d.say(t, &v); assert!(!s.contains('{'), "{s}"); assert_eq!(l == "en", s.starts_with("On ") || s == ODDS_PLAIN, "{s}"); } let mut d = d; d.model["rates"] = serde_json::Value::Null; assert_eq!(odds(&d, 5).0, ODDS_PLAIN); assert_eq!(l == "en", d.tr(ODDS_PLAIN) == ODDS_PLAIN); }
 }
 #[test] fn the_settings_choose_the_languages() {

@@ -7,7 +7,7 @@ fn one(d: &Data, s: &str, x: f64, y: f64) -> String { d.tongue.as_ref().unwrap()
 #[test] fn english_needs_nothing() { assert!(data("en", "en").tongue.is_none()); assert!(data("ru", "en").tongue.is_none()); assert_eq!(data("en", "ru").lang, "en"); }
 
 #[test] fn every_name_is_found() {
-    for g in ["ru", "es", "latam", "zh"] { let app = if g == "latam" { "es" } else { g }; let d = data(app, g); let (mut bad, mut n, mut worn, mut wrong) = (vec![], 0, 0, vec![]);
+    for g in ["ru", "es", "latam", "zh", "pt"] { let app = if g == "latam" { "es" } else { g }; let d = data(app, g); let (mut bad, mut n, mut worn, mut wrong) = (vec![], 0, 0, vec![]);
         let ids: Vec<String> = d.items.keys().cloned().chain(d.names.iter().map(|x| x.1.clone())).chain(d.heroes()).collect(); let same = |a: &str, id: &str| norm(a) == norm(&d.en(id)) || ids.iter().any(|o| norm(&d.en(o)) == norm(a) && key(&d.name(o)) == key(&d.name(id)));
         for id in &ids { let (en, lo) = (d.en(id), d.name(id)); if en.is_empty() || lo.is_empty() { continue; } n += 1; let got = one(&d, &lo.to_uppercase(), 0.3, 0.3); if !same(&got, id) { bad.push(format!("{id}: {lo} -> {got}, not {en}")); }
             // one letter read wrong: right, or not known, but never another name
@@ -15,7 +15,7 @@ fn one(d: &Data, s: &str, x: f64, y: f64) -> String { d.tongue.as_ref().unwrap()
         println!("{g}: {n} names, {worn} found with a wrong letter, {} taken for another", wrong.len()); assert!(bad.is_empty(), "{g} {}: {bad:#?}", bad.len()); assert!(wrong.len() * 100 <= n, "{g}: {wrong:#?}"); }
 }
 #[test] fn every_number_line_is_found() {
-    for g in ["ru", "es", "latam", "zh"] { let d = data("en", g); let app = data(if g == "latam" { "es" } else { g }, g); let mut bad = vec![];
+    for g in ["ru", "es", "latam", "zh", "pt"] { let d = data("en", g); let app = data(if g == "latam" { "es" } else { g }, g); let mut bad = vec![];
         for (a, b) in d.affixes.iter().zip(&app.affixes) { for (x, y) in a.stats.iter().zip(&b.stats) { let lo = if g == "latam" { words()["latam"][&x.said[0]].as_str().unwrap_or(&y.show).to_string() } else { y.show.clone() }; if lo.is_empty() { continue; } let got = one(&d, &format!("{}: +20 %", lo.to_uppercase()), 0.3, 0.4); let (l, v) = got.split_once(": ").unwrap_or((&got, "")); if norm(l) != x.label || v != "+20%" { bad.push(format!("{lo} -> {got}, not {}", x.label)); } } }
         assert!(bad.is_empty(), "{g} {}: {:#?}", bad.len(), &bad[..bad.len().min(30)]); }
 }
@@ -25,14 +25,15 @@ fn one(d: &Data, s: &str, x: f64, y: f64) -> String { d.tongue.as_ref().unwrap()
         ("ru", "ОГРАНИЧЕННОЕ ПРЕДЛОЖЕНИЕ", 0.5, "LIMITED TIME OFFER"), ("es", "OFERTA POR TIEMPO LIMITAD0", 0.5, "LIMITED TIME OFFER"), ("zh", "限时特惠", 0.5, "LIMITED TIME OFFER"), ("ru", "МОЖНО СОЗДАТЬ ИЗ ИНВЕНТАРЯ", 0.8, "CRAFTABLE FROM INVENTORY"), ("zh", "可从物品栏合成", 0.8, "CRAFTABLE FROM INVENTORY"),
         ("ru", "ЗАМЕНИТЬ ТОВАРЫ: БЕСПЛАТНО (2)", 0.8, "RE-ROLL SHOP FREE (2)"), ("es", "RENOVAR TIENDA GRATIS (1)", 0.8, "RE-ROLL SHOP FREE (1)"), ("zh", "刷新商店 免费（3）", 0.8, "RE-ROLL SHOP FREE (3)"), ("zh", "刷新商店 500", 0.8, "RE-ROLL SHOP 500"), ("ru", "Примочки", 0.4, "AUGMENTS"), ("ru", "МАКСИМУМ ЖИЗНЕЙ", 0.4, "AT MAX LIVES"),
         ("ru", "4 225", 0.5, "4,225"), ("ru", "500 410", 0.5, "500 410"), ("ru", "2 ЗОО", 0.5, "2 3OO"), ("ru", "Золото", 0.4, "Take the Gold"), ("ru", "ЖУТКАЯ", 0.3, "ELDRITCH"),
+        ("pt", "TOTAL: 4.225", 0.23, "TOTAL: 4.225"), ("pt", "No inventário", 0.6, "OWNED"), ("pt", "OFERTA POR TEMPO LIMITADO", 0.5, "LIMITED TIME OFFER"), ("pt", "FABRICÁVEL NO INVENTÁRIO", 0.8, "CRAFTABLE FROM INVENTORY"), ("pt", "RENOVAR LOJA GRÁTIS (2)", 0.8, "RE-ROLL SHOP FREE (2)"), ("pt", "Aprimoramentos", 0.4, "AUGMENTS"),
     ] { let d = data("en", g); assert_eq!(one(&d, s, 0.4, y).to_uppercase(), want.to_uppercase(), "{g} {s}"); }
 }
 #[test] fn the_top_bar() {
-    for (g, s, want) in [("ru", "Далее: Раунд 1 — 2", "UP NEXT: STAGE 1-2"), ("es", "A CONTINUACIÓN: FASE 2-3", "UP NEXT: STAGE 2-3"), ("zh", "接下来：关卡 3-1", "UP NEXT: STAGE 3-1"), ("ru", "Раунд 1: финал", "STAGE 1: FINALE"), ("es", "Fase 2: final", "STAGE 2: FINALE"), ("zh", "第 1 关：终章", "STAGE 1: FINALE"), ("ru", "ФИНАЛ ШОУ", "GRAND FINALE"), ("es", "GRAN FINAL", "GRAND FINALE"), ("zh", "盛大终场", "GRAND FINALE"), ("ru", "САЙДШОУ 2", "SIDESHOW 2"), ("zh", "安可", "ENCORE")] { assert_eq!(one(&data("en", g), s, 0.45, 0.03), want, "{g} {s}"); }
-    for (g, s, want) in [("ru", "ШУТ", "JESTER"), ("ru", "КОРОЛЬ КУКОЛ", "PUPPET KING"), ("es", "PAYASO", "CLOWN"), ("latam", "GUASÓN", "JOKER"), ("zh", "王牌小丑", "JOKER"), ("zh", "小丑", "CLOWN"), ("zh", "宫廷小丑", "JESTER"), ("zh", "花衣小丑", "HARLEQUIN"), ("ru", "7 БЕЗУМИЕ", "7 INSANITY")] { assert_eq!(one(&data("en", g), s, 0.05, 0.06), want, "{g} {s}"); }
+    for (g, s, want) in [("ru", "Далее: Раунд 1 — 2", "UP NEXT: STAGE 1-2"), ("es", "A CONTINUACIÓN: FASE 2-3", "UP NEXT: STAGE 2-3"), ("zh", "接下来：关卡 3-1", "UP NEXT: STAGE 3-1"), ("pt", "A SEGUIR: FASE 2-3", "UP NEXT: STAGE 2-3"), ("ru", "Раунд 1: финал", "STAGE 1: FINALE"), ("es", "Fase 2: final", "STAGE 2: FINALE"), ("zh", "第 1 关：终章", "STAGE 1: FINALE"), ("pt", "Fase 2: final", "STAGE 2: FINALE"), ("ru", "ФИНАЛ ШОУ", "GRAND FINALE"), ("es", "GRAN FINAL", "GRAND FINALE"), ("zh", "盛大终场", "GRAND FINALE"), ("pt", "GRANDE FINAL", "GRAND FINALE"), ("ru", "САЙДШОУ 2", "SIDESHOW 2"), ("pt", "ATRAÇÃO SECUNDÁRIA 2", "SIDESHOW 2"), ("zh", "安可", "ENCORE"), ("pt", "BIS", "ENCORE")] { assert_eq!(one(&data("en", g), s, 0.45, 0.03), want, "{g} {s}"); }
+    for (g, s, want) in [("ru", "ШУТ", "JESTER"), ("ru", "КОРОЛЬ КУКОЛ", "PUPPET KING"), ("es", "PAYASO", "CLOWN"), ("latam", "GUASÓN", "JOKER"), ("zh", "王牌小丑", "JOKER"), ("zh", "小丑", "CLOWN"), ("zh", "宫廷小丑", "JESTER"), ("zh", "花衣小丑", "HARLEQUIN"), ("ru", "7 БЕЗУМИЕ", "7 INSANITY"), ("pt", "PALHAÇO", "CLOWN"), ("pt", "REI BONECO", "PUPPET KING"), ("pt", "7 INSANIDADE", "7 INSANITY")] { assert_eq!(one(&data("en", g), s, 0.05, 0.06), want, "{g} {s}"); }
 }
 #[test] fn visitors_achievements_and_the_feed() {
-    for g in ["ru", "es", "latam", "zh"] { let (d, app) = (data("en", g), data(if g == "latam" { "es" } else { g }, g)); for (k, v) in words()["ui"].as_object().unwrap() { let t = d.tongue.as_ref().unwrap(); let lo = v[g].as_str().unwrap();
+    for g in ["ru", "es", "latam", "zh", "pt"] { let (d, app) = (data("en", g), data(if g == "latam" { "es" } else { g }, g)); for (k, v) in words()["ui"].as_object().unwrap() { let t = d.tongue.as_ref().unwrap(); let lo = v[g].as_str().unwrap();
         if k.starts_with("ach_") { assert_eq!(t.title(lo), v["en"].as_str(), "{g} {lo}"); assert_eq!(t.title(&lo.to_uppercase()), v["en"].as_str(), "{g} {lo}"); }
         if k == "got" { let id = d.names[3].1.clone(); let s = lo.replace("{who}", "Vasya").replace("{what}", &app.name(&id)); assert_eq!(one(&d, &s, 0.8, 0.5), format!("Vasya received a {} souvenir!", d.en(&id)), "{g} {s}"); } } }
     let d = data("en", "ru"); assert_eq!(one(&d, "Прогресс: 12 / 40", 0.5, 0.5), "Progress 12 / 40");

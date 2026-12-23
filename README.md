@@ -1,6 +1,6 @@
 <p align="center"><img src="logo/logo_128.png" alt="Midway of Madness Plus logo" width="96"></p>
 
-<p align="center"><b>English</b> · <a href="README.ru.md">Русский</a> · <a href="README.es.md">Español</a> · <a href="README.zh-CN.md">简体中文</a></p>
+<p align="center"><b>English</b> · <a href="README.ru.md">Русский</a> · <a href="README.es.md">Español</a> · <a href="README.pt-BR.md">Português (Brasil)</a> · <a href="README.zh-CN.md">简体中文</a></p>
 
 # Midway of Madness Plus
 
@@ -86,7 +86,7 @@ every shop. Your item value is compared with public runs of the same difficulty.
 <img src="docs/screenshots/last-run.png" alt="The last run" width="800">
 
 ### Languages
-The app speaks English, Russian, Spanish and Simplified Chinese, with Dota's own names. The language is taken from Dota and
+The app speaks English, Russian, Spanish, Brazilian Portuguese and Simplified Chinese, with Dota's own names. The language is taken from Dota and
 can be changed under **Settings > Language**.
 
 The app reads Dota's texts from the screen, so Dota's own language matters too:
@@ -94,7 +94,7 @@ The app reads Dota's texts from the screen, so Dota's own language matters too:
 | Dota's language | Reading the screen |
 |---|---|
 | English | tested on screenshots from real runs |
-| Russian, Spanish | new: tested only on screenshots with the English words replaced by Dota's own, not yet in a real run |
+| Russian, Spanish, Brazilian Portuguese | new: tested only on screenshots with the English words replaced by Dota's own, not yet in a real run |
 | Simplified Chinese | new: tested the same way, not yet in a real run. A **?** instead of a price shows up a little more often |
 
 **Playing Dota in Russian or Chinese?** The app needs Windows' text recognition for that language. A Windows in the same

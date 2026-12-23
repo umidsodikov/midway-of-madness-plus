@@ -1,6 +1,6 @@
 <p align="center"><img src="logo/logo_128.png" alt="Midway of Madness Plus 标志" width="96"></p>
 
-<p align="center"><a href="README.md">English</a> · <a href="README.ru.md">Русский</a> · <a href="README.es.md">Español</a> · <b>简体中文</b></p>
+<p align="center"><a href="README.md">English</a> · <a href="README.ru.md">Русский</a> · <a href="README.es.md">Español</a> · <a href="README.pt-BR.md">Português (Brasil)</a> · <b>简体中文</b></p>
 
 # Midway of Madness Plus
 

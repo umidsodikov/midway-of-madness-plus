@@ -67,6 +67,6 @@ pub fn open(what: &str) { let t = match what { "update" => format!("https://gith
 #[cfg(test)]
 mod t { use super::*;
     #[test] fn finds_the_launch_option() { let f = |o: &str| format!("\"a\"\n{{\n\"apps\"\n{{\n\"440\"\n{{\n\"LaunchOptions\" \"-x\"\n}}\n\"570\"\n{{\n\"LaunchOptions\"\t\"{o}\"\n}}\n}}\n}}"); assert_eq!(option_in(&f(&format!("-novid {}", sys::option()))), Some(true)); assert_eq!(option_in(&f("-novid")), Some(false)); assert_eq!(option_in("x"), None); }
-    #[test] fn finds_the_language() { assert_eq!(language_in("\"boot\"\n{\n\t\"UILanguage\"\t\t\"schinese\"\n\t\"AudioLanguage\"\t\t\"english\"\n}"), Some("zh".into())); assert_eq!(language_in("\"UILanguage\" \"klingon\""), None); assert_eq!(language_in(""), None); }
+    #[test] fn finds_the_language() { assert_eq!(language_in("\"boot\"\n{\n\t\"UILanguage\"\t\t\"schinese\"\n\t\"AudioLanguage\"\t\t\"english\"\n}"), Some("zh".into())); assert_eq!(language_in("\"UILanguage\" \"brazilian\""), Some("pt".into())); assert_eq!(language_in("\"UILanguage\" \"klingon\""), None); assert_eq!(language_in(""), None); }
     #[test] fn versions() { let order = ["", "replay-archive", "v38", "v38.4", "v39.6", "v39.7", "2.0.0", "v2.1.0", "2.1.1", "2.2.0", "2.10.0", "3.0.0"]; for w in order.windows(2) { assert!(num(w[0]) <= num(w[1]), "{w:?}"); } assert!(num("v39.7") < num(VERSION)); assert_eq!(num("v2.1.0"), num("2.1.0")); assert!(num("2.9.0") < num("2.10.0")); assert_eq!(VERSION.split('.').count(), 3); }
 }

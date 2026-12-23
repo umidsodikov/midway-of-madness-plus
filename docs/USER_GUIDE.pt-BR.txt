@@ -1,0 +1,51 @@
+MIDWAY OF MADNESS PLUS 2
+Um assistente em tempo real para o Circo da Loucura (Midway of Madness) do Dota 2.
+
+INÍCIO
+1. Abra "Midway of Madness Plus v2.exe". Não é preciso instalar nada.
+2. Na primeira vez, a janela de Configuração mostra o que falta. Clique em "Configurar" ao lado de cada item pendente.
+   O Dota precisa da opção de inicialização  -gamestateintegration  (Steam > Dota 2 > Propriedades > Opções de inicialização).
+3. Reinicie o Dota e entre no Circo da Loucura. Use "Janela sem bordas" nas configurações de vídeo do Dota.
+
+NA LOJA
+COMPRAR 1, 2, 3  compre estes itens, nesta ordem. No ícone grande do topo significa: clique nele, compra o item inteiro.
+CONCLUIR         você já tem os componentes: clique no ícone grande para finalizar o item.
+FIXAR            fixe esta coluna, você vai querer depois.
+RENOVAR          não há mais nada aqui para a sua build.
+?                não foi possível ler o preço com certeza. Confira você mesmo.
+As marcações nunca clicam em nada por você, e os cliques passam direto por elas.
+
+A JANELA
+Esquerda  sua build alvo, o item que você está montando e extras se sobrar ouro
+          "Mais opções" abre outros itens com seus componentes; abaixo ficam os itens de fim de jogo que vencem com o seu herói
+          Clique em um item de fim de jogo para ver seus componentes; passe o mouse sobre qualquer item para ver o que ele faz
+Meio      recompensas, próxima compra, ofertas da loja, sua equipe
+Direita   dicas do herói, habilidades, próximo chefe, seus itens, esta partida
+Enquanto nenhuma partida está em andamento, mostra como foi a última.
+Clique em um aliado para corrigi-lo. Passe o mouse sobre um ícone para ver detalhes. Cada recurso tem um botão em Configurações.
+
+ATALHOS (altere em Configurações)
+Ctrl+Alt+M   ativar/desativar marcações
+Ctrl+Alt+K   ativar/desativar sobreposição grande
+Ctrl+Alt+J   ler a loja novamente
+
+IDIOMAS
+O aplicativo fala inglês, russo, espanhol, português (Brasil) e chinês simplificado, e lê o Dota nos mesmos idiomas. O idioma é pego do Dota.
+Para escolher manualmente: Configurações > Idioma.
+Jogar Dota em russo ou chinês exige o reconhecimento de texto do Windows para esse idioma. O aplicativo avisa quando estiver faltando.
+Para adicionar: Configurações do Windows > Hora e idioma > Idioma e região ("Idioma" no Windows 10) > Adicionar um idioma > Russo ou
+Chinês (Simplificado, China). Você não precisa mudar o idioma do Windows.
+Ler o Dota em russo, espanhol, português (Brasil) e chinês é novo e ainda não foi testado em partidas reais. Se algo for lido errado,
+coloque o Dota em inglês. O aplicativo pode continuar em português.
+
+VINDO DE UMA VERSÃO ANTERIOR
+Coloque a pasta "v2" dentro da pasta do programa antigo antes de abrir pela primeira vez. Sua coleção, conquistas e partidas anteriores
+são copiadas; os arquivos antigos ficam como estão. Feche o programa antigo primeiro, ou as marcações aparecerão duplicadas.
+
+ATUALIZANDO DEPOIS
+Substitua o programa pelo novo e mantenha a pasta "data".
+
+SE ALGO DER ERRADO
+Configurações > Abrir pasta de registros. O arquivo app_log.txt informa o que aconteceu.
+
+Ele lê apenas a sua tela e o que o próprio Dota envia. Nunca lê a memória do jogo e nunca clica nem digita por você.

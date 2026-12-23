@@ -5,8 +5,8 @@ use serde_json::Value;
 use std::{collections::{BTreeMap, HashMap}, sync::OnceLock};
 
 /// the languages the app is translated into, and what Dota calls them. Dota has two kinds of Spanish.
-pub const LANGS: [&str; 4] = ["en", "ru", "es", "zh"];
-pub const GAME: [(&str, &str); 5] = [("en", "english"), ("ru", "russian"), ("es", "spanish"), ("latam", "latam"), ("zh", "schinese")];
+pub const LANGS: [&str; 5] = ["en", "ru", "es", "zh", "pt"];
+pub const GAME: [(&str, &str); 6] = [("en", "english"), ("ru", "russian"), ("es", "spanish"), ("latam", "latam"), ("zh", "schinese"), ("pt", "brazilian")];
 /// marks a place where a name must be: only the picture next to it can tell which
 pub const BLANK: &str = "ZQXZQQ";
 /// stands for text that was there but is not a known word
@@ -14,8 +14,8 @@ const UNREAD: &str = "zqxzq";
 
 /// Dota's words: "ui", "names" and "latam"
 pub fn words() -> &'static Value { static W: OnceLock<Value> = OnceLock::new(); W.get_or_init(|| serde_json::from_str(include_str!("../data/words.json")).expect("built-in table")) }
-/// the app's own phrases: English -> [Russian, Spanish, Chinese]
-pub fn phrases() -> &'static HashMap<String, [String; 3]> { static P: OnceLock<HashMap<String, [String; 3]>> = OnceLock::new(); P.get_or_init(|| serde_json::from_str(include_str!("../data/phrases.json")).expect("built-in table")) }
+/// the app's own phrases: English -> [Russian, Spanish, Chinese, Portuguese]
+pub fn phrases() -> &'static HashMap<String, [String; 4]> { static P: OnceLock<HashMap<String, [String; 4]>> = OnceLock::new(); P.get_or_init(|| serde_json::from_str(include_str!("../data/phrases.json")).expect("built-in table")) }
 /// a phrase of the app in the wanted language; English when there is no translation
 pub fn tr(lang: &str, en: &str) -> String { match LANGS.iter().position(|l| *l == lang) { Some(i) if i > 0 => phrases().get(en).map(|p| p[i - 1].clone()).or_else(|| official(lang, en)).unwrap_or_else(|| en.into()), _ => en.into() } }
 /// one of Dota's own words, such as a visitor's name or an achievement
@@ -58,6 +58,7 @@ fn joined(s: &str) -> String {
 }
 /// a line that is only a number: letters that look like digits, and "4 225" -> "4,225"
 fn money(s: &str) -> Option<String> {
+    if s.contains([':', '：']) { return None; }
     let c: Vec<char> = s.chars().map(|c| match c { '\u{a0}' | '\u{202f}' | '\u{2009}' => ' ', '，' => ',', c if ('\u{ff10}'..='\u{ff19}').contains(&c) => char::from(b'0' + (c as u32 - 0xff10) as u8), c => c }).collect();
     let digits = c.iter().filter(|c| c.is_ascii_digit()).count(); if digits < 1 || digits < 2 && c.iter().filter(|c| c.is_ascii_digit() || "OoОоЗз".contains(**c)).count() < 3 || c.iter().filter(|c| c.is_alphabetic() && !"IlOoAVvОоЗзАаУуБбІ".contains(**c)).count() > 1 { return None; }
     let c: Vec<char> = c.into_iter().map(|c| match c { 'О' | 'о' => 'O', 'З' | 'з' => '3', 'б' | 'Б' => '6', 'А' | 'а' => 'A', 'У' | 'у' => 'V', 'І' => 'I', c => c }).collect(); Some(groups(&c))
