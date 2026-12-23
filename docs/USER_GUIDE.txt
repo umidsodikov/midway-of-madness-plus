@@ -18,6 +18,7 @@ The marks never click anything for you, and clicks go through them.
 THE WINDOW
 Left     your target build, the item you are building, and extras if you have gold left
          "More options" opens other items with their parts; below are the late-game items that win on your hero
+         Click a late-game item to see its parts; point at anything to see what it does
 Middle   rewards, what to buy next, what the shop offers, your team
 Right    hero tips, skills, next boss, your items, this run
 While no run is going, it shows how the last one went.

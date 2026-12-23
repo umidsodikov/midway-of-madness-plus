@@ -39,8 +39,11 @@ después. Los objetos para el oro sobrante se muestran aparte.
 qué frecuencia se ganaron las partidas públicas con cada objeto completo en tu héroe. Los caros parecen mejores, porque las
 partidas ganadas duran más.
 
+Haz clic en uno de esos objetos para ver cómo se construye. Señala cualquier objeto, aumento o recuerdo para ver qué hace.
+
 <img src="docs/screenshots/es/target-build.png" alt="Equipamiento objetivo, objeto en construcción, extras y objetos del final" width="480">
 <img src="docs/screenshots/es/more-options.png" alt="Más opciones: cada objeto con sus componentes" width="480">
+<img src="docs/screenshots/es/late-game-items.png" alt="Un objeto del final: qué hace y cómo se construye" width="640">
 
 ### Elección de héroe
 Los mejores héroes para el equipo que tienes, con el motivo, en la pantalla de elección y en la ventana. Los héroes que aún

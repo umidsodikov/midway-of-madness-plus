@@ -54,8 +54,8 @@ fn dawn(level: i32, ranks: [i32; 4]) -> Game { Game { event: true, id: "1".into(
     let mut d = data(); for l in ["en", "ru", "es", "zh"] { d.lang = l.into(); for a in &d.antiques { assert!(!d.gives(a).is_empty(), "{l} {a}"); } }
     d.lang = "en".into(); assert_eq!(d.gives("item_dc_elven_tunic").len(), 4); assert!(d.gives("item_dc_elven_tunic").contains(&"+30% Evasion".to_string())); assert!(d.gives("item_necronomicon_3").contains(&"+20 Strength".to_string()) && d.gives("item_necronomicon").contains(&"+8 Strength".to_string()));
     assert!(d.gives("item_dc_trident").iter().all(|x| !x.starts_with("+0")) && d.gives("item_treads_of_ermacor").iter().all(|x| !x.contains(".0")));
-    let mut e = Engine::new(d, Profile::default(), Run::default(), None); let b = e.book(); let a = b["antiques"].as_array().unwrap(); assert!(a.iter().all(|x| !x["gives"].as_array().unwrap().is_empty() && !x["parts"][0]["tip"].as_str().unwrap().is_empty()));
-    e.p.set.insert("antique_text".into(), false); let b = e.book(); assert!(b["antiques"][0]["gives"].is_null() && b["antiques"][0]["tip"].is_null());
+    let mut e = Engine::new(d, Profile::default(), Run::default(), None); let b = e.book(); let a = b["antiques"].as_array().unwrap(); assert!(a.iter().all(|x| !x["gives"].as_array().unwrap().is_empty() && !b["does"][x["id"].as_str().unwrap()].is_null() && !b["does"][x["parts"][0]["id"].as_str().unwrap()].is_null()));
+    e.p.set.insert("antique_text".into(), false); let b = e.book(); assert!(b["antiques"][0]["gives"].is_null() && b["does"].is_null());
 }
 #[test] fn team_items_are_shown_and_can_be_ticked() {
     let mut e = Engine::new(data(), Profile { diff: 5, ..Default::default() }, Run::default(), None); e.game(1000, Game { gold: 900, ..dawn(1, [0; 4]) }); e.act("mate", "npc_dota_hero_oracle", &true.into());
@@ -109,4 +109,14 @@ fn dawn(level: i32, ranks: [i32; 4]) -> Game { Game { event: true, id: "1".into(
     let v = e.picture(1000, &[("souvenirs".into(), 2, 4, vec![], vec![]), ("souvenirs".into(), 2, 4, l(&["colosseum", "gatling_core"]), l(&["boomstick", "sea_legs"]))]); assert_eq!((v.len(), &v[0]["read"], &v[0]["new"]), (1, &4.into(), &2.into())); assert_eq!(e.p.coll.len(), 3); assert_eq!(e.p.ach["souvenirs"].n, 2);
     e.picture(2000, &[("souvenirs".into(), 1, 4, l(&["colosseum"]), l(&["gatling_core", "boomstick", "sea_legs"]))]); assert_eq!((e.p.ach["souvenirs"].n, e.p.coll.len()), (2, 3));   // an older one
     e.picture(3000, &[("souvenirs".into(), 3, 4, l(&["sea_legs", "tailwind", "curiosity", "overload", "tag_team"]), vec![])]); assert_eq!(e.p.coll.len(), 3);   // more than the game counts
+}
+#[test] fn everything_says_what_it_does() {
+    let mut d = data(); let cd = "item_dark_carnival_affix_mars_gods_rebuke_dc_AbilityCooldown_AbilityManaCost";
+    assert_eq!(d.does(cd, 1), "Cooldown: -10%\nMana Cost: -7%"); assert_eq!(d.does("item_dark_carnival_affix_mars_arena_of_blood_dc_spear_damage", 0), "Spear damage: +80 / +120 / +160 / +200"); assert!(d.does("item_dark_carnival_affix_item_stat_bonus", 2).ends_with("by 50%."));
+    for l in ["en", "ru", "es", "zh"] { d.lang = l.into(); for a in &d.affixes { assert!(!d.does(&a.id, 4).is_empty(), "{l} {}", a.id); } for i in d.items.keys().chain(d.souvs.keys()).filter(|i| d.cost(i) > 0) { assert!(!d.does(i, 0).is_empty(), "{l} {i}"); } }
+}
+#[test] fn a_late_item_shows_how_it_is_built_and_the_bag_stays_after_the_run() {
+    let mut e = Engine::new(data(), Profile { diff: 5, ..Default::default() }, Run::default(), None); let g = Game { gold: 900, ..dawn(1, [0; 4]) }; e.game(1000, g); let v = e.view(1000);
+    for o in v["late"].as_array().unwrap() { let h = &o["how"][0]; assert_eq!(h["id"], o["id"]); let sum: i64 = h["parts"].as_array().unwrap().iter().map(|p| p["need"].as_i64().unwrap()).sum::<i64>() + h["recipe"].as_i64().unwrap(); assert_eq!(sum, h["need"].as_i64().unwrap(), "{}", o["id"]); assert!(v["does"][o["id"].as_str().unwrap()].is_string()); }
+    e.run.won = Some(true); e.run.items = vec!["item_cyclone".into()]; e.g.items.clear(); let v = e.view(1000); assert_eq!(v["items"][0]["id"], "item_cyclone");
 }

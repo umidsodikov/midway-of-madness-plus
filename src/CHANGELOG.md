@@ -8,6 +8,12 @@ Three numbers, such as 2.1.1:
 
 The number is set in `app/Cargo.toml` and nowhere else. Every build that gets installed has its own number and an entry here.
 
+## 2.12.0 (2026-12-23)
+- Point at any item, augment or souvenir to see what it does, in Dota's own words, with an augment's numbers for its tier. Price, wins and the other facts are below it.
+- "Win points" are now said in plain words: how many more or fewer wins in 100 runs than with other items for the same gold.
+- Late-game items that win: click an item to see how it is built, down to the smallest parts.
+- Fixed: "My items" was empty after a run while its augments and souvenirs were still listed.
+
 ## 2.11.0 (2026-12-23)
 - Achievements: "Add screenshot" reads a picture taken while a list is open (several at once, or Ctrl+V). It only adds to the collection, it never takes anything away.
 - Achievements: each list says how much of it was read.

@@ -33,8 +33,11 @@ leftover gold are listed apart.
 **More options** opens the other items to build, each with its parts. **Late-game items that win** shows how often public runs
 with a finished item were won on your hero. Costly items look better there, because won runs last longer.
 
+Click a late-game item to see how it is built. Point at any item, augment or souvenir to see what it does.
+
 <img src="docs/screenshots/target-build.png" alt="Target build, the item being built, extras and late-game items" width="480">
 <img src="docs/screenshots/more-options.png" alt="More options, each item with its parts" width="480">
+<img src="docs/screenshots/late-game-items.png" alt="A late-game item with what it does and how it is built" width="640">
 
 ### Hero pick
 The best heroes for the team you have, with the reason, on the pick screen and in the window. It knows which heroes win
