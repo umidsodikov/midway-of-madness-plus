@@ -26,7 +26,8 @@ pub fn most() -> i32 { 8000 }
 
 pub fn lines(r: &Reader, s: &Shot) -> Result<Vec<Line>, String> {
     let (w, h) = (s.w as f64, s.h as f64); let r4 = |v: f64| (v * 10000.0).round() / 10000.0;
-    let line = |p: Piece| Line { s: p.s, x: r4(p.x as f64 / w), y: r4(p.y as f64 / h), w: r4(p.w as f64 / w), h: r4(p.h as f64 / h), ..Default::default() };
+    // The pieces have a margin around the letters, measured on shop names. The rest of the app counts from the letters themselves, as Windows reports them.
+    let line = |p: Piece| { let (x, y, pw, m) = (p.x as f64, p.y as f64, p.w as f64, p.h as f64); let side = (0.23 * m).min(pw / 4.0); Line { s: p.s, x: r4((x + side) / w), y: r4((y + 0.28 * m) / h), w: r4((pw - 2.0 * side) / w), h: r4(0.49 * m / h), ..Default::default() } };
     let mut v = r.e.read(s, (HIGH * w / h) as i32)?.into_iter().map(|v| v.into_iter().map(line).collect::<Vec<_>>()); let first = v.next().unwrap_or_default();
     Ok(match &r.tongue { Some(t) => t.both(first, if r.ru { v.next().unwrap_or_default() } else { vec![] }), None => first })
 }

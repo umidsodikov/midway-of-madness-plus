@@ -134,11 +134,11 @@ impl Tongue {
         let mut out: Vec<Line> = out.into_iter().map(|x| x.0).collect();
         // a stray sign in front of the sum or the coins behind it move the middle of the line, and the pin is looked for from there
         if zh { for l in out.iter_mut().filter(|l| l.s.starts_with("TOTAL") && l.w > 0.07 && l.y > 0.19 && l.y < 0.26 && l.x < 0.66) { if !l.raw.starts_with(['总', '计']) { l.x += l.w - 0.068; } l.w = 0.068; } }
-        if zh && out.iter().any(|l| l.s.starts_with("RE-ROLL SHOP") || l.s == "LIMITED TIME OFFER") { // a column's sum in two pieces ("1," and "138"), or without its word
+        if zh && out.iter().any(|l| l.s.starts_with("RE-ROLL SHOP") || l.s == "LIMITED TIME OFFER") { // a column's sum in two pieces ("1," and "138", or the word and the number), or without its word
             let sum = |l: &Line| l.y > 0.205 && l.y < 0.25 && l.x > 0.15 && l.x < 0.66; let digits = |s: &str| s.chars().filter(|c| c.is_ascii_digit()).collect::<String>();
             for i in 0..out.len() { if !sum(&out[i]) || out[i].s.starts_with("TOTAL") || out[i].s.contains(['%', '+']) { continue; } let d = digits(&out[i].s); if d.len() < 3 || d.len() > 5 { continue; }
                 match (0..out.len()).find(|j| sum(&out[*j]) && out[*j].s.starts_with("TOTAL") && (out[*j].x - out[i].x).abs() < 0.08) {
-                    Some(j) => { let a = digits(&out[j].s); if d.len() == 3 && (1..=2).contains(&a.len()) && out[i].x > out[j].x { out[j].s = format!("TOTAL: {a},{d}"); out[j].w = out[i].x + out[i].w - out[j].x; out[i].s = String::new(); } }
+                    Some(j) => { let a = digits(&out[j].s); if out[i].x > out[j].x && (a.is_empty() || d.len() == 3 && a.len() <= 2) { out[j].s = if a.is_empty() { format!("TOTAL: {d}") } else { format!("TOTAL: {a},{d}") }; out[j].w = out[i].x + out[i].w - out[j].x; out[i].s = String::new(); } }
                     None => { let (x, end) = (out[i].x - 0.033, out[i].x + out[i].w); out[i].s = format!("TOTAL: {d}"); out[i].x = x; out[i].w = end - x; } } } }
         // The Chinese reader leaves out some short names. Where a card has a price and no name, a stand-in marks the place, so the picture next to it can tell the item.
         if zh && out.iter().any(|l| l.s.starts_with("TOTAL") && l.y > 0.19 && l.y < 0.26) { let cards = |l: &Line| l.y > 0.26 && l.y < 0.76 && l.x > 0.15 && l.x < 0.66;
