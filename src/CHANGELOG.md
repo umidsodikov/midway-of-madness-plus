@@ -8,6 +8,9 @@ Three numbers, such as 2.1.1:
 
 The number is set in `app/Cargo.toml` and nowhere else. Every build that gets installed has its own number and an entry here.
 
+## 2.8.1 (2026-12-23)
+- Fixed: on ultrawide screens (21:9, 32:9) the marks and pop-ups stood in the wrong place and the screen was read badly. They now follow Dota's own layout, also on 16:10 and when a 16:9 picture is stretched over the screen.
+
 ## 2.8.0 (2026-12-22)
 - Hero and team shows what each teammate carries. "Team already has" has a button for each aura and team item: what is ticked is not suggested to you. Reading a teammate's items ticks them by itself.
 - Fixed: when the app was started in the middle of a run, the first shop could show one plan and change it a moment later.

@@ -11,6 +11,7 @@ mod jobs;
 mod keys;
 mod pics;
 mod pins;
+mod place;
 mod screen;
 mod server;
 mod shot;

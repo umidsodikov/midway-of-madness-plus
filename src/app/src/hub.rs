@@ -41,7 +41,7 @@ fn publish() {
     loop {
         { let g = lock(&BELL.0); let (mut g, _) = BELL.1.wait_timeout_while(g, Duration::from_millis(500), |b| !*b).unwrap_or_else(|e| e.into_inner()); *g = false; }
         let t = now(); let (mut v, marks) = { let e = lock(E.get().unwrap()); (e.view(t), e.marks()) };
-        overlay::set(match capture::dota_shown() { Some(h) => draw::layout(&v, &marks, capture::dota_area(h), v["set"]["overlay"] == true), None => vec![] });
+        overlay::set(match capture::dota_shown() { Some(h) => draw::layout(&v, &marks, crate::place::Place::of(capture::dota_area(h)), v["set"]["overlay"] == true), None => vec![] });
         // the window counts seconds itself
         if let Some(l) = v["timer"].as_i64() { v["timer_end"] = ((t + l * 1000) / 1000).into(); } v.as_object_mut().unwrap().remove("timer");
         let mut a = lock(&APP).clone().unwrap_or_default(); a.insert("version".into(), crate::VERSION.into()); a.insert("dota".into(), (t - LAST_GSI.load(Relaxed) < 30_000).into()); v["app"] = Value::Object(a);

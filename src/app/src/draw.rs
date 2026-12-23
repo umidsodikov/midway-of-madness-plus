@@ -1,5 +1,5 @@
 //! What is drawn over the game: `layout` turns the view into tiles (no window, no clock), `paint` turns one tile into a picture.
-use crate::{capture::{RECT, Shot}, letters::Face, pics};
+use crate::{capture::Shot, letters::Face, pics, place::Place};
 use mom_core::tongue::{tr, trf};
 use serde_json::Value;
 
@@ -12,10 +12,10 @@ pub struct Tile { pub x: i32, pub y: i32, pub w: i32, pub h: i32, /// belongs to
 
 const GREEN: u32 = 0xFF4ADE80; const VIOLET: u32 = 0xFFC4A1FF; const AMBER: u32 = 0xFFFBBF24; const GREY: u32 = 0xFF9CA3AF; const INK: u32 = 0xFF0B0F14; const PANEL: u32 = 0xF0141019; const EDGE: u32 = 0xFF6B4FA0; const WHITE: u32 = 0xFFF4F1FA; const SOFT: u32 = 0xFFB9B2C8;
 
-pub fn layout(v: &Value, marks: &[Value], a: RECT, big: bool) -> Vec<Tile> {
-    let (aw, ah) = ((a.right - a.left) as f32, (a.bottom - a.top) as f32); let u = ah / 1080.0; let mut out = Vec::new();
-    // Dota's layout is built around the middle of the screen in units of its height
-    let sx = |x: f64| a.left as f32 + aw / 2.0 + (x as f32 - 0.5) * ah * 16.0 / 9.0; let sy = |y: f64| a.top as f32 + y as f32 * ah; let f = |m: &Value, k: &str| m[k].as_f64().unwrap_or(0.0); let s = |m: &Value, k: &str| m[k].as_str().unwrap_or("").to_string();
+pub fn layout(v: &Value, marks: &[Value], p: Place, big: bool) -> Vec<Tile> {
+    let a = p.a; let (full, ah) = (p.full as f32, (a.bottom - a.top) as f32); let u = ah / 1080.0; let mut out = Vec::new();
+    // most of Dota's layout stands around the middle of the screen, the shop with a step aside on some screens; what is on the right keeps to the edge
+    let sx = |x: f64| p.mid(x) as f32; let shop_x = |x: f64| (p.mid(x) + p.shop) as f32; let edge = |x: f64| p.right(x) as f32; let sy = |y: f64| a.top as f32 + y as f32 * ah; let f = |m: &Value, k: &str| m[k].as_f64().unwrap_or(0.0); let s = |m: &Value, k: &str| m[k].as_str().unwrap_or("").to_string();
     let lang = v["lang"].as_str().unwrap_or("en"); let t_ = |en: &str| tr(lang, en); let tile = |x: f32, y: f32, w: f32, h: f32, shop: bool, ops: Vec<Op>| Tile { x: x.round() as i32, y: y.round() as i32, w: w.ceil() as i32, h: h.ceil() as i32, shop, ops };
     for m in marks {
         let kind = s(m, "kind"); let c = match kind.as_str() { "buy" => GREEN, "pin" => VIOLET, "unsure" => AMBER, _ => GREY }; let t = s(m, "text"); let mut px = if kind == "skip" || kind == "done" { 13.0 } else { 16.0 } * u; let mut ph = px * 1.5;
@@ -23,7 +23,7 @@ pub fn layout(v: &Value, marks: &[Value], a: RECT, big: bool) -> Vec<Tile> {
         if matches!(m["at"].as_str(), Some("left" | "right")) { while text_w(&t, px, true) + px * 0.9 > 98.0 * u && px > 11.0 * u { px -= 0.5 * u; } }
         // on a card a longer word goes small into the lower corner, clear of the name and the price
         let inside = !matches!(m["at"].as_str(), Some("left" | "right")); let long = inside && text_w(&t, px, true) + px * 0.9 > 64.0 * u; if long { while text_w(&t, px, true) + px * 0.9 > 64.0 * u && px > 11.0 * u { px -= 0.5 * u; } ph = px * 1.5; }
-        let pw = text_w(&t, px, true) + px * 0.9; let (w, h) = (f(m, "w") as f32 * ah * 16.0 / 9.0, f(m, "h") as f32 * ah); let (x0, y0) = (sx(f(m, "x")) - w / 2.0, sy(f(m, "y")) - h / 2.0);
+        let pw = text_w(&t, px, true) + px * 0.9; let (w, h) = (f(m, "w") as f32 * full, f(m, "h") as f32 * ah); let (x0, y0) = (shop_x(f(m, "x")) - w / 2.0, sy(f(m, "y")) - h / 2.0);
         let frame = kind == "buy"; let fr = |x: f32, y: f32| Op::Box { x: x + 1.5 * u, y: y + 1.5 * u, w: w - 3.0 * u, h: h - 3.0 * u, r: 5.0 * u, fill: 0, line: c, lw: 3.0 * u };
         let pill = |x: f32, y: f32| vec![Op::Box { x, y, w: pw, h: ph, r: ph / 2.0, fill: c, line: INK, lw: 1.5 * u }, Op::Text { x, y, w: pw, h: ph, s: t.clone(), px, bold: true, color: INK, mid: true, lines: 1 }];
         let gap = 3.0 * u; let mut ops = Vec::new();
@@ -41,7 +41,7 @@ pub fn layout(v: &Value, marks: &[Value], a: RECT, big: bool) -> Vec<Tile> {
     if on("pick_popup") && v["state"] == "pick" { if let Some(b) = v["pick"]["best"].as_array().filter(|b| !b.is_empty()) {
         let (w, rh) = (290.0 * u, 74.0 * u); let h = 40.0 * u + rh * b.len().min(3) as f32 + 6.0 * u; let mut ops = vec![Op::Box { x: 1.0, y: 1.0, w: w - 2.0, h: h - 2.0, r: 8.0 * u, fill: PANEL, line: EDGE, lw: 2.0 * u }, Op::Text { x: 12.0 * u, y: 10.0 * u, w: w - 20.0 * u, h: 24.0 * u, s: t_("Best picks for this team"), px: 16.0 * u, bold: true, color: AMBER, mid: false, lines: 1 }];
         for (i, p) in b.iter().take(3).enumerate() { let y = 40.0 * u + rh * i as f32; ops.push(Op::Pic { x: 12.0 * u, y: y + 6.0 * u, w: 96.0 * u, h: 54.0 * u, src: s(p, "icon") }); ops.push(Op::Text { x: 118.0 * u, y: y + 5.0 * u, w: w - 126.0 * u, h: 22.0 * u, s: s(p, "name"), px: 17.0 * u, bold: true, color: WHITE, mid: false, lines: 1 }); ops.push(Op::Text { x: 118.0 * u, y: y + 27.0 * u, w: w - 126.0 * u, h: 36.0 * u, s: p["why"][0].as_str().unwrap_or("").into(), px: 13.5 * u, bold: false, color: SOFT, mid: false, lines: 2 }); }
-        out.push(tile(sx(0.838), sy(0.31), w, h, false, ops)); } }
+        out.push(tile(edge(0.838), sy(0.31), w, h, false, ops)); } }
     if on("reward_pick") { if let Some(o) = v["reward"]["opts"].as_array().filter(|o| !o.is_empty()) { let even = v["reward"]["close"] == true; let p = &o[0]; if p["x"].as_f64().unwrap_or(0.0) > 0.0 {
         let why = if even { t_("All about the same") } else { s(p, "why") }; let w = 250.0 * u; let h = if why.is_empty() { 34.0 * u } else { 62.0 * u };
         let mut ops = vec![Op::Box { x: 1.0, y: 1.0, w: w - 2.0, h: h - 2.0, r: 8.0 * u, fill: PANEL, line: if even { GREY } else { GREEN }, lw: 2.5 * u }, Op::Text { x: 4.0 * u, y: 5.0 * u, w: w - 8.0 * u, h: 24.0 * u, s: if even { t_("Any is fine") } else { t_("TAKE THIS") }, px: 17.0 * u, bold: true, color: if even { GREY } else { GREEN }, mid: true, lines: 1 }];
@@ -49,7 +49,7 @@ pub fn layout(v: &Value, marks: &[Value], a: RECT, big: bool) -> Vec<Tile> {
         out.push(tile(sx(p["x"].as_f64().unwrap_or(0.5)) - w / 2.0, (sy(p["y"].as_f64().unwrap_or(0.4) - 0.125) - h).max(a.top as f32), w, h, false, ops)); } } }
     if on("backstage") && v["shop"] == true { if let Some(l) = v["timer"].as_i64().filter(|l| *l <= 20) { let n = v["plan"]["steps"].as_array().map(|a| a.iter().filter(|x| x["done"] != true && matches!(x["kind"].as_str(), Some("item" | "part" | "finish" | "augment" | "souvenir"))).count()).unwrap_or(0);
         if n > 0 { let (w, h) = (300.0 * u, 34.0 * u); out.push(tile(sx(0.5) - w / 2.0, sy(0.086), w, h, true, vec![Op::Box { x: 1.0, y: 1.0, w: w - 2.0, h: h - 2.0, r: h / 2.0, fill: PANEL, line: AMBER, lw: 2.0 * u }, Op::Text { x: 0.0, y: 0.0, w, h, s: trf(lang, "{l} seconds left, {n} still to buy", &[("l", &l.to_string()), ("n", &n.to_string())]), px: 16.0 * u, bold: true, color: AMBER, mid: true, lines: 1 }])); } } }
-    if big && v["state"] == "run" { out.extend(plan_panel(v, sx(0.829), sy(0.13), u).into_iter().map(|(x, y, w, h, o)| tile(x, y, w, h, false, o))); }
+    if big && v["state"] == "run" { out.extend(plan_panel(v, edge(0.829), sy(p.list()), u).into_iter().map(|(x, y, w, h, o)| tile(x, y, w, h, false, o))); }
     out
 }
 type Panel = (f32, f32, f32, f32, Vec<Op>);

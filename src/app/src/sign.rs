@@ -1,5 +1,5 @@
 //! Is the shop on screen? A small strip with the SHOP sign is looked at about 30 times a second, so that marks go the moment the shop does.
-use crate::capture::{RECT, Shot};
+use crate::shot::Shot;
 const SIGN_REF: [f32; 192] = [-20.6,-28.0,-25.8,-29.2,-27.7,-24.4,-23.5,-28.7,-22.9,-21.8,46.7,112.4,81.2,-24.6,-23.4,-28.7,-21.8,-20.8,67.0,67.8,-17.2,-21.9,-23.5,-30.6,-21.1,-20.6,-16.9,61.6,68.5,-26.4,-22.8,-31.2,-19.0,-18.3,26.0,27.8,59.2,-26.1,-23.6,-31.6,-18.8,-17.8,-13.9,-5.0,-21.6,-22.7,-23.9,-29.0,-17.7,11.6,55.8,-27.0,43.6,13.0,-25.7,-29.4,-15.1,11.5,86.7,-23.5,86.5,20.5,-23.9,-29.2,-17.5,9.9,96.2,64.3,96.3,3.3,-25.6,-31.6,-17.5,2.3,54.3,-27.3,54.8,-1.7,-24.9,-30.3,-17.9,7.6,52.0,-21.9,44.9,12.9,-23.9,-31.1,-18.7,-18.5,-20.5,-20.2,-26.6,-23.6,-23.5,-31.0,-21.9,-10.0,74.0,87.5,80.1,2.3,-23.7,-28.6,-22.0,64.3,38.6,-19.2,37.3,97.7,-25.2,-28.6,-20.6,71.8,5.5,-21.7,-28.1,99.8,-27.5,-30.2,-21.1,28.6,55.1,-3.9,21.8,32.7,-25.3,-29.2,-17.6,-22.1,7.3,16.9,4.9,-24.6,-23.3,-28.5,-18.9,-21.7,14.5,19.1,-27.3,-22.3,-24.2,-28.8,-17.9,-20.2,89.7,72.1,116.9,-16.5,-25.9,-29.1,-19.1,-19.8,76.9,2.4,92.8,-1.9,-24.2,-31.3,-20.2,-18.2,60.9,46.4,9.0,-24.4,-24.4,-29.8,-19.4,-17.9,42.3,11.3,-22.2,-22.6,-25.8,-30.2,-20.2,-10.2,-1.1,-9.7,-23.5,-10.6,-15.6,-27.9,-20.7,-33.3,-13.7,-18.8,3.5,-38.8,-30.5,-28.1];
 /// shop screenshots: 0 to 1, everything else seen: 30 and more
 const SIGN_MAX: f32 = 12.0;
@@ -7,7 +7,6 @@ const SIGN_MAX: f32 = 12.0;
 const CHANGE: f32 = 18.0;
 pub type Sig = [f32; 192];
 
-pub fn rect(a: RECT) -> RECT { let (w, h) = ((a.right - a.left) as f64, (a.bottom - a.top) as f64); let cx = a.left as f64 + w / 2.0; RECT { left: (cx - 0.657 * h).round() as i32, top: (a.top as f64 + 0.176 * h).round() as i32, right: (cx - 0.583 * h).round() as i32, bottom: (a.top as f64 + 0.407 * h).round() as i32 } }
 /// 8 x 24 grey values, overall brightness taken out
 pub fn sig(s: &Shot) -> Sig {
     let mut v = [0f32; 192]; for j in 0..24 { for i in 0..8 { let mut t = 0.0; for dy in 0..4 { for dx in 0..4 { let (r, g, b) = s.px(((i as f64 + (dx as f64 + 0.5) / 4.0) / 8.0 * s.w as f64) as i32, ((j as f64 + (dy as f64 + 0.5) / 4.0) / 24.0 * s.h as f64) as i32); t += (r + g + b) / 3.0; } } v[j * 8 + i] = t / 16.0; } }
@@ -15,6 +14,7 @@ pub fn sig(s: &Shot) -> Sig {
 }
 pub fn dist(a: &Sig, b: &Sig) -> f32 { a.iter().zip(b).map(|(x, y)| (x - y).abs()).sum::<f32>() / 192.0 }
 pub fn sign(s: &Sig) -> f32 { dist(s, &SIGN_REF) }
+pub fn is(s: &Sig) -> bool { sign(s) < SIGN_MAX }
 
 /// decides from strips and text reads whether the shop is open. No screen and no clock in here.
 #[derive(Default)]

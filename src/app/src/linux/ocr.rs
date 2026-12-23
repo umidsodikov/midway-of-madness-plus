@@ -21,6 +21,9 @@ impl Reader { /// how wide the picture of the screen should be at most
     pub fn width(&self) -> i32 { 2000 }
     pub fn title(&self, s: &str) -> String { self.tongue.as_ref().and_then(|t| t.title(s)).map(String::from).unwrap_or_else(|| s.into()) } }
 
+/// the longest side of a picture that is read
+pub fn most() -> i32 { 8000 }
+
 pub fn lines(r: &Reader, s: &Shot) -> Result<Vec<Line>, String> {
     let (w, h) = (s.w as f64, s.h as f64); let r4 = |v: f64| (v * 10000.0).round() / 10000.0;
     let line = |p: Piece| Line { s: p.s, x: r4(p.x as f64 / w), y: r4(p.y as f64 / h), w: r4(p.w as f64 / w), h: r4(p.h as f64 / h), ..Default::default() };

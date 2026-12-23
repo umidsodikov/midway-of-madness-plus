@@ -20,6 +20,8 @@ impl Reader { /// how wide the picture of the screen should be at most
     pub fn width(&self) -> i32 { if self.big { 3072 } else { 2000 } }
     pub fn title(&self, s: &str) -> String { self.tongue.as_ref().and_then(|t| t.title(s)).map(String::from).unwrap_or_else(|| s.into()) } }
 
+/// the longest side of a picture Windows can read
+pub fn most() -> i32 { OcrEngine::MaxImageDimension().map_or(2600, |m| m as i32) }
 /// where short names stand: the difficulty, the round, the three columns of a shop, what is right of them, and the choices of a visitor (left, top, right, bottom)
 const PARTS: [(f64, f64, f64, f64); 7] = [(0.0, 0.035, 0.16, 0.1), (0.42, 0.04, 0.58, 0.095), (0.19, 0.09, 0.337, 0.78), (0.345, 0.09, 0.495, 0.78), (0.503, 0.09, 0.655, 0.78), (0.665, 0.09, 0.835, 0.78), (0.3, 0.36, 0.8, 0.48)];
 pub fn lines(e: &Reader, s: &Shot) -> windows::core::Result<Vec<Line>> {
