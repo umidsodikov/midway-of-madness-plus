@@ -8,6 +8,9 @@ Three numbers, such as 2.1.1:
 
 The number is set in `app/Cargo.toml` and nowhere else. Every build that gets installed has its own number and an entry here.
 
+## 2.12.3 (2026-12-23)
+- Fixed: with Dota in Chinese on a small screen (1366x768, 1280x720) the name of your hero was often not read, and then your souvenirs were not tracked.
+
 ## 2.12.2 (2026-12-23)
 - Fixed: souvenirs of teammates, and effects passing over the row, were sometimes counted as yours.
 
