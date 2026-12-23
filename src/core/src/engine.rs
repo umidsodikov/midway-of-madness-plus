@@ -54,7 +54,8 @@ pub struct ShopLog { pub t: i64, pub round: i32, pub gold: i32, pub left: i32, p
 #[serde(default)]
 pub struct Run { pub id: String, pub hero: String, pub diff: i32, /// difficulty was read from the screen
     pub diff_sure: bool, /// the fight that is on or comes next
-    pub round: i32, pub t0: i64, pub build: Option<Build>, pub souvs: Vec<String>, pub augs: Vec<OwnAug>, pub mates: Vec<String>, pub mate_items: BTreeMap<String, Vec<String>>, /// team items ticked (true) or unticked (false) by hand, by the key of the group
+    pub round: i32, pub t0: i64, pub build: Option<Build>, pub souvs: Vec<String>, /// those already put into the collection: what is unticked by hand stays so
+    pub saved: Vec<String>, pub augs: Vec<OwnAug>, pub mates: Vec<String>, pub mate_items: BTreeMap<String, Vec<String>>, /// team items ticked (true) or unticked (false) by hand, by the key of the group
     pub team_has: BTreeMap<String, bool>, pub factor: f64, pub shops: Vec<ShopLog>,
     pub won: Option<bool>, pub level: i32, pub items: Vec<String>, pub base: Vec<String>, pub gift: i32, pub scepter: bool, pub shard: bool, /// first build shown, for the summary
     pub first: Vec<String>, pub clock: i32, /// changes of the build with their reason
@@ -70,11 +71,13 @@ pub struct Extra { /// heroes in the pick bar: (slot, hero, only hovered)
     pub can: Vec<String>, /// red hearts under your portrait
     pub lives: Option<i32>, /// portraits at the top during the run, own first
     pub team: Vec<String>, /// items of the selected unit
-    pub inv: Vec<String>, /// (title, n, m, done, todo)
+    pub inv: Vec<String>, /// the souvenirs of the selected hero, from the row next to the gold; "a|b" when two share one picture
+    pub souvs: Vec<String>, /// (title, n, m, done, todo)
     pub ach: Vec<(String, i64, i64, Vec<String>, Vec<String>)> }
 
 #[derive(Default)]
-pub struct Engine { pub d: Data, pub p: Profile, pub run: Run, pub shop: Option<Shop>, pub g: Game, pub t: i64, pub reward: Option<(i64, Reward)>, reward_wait: String, timer: Option<(i64, i32)>, seat: HashMap<usize, (String, i32)>, pub allies: Vec<String>, pub can: Vec<String>, seen_ach: Vec<(String, i64, i64)>, team_wait: Vec<String>, round_wait: i32, mate_wait: String, /// closed at (a late look at the old shop must not open it again)
+pub struct Engine { pub d: Data, pub p: Profile, pub run: Run, pub shop: Option<Shop>, pub g: Game, pub t: i64, pub reward: Option<(i64, Reward)>, reward_wait: String, timer: Option<(i64, i32)>, seat: HashMap<usize, (String, i32)>, pub allies: Vec<String>, pub can: Vec<String>, seen_ach: Vec<(String, i64, i64)>, team_wait: Vec<String>, round_wait: i32, mate_wait: String, souv_wait: Vec<String>, /// a teammate is selected: the row next to the gold shows their souvenirs
+    other: bool, /// closed at (a late look at the old shop must not open it again)
     closed: i64, pub dirty: bool, pub log: Vec<String>, /// Dota's own language when it could be found out ("" = not known)
     pub dota: String }
 
@@ -169,9 +172,19 @@ impl Engine {
         for st in s.plan.iter().filter(|s| s.done) { match st.kind { Kind::Souvenir => { let id = st.id.clone(); self.got_souv(&id) } Kind::Augment => if !self.run.augs.iter().any(|a| a.id == st.id && a.tier == st.tier) { self.run.augs.push(OwnAug { id: st.id.clone(), tier: st.tier, on: st.on.clone() }); } Kind::Item if st.id == "item_aghanims_shard" => self.run.shard = true, _ => {} } }
         for b in &s.bought { if self.d.souvs.contains_key(b) { let b = b.clone(); self.got_souv(&b); } }
     }
-    fn got_souv(&mut self, id: &str) { if !self.d.souvs.contains_key(id) || self.run.souvs.iter().any(|s| s == id) { return; } self.run.souvs.push(id.into()); self.log.push(format!("souvenir: {id}")); self.dirty = true; if self.p.on("auto_collect") { self.p.coll.insert(id.into()); } }
+    fn got_souv(&mut self, id: &str) { if !self.d.souvs.contains_key(id) || self.run.souvs.iter().any(|s| s == id) { return; } self.run.souvs.push(id.into()); self.log.push(format!("souvenir: {id}")); self.dirty = true; self.collect_souvs(); }
+    /// a souvenir counts for the collection once the first boss is beaten, as in the game
+    fn collect_souvs(&mut self) { if !self.p.on("auto_collect") || (self.run.round < 5 && self.run.won != Some(true)) { return; } for s in &self.run.souvs { if self.run.saved.contains(s) { continue; } self.run.saved.push(s.clone()); if self.p.coll.insert(s.clone()) { self.log.push(format!("collected {s}")); self.dirty = true; } } }
+    /// Every souvenir you have stands next to your gold, wherever it came from: a visitor, the shop or a prize. Two looks have to agree.
+    fn read_souvs(&mut self, x: &Extra, sc: &Screen) {
+        let who = sc.lines.iter().filter(|l| l.y > 0.8 && l.x > 0.25 && l.x < 0.5).find_map(|l| { let n = norm(&l.s); std::iter::once(&self.run.hero).chain(&self.run.mates).position(|m| close(&n, &norm(&self.d.en(m))).is_some()) });
+        if let Some(i) = who { self.other = i > 0; } if self.other { self.souv_wait.clear(); return; }
+        let suits = |i: &str| self.d.souvs.get(i).is_some_and(|v| v.core.contains(&self.run.hero) || v.flex.contains(&self.run.hero));
+        let now: Vec<String> = x.souvs.iter().filter_map(|s| match s.split_once('|') { None => Some(s.clone()), Some((a, b)) => match (suits(a), suits(b)) { (true, false) => Some(a.into()), (false, true) => Some(b.into()), _ => None } }).collect();
+        for s in &now { if self.souv_wait.contains(s) { self.got_souv(s); } } self.souv_wait = now;
+    }
     fn finish(&mut self, won: bool) {
-        self.close(self.t); self.run.won = Some(won); let r = &self.run;
+        self.close(self.t); self.run.won = Some(won); self.collect_souvs(); let r = &self.run;
         let e = Past { id: r.id.clone(), hero: r.hero.clone(), won, t: self.t, diff: if r.diff_sure { Some(r.diff) } else { None }, level: r.level, items: r.items.clone(), souvs: r.souvs.clone(), mins: r.clock / 60, planned: r.build.as_ref().map(|b| b.goals.iter().map(|g| g.id.clone()).collect()).unwrap_or_default() };
         self.note(format!("run {} ended: {}", e.id, if won { "won" } else { "lost" })); self.p.past.retain(|p| p.id != e.id); self.p.past.push(e); self.p.last = Some(self.run.clone()); self.dirty = true;
     }
@@ -190,7 +203,7 @@ impl Engine {
             // the app was started in the middle of a run: the first plan was made for round 1
             if far && self.shop.as_ref().is_some_and(|s| s.bought.is_empty() && s.made > 0) { self.rebuild("round read"); self.replan(true, "round read"); } } self.round_wait = r; round_open = r != self.run.round; }
         if let Some(l) = sc.lines.iter().find(|l| l.y < 0.06 && l.x > 0.42 && l.x < 0.58 && l.s.trim().len() <= 5 && l.s.contains([':', '.'])) { let v: Vec<i32> = l.s.split(|c: char| !c.is_ascii_digit()).filter_map(|x| x.parse().ok()).collect(); if v.len() == 2 && v[0] < 5 && v[1] < 60 { self.timer = Some((t, v[0] * 60 + v[1])); } }
-        self.read_team(x, sc); self.read_feed(sc);
+        self.read_team(x, sc); self.read_feed(sc); self.read_souvs(x, sc); self.collect_souvs();
         let text_open = read_open(sc); let open = shop.unwrap_or(text_open);
         if open && text_open && t >= self.closed { self.look(t, sc, round_open); } else if !open { self.close(t); }
         if !open && self.p.on("reward_pick") { let r = reward(&self.d, sc, &self.ctx());
@@ -198,7 +211,7 @@ impl Engine {
             let fewer = self.reward.as_ref().is_some_and(|(_, o)| { let there = norm(&o.npc); let has = sc.lines.iter().any(|l| l.y > 0.25 && l.y < 0.4 && norm(&l.s).contains(&there)); match &r { None => has, Some(n) => n.npc == o.npc && n.opts.len() < o.opts.len() && n.opts.iter().all(|x| o.opts.iter().any(|y| y.id == x.id)) } });
             match r { _ if fewer => self.reward.as_mut().unwrap().0 = t, Some(r) => { let k = r.opts.iter().map(|o| o.id.as_str()).collect::<Vec<_>>().join("|"); if self.reward_wait == k || self.reward.is_none() { self.reward = Some((t, r)); } self.reward_wait = k; } None => { if self.reward.as_ref().is_some_and(|r| t - r.0 > 900) { self.reward = None; } self.reward_wait.clear(); } } } else { self.reward = None; }
     }
-    fn coll_from_ach(&mut self) { for k in ["antiques", "souvenirs"] { if let Some(a) = self.p.ach.get(k) { if a.at == self.t && !a.done.is_empty() { for i in &a.done { self.p.coll.insert(i.clone()); } if a.done.len() as i64 >= a.n && a.done.len() + a.todo.len() >= a.m as usize { for i in &a.todo { self.p.coll.remove(i); } } } } } }
+    fn coll_from_ach(&mut self) { for k in ["antiques", "souvenirs"] { if let Some(a) = self.p.ach.get(k) { if a.at == self.t && !a.done.is_empty() && (a.done.len() + a.todo.len()) as i64 * 10 >= a.m * 9 && (a.done.len() as i64 - a.n).abs() <= 3 { for i in &a.done { self.p.coll.insert(i.clone()); } if a.done.len() as i64 >= a.n && a.done.len() + a.todo.len() >= a.m as usize { for i in &a.todo { self.p.coll.remove(i); } } } } } }
     fn read_team(&mut self, x: &Extra, sc: &Screen) {
         let mates: Vec<String> = x.team.iter().filter(|h| **h != self.run.hero).cloned().collect();
         if !mates.is_empty() && mates == self.team_wait { let mut add = false; let set = |v: &[String]| v.iter().cloned().collect::<BTreeSet<_>>();

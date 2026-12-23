@@ -83,3 +83,16 @@ fn dawn(level: i32, ranks: [i32; 4]) -> Game { Game { event: true, id: "1".into(
     let r = Run { hero: DAWN.into(), diff: 1, round: 9, won: Some(true), items: vec!["item_satanic".into(), "item_phase_boots".into()], augs: vec![aug("item_phase_boots"), aug("item_blades_of_attack"), aug("item_cloak")], ..Default::default() };
     let v = recap(&d, &r, &[], &|i: &str| serde_json::json!({"id": i})); assert_eq!(v["augments"].as_array().unwrap().iter().map(|a| a["on"].as_u64()).collect::<Vec<_>>(), [Some(1), Some(1), None]);
 }
+/// the row next to the gold tells every souvenir, whatever gave it; it counts for the collection after the first boss
+#[test] fn every_souvenir_is_kept() {
+    let line = |s: &str, x, y| Line { s: s.into(), x, y, w: 0.05, h: 0.015, ..Default::default() }; let id = |s: &str| format!("{REL}{s}");
+    let sc = |who: &str, stage: &str| Screen { ar: 1.777, lines: vec![line(who, 0.35, 0.85), line(stage, 0.48, 0.07)], ..Default::default() }; let row = |v: &[&str]| Extra { souvs: v.iter().map(|s| s.to_string()).collect(), ..Default::default() };
+    let mut e = Engine::new(data(), Profile::default(), Run::default(), None); let hero = "npc_dota_hero_mars".to_string();
+    e.game(0, Game { event: true, id: "1".into(), state: "game_in_progress".into(), hero, level: 1, gold: 100, alive: true, ..Default::default() }); e.run.mates = vec!["npc_dota_hero_lina".into()]; let mut t = 0;
+    let mut see = |e: &mut Engine, who: &str, stage: &str, v: &[&str]| for _ in 0..3 { t += 600; e.screen(t, &sc(who, stage), &row(v), Some(false)); };
+    let (a, b, c) = (id("colosseum"), id("boomstick"), id("gatling_core")); let pair = format!("{}|{}", id("proximity_mine"), id("bombastic_ordnance"));
+    see(&mut e, "MARS", "STAGE 1-2", &[&a]); assert_eq!(e.run.souvs, [a.clone()]); assert!(!e.p.coll.contains(&a));
+    see(&mut e, "LINA", "STAGE 1-3", &[&c]); see(&mut e, "", "STAGE 1-3", &[&c]); assert_eq!(e.run.souvs.len(), 1);
+    see(&mut e, "MARS", "STAGE 1-FINALE", &[&a, &b]); see(&mut e, "MARS", "SIDESHOW 1", &[&b, &pair]); assert_eq!(e.run.souvs, [a.clone(), b.clone(), id("proximity_mine")]); assert!(e.run.souvs.iter().all(|s| e.p.coll.contains(s)));
+    e.act("coll", &a, &serde_json::json!(false)); see(&mut e, "MARS", "SIDESHOW 1", &[&a, &b]); assert!(!e.p.coll.contains(&a));
+}

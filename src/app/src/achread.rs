@@ -126,6 +126,25 @@ fn read_grid(s: &Shot, k: Kind, left: f64, top: f64, u: f64) -> Option<Grid> {
     Some(g)
 }
 
+/// The row under SOUVENIRS next to your gold: every souvenir of the selected hero, 44 apart, four in a line, the lines 72 apart and the last one at the
+/// bottom (Dota's own style file, on a screen 1080 high). `s` is the cut from `Place::souvenirs`. Every cell: (picture, distance, runner-up, its lead).
+pub fn row_raw(s: &Shot) -> Vec<(String, f32, String, f32)> {
+    let Some(r) = refs(Kind::Souvenir) else { return vec![] }; if r.len() < 2 { return vec![]; } let (kx, ky) = (s.w as f64 / ROW.0, s.h as f64 / ROW.1);
+    let cell = |x: f64, y: f64| { let mut best = (String::new(), f32::MAX, String::new(), 0.0);
+        for dy in [-2.0, 0.0, 2.0] { for dx in [-2.0, 0.0, 2.0] {
+            let f = norm(&sample(Kind::Souvenir, |a, b| s.px(((x + dx + (a - 0.5) * 48.0) * kx) as i32, ((y + dy + (b - 0.5) * 48.0) * ky) as i32)));
+            let (mut b, mut b2) = ((f32::MAX, 0usize), (f32::MAX, 0usize)); for (i, q) in r.iter().enumerate() { let d = dist(&f, &q.col); if d < b.0 { b2 = b; b = (d, i); } else if d < b2.0 { b2 = (d, i); } }
+            if b.0 < best.1 { best = (r[b.1].id.clone(), b.0, r[b2.1].id.clone(), b2.0 - b.0); } } } best };
+    // the row is centred: with one more souvenir all of them move, so the longest row where every cell is a known picture is the right one
+    for n in (1..=12usize).rev() { let lines = n.div_ceil(4); let first = ROW.0 / 2.0 - (n.min(4) - 1) as f64 * 22.0; let mut out = Vec::new();
+        for i in 0..n { let c = cell(first + (i % 4) as f64 * 44.0, ROW.1 - 46.0 - (lines - 1 - i / 4) as f64 * 72.0); if c.1 > KNOWN || (c.3 > 0.005 && c.3 < 0.12) { break; } out.push(c); } if out.len() == n { return out; } }
+    vec![]
+}
+/// how wide and high the cut is, and how far off a cell can be from its picture
+pub const ROW: (f64, f64) = (260.0, 230.0); const KNOWN: f32 = 0.38;
+/// the souvenirs in that row; "a|b" when two of them share one picture
+pub fn row(s: &Shot) -> Vec<String> { row_raw(s).into_iter().map(|c| if c.3 <= 0.005 { format!("{}|{}", c.0, c.2) } else { c.0 }).collect() }
+
 /// (title, done, of, what is done, what is open)
 pub type Seen = (String, i64, i64, Vec<String>, Vec<String>);
 /// every "Progress n / m" on the screen with its title; the list tooltips also give what is in them

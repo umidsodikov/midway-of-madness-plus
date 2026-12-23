@@ -8,6 +8,10 @@ Three numbers, such as 2.1.1:
 
 The number is set in `app/Cargo.toml` and nowhere else. Every build that gets installed has its own number and an entry here.
 
+## 2.10.1 (2026-12-23)
+- Every souvenir you have is recorded, whether it came from a visitor, the shop or a prize: the app reads the row next to your gold. Before, only some of them were noticed.
+- A souvenir counts for the collection after the first boss, as in the game.
+
 ## 2.10.0 (2026-12-23)
 - The last run has a new look: your bag with the augments on each item in the colour of their rarity, souvenirs, augments and team side by side, and one timeline with gold, purchases and the public runs.
 

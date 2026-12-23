@@ -15,6 +15,10 @@ pub fn run(a: &[String]) {
         out.push(serde_json::json!({"file": std::path::Path::new(p).file_name().map(|f| f.to_string_lossy().to_string()), "ms": ms, "more": more, "sign": d, "inv": inv, "allies": allies, "mates": iconmatch::mates_raw(&s), "lives": iconmatch::lives(&s), "row": iconmatch::row_raw(&s, None), "ach": ach, "screen": sc})); }
     let _ = std::fs::write(&a[0], serde_json::to_string(&out).unwrap_or_default());
 }
+/// the souvenirs next to the gold in saved screenshots: --souvenirs <screenshot>...   MOM_SCREEN=real: the whole picture is Dota's
+pub fn souvenirs(a: &[String]) { achread::warm_blocking(); for p in a { let Ok((w, h)) = image::image_dimensions(p) else { continue }; let w = if std::env::var("MOM_SCREEN").is_ok() { w } else { (h * 16 / 9).min(w) }; let r = Place::with(RECT { left: 0, top: 0, right: w as i32, bottom: h as i32 }, false).souvenirs();
+    let Ok(i) = image::open(p) else { continue }; let c = i.crop_imm(r.left as u32, r.top as u32, (r.right - r.left) as u32, (r.bottom - r.top) as u32).to_rgba8(); let mut s = Shot { w: c.width() as i32, h: c.height() as i32, bgra: c.into_raw() }; s.bgra.chunks_exact_mut(4).for_each(|p| p.swap(0, 2));
+    println!("{} {}", std::path::Path::new(p).file_name().unwrap_or_default().to_string_lossy(), achread::row_raw(&s).iter().map(|c| format!("{} {:.2} +{:.2}", c.0.trim_start_matches("item_dark_carnival_relic_"), c.1, c.3)).collect::<Vec<_>>().join(", ")); } }
 /// cut a part out of a picture: --crop <in> <x> <y> <w> <h> <scale> <out>
 pub fn crop(a: &[String]) { let n = |i: usize| a[i].parse::<f64>().unwrap_or(0.0); let Ok(i) = image::open(&a[0]) else { return }; let c = i.crop_imm(n(1) as u32, n(2) as u32, n(3) as u32, n(4) as u32); let _ = c.resize_exact((n(3) * n(5)) as u32, (n(4) * n(5)) as u32, image::imageops::FilterType::Triangle).save(&a[6]); }
 /// A 16:9 screenshot the way Dota lays it out on a screen of another shape ("3440x1440"), or stretched over it ("3440x1440s"): the players and the difficulty

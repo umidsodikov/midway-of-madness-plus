@@ -37,6 +37,8 @@ impl Place {
         let h = self.h(); if self.plain() || (self.full - self.w()).abs() < 1.0 || self.full > self.w() { return None; }
         let y = |v: f64| self.a.top + (v * h).round() as i32; let at = crate::iconmatch::ROW_AT; grab(RECT { left: self.a.left, top: y(at.0), right: self.a.right, bottom: y(at.1) }, 0).map(|s| (s, h))
     }
+    /// your souvenirs, next to the gold in the lower right corner
+    pub fn souvenirs(&self) -> RECT { let (x, y) = (self.full / 1920.0, self.h() / 1080.0); let m = self.a.right as f64 - 350.0 * x; let r = |v: f64| v.round() as i32; let (w, h) = crate::achread::ROW; RECT { left: r(m - w / 2.0 * x).max(self.a.left), top: r(self.a.bottom as f64 - h * y), right: r(m + w / 2.0 * x), bottom: self.a.bottom } }
     /// the strip with the SHOP sign; with a fourth column the shop is wider and the sign stands half a column further out
     pub fn sign(&self, wide: bool) -> RECT { let (h, t) = (self.h(), self.a.top as f64); let m = self.mid(0.5) + self.shop - if wide { COLUMN / 2.0 * self.full } else { 0.0 }; let r = |v: f64| v.round() as i32; let (left, right) = (r(m - 0.657 * 9.0 / 16.0 * self.full), r(m - 0.583 * 9.0 / 16.0 * self.full));
         // on a nearly square screen the sign is cut off: the strip stays on the screen

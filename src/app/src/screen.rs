@@ -36,12 +36,13 @@ fn slow() {
         let a = capture::dota_area(h); let t = now(); let open = watch(|w| w.open); let st = if ph == 2 { strip(a, open) } else { None }; let p = Place::of(a);
         let Some(shot) = p.shot(match ph { 2 if open => Part::Shop, 2 => Part::Run, 1 => Part::Pick, _ => Part::Menu }, en.width(), &capture::grab) else { continue };
         if ph != 2 && ph != 1 { let s = small(&shot); let same = last.len() == s.len() && last.iter().zip(&s).filter(|(a, b)| (**a as i32 - **b as i32).abs() > 10).count() < 12; last = s; if same { continue; } }
+        let row = if ph == 2 { capture::grab(p.souvenirs(), 0) } else { None };
         let lines = match ocr::lines(en, &shot) { Ok(l) => { fails = 0; l } Err(e) => { fails += 1; if fails == 3 { log(&format!("reading the screen fails: {e}")); } continue } };
         let mut sc = Screen { ar: shot.w as f64 / shot.h as f64, lines, ..Default::default() }; let text = read_open(&sc); let mut x = Extra::default();
         let open = if let (2, Some(st)) = (ph, &st) { if let Some(on) = watch(|w| w.text(text, st)) { turned(on, t); on } else { open } } else { false };
         if open { sc.pins = pins::pins(&shot, &sc.lines); if on("icon_match") { sc.icons = iconmatch::scan(&shot, &sc.lines); } }
         if ph == 1 { x.allies = iconmatch::pick_slots(&shot); x.can = match p.row_of_heroes(&capture::grab) { Some((s, h)) => iconmatch::can_pick(&s, Some(h), &sc.lines), None if p.full <= (a.right - a.left) as f64 * 1.012 => iconmatch::can_pick(&shot, None, &sc.lines), None => vec![] }; }
-        if ph == 2 { x.team = iconmatch::mates(&shot); x.lives = iconmatch::lives(&shot); if on("mate_read") { x.inv = iconmatch::inventory(&shot); } }
+        if ph == 2 { x.souvs = row.map(|s| achread::row(&s)).unwrap_or_default(); x.team = iconmatch::mates(&shot); x.lives = iconmatch::lives(&shot); if on("mate_read") { x.inv = iconmatch::inventory(&shot); } }
         if on("ach_read") && !open { x.ach = achread::scan(&shot, &sc.lines, en); }
         if ph != 0 { let body = serde_json::json!({"k": "look", "shop": open, "screen": &sc, "x": &x}).to_string(); if body != told { hub::record(t, &body); told = body; } }
         let took = now() - t; hub::with(|e| e.screen(t, &sc, &x, Some(open))); if open && looks <= 1 { log(&format!("first shop look: {} ms to read, {} ms in all", took, now() - t)); }
