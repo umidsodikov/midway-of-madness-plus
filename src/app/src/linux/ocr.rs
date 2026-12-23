@@ -9,6 +9,8 @@ const REC: &[u8] = include_bytes!("../../res/linux/PP-OCRv6_rec_small.onnx"); co
 const RU: &[u8] = include_bytes!("../../res/linux/eslav_PP-OCRv5_rec_mobile.onnx"); const RU_ABC: &str = include_str!("../../res/linux/letters_ru.txt");
 /// height of the small picture in which text is looked for; the letters are then read in the full one. 540 misses short words, 720 takes a third longer and finds no more.
 const HIGH: f64 = 630.0;
+/// A list cut out of a screenshot can be taller than wide, which no screen is. It gets the width of a 16:9 screen, or its text would be too small to find.
+fn wide(w: f64, h: f64) -> i32 { (HIGH * if w < h * 1.2 { 16.0 / 9.0 } else { w / h }) as i32 }
 
 pub struct Reader { e: Arc<Eyes>, tongue: Option<Arc<Tongue>>, ru: bool }
 pub fn reader(game: &str, tongue: Option<Arc<Tongue>>) -> Result<Reader, String> {
@@ -28,6 +30,10 @@ pub fn lines(r: &Reader, s: &Shot) -> Result<Vec<Line>, String> {
     let (w, h) = (s.w as f64, s.h as f64); let r4 = |v: f64| (v * 10000.0).round() / 10000.0;
     // The pieces have a margin around the letters, measured on shop names. The rest of the app counts from the letters themselves, as Windows reports them.
     let line = |p: Piece| { let (x, y, pw, m) = (p.x as f64, p.y as f64, p.w as f64, p.h as f64); let side = (0.23 * m).min(pw / 4.0); Line { s: p.s, x: r4((x + side) / w), y: r4((y + 0.28 * m) / h), w: r4((pw - 2.0 * side) / w), h: r4(0.49 * m / h), ..Default::default() } };
-    let mut v = r.e.read(s, (HIGH * w / h) as i32)?.into_iter().map(|v| v.into_iter().map(line).collect::<Vec<_>>()); let first = v.next().unwrap_or_default();
+    let mut v = r.e.read(s, wide(w, h))?.into_iter().map(|v| v.into_iter().map(line).collect::<Vec<_>>()); let first = v.next().unwrap_or_default();
     Ok(match &r.tongue { Some(t) => t.both(first, if r.ru { v.next().unwrap_or_default() } else { vec![] }), None => first })
+}
+#[cfg(test)]
+mod t { use super::wide;
+    #[test] fn a_tall_cut_out_is_not_shrunk() { assert_eq!(wide(1920.0, 1080.0), 1120); assert_eq!(wide(1280.0, 1024.0), 787); assert_eq!(wide(1050.0, 1390.0), 1120); }
 }

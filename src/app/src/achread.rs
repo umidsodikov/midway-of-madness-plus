@@ -185,7 +185,9 @@ pub const ROW: (f64, f64) = (260.0, 230.0); const KNOWN: f32 = 0.38;
 pub fn row(s: &Shot) -> Vec<String> { row_raw(s).into_iter().map(|c| if c.3 <= 0.005 { format!("{}|{}", c.0, c.2) } else { c.0 }).collect() }
 
 /// how high the reader's box around "Progress 93 / 184" is, in units of the style file
-const TEXT: f64 = 13.0;
+#[cfg(windows)] const TEXT: f64 = 13.0;
+/// the boxes of the Linux reader are 8.5 to 12.7 high: this is their middle, so that `size_of` reaches both ends
+#[cfg(not(windows))] const TEXT: f64 = 10.4;
 /// the size found last on a screen of this shape
 static KEPT: std::sync::Mutex<Option<((i32, i32), f64)>> = std::sync::Mutex::new(None);
 /// the plain dark ground of a tooltip is left of the list, so a search is worth it
