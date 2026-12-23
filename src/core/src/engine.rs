@@ -135,7 +135,7 @@ impl Engine {
         for g in self.d.t["TEAM_AURA"].as_array().into_iter().flatten() { let ids: Vec<&str> = g["ids"].as_array().into_iter().flatten().filter_map(|i| i.as_str()).collect(); match self.run.team_has.get(g["k"].as_str().unwrap_or("")) { Some(true) => v.push(ids[0].into()), Some(false) => v.retain(|i| !ids.contains(&i.as_str())), None => {} } }
         v
     }
-    fn rebuild(&mut self, why: &str) {
+    fn rebuild(&mut self, why: &str) { if self.run.won.is_some() { return; }
         if self.run.hero.is_empty() { return; } let c = self.ctx(); let b = choose(&self.d, &c, self.run.build.as_ref());
         let ids = |b: &Build| { let mut v: Vec<String> = b.goals.iter().map(|g| g.id.clone()).collect(); v.sort(); v };
         if let Some(o) = &self.run.build { if ids(o) != ids(&b) { self.run.changes += 1; self.log.push(format!("build changed ({why}): {:?} -> {:?}", ids(o), ids(&b))); } } else { self.run.first = ids(&b); self.log.push(format!("build: {:?}, budget {}, cost {}", self.run.first, b.budget, b.cost)); }
@@ -382,7 +382,7 @@ impl Engine {
         match what {
             "set" => { let on = val == true; self.p.set.insert(key.into(), on); } "text" => { self.p.text.insert(key.into(), val.as_str().unwrap_or("").chars().take(300).collect()); if matches!(key, "lang" | "game_lang") { self.speak(); self.replan(true, "language changed"); } }
             "coll" => { if val == true { self.p.coll.insert(key.into()); } else { self.p.coll.remove(key); } } "king" => { self.p.hand.insert(key.into(), val == true); }
-            "diff" => { let d = val.as_i64().unwrap_or(1).clamp(1, 15) as i32; self.p.diff = d; self.run.diff = d; self.run.diff_sure = true; self.rebuild("difficulty set"); }
+            "diff" => { let d = val.as_i64().unwrap_or(1).clamp(1, 15) as i32; self.p.diff = d; if self.run.won.is_none() { self.run.diff = d; self.run.diff_sure = true; } self.rebuild("difficulty set"); }
             "mate" => { if let Some(i) = self.run.mates.iter().position(|m| m == key) { self.run.mates.remove(i); self.run.mate_items.remove(key); } else if self.run.mates.len() < 3 && key.starts_with(HERO) { self.run.mates.push(key.into()); } }
             "teamhas" => { if !self.d.t["TEAM_AURA"].as_array().into_iter().flatten().any(|g| g["k"] == key) { return false; } self.run.team_has.insert(key.into(), val == true); self.rebuild("team item set"); if self.shop.is_some() { self.replan(true, "team item set"); } }
             "ally" => { if let Some(i) = self.allies.iter().position(|m| m == key) { self.allies.remove(i); } else if self.allies.len() < 3 { self.allies.push(key.into()); } }

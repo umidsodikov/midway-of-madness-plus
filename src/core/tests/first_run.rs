@@ -118,5 +118,5 @@ fn dawn(level: i32, ranks: [i32; 4]) -> Game { Game { event: true, id: "1".into(
 #[test] fn a_late_item_shows_how_it_is_built_and_the_bag_stays_after_the_run() {
     let mut e = Engine::new(data(), Profile { diff: 5, ..Default::default() }, Run::default(), None); let g = Game { gold: 900, ..dawn(1, [0; 4]) }; e.game(1000, g); let v = e.view(1000);
     for o in v["late"].as_array().unwrap() { let h = &o["how"][0]; assert_eq!(h["id"], o["id"]); let sum: i64 = h["parts"].as_array().unwrap().iter().map(|p| p["need"].as_i64().unwrap()).sum::<i64>() + h["recipe"].as_i64().unwrap(); assert_eq!(sum, h["need"].as_i64().unwrap(), "{}", o["id"]); assert!(v["does"][o["id"].as_str().unwrap()].is_string()); }
-    e.run.won = Some(true); e.run.items = vec!["item_cyclone".into()]; e.g.items.clear(); let v = e.view(1000); assert_eq!(v["items"][0]["id"], "item_cyclone");
+    e.run.won = Some(true); e.run.items = vec!["item_cyclone".into()]; e.g.items.clear(); let v = e.view(1000); assert_eq!(v["items"][0]["id"], "item_cyclone"); let n = v["build"]["goals"].as_array().unwrap().len(); assert!(n > 0); let k = v["team"]["has"][0]["key"].as_str().unwrap().to_string(); e.act("teamhas", &k, &true.into()); assert_eq!(e.view(1000)["build"]["goals"].as_array().unwrap().len(), n);
 }

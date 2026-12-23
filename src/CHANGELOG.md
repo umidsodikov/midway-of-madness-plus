@@ -13,6 +13,7 @@ The number is set in `app/Cargo.toml` and nowhere else. Every build that gets in
 - "Win points" are now said in plain words: how many more or fewer wins in 100 runs than with other items for the same gold.
 - Late-game items that win: click an item to see how it is built, down to the smallest parts.
 - Fixed: the first list of achievements after a start could be missed until the mouse moved to another one.
+- Fixed: a click on a team item after a run emptied the target build.
 - Fixed: "My items" was empty after a run while its augments and souvenirs were still listed.
 
 ## 2.11.0 (2026-12-23)
