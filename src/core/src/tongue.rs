@@ -213,7 +213,8 @@ impl Tongue {
         let tail = |e: usize| s[at.get(e).copied().unwrap_or(s.len())..].to_string();
         let what = if inside(&k, self.w("grand")).is_some() { "GRAND FINALE".to_string() } else if inside(&k, self.w("encore")).is_some() { "ENCORE".into() }
             else if let Some((_, e)) = inside(&k, self.w("side")) { format!("SIDESHOW {}", digits(&tail(e)).last().unwrap_or(&1)) }
-            else { let st = inside(&k, self.w("stage")); let fin = inside(&k, self.w("finale")); let all = digits(&match st { Some((_, e)) if fin.is_none() => tail(e), _ => s.to_string() }); match (st, fin, all.as_slice()) { (_, Some(_), [a, ..]) => format!("STAGE {a}: FINALE"), (Some(_), _, [a, b, ..]) => format!("STAGE {a}-{b}"), _ => return None } };
+            else { let st = inside(&k, self.w("stage")); let fin = inside(&k, self.w("finale")); // a finale has one number, and a real one counts before an I: "CONTINUACIÓN" has one too
+                let all = match st { Some((_, e)) if fin.is_none() => digits(&tail(e)), _ => { let n: String = s.chars().filter(|c| matches!(c, '1'..='3' | 'З')).collect(); digits(if n.is_empty() { s } else { &n }) } }; match (st, fin, all.as_slice()) { (_, Some(_), [a, ..]) => format!("STAGE {a}: FINALE"), (Some(_), _, [a, b, ..]) => format!("STAGE {a}-{b}"), _ => return None } };
         Some(format!("{up}{what}"))
     }
 }
