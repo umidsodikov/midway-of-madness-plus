@@ -230,14 +230,6 @@ The program is `target\release\mom_plus.exe`. It is one file and runs on its own
 
 On Linux: `cd src/app && cargo build --release`, with only Rust and a C compiler installed.
 
-## Support
-
-The app is free. If you want to support, you can do it using the button or by scanning the code.
-
-[![ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/A3V32CX8CF)
-
-<a href="https://ko-fi.com/A3V32CX8CF"><img src="docs/support-qr.png" alt="QR code that opens the Ko-fi page" width="160"></a>
-
 ## Credits
 
 - **[DC Build Brain](https://github.com/madonchik123/dc-build-brain)** by madonchik123: the main source of the run data
