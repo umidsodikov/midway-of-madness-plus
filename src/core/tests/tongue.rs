@@ -83,3 +83,9 @@ fn one(d: &Data, s: &str, x: f64, y: f64) -> String { d.tongue.as_ref().unwrap()
     let l = |s: &str, x: f64, y: f64| Line { s: s.into(), x, y, w: 0.03, h: 0.013, ..Default::default() }; let mut d = Data::from_dir(concat!(env!("CARGO_MANIFEST_DIR"), "/../../data").as_ref()); d.speak("zh", "zh"); let t = d.tongue.clone().unwrap();
     let s = mom_core::read::Screen { ar: 1.777, lines: t.both(vec![l("离 开", 0.638, 0.409)], vec![l("1,146", 0.203, 0.23), l("2,000", 0.427, 0.24)]), ..Default::default() }; assert!(!mom_core::read::read(&d, &s, "", &[], 1.0).open); assert!(s.lines.iter().any(|l| l.s == "LEAVE"));
 }
+/// read three times in a row above the portrait, never quite right
+#[test] fn chinese_hero_names_are_known_from_half_their_signs() {
+    let d = data("zh", "zh"); let t = d.tongue.as_ref().unwrap();
+    for (s, id) in [("斧 王 斧 王 斧 王", "axe"), ("贤 習 黑 贤 習", "dark_seer"), ("军 团 指 亩 军 团 亩", "legion_commander"), ("昆 1 昆 卡", "kunkka"), ("凯 0 凯", "kez"), ("神 諭 者", "oracle")] { assert_eq!(t.hero(s), Some(d.en(&format!("npc_dota_hero_{id}")).as_ref()), "{s}"); }
+    for s in ["", "0", "《 二 一", "遑 遑"] { assert_eq!(t.hero(s), None, "{s}"); }
+}

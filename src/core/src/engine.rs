@@ -76,22 +76,26 @@ pub struct Extra { /// heroes in the pick bar: (slot, hero, only hovered)
     pub ach: Vec<(String, i64, i64, Vec<String>, Vec<String>)> }
 
 #[derive(Default)]
-pub struct Engine { pub d: Data, pub p: Profile, pub run: Run, pub shop: Option<Shop>, pub g: Game, pub t: i64, pub reward: Option<(i64, Reward)>, reward_wait: String, timer: Option<(i64, i32)>, seat: HashMap<usize, (String, i32)>, pub allies: Vec<String>, pub can: Vec<String>, seen_ach: Vec<(String, i64, i64)>, team_wait: Vec<String>, round_wait: i32, mate_wait: String, souv_wait: Vec<(String, u32, i64)>, /// closed at (a late look at the old shop must not open it again)
+pub struct Engine { pub d: Data, pub p: Profile, pub run: Run, pub shop: Option<Shop>, pub g: Game, pub t: i64, pub reward: Option<(i64, Reward)>, reward_wait: String, timer: Option<(i64, i32)>, seat: HashMap<usize, (String, i32)>, pub allies: Vec<String>, pub can: Vec<String>, seen_ach: Vec<(String, i64, i64)>, team_wait: Vec<String>, round_wait: i32, /// when the round changed last (0 = not followed from the start)
+    round_at: i64, mate_wait: String, souv_wait: Vec<(String, u32, i64)>, /// closed at (a late look at the old shop must not open it again)
     closed: i64, pub dirty: bool, pub log: Vec<String>, /// Dota's own language when it could be found out ("" = not known)
     pub dota: String }
 
 /// how long after the shop closed a purchase still belongs to it (ms)
 const LATE: i64 = 2_500;
+/// no fight with its shop is over sooner (ms): a stage that far ahead was misread
+const FIGHT: i64 = 45_000;
 const STAGE: [[i32; 4]; 4] = [[0; 4], [1, 2, 3, 4], [6, 7, 8, 9], [11, 12, 13, 14]];
 /// "UP NEXT: STAGE 2-3" -> (round, still backstage)
 pub fn round_of(sc: &Screen) -> Option<(i32, bool)> {
     let top: Vec<String> = sc.lines.iter().filter(|l| l.y < 0.1 && l.x > 0.28 && l.x < 0.72).map(|l| l.s.to_uppercase().replace('|', "I")).collect(); let up = top.iter().any(|t| t.replace(' ', "").contains("UPNEXT"));
-    for t in &top { let n: String = t.chars().filter(|c| c.is_ascii_alphanumeric() || *c == '-').collect();
-        if let Some(i) = ["STAGE", "STACE", "5TAGE", "ST4GE", "STA6E"].iter().find_map(|k| n.find(k)) { let r: Vec<char> = n[i + 5..].chars().filter(|c| *c != '-').collect(); let dig = |c: Option<&char>| c.and_then(|c| match c { 'I' | 'L' => Some(1), 'Z' => Some(2), c => c.to_digit(10) }).filter(|v| (1..=3).contains(v)).map(|v| v as usize);
+    for t in &top { let n: String = t.chars().filter(|c| c.is_ascii_alphanumeric() || *c == '-').collect(); if n.contains("COMPL") { continue; }
+        if let Some(i) = ["STAGE", "STACE", "5TAGE", "ST4GE", "STA6E", "TAGE", "TACE", "STAG", "STAC", "STA"].iter().find_map(|k| n.find(k).map(|i| i + k.len())) { let r: Vec<char> = n[i..].chars().filter(|c| *c != '-').collect(); let dig = |c: Option<&char>| c.and_then(|c| match c { 'I' | 'L' => Some(1), 'Z' => Some(2), c => c.to_digit(10) }).filter(|v| (1..=3).contains(v)).map(|v| v as usize);
             let Some(s) = dig(r.first()) else { continue }; let rest: String = r[1..].iter().collect(); // only pieces of "FINALE" are readable at times: "FLU", "LE"
             if rest.starts_with('F') || rest.len() >= 2 && rest.ends_with('E') { return Some((STAGE[s][3], up)); } if let Some(k) = dig(r.get(1)) { return Some((STAGE[s][k - 1], up)); } }
         if let Some(i) = n.find("SIDESH") { return Some((if n[i..].ends_with('2') { 10 } else { 5 }, up)); }
-        if n.contains("GRANDF") || n.contains("ANDFINALE") || n.contains("NEXT") && n.ends_with("FINALE") { return Some((14, up)); } if n.contains("ENCORE") || n.contains("ENC0RE") { return Some((15, up)); } }
+        // a worn "STAGE 1: FINALE" also ends with FINALE: only what is left of GRAND makes it the last one
+        if ["GRANDF", "ANDFIN", "RANDF", "GRANF", "CRANF"].iter().any(|k| n.contains(k)) { return Some((14, up)); } if let Some(i) = n.find("FINAL") { if let Some(s) = n[..i].chars().last().and_then(|c| c.to_digit(10)).filter(|s| (1..=3).contains(s)) { return Some((STAGE[s as usize][3], up)); } } if n.contains("ENCORE") || n.contains("ENC0RE") { return Some((15, up)); } }
     None
 }
 /// "5 PUPPET KING" -> 5
@@ -148,7 +152,7 @@ impl Engine {
         if g.picking() && !old.picking() { self.seat.clear(); self.allies.clear(); self.can.clear(); }
         if !g.id.is_empty() && !g.hero.is_empty() && (g.id != self.run.id || (g.hero != self.run.hero && self.run.shops.is_empty())) {
             let mates = self.allies.iter().filter(|a| **a != g.hero).take(3).cloned().collect();
-            self.run = Run { id: g.id.clone(), hero: g.hero.clone(), diff: self.p.diff.max(1), round: 1, t0: t, factor: 1.0, mates, counted: g.clock < 90, ..Default::default() }; self.shop = None; self.reward = None; self.timer = None; self.note(format!("run {} started: {}", g.id, g.hero)); self.dirty = true;
+            self.run = Run { id: g.id.clone(), hero: g.hero.clone(), diff: self.p.diff.max(1), round: 1, t0: t, factor: 1.0, mates, counted: g.clock < 90, ..Default::default() }; self.round_at = if self.run.counted { t } else { 0 }; self.shop = None; self.reward = None; self.timer = None; self.note(format!("run {} started: {}", g.id, g.hero)); self.dirty = true;
         }
         if g.id != self.run.id || self.run.won.is_some() { return; }
         self.run.clock = self.run.clock.max(g.clock); self.run.level = self.run.level.max(g.level); if g.live() && !g.items.is_empty() { self.run.items = g.items.clone(); }
@@ -205,9 +209,9 @@ impl Engine {
         if self.run.id.is_empty() || self.run.id != self.g.id || !self.g.live() { return; }
         if let Some(d) = diff_of(sc) { if d != self.run.diff || !self.run.diff_sure { let changed = d != self.run.diff; self.run.diff = d; self.run.diff_sure = true; self.p.diff = d; self.dirty = true; if changed && self.shop.is_none() { self.rebuild("difficulty read"); } } }
         // the number behind SIDESHOW is often not readable: after Stage 2 has begun it is the second one
-        let mut round_open = false; if let Some((r, _)) = round_of(sc) { let r = if r == 5 && self.run.round >= 8 { 10 } else { r }; if r != self.run.round && (r > self.run.round || self.round_wait == r) && (r - self.run.round <= 2 || self.round_wait == r) { let far = (r - self.run.round).abs() > 2; self.run.round = r; self.dirty = true;
+        let mut round_open = false; if let Some((r, _)) = round_of(sc) { let r = if r == 5 && self.run.round >= 8 { 10 } else { r }; let quick = self.round_at > 0 && t - self.round_at < FIGHT * (r - self.run.round - 2) as i64; if r != self.run.round && !quick && (r > self.run.round || self.round_wait == r) && (r - self.run.round <= 2 || self.round_wait == r) { let far = (r - self.run.round).abs() > 2; self.run.round = r; self.round_at = t; self.dirty = true;
             // the app was started in the middle of a run: the first plan was made for round 1
-            if far && self.shop.as_ref().is_some_and(|s| s.bought.is_empty() && s.made > 0) { self.rebuild("round read"); self.replan(true, "round read"); } } self.round_wait = r; round_open = r != self.run.round; }
+            if far && self.shop.as_ref().is_some_and(|s| s.bought.is_empty() && s.made > 0) { self.rebuild("round read"); self.replan(true, "round read"); } } self.round_wait = r; round_open = r != self.run.round && !quick; }
         if let Some(l) = sc.lines.iter().find(|l| l.y < 0.06 && l.x > 0.42 && l.x < 0.58 && l.s.trim().len() <= 5 && l.s.contains([':', '.'])) { let v: Vec<i32> = l.s.split(|c: char| !c.is_ascii_digit()).filter_map(|x| x.parse().ok()).collect(); if v.len() == 2 && v[0] < 5 && v[1] < 60 { self.timer = Some((t, v[0] * 60 + v[1])); } }
         self.read_team(x, sc); self.read_feed(sc); self.read_souvs(x, sc); self.collect_souvs();
         let text_open = read_open(sc); let open = shop.unwrap_or(text_open);

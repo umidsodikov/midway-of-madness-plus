@@ -73,7 +73,7 @@ fn dawn(level: i32, ranks: [i32; 4]) -> Game { Game { event: true, id: "1".into(
     let sc = Screen { ar: 16.0 / 9.0, lines: vec![l("UP NEXT: STAGE 2-3", 0.469, 0.068, 0.061), l("SOUL BOOSTER", 0.22, 0.116, 0.085), l("TOTAL: 2,450", 0.228, 0.234, 0.057), l("POINT BOOSTER", 0.236, 0.278, 0.06), l("1,450", 0.26, 0.295, 0.025), l("VITALITY BOOSTER", 0.236, 0.432, 0.069), l("1,000", 0.236, 0.449, 0.021), l("ENERGY BOOSTER", 0.236, 0.501, 0.066),
         l("QUICKENING CHARM", 0.374, 0.116, 0.107), l("TOTAL: 600", 0.389, 0.235, 0.049), l("PERSEVERANCE", 0.394, 0.28, 0.057), l("600", 0.422, 0.35, 0.02), l("PHYLACTERY", 0.545, 0.116, 0.066), l("TOTAL: 1,138", 0.542, 0.235, 0.06), l("PERSEVERANCE", 0.551, 0.28, 0.057), l("DIADEM", 0.551, 0.345, 0.029), l("938", 0.57, 0.362, 0.021), l("200", 0.58, 0.504, 0.013), l("Re-roll Shop 137", 0.504, 0.817, 0.082)], ..Default::default() };
     let mut e = Engine::new(data(), Profile { diff: 5, ..Default::default() }, Run::default(), None);
-    e.game(1000, Game { hero: "npc_dota_hero_hoodwink".into(), level: 12, gold: 2148, skills: vec![], items: ["item_force_staff", "item_lesser_crit", "item_bracer", "item_pers", "item_boots", "item_energy_booster"].map(String::from).to_vec(), ..dawn(12, [0; 4]) });
+    e.game(1000, Game { hero: "npc_dota_hero_hoodwink".into(), level: 12, clock: 900, gold: 2148, skills: vec![], items: ["item_force_staff", "item_lesser_crit", "item_bracer", "item_pers", "item_boots", "item_energy_booster"].map(String::from).to_vec(), ..dawn(12, [0; 4]) });
     for i in 0..5 { e.screen(2000 + i * 300, &sc, &Extra::default(), Some(true)); }
     let plans: Vec<&String> = e.log.iter().filter(|l| l.starts_with("plan (")).collect(); assert_eq!((e.run.round, plans.len()), (8, 1), "{plans:?}");
 }
@@ -138,4 +138,15 @@ fn dawn(level: i32, ranks: [i32; 4]) -> Game { Game { event: true, id: "1".into(
     see(&mut e, "KEEPER", &["brightest_core", "side_gunner"], 1); see(&mut e, "1'44", &["brightest_core", "side_gunner"], 6); see(&mut e, "", &["wisp_spirits"], 30);
     see(&mut e, "KEEPER OF THE LIGHT", &["brightest_core", "side_gunner"], 1); see(&mut e, "LINA", &["brightest_core", "side_gunner"], 9); assert_eq!(e.run.souvs, [id("celestial_saddle")]);
     see(&mut e, "THE LIGHT", &["celestial_saddle", "goblins_greed"], 4); assert_eq!(e.run.souvs, [id("celestial_saddle"), id("goblins_greed")]);
+}
+
+/// the shop before the first finale was once taken for the one before the last fight
+#[test] fn a_worn_stage_finale_is_not_the_grand_finale() { let s = |t: &str| round_of(&Screen { ar: 16.0 / 9.0, lines: vec![Line { s: t.into(), x: 0.47, y: 0.05, w: 0.1, h: 0.02, ..Default::default() }], ..Default::default() }).map(|r| r.0);
+    for (t, n) in [("up NEXT: STAC 1: FINALE", 4), ("P NEXT: STA 1: FINALE", 4), ("up NEXT: s TA 1: FINALE", 4), ("TACE 2: FINALE", 9), ("UP 2: FINALE", 9), ("up NEXT: STA 2-1", 6), ("up NEXT: CRAND FINALE", 14), ("up NEXT: CRAN FINALE", 14), ("GRAND FINALE", 14)] { assert_eq!(s(t), Some(n), "{t}"); }
+    for t in ["UP NEXT: FINALE", "TACE FINALE", "STAGE 1-2 COMPLETE"] { assert_eq!(s(t), None, "{t}"); } }
+/// runs saved with that mistake are shown right as well
+#[test] fn a_shop_saved_under_a_stage_far_ahead_goes_back_to_its_place() {
+    let shops: Vec<ShopLog> = [2, 3, 14, 6, 7, 8, 9, 11, 12, 13, 14].iter().map(|r| ShopLog { round: *r, gold: 1000, left: 400, worth: 2000, ..Default::default() }).collect(); let d = data();
+    let r = Run { hero: "npc_dota_hero_void_spirit".into(), diff: 5, won: Some(false), round: 15, shops, ..Default::default() }; let v = mom_core::recap::recap(&d, &r, &[], &|i| serde_json::json!({"id": i}));
+    let s = v["shops"].as_array().unwrap(); assert_eq!(s.iter().map(|s| s["round"].as_i64().unwrap()).collect::<Vec<_>>(), [2, 3, 4, 6, 7, 8, 9, 11, 12, 13, 14]); assert_eq!(s.last().unwrap()["paid"], v["spent"]);
 }

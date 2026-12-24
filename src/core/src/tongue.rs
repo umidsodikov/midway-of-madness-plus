@@ -76,7 +76,7 @@ fn worth(v: &[char]) -> String {
 #[derive(Default)]
 pub struct Tongue { pub lang: String, ui: HashMap<String, (Vec<char>, String)>, names: Vec<(Vec<char>, String)>, /// titles on the visitors' cards: they can take two lines
     cards: Vec<(Vec<char>, String)>, labels: BTreeMap<Vec<char>, String>, ach: Vec<(Vec<char>, String)>, /// between and after the two names of "X received a Y souvenir"
-    got: (Vec<char>, Vec<char>) }
+    got: (Vec<char>, Vec<char>), heroes: Vec<(Vec<char>, String)> }
 
 impl Tongue {
     /// `names`: (English, the game's language) of items, souvenirs, augments; `labels`: the same for the numbers of augments
@@ -86,6 +86,7 @@ impl Tongue {
             if k == "got" { let p = lo.split("{who}").nth(1).unwrap_or("").split("{what}").map(key).collect::<Vec<_>>(); t.got = (p.first().cloned().unwrap_or_default(), p.get(1).cloned().unwrap_or_default()); }
             else if k.starts_with("ach_") { t.ach.push((key(&lo), en)); } else if k.starts_with("card_") { if !t.cards.iter().any(|c| c.0 == key(&lo)) { t.cards.push((key(&lo), en)); } } else { t.ui.insert(k.clone(), (key(&lo), en)); } }
         for (en, lo) in names.chain(w["names"].as_object().into_iter().flatten().filter(|(id, _)| id.starts_with("npc_dota_hero_")).map(|(_, v)| (s(v, "en"), s(v, lang)))) { let k = key(&lo); if !k.is_empty() && !t.names.iter().any(|n| n.0 == k) { t.names.push((k, en)); } }
+        t.heroes = w["names"].as_object().into_iter().flatten().filter(|(id, _)| id.starts_with("npc_dota_hero_")).map(|(_, v)| (key(&s(v, lang)), s(v, "en"))).filter(|n| !n.0.is_empty()).collect();
         // several English labels can have one translation: all of them get the first one, here and in the data
         for (en, lo) in labels { let e = t.labels.entry(key(&lo)).or_insert_with(|| en.clone()); if en < *e { *e = en; } }
         t
@@ -96,6 +97,12 @@ impl Tongue {
     fn en(&self, k: &str) -> &str { self.ui.get(k).map(|x| x.1.as_str()).unwrap_or("") }
     fn best<'a>(k: &[char], v: impl Iterator<Item = (&'a Vec<char>, &'a String)>) -> Option<(usize, &'a str)> { let mut b: Option<(usize, &str)> = None; let mut tie = false;
         for (n, en) in v { if let Some(d) = close(k, n) { if d == 0 { return Some((0, en)); } match b { Some((x, _)) if d > x => {} Some((x, o)) if d == x => tie |= o != en, _ => { b = Some((d, en)); tie = false; } } } } if tie { None } else { b } }
+    /// The hero whose name this is, where nothing but a hero's name can stand: half of its signs are enough when no other hero comes as close.
+    pub fn hero(&self, s: &str) -> Option<&str> {
+        // the name can stand there several times, each time read a little differently: every place in the text is tried
+        let k = key(&joined(s)); let mut v: Vec<(usize, usize, &str)> = self.heroes.iter().filter_map(|(n, en)| { let max = n.len() / 2; let l = n.len().min(k.len()).max(1); let d = k.windows(l).chain(k.windows((l - 1).max(1))).map(|w| lev(w, n, max)).min()?; (d <= max).then_some((100 * d / n.len(), usize::MAX - n.len(), en.as_str())) }).collect();
+        v.sort(); if v.len() > 1 && v[0].0 == v[1].0 && (v[0].0 > 0 || v[0].1 == v[1].1) { None } else { v.first().map(|x| x.2) }
+    }
     /// an achievement's title, put together from its lines
     pub fn title(&self, s: &str) -> Option<&str> { let k = key(s); if k.len() < 4 { return None; } let mut v: Vec<(i64, &str)> = self.ach.iter().filter_map(|(n, en)| { let k = &k[..k.len().min(n.len() + if k.len() > n.len() + 4 { 0 } else { 4 })]; let max = n.len() / 5; let d = lev(k, n, max); /* some titles begin with the whole of another one, so length counts */ (d <= max).then_some((5 * d as i64 - n.len() as i64, en.as_str())) }).collect(); v.sort(); if v.len() > 1 && v[0].0 == v[1].0 { None } else { v.first().map(|x| x.1) } }
 

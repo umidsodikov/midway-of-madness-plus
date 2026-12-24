@@ -16,7 +16,8 @@ fn beside(shops: &[ShopLog]) -> Vec<i32> {
     shops.iter().map(|s| { paid += (s.gold - s.left).max(0); most = most.max(paid + start - s.worth); most }).collect()
 }
 /// Every stage has one shop. Two in a row for the same one mean that the sign with the next stage was not readable.
-fn rounds(shops: &[ShopLog]) -> Vec<i32> { let mut v: Vec<i32> = Vec::new(); for s in shops { let r = match v.last() { Some(l) if s.round <= *l => (*l + if [4, 9].contains(l) { 2 } else { 1 }).min(14), _ => s.round }; v.push(r); } v }
+/// One far ahead of a later one was misread and only its place in the row counts.
+fn rounds(shops: &[ShopLog]) -> Vec<i32> { let mut v: Vec<i32> = Vec::new(); for (i, s) in shops.iter().enumerate() { let wrong = shops[i + 1..].iter().any(|l| l.round + 2 < s.round); let r = match v.last() { None if wrong => 2, Some(l) if wrong || s.round <= *l => (*l + if [4, 9].contains(l) { 2 } else { 1 }).min(14), _ => s.round }; v.push(r); } v }
 
 /// Where an augment sits at the end: its item, or the only item of the bag that was built from it.
 fn holder(d: &Data, bag: &[String], on: Option<&str>) -> Option<usize> {
@@ -28,7 +29,7 @@ fn holder(d: &Data, bag: &[String], on: Option<&str>) -> Option<usize> {
 pub fn worth(d: &Data, bag: &[String]) -> i32 { bag.iter().map(|i| d.cost(i)).sum() }
 
 pub fn recap(d: &Data, r: &Run, past: &[Past], thing: &dyn Fn(&str) -> Value) -> Value {
-    let won = r.won.unwrap_or(false); let hero = d.name(&r.hero); let g = |n: i32| d.gold(n); let pts = |i: &str| d.item_points(&r.hero, i, r.diff.max(1));
+    let rounds = rounds(&r.shops); let won = r.won.unwrap_or(false); let hero = d.name(&r.hero); let g = |n: i32| d.gold(n); let pts = |i: &str| d.item_points(&r.hero, i, r.diff.max(1));
     let list = |v: &[String]| { let mut n: Vec<String> = v.iter().map(|i| d.name(i)).collect(); let last = n.pop().unwrap_or_default(); if n.is_empty() { last } else { d.say("{a} and {b}", &[("a", &n.join(if d.lang == "zh" { "、" } else { ", " })), ("b", &last)]) } };
     let (mut good, mut bad): (Vec<(f64, String)>, Vec<(f64, String)>) = Default::default();
 
@@ -42,12 +43,12 @@ pub fn recap(d: &Data, r: &Run, past: &[Past], thing: &dyn Fn(&str) -> Value) ->
     else if r.round >= 12 && goals.len() >= 3 && fin + 2 <= goals.len() { bad.push((2.5, d.say("Only {n} of {m} planned items were finished.", &[("n", &fin.to_string()), ("m", &goals.len().to_string())]))); }
 
     // Item value after the last shop against the middle public run. Only praise: public runs come without the gold in their augments, so less in items says nothing about the player.
-    let rows: Vec<(i32, i32, i32)> = r.shops.iter().filter(|s| s.worth > 0).map(|s| (s.round, s.worth, d.held(r.diff, s.round, 2) as i32)).filter(|x| x.2 > 0).collect();
+    let rows: Vec<(i32, i32, i32)> = r.shops.iter().zip(&rounds).filter(|(s, _)| s.worth > 0).map(|(s, n)| (*n, s.worth, d.held(r.diff, *n, 2) as i32)).filter(|x| x.2 > 0).collect();
     let late: Vec<&(i32, i32, i32)> = rows.iter().filter(|x| x.0 >= 4).collect();
     if let Some(x) = late.last() { if x.0 >= 8 && x.1 as f64 >= 1.05 * x.2 as f64 { good.push((4.0, d.say("Your items were worth {a} gold after the last shop, more than in most public runs ({b} in the middle).", &[("a", &g(x.1)), ("b", &g(x.2))]))); } }
 
     // gold carried out of a shop that did not finish anything in the next one
-    let idle = r.shops.windows(2).filter(|w| w[0].left >= tune::RECAP_IDLE && !w[1].bought.iter().any(|b| d.target(b))).map(|w| (w[0].left, w[0].round)).chain(r.shops.last().filter(|s| s.left >= tune::RECAP_IDLE).map(|s| (s.left, s.round))).max();
+    let idle = r.shops.windows(2).zip(&rounds).filter(|(w, _)| w[0].left >= tune::RECAP_IDLE && !w[1].bought.iter().any(|b| d.target(b))).map(|(w, n)| (w[0].left, *n)).chain(r.shops.last().zip(rounds.last()).filter(|(s, _)| s.left >= tune::RECAP_IDLE).map(|(s, n)| (s.left, *n))).max();
     if let Some((left, round)) = idle { bad.push((3.5, d.say("You left the shop before {round} with {g} gold, and it didn't finish an item in the next shop either.", &[("round", &stage(d, round)), ("g", &g(left))]))); }
 
     // deaths, only when they were counted
@@ -62,13 +63,13 @@ pub fn recap(d: &Data, r: &Run, past: &[Past], thing: &dyn Fn(&str) -> Value) ->
 
     let pick = |mut v: Vec<(f64, String)>| { v.sort_by(|a, b| b.0.total_cmp(&a.0)); v.into_iter().take(LINES).map(|x| x.1).collect::<Vec<_>>() };
     let same: Vec<&Past> = past.iter().filter(|p| p.hero == r.hero).collect(); let spent: i32 = r.shops.iter().map(|s| (s.gold - s.left).max(0)).sum();
-    let (beside, rounds) = (beside(&r.shops), rounds(&r.shops));
+    let beside = beside(&r.shops); let mut sum = 0; let paid: Vec<i32> = r.shops.iter().map(|s| { sum += (s.gold - s.left).max(0); sum }).collect();
     json!({"won": won, "hero": thing(&r.hero), "diff": if r.diff_sure { d.diff(r.diff) } else { String::new() }, "mins": r.clock / 60, "level": r.level, "round": r.round, "t": r.t0,
         "good": pick(good), "bad": pick(bad), "items": r.items.iter().map(|i| thing(i)).collect::<Vec<_>>(), "souvenirs": r.souvs.iter().map(|i| thing(i)).collect::<Vec<_>>(),
         "augments": r.augs.iter().map(|a| { let mut o = thing(&a.id); o["tier"] = d.tr(TIERS[a.tier.min(4)]).into(); o["rank"] = a.tier.min(4).into(); o["on"] = holder(d, &r.items, a.on.as_deref()).into(); o }).collect::<Vec<_>>(), "mates": r.mates.iter().map(|i| thing(i)).collect::<Vec<_>>(),
         "deaths": if r.counted { json!(r.deaths.len()) } else { Value::Null }, "spent": spent, "rolls": r.shops.iter().map(|s| s.rolls).sum::<i32>(), "worth": worth(d, &r.items), "beside": beside.last().copied().unwrap_or(0),
         "runs": same.len(), "wins": same.iter().filter(|p| p.won).count(),
-        "shops": r.shops.iter().enumerate().map(|(i, s)| { let mut b = s.bought.clone(); b.dedup(); json!({"round": rounds[i], "beside": beside[i], "gold": s.gold, "left": s.left, "worth": s.worth, "public": if s.worth > 0 { d.held(r.diff, rounds[i], 2) as i32 } else { 0 }, "bought": b.iter().map(|i| thing(i)).collect::<Vec<_>>()}) }).collect::<Vec<_>>()})
+        "shops": r.shops.iter().enumerate().map(|(i, s)| { let mut b = s.bought.clone(); b.dedup(); json!({"round": rounds[i], "beside": beside[i], "paid": paid[i], "gold": s.gold, "left": s.left, "worth": s.worth, "public": if s.worth > 0 { d.held(r.diff, rounds[i], 2) as i32 } else { 0 }, "bought": b.iter().map(|i| thing(i)).collect::<Vec<_>>()}) }).collect::<Vec<_>>()})
 }
 /// a round the way Dota names it
 pub fn stage(d: &Data, r: i32) -> String {
