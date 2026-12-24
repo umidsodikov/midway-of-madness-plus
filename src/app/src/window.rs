@@ -13,7 +13,7 @@ pub fn compact(on: bool) { ask(Ask::Compact(on)); }
 pub fn show_other() { unsafe { if let Ok(h) = FindWindowW(None, w!("Midway of Madness Plus 2")) { let _ = ShowWindow(h, SW_RESTORE); let _ = SetForegroundWindow(h); } } }
 fn place() -> Option<(i32, i32, u32, u32)> { let t = std::fs::read_to_string(data_dir().join("window.json")).ok()?; let v: Vec<i64> = serde_json::from_str(&t).ok()?; let (x, y, w, h) = (*v.first()? as i32, *v.get(1)? as i32, *v.get(2)? as i32, *v.get(3)? as i32); let mid = (x + w / 2, y + 20); if w < 300 || h < 200 || !capture::screens().iter().any(|(r, _)| mid.0 > r.left && mid.0 < r.right && mid.1 >= r.top && mid.1 < r.bottom) { return None; } Some((x, y, w as u32, h as u32)) }
 /// runs until the window is closed; must be called on the main thread
-pub fn run() {
+pub fn run(_updated: bool) {
     let el = EventLoopBuilder::<Ask>::with_user_event().build(); *P.lock().unwrap() = Some(el.create_proxy()); let small = hub::with(|e| e.p.on("compact")); let s = capture::screens(); let mut b = WindowBuilder::new().with_title("Midway of Madness Plus 2").with_min_inner_size(LogicalSize::new(360.0, 300.0));
     // the second screen when there is one: Dota is usually on the main one
     b = match place() { Some((x, y, w, h)) => b.with_position(PhysicalPosition::new(x, y)).with_inner_size(PhysicalSize::new(w, h)), None => match s.iter().find(|m| !m.1).or(s.first()) { Some((r, _)) => { let b = b.with_position(PhysicalPosition::new(r.left, r.top)); if small { b.with_inner_size(LogicalSize::new(400.0, 560.0)) } else { b.with_inner_size(PhysicalSize::new((r.right - r.left) as u32, (r.bottom - r.top) as u32)).with_maximized(true) } } None => b } };

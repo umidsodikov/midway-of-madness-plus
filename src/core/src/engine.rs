@@ -4,7 +4,7 @@ use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
 
-pub const FEATURES: [(&str, bool, &str, &str, &str); 29] = [
+pub const FEATURES: [(&str, bool, &str, &str, &str); 30] = [
     ("marks", true, "In the shop", "Marks on Dota's shop", "Draws BUY 1, 2, 3 and PIN on the shop itself. Clicks go through to Dota."),
     ("skip_marks", false, "In the shop", "Mark what to skip", "Also labels columns that are not for your build."),
     ("lives", true, "In the shop", "Suggest extra lives", "Suggests a life when it is worth the gold."),
@@ -33,6 +33,7 @@ pub const FEATURES: [(&str, bool, &str, &str, &str); 29] = [
     ("hotkeys", true, "App", "Hotkeys", "Keys to show or hide things during a game."),
     ("auto_exit", true, "App", "Close with Dota", "The app closes shortly after Dota does."),
     ("update_check", true, "App", "Look for updates", "Tells you when a new version is out."),
+    ("auto_update", false, "App", "Install updates by itself", "When Dota is closed, a new version is downloaded and the app starts again with it."),
     ("daily_data", true, "App", "Refresh event data", "Gets the newest item and hero data."),
 ];
 
