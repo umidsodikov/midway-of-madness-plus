@@ -11,8 +11,6 @@ el propio juego.
 **[Descarga la última versión](https://github.com/umidsodikov/midway-of-madness-plus/releases/latest)**, descomprímela y abre
 `Midway of Madness Plus v2.exe`. Windows 10/11, sin instalación.
 
-[![ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/A3V32CX8CF)
-
 ![Compras marcadas en orden sobre la tienda de Dota](docs/screenshots/es/shop-marks.png)
 
 *En las imágenes la aplicación está en español y Dota en inglés.*
@@ -211,14 +209,6 @@ carpeta.
 ## Para desarrolladores
 
 La estructura del proyecto y cómo compilarlo están en inglés: [For developers](README.md#for-developers).
-
-## Apoyar
-
-La aplicación es gratis. Si te ayuda, puedes apoyarla en Ko-fi, con el botón o escaneando el código.
-
-[![ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/A3V32CX8CF)
-
-<a href="https://ko-fi.com/A3V32CX8CF"><img src="docs/support-qr.png" alt="Código QR que abre la página de Ko-fi" width="160"></a>
 
 ## Créditos
 

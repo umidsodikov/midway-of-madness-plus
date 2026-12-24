@@ -8,8 +8,6 @@ Dota 2 **Midway of Madness** 活动的实时助手。它跟随你的对局，告
 
 **[下载最新版本](https://github.com/umidsodikov/midway-of-madness-plus/releases/latest)**，解压后打开 `Midway of Madness Plus v2.exe`。支持 Windows 10/11，无需安装。
 
-[![ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/A3V32CX8CF)
-
 ![在 Dota 商店上按顺序标出购买内容](docs/screenshots/zh-CN/shop-marks.png)
 
 *图中应用为中文，Dota 本身为英文。*
@@ -173,14 +171,6 @@ Dota 不会向应用提供你的活动进度，因此应用无法自行载入全
 ## 开发者
 
 项目结构和构建方法请看英文说明：[For developers](README.md#for-developers)。
-
-## 支持
-
-本应用免费。如果它对你有帮助，可以在 Ko-fi 上支持它：点击按钮或扫描二维码。
-
-[![ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/A3V32CX8CF)
-
-<a href="https://ko-fi.com/A3V32CX8CF"><img src="docs/support-qr.png" alt="打开 Ko-fi 页面的二维码" width="160"></a>
 
 ## 致谢
 

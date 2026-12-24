@@ -194,14 +194,6 @@ O executável é `target\release\mom_plus.exe`. É um único arquivo e funciona 
 
 No Linux: `cd src/app && cargo build --release`, apenas com Rust e um compilador C instalados.
 
-## Apoie o projeto
-
-O aplicativo é gratuito. Se quiser apoiar, você pode usar o botão ou escanear o código.
-
-[![ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/A3V32CX8CF)
-
-<a href="https://ko-fi.com/A3V32CX8CF"><img src="docs/support-qr.png" alt="Código QR que abre a página do Ko-fi" width="160"></a>
-
 ## Créditos
 
 - **[DC Build Brain](https://github.com/madonchik123/dc-build-brain)** por madonchik123: principal fonte de dados de partidas usadas para treinar o aplicativo. Obrigado por compartilhar.
