@@ -8,6 +8,10 @@ Three numbers, such as 2.1.1:
 
 The number is set in `app/Cargo.toml` and nowhere else. Every build that gets installed has its own number and an entry here.
 
+## 2.13.2 (2026-12-24)
+- Fixed: "Defeat Cogliacci on Puppet King or higher with every hero" and "Unlock every hero" could stay one short after you finished them.
+- The list of "Unlock every hero" is read too, live and from a screenshot, and a list that is read completely counts at once.
+
 ## 2.13.1 (2026-12-24)
 - Fixed for Dota in Portuguese: "Pedra do Abismo" at the top of the screen is no longer taken for the encore, and an extra life on offer is found.
 

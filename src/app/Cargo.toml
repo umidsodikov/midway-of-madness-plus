@@ -1,6 +1,6 @@
 [package]
 name = "mom_plus"
-version = "2.13.1"
+version = "2.13.2"
 edition = "2024"
 
 [[bin]]

@@ -205,7 +205,7 @@ impl Engine {
         if self.g.picking() && !x.can.is_empty() { self.can = x.can.clone(); }
         if self.g.picking() { for (s, h, hover) in &x.allies { if *hover && self.g.state != "strategy_time" { continue; } let e = self.seat.entry(*s).or_default(); if e.0 == *h { e.1 += 1; } else { *e = (h.clone(), 1); } }
             let mut v: Vec<(usize, String)> = self.seat.iter().filter(|(_, e)| e.1 >= 2 && e.0 != self.g.hero).map(|(s, e)| (*s, e.0.clone())).collect(); v.sort(); let v: Vec<String> = v.into_iter().map(|x| x.1).collect(); if v != self.allies { self.allies = v; if self.run.id == self.g.id && self.run.mates.len() < 3 { self.run.mates = self.allies.iter().take(3).cloned().collect(); } } }
-        if self.p.on("ach_read") { let mut now = Vec::new(); for (title, n, m, d, o) in &x.ach { let k = (title.clone(), *n, *m); if self.seen_ach.contains(&k) && ach::add(&mut self.p.ach, title, *n, *m, t, d, o) { self.dirty = true; } now.push(k); } self.seen_ach = now; self.coll_from_ach(); self.settle(); }
+        if self.p.on("ach_read") { let mut now = Vec::new(); for (title, n, m, d, o) in &x.ach { let k = (title.clone(), *n, *m); if (self.seen_ach.contains(&k) || whole(*n, *m, d, o)) && ach::add(&mut self.p.ach, title, *n, *m, t, d, o) { self.dirty = true; } now.push(k); } self.seen_ach = now; self.coll_from_ach(); self.settle(); }
         if self.run.id.is_empty() || self.run.id != self.g.id || !self.g.live() { return; }
         if let Some(d) = diff_of(sc) { if d != self.run.diff || !self.run.diff_sure { let changed = d != self.run.diff; self.run.diff = d; self.run.diff_sure = true; self.p.diff = d; self.dirty = true; if changed && self.shop.is_none() { self.rebuild("difficulty read"); } } }
         // the number behind SIDESHOW is often not readable: after Stage 2 has begun it is the second one
@@ -237,7 +237,9 @@ impl Engine {
     fn settle(&mut self) { if let Some(a) = self.p.ach.get("heroes").filter(|a| a.done.len() as i64 <= a.n) { for h in &a.done { if self.p.hand.get(h) == Some(&false) { self.p.hand.remove(h); self.dirty = true; } } } }
     /// The progress read from Dota. Antiques come last, and until Dota's list was read their number is that of the collection.
     fn ach_rows(&self) -> Vec<Value> {
-        let mut v: Vec<Value> = self.p.ach.values().filter(|a| a.key != "antiques").map(|a| json!({"key": a.key, "title": self.d.tr(&a.title), "n": a.n, "m": a.m, "read": known(a)})).collect();
+        // a finished one has no progress in Dota's list any more, only "COMPLETE!" behind a title that is crossed out. The wins the app saw tell as well, and who won with every hero has unlocked them all.
+        let king = self.king(); let all = self.d.heroes(); let won = all.iter().filter(|h| king.contains(*h)).count() as i64; let n = |a: &ach::Ach| match a.key.as_str() { "heroes" => a.n.max(won.min(a.m)), "unlock" if won == all.len() as i64 => a.m, _ => a.n };
+        let mut v: Vec<Value> = self.p.ach.values().filter(|a| a.key != "antiques").map(|a| json!({"key": a.key, "title": self.d.tr(&a.title), "n": n(a), "m": a.m, "read": known(a)})).collect();
         let have = self.d.antiques.iter().filter(|a| self.p.coll.contains(*a)).count() as i64; let a = self.p.ach.get("antiques");
         v.push(json!({"key": "antiques", "title": self.d.tr("Build different antiques"), "n": a.map_or(have, |a| a.n.max(have)), "m": a.map_or(22, |a| a.m), "read": a.map_or(0, known)})); v
     }
@@ -413,5 +415,7 @@ impl Engine {
 pub fn read_open(sc: &Screen) -> bool { let mut tot = 0; for l in &sc.lines { let n = norm(&l.s); if n.contains("rerollshop") || n.contains("reroiishop") || n.contains("limitedtimeoffer") || (n.contains("roll") && n.contains("shop")) { return true; } if n.starts_with("total") && l.y < 0.3 { tot += 1; } } tot >= 2 }
 pub fn skill_name(hero: &str, id: &str) -> String { let h = hero.trim_start_matches(HERO); let s = id.trim_start_matches(h).trim_start_matches('_').trim_end_matches("_dc"); s.split('_').map(|w| { let mut c = w.chars(); c.next().map(|f| f.to_ascii_uppercase().to_string() + c.as_str()).unwrap_or_default() }).collect::<Vec<_>>().join(" ") }
 const _: f64 = tune::GOLD_BAR;
+/// every picture of a list was found and as many are in colour as the number above says: one look is enough
+fn whole(n: i64, m: i64, done: &[String], todo: &[String]) -> bool { m > 9 && done.len() as i64 == n && (done.len() + todo.len()) as i64 == m }
 /// how much of a list is known: once everything you have is found, the rest is what you don't have
 fn known(a: &ach::Ach) -> usize { let r = a.done.len() + a.todo.len(); if r > 0 && a.done.len() as i64 == a.n { a.m as usize } else { r } }

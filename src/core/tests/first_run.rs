@@ -150,3 +150,15 @@ fn dawn(level: i32, ranks: [i32; 4]) -> Game { Game { event: true, id: "1".into(
     let r = Run { hero: "npc_dota_hero_void_spirit".into(), diff: 5, won: Some(false), round: 15, shops, ..Default::default() }; let v = mom_core::recap::recap(&d, &r, &[], &|i| serde_json::json!({"id": i}));
     let s = v["shops"].as_array().unwrap(); assert_eq!(s.iter().map(|s| s["round"].as_i64().unwrap()).collect::<Vec<_>>(), [2, 3, 4, 6, 7, 8, 9, 11, 12, 13, 14]); assert_eq!(s.last().unwrap()["paid"], v["spent"]);
 }
+
+/// Dota's list says only "COMPLETE!" once an achievement is finished, so the last step has to come from elsewhere
+#[test] fn finished_achievements_are_noticed() {
+    let d = data(); let all: Vec<String> = d.heroes(); let ach = |e: &Engine, k: &str| { let v = e.book(); let a = v["achievements"].as_array().unwrap().iter().find(|a| a["key"] == k).unwrap().clone(); (a["n"].as_i64().unwrap(), a["m"].as_i64().unwrap()) };
+    let mut p = Profile::default(); mom_core::ach::add(&mut p.ach, "Defeat Cogliacci on Puppet King or higher with every hero", 30, 31, 5, &all[..30], &all[30..]); mom_core::ach::add(&mut p.ach, "Unlock every hero", 21, 22, 5, &[], &[]);
+    let mut e = Engine::new(data(), p.clone(), Run::default(), None); assert_eq!((ach(&e, "heroes"), ach(&e, "unlock")), ((30, 31), (21, 22)));
+    e.act("king", &all[30], &true.into()); assert_eq!((ach(&e, "heroes"), ach(&e, "unlock")), ((31, 31), (22, 22)));
+    // a list whose pictures agree with its number counts at the first look, any other at the second
+    let look = |e: &mut Engine, t: i64, n: i64, done: &[String]| { let x = Extra { ach: vec![("unlock".into(), n, 22, done.to_vec(), vec![])], ..Default::default() }; e.screen(t, &Screen::default(), &x, Some(false)); };
+    let mut e = Engine::new(data(), p.clone(), Run::default(), None); look(&mut e, 100, 22, &all[..22]); assert_eq!(ach(&e, "unlock"), (22, 22));
+    let mut e = Engine::new(data(), p, Run::default(), None); look(&mut e, 100, 22, &[]); assert_eq!(ach(&e, "unlock"), (21, 22)); look(&mut e, 200, 22, &[]); assert_eq!(ach(&e, "unlock"), (22, 22));
+}

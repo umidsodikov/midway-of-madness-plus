@@ -81,7 +81,7 @@ pub fn warm_blocking() { for k in [Kind::Hero, Kind::Antique, Kind::Souvenir] { 
 fn progress(s: &str) -> Option<(i64, i64)> {
     let t = s.trim(); if !t.to_lowercase().starts_with("progress") { return None; }
     // the thin slash is often read as an apostrophe or as nothing: then two numbers with a gap between them will do
-    let Some((a, b)) = t.get(8..)?.split_once('/') else { let v: Vec<&str> = t.get(8..)?.split(|c: char| !(c.is_ascii_digit() || c == 'O' || c == 'o')).filter(|x| !x.is_empty()).collect(); let [a, b] = v[..] else { return None }; if a.len() > 3 || b.len() > 3 { return None; } let n = |x: &str| x.to_lowercase().replace('o', "0").parse::<i64>().ok(); let (a, b) = (n(a)?, n(b)?);
+    let Some((a, b)) = t.get(8..)?.split_once('/') else { let v: Vec<&str> = t.get(8..)?.split(|c: char| !(c.is_ascii_digit() || c == 'O' || c == 'o')).filter(|x| !x.is_empty()).collect(); /* "22 1 22": the slash became a 1 that stands alone */ let ([a, b] | [a, "1", b]) = v[..] else { return None }; if a.len() > 3 || b.len() > 3 { return None; } let n = |x: &str| x.to_lowercase().replace('o', "0").parse::<i64>().ok(); let (a, b) = (n(a)?, n(b)?);
         // "201 31": the slash became a 1
         let a = if a > b + 10 && a % 10 == 1 { a / 10 } else { a }; return if b > 0 && a <= b + 10 { Some((a, b)) } else { None }; };
     let num = |x: &str| { let d: String = x.chars().filter_map(|c| match c { 'O' | 'o' => Some('0'), 'l' | 'I' | '|' => Some('1'), c if c.is_ascii_digit() => Some(c), _ => None }).collect(); d.parse::<i64>().ok() };
@@ -192,7 +192,7 @@ pub fn row(s: &Shot) -> Vec<String> { row_raw(s).into_iter().map(|c| if c.3 <= 0
 static KEPT: std::sync::Mutex<Option<((i32, i32), f64)>> = std::sync::Mutex::new(None);
 /// the plain dark ground of a tooltip is left of the list, so a search is worth it
 fn on_list(s: &Shot, px: f64, mid: f64, u: f64) -> bool { [18.0, 30.0, 42.0].iter().filter(|dy| { let (x, y) = ((px - 5.0 * u) as i32, (mid + **dy * u) as i32); if x < 0 || y < 0 || x >= s.w || y >= s.h { return false; } let c = s.px(x, y); (c.0 - BG.0).abs().max((c.1 - BG.1).abs()).max((c.2 - BG.2).abs()) < 14.0 }).count() >= 2 }
-fn key_of(k: Option<Kind>, tl: &str, title: &str) -> String { match k { Some(Kind::Hero) => "heroes", Some(Kind::Antique) => "antiques", Some(Kind::Souvenir) => "souvenirs", None if tl.contains("every achievement") => "all", None => title }.into() }
+fn key_of(k: Option<Kind>, tl: &str, title: &str) -> String { match k { Some(Kind::Hero) if tl.contains("unlock") => "unlock", Some(Kind::Hero) => "heroes", Some(Kind::Antique) => "antiques", Some(Kind::Souvenir) => "souvenirs", None if tl.contains("every achievement") => "all", None => title }.into() }
 /// A picture from a file: its text and the lists in it. `None`: it can't be opened or read.
 pub fn from_file(b: &[u8], r: &crate::ocr::Reader) -> Option<Vec<Seen>> {
     let i = image::load_from_memory(b).ok()?; let k = i.width().max(i.height()) as f64 / 3840f64.min(crate::ocr::most() as f64); let i = if k > 1.0 { i.resize((i.width() as f64 / k) as u32, (i.height() as f64 / k) as u32, image::imageops::FilterType::Triangle) } else { i };
@@ -227,7 +227,7 @@ pub fn read(s: &Shot, lines: &[Line], r: &crate::ocr::Reader, saved: bool) -> Ve
         t.sort_by(|a, b| a.y.total_cmp(&b.y));
         let title = t.iter().map(|l| if l.raw.is_empty() { l.s.trim() } else { l.raw.trim() }).collect::<Vec<_>>().join(" "); let title = r.title(&title); let tl = title.to_lowercase();
         if title.is_empty() && !saved { continue; }
-        let kind = if tl.contains("every hero") && !tl.contains("unlock") { Some(Kind::Hero) } else if tl.contains("different antique") { Some(Kind::Antique) } else if tl.contains("every souvenir") { Some(Kind::Souvenir) } else { None };
+        let kind = if tl.contains("every hero") { Some(Kind::Hero) } else if tl.contains("different antique") { Some(Kind::Antique) } else if tl.contains("every souvenir") { Some(Kind::Souvenir) } else { None };
         // the title could not be read, but there is a list: its pictures tell which one it is
         let kind = if kind.is_none() && saved && on_list(s, px, py + p.h * h / 2.0, u) { [Kind::Hero, Kind::Antique, Kind::Souvenir].into_iter().filter_map(|k| size_of(s, k, px, py + p.h * h / 2.0, u).map(|x| (x.0, k))).min_by(|a, b| a.0.total_cmp(&b.0)).map(|x| x.1) } else { kind }; if title.is_empty() && kind.is_none() { continue; }
         let (mut done, mut todo) = (vec![], vec![]);
@@ -240,12 +240,15 @@ pub fn read(s: &Shot, lines: &[Line], r: &crate::ocr::Reader, saved: bool) -> Ve
             if let Some(g) = g.filter(|g| g.ids.len() as i64 * 3 >= m.min(200)) { let l = |on: bool| g.ids.iter().filter(|x| x.1 == on).map(|x| x.0.clone()).collect::<Vec<_>>(); (done, todo) = (l(true), l(false));
                 // antiques you have never built are tents without a name: once all of yours are found, the others are what is missing
                 if k == Kind::Antique { todo = if done.len() as i64 == n { refs(k).into_iter().flatten().filter(|r| !done.contains(&r.id)).map(|r| r.id.clone()).collect() } else { vec![] }; } } }
+        // both lists of heroes are read whole, so with all of them there the pictures count better than a badly read number
+        let n = if kind == Some(Kind::Hero) && (done.len() + todo.len()) as i64 == m { done.len() as i64 } else { n };
         // without a clean slash the count has to agree with the pictures
         if kind.is_some() && !p.s.contains('/') && (done.len() as i64 - n).abs() > 1 { continue; }
-        let key = key_of(kind, &tl, &title);
+        // without a title the length tells which list of heroes it is
+        let key = if kind == Some(Kind::Hero) && tl.is_empty() && m == 22 { "unlock".into() } else { key_of(kind, &tl, &title) };
         out.push((key, n, m, done, todo));
     }
     out
 }
 #[cfg(test)] mod t { use super::progress;
-    #[test] fn a_slash_that_was_not_read() { for (s, v) in [("Progress 23 / 22", Some((23, 22))), ("Progress 23,' 22", Some((23, 22))), ("PROGRESS 20 31", Some((20, 31))), ("PROGRESS 65 f 80", Some((65, 80))), ("PROGRESS I2/ 3l", Some((12, 31))), ("PROGRESS 201 31", Some((20, 31))), ("PROGRESS 184", None), ("PROGRESS 9 3 184", None), ("Progress", None), ("PROGRESS 93184", None)] { assert_eq!(progress(s), v, "{s}"); } } }
+    #[test] fn a_slash_that_was_not_read() { for (s, v) in [("Progress 23 / 22", Some((23, 22))), ("Progress 23,' 22", Some((23, 22))), ("PROGRESS 20 31", Some((20, 31))), ("PROGRESS 65 f 80", Some((65, 80))), ("PROGRESS I2/ 3l", Some((12, 31))), ("PROGRESS 201 31", Some((20, 31))), ("Progress 22 1 22", Some((22, 22))), ("PROGRESS 184", None), ("PROGRESS 9 3 184", None), ("Progress", None), ("PROGRESS 93184", None)] { assert_eq!(progress(s), v, "{s}"); } } }
