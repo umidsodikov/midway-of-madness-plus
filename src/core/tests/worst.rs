@@ -53,3 +53,9 @@ fn reward_on(name: &str) -> mom_core::advise::Reward { let v: serde_json::Value 
     let mut e = engine(&[], 6000, &[DAED]); let sc = four(&e.d, 0.0); see(&mut e, 2000, &sc); let x = |e: &Engine| e.marks().iter().filter(|m| m["kind"] == "buy").map(|m| (m["x"].as_f64().unwrap(), m["y"].as_f64().unwrap())).collect::<Vec<_>>(); let a = x(&e); assert!(!a.is_empty() && a.iter().all(|p| at.contains(&p.0)), "{a:?}"); assert_eq!(e.view(2100)["wide"], true);
     let sc = four(&e.d, 0.012); see(&mut e, 4000, &sc); let b = x(&e); assert_eq!(a.len(), b.len()); assert!(a.iter().zip(&b).filter(|(a, _)| a.1 > 0.25).all(|(a, b)| (a.1 - b.1 - 0.012).abs() < 0.002), "{a:?} {b:?}");
 }
+/// Dota in Portuguese has a heart instead of the word LIVES, which no reader reads
+#[test] fn an_extra_life_is_found_without_its_word() {
+    let d = data(); let life = |with: &[Line]| { let mut s = shop(&d, &[DAED], &[], "118"); s.lines.retain(|l| !l.s.contains("LIVES")); s.lines.extend(with.iter().cloned()); let r = read(&d, &s, "npc_dota_hero_sniper", &[], 1.0); (r.life, r.life_max) };
+    assert_eq!(life(&[line("425", 0.79, 0.767)]), (Some(425), false)); assert_eq!(life(&[line("LIVES", 0.79, 0.668), line("425", 0.79, 0.767)]), (Some(425), false));
+    assert_eq!(life(&[line("AT MAX LIVES", 0.77, 0.766)]), (None, true)); assert_eq!(life(&[line("1,410", 0.5, 0.767)]), (None, false)); assert_eq!(life(&[]), (None, false));
+}

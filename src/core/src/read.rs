@@ -233,6 +233,9 @@ pub fn read(d: &Data, sc: &Screen, hero: &str, have: &[String], last_factor: f64
         r.life_max = ls.iter().any(|l| l.y > h.y && l.n.contains("maxlives"));
         if !r.life_max { r.life = ls.iter().filter(|l| l.y > h.y + 0.06 && l.y < h.y + 0.125 && (l.cx() - h.cx()).abs() < 0.05 && price_like(l.s)).filter_map(|l| numbers(l.s).last().copied()).find(|p| (200..4000).contains(p)); }
     }
+    // Portuguese has a heart instead of the word above it. The price stands in the same place, and nothing else does.
+    else { r.life_max = ls.iter().any(|l| l.y > 0.6 && l.n.contains("maxlives")); let at = |l: &L| aug_h.or(lto_h).map_or(l.cx() > 0.7 && l.cx() < 0.85, |h| (l.cx() - h.cx()).abs() < 0.03);
+        if !r.life_max { r.life = ls.iter().filter(|l| l.y > 0.752 && l.y < 0.785 && at(l) && price_like(l.s)).filter_map(|l| numbers(l.s).last().copied()).find(|p| (200..4000).contains(p)); } }
     if let Some(c) = ls.iter().find(|l| l.n.contains("craftablefrom")) { (r.craft, r.craft_at) = ls.iter().filter(|l| (l.y - c.y).abs() < 0.05 && l.x > c.x + c.w * 0.5 && l.x < c.x + c.w + 0.25 && price_like(l.s)).flat_map(|l| numbers(l.s).into_iter().map(move |v| (v, l))).filter(|v| v.0 >= 50).map(|(v, l)| {
         // the price ends 40 units before the card does, and the card is 160 wide
         let wide = v.to_string().len() as f64 * 9.3 + if v > 999 { 4.5 } else { 0.0 }; (v, (l.x + (wide + 40.0 - 80.0) / 1920.0, l.y + 0.0075)) }).unzip(); }
