@@ -460,5 +460,42 @@
   "Max Health": "Vida máx.",
   "Max Mana": "Maná máx.",
   "Spell Amplification": "Otorga amplificaciones de hechizo."
+ },
+ "pt": {
+ "names": {
+  "item_dc_vambrace": "Avambraço",
+  "item_dc_minotaur_horn": "Chifre de Minotauro",
+  "item_dc_timeless_relic": "Relíquia Atemporal",
+  "item_dc_force_boots": "Botas de Força",
+  "item_dc_havoc_hammer": "Martelo da Destruição",
+  "item_necronomicon_4": "Livro dos Mortos",
+  "item_dc_penta_edged_sword": "Espada Pentalaminada",
+  "item_dc_apex": "Apogeu",
+  "dark_seer_normal_punch_dc": "Soco Normal",
+  "axe_one_man_army_dc": "Exército de Um Homem Só",
+  "void_spirit_aether_remnant_dc": "Resquício Etéreo",
+  "marci_bodyguard_dc": "Guarda-Costas",
+  "marci_special_delivery_dc": "Entrega Especial",
+  "item_dark_carnival_relic_unicycle": "Monociclo"
+ },
+ "labels": {
+  "SPEED|VELOCIDADE DE MOVIMENTO": "VELOCIDADE",
+  "MAX STACKS|MÁX. DE ACÚMULOS": "MÁXIMO DE ACÚMULOS",
+  "BONUS MOVEMENT SPEED|BÓNUS DE RAPIDEZ DE MOVIMENTO": "VEL. DE MOV. ADICIONAL",
+  "BONUS ARMOR|BÓNUS DE ARMADURA": "ARMADURA ADICIONAL",
+  "COLD SNAP DURATION (QUAS)|DURAÇÃO DE COLD SNAP (QUAS)": "DURAÇÃO DA ONDA DE FRIO (QUAS)",
+  "CONTACT DAMAGE (EXORT)|DANO DE IMPACTO (EXORT)": "DANO POR CONTATO (EXORT)",
+  "BURN DAMAGE PER SECOND (EXORT)|DANO POR SEGUNDO (EXORT)": "DANO POR SEGUNDO DA QUEIMA (EXORT)",
+  "MAX DURATION|DURAÇÃO MÁX.": "DURAÇÃO MÁXIMA",
+  "DAMAGE PER ATTACK|DANO POR GOLPE": "DANO POR ATAQUE",
+  "MOVE SPEED BONUS|VEL. DE MOVIMENTO ADICIONAL": "VEL. DE MOV. ADICIONAL",
+  "DAMAGE PER STACK|DANO POR ACUMULAÇÃO": "DANO POR ACÚMULO",
+  "SPLASH RADIUS|RAIO DE EFEITO": "RAIO DE DANO",
+  "BOUNCE RADIUS|ALCANCE DO SALTO": "RAIO DE REBATIDA",
+  "Bonus Move Speed|Velocidade de movimento adicional": "VEL. DE MOV. ADICIONAL",
+  "ARMOR PER STACK|ARMADURA P/ ACUMULAÇÃO": "ARMADURA POR ACÚMULO",
+  "BONUS ATTACK DAMAGE|BÓNUS DE DANO DE ATAQUE": "DANO DE ATAQUE ADICIONAL",
+  "BONUS ATTACK RANGE|BÓNUS DE ALCANCE DE ATAQUE": "ALCANCE DE ATAQUE ADICIONAL"
+ }
  }
 }

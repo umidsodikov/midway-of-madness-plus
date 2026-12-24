@@ -30,12 +30,12 @@ Ctrl+Alt+K   big overlay on or off
 Ctrl+Alt+J   read the shop again
 
 LANGUAGES
-The app speaks English, Russian, Spanish and Simplified Chinese, and reads Dota in the same languages. It takes the language from Dota.
+The app speaks English, Russian, Spanish, Brazilian Portuguese and Simplified Chinese, and reads Dota in the same languages. It takes the language from Dota.
 To choose yourself: Settings > Language.
 Playing Dota in Russian or Chinese needs Windows' text recognition for that language. The app says so when it is missing.
 To add it: Windows settings > Time & language > Language & region ("Language" in Windows 10) > Add a language > Russian or
 Chinese (Simplified, China). You don't have to change the language of Windows.
-Reading Dota in Russian, Spanish and Chinese is new and not proven in a real run yet. If something is read wrong, set Dota to
+Reading Dota in Russian, Spanish, Portuguese and Chinese is new and not proven in a real run yet. If something is read wrong, set Dota to
 English. The app can stay in your language.
 
 COMING FROM AN OLDER VERSION

@@ -1,5 +1,5 @@
 MIDWAY OF MADNESS PLUS 2 FOR LINUX
-English | Русский | Español | 简体中文
+English | Русский | Español | Português (Brasil) | 简体中文
 
 This is the first Linux version. It was tested on X11, GNOME, KDE Plasma and sway with pictures of real shops, but not yet with
 Dota itself. If something is wrong, please report it: https://github.com/umidsodikov/midway-of-madness-plus/issues
@@ -50,6 +50,21 @@ Esta es la primera versión para Linux. Se ha probado en X11, GNOME, KDE Plasma 
 La ventana se abre en Chrome, Chromium, Brave, Vivaldi o Edge sin pestañas, o si no en tu navegador habitual. Puedes cerrarla: la app
 sigue funcionando. Para salir usa el icono de la bandeja o los ajustes.
 Steam Deck: solo en el modo escritorio.
+
+PORTUGUÊS (BRASIL)
+Esta é a primeira versão para Linux. Ela foi testada no X11, GNOME, KDE Plasma e sway com imagens de lojas reais, mas ainda não com o Dota.
+1. Extraia o arquivo em uma pasta sua, por exemplo a sua pasta pessoal.
+2. Abra o programa: abra um terminal nessa pasta e digite  ./midway-of-madness-plus
+   Para adicioná-lo ao menu de programas, execute uma vez  ./add-to-menu.sh
+3. Na Steam: clique com o botão direito em Dota 2 > Propriedades > Opções de inicialização e escreva
+      SDL_VIDEO_DRIVER=x11 %command% -gamestateintegration
+   Assim o Dota envia os dados da partida e, em desktops Wayland, as marcações podem ser desenhadas sobre ele.
+   Em um desktop X11 basta  -gamestateintegration
+4. Na janela de Configuração do aplicativo, clique em "Configurar" ao lado do arquivo do Dota. Depois reinicie o Dota.
+5. Nas configurações de vídeo do Dota, escolha "Janela sem bordas".
+A janela abre no Chrome, Chromium, Brave, Vivaldi ou Edge sem abas, ou no seu navegador padrão. Você pode fechá-la: o aplicativo
+continua funcionando. Para sair, use o ícone da bandeja ou as configurações.
+Steam Deck: apenas no Modo Desktop.
 
 简体中文
 这是第一个 Linux 版本。已在 X11、GNOME、KDE Plasma 和 sway 上用真实商店截图测试，但尚未在 Dota 中实际测试。

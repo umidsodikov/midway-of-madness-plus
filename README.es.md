@@ -94,7 +94,7 @@ salió mal y cada tienda. El valor de tus objetos se compara con partidas públi
 <img src="docs/screenshots/es/last-run.png" alt="La última partida" width="800">
 
 ### Idiomas
-La aplicación está en español, inglés, ruso y chino simplificado, con los nombres oficiales de Dota. El idioma se toma de
+La aplicación está en español, inglés, ruso, portugués de Brasil y chino simplificado, con los nombres oficiales de Dota. El idioma se toma de
 Dota y se puede cambiar en **Ajustes > Idioma**. Para leer Dota también existe la opción de español de Latinoamérica.
 
 La aplicación lee los textos de Dota en la pantalla, así que el idioma de Dota también importa:
@@ -102,7 +102,7 @@ La aplicación lee los textos de Dota en la pantalla, así que el idioma de Dota
 | Idioma de Dota | Lectura de la pantalla |
 |---|---|
 | Inglés | probada con capturas de partidas reales |
-| Español, ruso | nueva: probada solo con capturas en las que se cambiaron las palabras inglesas por las de Dota, todavía no en una partida real |
+| Español, ruso, portugués de Brasil | nueva: probada solo con capturas en las que se cambiaron las palabras inglesas por las de Dota, todavía no en una partida real |
 | Chino simplificado | nueva: probada de la misma forma, todavía no en una partida real. Aparece un **?** en lugar del precio algo más a menudo |
 
 **¿Juegas a Dota en ruso o en chino?** La aplicación necesita el reconocimiento de texto de Windows en ese idioma. Un Windows

@@ -12,7 +12,7 @@ pub const BLANK: &str = "ZQXZQQ";
 /// stands for text that was there but is not a known word
 const UNREAD: &str = "zqxzq";
 
-/// Dota's words: "ui", "names" and "latam"
+/// Dota's words: "ui", "names", "latam" and "pt" (where the data files don't have Dota's Brazilian word)
 pub fn words() -> &'static Value { static W: OnceLock<Value> = OnceLock::new(); W.get_or_init(|| serde_json::from_str(include_str!("../data/words.json")).expect("built-in table")) }
 /// the app's own phrases: English -> [Russian, Spanish, Chinese, Portuguese]
 pub fn phrases() -> &'static HashMap<String, [String; 4]> { static P: OnceLock<HashMap<String, [String; 4]>> = OnceLock::new(); P.get_or_init(|| serde_json::from_str(include_str!("../data/phrases.json")).expect("built-in table")) }
@@ -58,7 +58,8 @@ fn joined(s: &str) -> String {
 }
 /// a line that is only a number: letters that look like digits, and "4 225" -> "4,225"
 fn money(s: &str) -> Option<String> {
-    if s.contains([':', '：']) { return None; }
+    // "RAIO: +20 %" is a word with a number; a time ("0:31") has no letters in front
+    if s.split_once([':', '：']).is_some_and(|x| x.0.chars().filter(|c| c.is_alphabetic()).count() > 1) { return None; }
     let c: Vec<char> = s.chars().map(|c| match c { '\u{a0}' | '\u{202f}' | '\u{2009}' => ' ', '，' => ',', c if ('\u{ff10}'..='\u{ff19}').contains(&c) => char::from(b'0' + (c as u32 - 0xff10) as u8), c => c }).collect();
     let digits = c.iter().filter(|c| c.is_ascii_digit()).count(); if digits < 1 || digits < 2 && c.iter().filter(|c| c.is_ascii_digit() || "OoОоЗз".contains(**c)).count() < 3 || c.iter().filter(|c| c.is_alphabetic() && !"IlOoAVvОоЗзАаУуБбІ".contains(**c)).count() > 1 { return None; }
     let c: Vec<char> = c.into_iter().map(|c| match c { 'О' | 'о' => 'O', 'З' | 'з' => '3', 'б' | 'Б' => '6', 'А' | 'а' => 'A', 'У' | 'у' => 'V', 'І' => 'I', c => c }).collect(); Some(groups(&c))
@@ -91,6 +92,8 @@ impl Tongue {
         for (en, lo) in labels { let e = t.labels.entry(key(&lo)).or_insert_with(|| en.clone()); if en < *e { *e = en; } }
         t
     }
+    /// one more way a label can be written on the screen
+    pub fn also(&mut self, other: &str, like: &str) { if let Some(en) = self.label(like).map(String::from) { let k = key(other); if !k.is_empty() { self.labels.entry(k).or_insert(en); } } }
     /// the English label a translated one stands for
     pub fn label(&self, local: &str) -> Option<&str> { self.labels.get(&key(local)).map(|s| s.as_str()) }
     fn w(&self, k: &str) -> &[char] { self.ui.get(k).map(|x| x.0.as_slice()).unwrap_or(&[]) }

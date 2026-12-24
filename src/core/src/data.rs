@@ -48,7 +48,12 @@ fn adds(i: &Value) -> [Vec<String>; 5] {
 /// "SPEAR DAMAGE" as "Spear damage"; short forms stay
 fn calm(w: &str) -> String { if w.to_uppercase() != w || w.to_lowercase() == w { return w.into(); } let l: Vec<String> = w.split(' ').enumerate().map(|(i, x)| if ["HP", "AOE", "DPS", "PV", "MP", "DC"].contains(&x) { x.into() } else { let x = x.to_lowercase(); if i > 0 { x } else { let mut c = x.chars(); c.next().map(|a| a.to_uppercase().to_string() + c.as_str()).unwrap_or_default() } }).collect(); l.join(" ") }
 fn said(v: &Value, k: &str) -> [String; 5] { tongue::LANGS.map(|l| s(&v[format!("{k}_{l}")])) }
-fn both(v: &Value, name: &str) -> [(String, String); 5] { let (a, b) = (said(v, name), said(v, "description")); std::array::from_fn(|i| (a[i].clone(), b[i].clone())) }
+/// the place of Portuguese in tongue::LANGS
+const PT: usize = 4;
+/// Dota's Brazilian word where the data files have an English or European one, by id or by label
+fn brazil(kind: &str, k: &str) -> Option<String> { tongue::words()["pt"][kind][k].as_str().map(String::from) }
+fn labels(x: &Value) -> [String; 5] { let mut a = said(x, "stat_label"); if let Some(w) = brazil("labels", &format!("{}|{}", a[0], a[PT])) { a[PT] = w; } a }
+fn both(v: &Value, name: &str) -> [(String, String); 5] { let (mut a, b) = (said(v, name), said(v, "description")); if let Some(w) = brazil("names", v[if name == "name" { "id" } else { "target_id" }].as_str().unwrap_or("")) { a[PT] = w; } std::array::from_fn(|i| (a[i].clone(), b[i].clone())) }
 
 fn s(v: &Value) -> String { v.as_str().unwrap_or("").to_string() }
 fn n(v: &Value) -> f64 { v.as_f64().or_else(|| v.as_str().and_then(|x| x.split_whitespace().last().and_then(|x| x.trim_end_matches('%').parse().ok()))).unwrap_or(0.0) }
@@ -83,7 +88,7 @@ impl Data {
             let id = s(&a["id"]); let name = s(&a["name_en"]); let tn = s(&a["target_name_en"]); let pool = s(&a["pool"]);
             d.local.insert(id.clone(), both(&a, if matches!(pool.as_str(), "Item" | "Eldritch" | "EventNPC") { "name" } else { "target_name" }));
             let title = if pool == "Item" || pool == "Eldritch" || pool == "EventNPC" { name.clone() } else { tn };
-            let stats = a["stats"].as_array().into_iter().flatten().map(|x| { let t = &x["tiers"]; Stat { said: said(x, "stat_label"), label: norm(&s(&x["stat_label_en"])), show: s(&x["stat_label_en"]), pct: x["is_pct"] == true, less: x["is_penalty"] == true || matches!(s(&x["stat_label_en"]).as_str(), "Cooldown" | "Mana Cost"),
+            let stats = a["stats"].as_array().into_iter().flatten().map(|x| { let t = &x["tiers"]; Stat { said: labels(x), label: norm(&s(&x["stat_label_en"])), show: s(&x["stat_label_en"]), pct: x["is_pct"] == true, less: x["is_penalty"] == true || matches!(s(&x["stat_label_en"]).as_str(), "Cooldown" | "Mana Cost"),
                 tiers: std::array::from_fn(|k| if k == 0 { 0.0 } else { n(&t[TIERS[k]]) }) } }).collect();
             d.aff_ix.insert(id.clone(), d.affixes.len());
             d.affixes.push(Affix { short: id.trim_start_matches(AFF).to_string(), id, pool, key: norm(&title), name: title, target: s(&a["target_id"]), hero: s(&a["target_hero"]), npc: s(&a["npc_id"]), stats, desc: s(&a["description_en"]) });
@@ -149,7 +154,10 @@ impl Data {
         self.lang = if tongue::LANGS.contains(&lang) { lang } else { "en" }.into(); self.game = if tongue::GAME.iter().any(|g| g.0 == game) { game } else { "en" }.into(); let latam = &tongue::words()["latam"];
         let g = tongue::LANGS.iter().position(|l| *l == if self.game == "latam" { "es" } else { &self.game }).unwrap_or(0); let far = |a: &[String; 5]| { let s = if self.game == "latam" { latam[&a[0]].as_str().map(String::from).unwrap_or_else(|| a[g].clone()) } else { a[g].clone() }; if s.is_empty() { a[0].clone() } else { s } };
         let names = self.local.values().filter(|a| !a[0].0.is_empty()).map(|a| (a[0].0.clone(), far(&std::array::from_fn(|i| a[i].0.clone())))); let labels = self.affixes.iter().flat_map(|a| &a.stats).map(|x| (x.said[0].clone(), far(&x.said)));
-        let mut names: Vec<(String, String)> = names.collect(); names.sort(); self.tongue = (g > 0).then(|| Arc::new(Tongue::new(&self.game, names.into_iter(), labels)));
+        let mut names: Vec<(String, String)> = names.collect(); names.sort(); let mut tongue = (g > 0).then(|| Tongue::new(&self.game, names.into_iter(), labels));
+        // Dota shows English where its Brazilian text is missing, and the data files have European words there: all of them are understood
+        if let Some(t) = tongue.as_mut().filter(|_| g == PT) { for x in self.affixes.iter().flat_map(|a| &a.stats) { t.also(&x.said[0], &far(&x.said)); } for k in tongue::words()["pt"]["labels"].as_object().into_iter().flatten() { if let Some((_, old)) = k.0.split_once('|') { t.also(old, k.1.as_str().unwrap_or("")); } } }
+        self.tongue = tongue.map(Arc::new);
         let l = tongue::LANGS.iter().position(|l| *l == self.lang).unwrap_or(0); let t = self.tongue.clone(); let keys: Vec<Vec<String>> = self.affixes.iter().map(|a| a.stats.iter().map(|x| norm(t.as_ref().and_then(|t| t.label(&far(&x.said))).unwrap_or(&x.said[0]))).collect()).collect();
         for (a, k) in self.affixes.iter_mut().zip(keys) { for (x, k) in a.stats.iter_mut().zip(k) { x.label = k; x.show = if x.said[l].is_empty() { x.said[0].clone() } else { x.said[l].clone() }; } }
     }

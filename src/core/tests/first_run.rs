@@ -51,7 +51,7 @@ fn dawn(level: i32, ranks: [i32; 4]) -> Game { Game { event: true, id: "1".into(
     e.p.set.insert("more_options".into(), false); e.p.set.insert("late_items".into(), false); let v = e.view(1000); assert!(v["options"].is_null() && v["late"].is_null());
 }
 #[test] fn antiques_say_what_they_give() {
-    let mut d = data(); for l in ["en", "ru", "es", "zh"] { d.lang = l.into(); for a in &d.antiques { assert!(!d.gives(a).is_empty(), "{l} {a}"); } }
+    let mut d = data(); for l in ["en", "ru", "es", "zh", "pt"] { d.lang = l.into(); for a in &d.antiques { assert!(!d.gives(a).is_empty(), "{l} {a}"); } }
     d.lang = "en".into(); assert_eq!(d.gives("item_dc_elven_tunic").len(), 4); assert!(d.gives("item_dc_elven_tunic").contains(&"+30% Evasion".to_string())); assert!(d.gives("item_necronomicon_3").contains(&"+20 Strength".to_string()) && d.gives("item_necronomicon").contains(&"+8 Strength".to_string()));
     assert!(d.gives("item_dc_trident").iter().all(|x| !x.starts_with("+0")) && d.gives("item_treads_of_ermacor").iter().all(|x| !x.contains(".0")));
     let mut e = Engine::new(d, Profile::default(), Run::default(), None); let b = e.book(); let a = b["antiques"].as_array().unwrap(); assert!(a.iter().all(|x| !x["gives"].as_array().unwrap().is_empty() && !b["does"][x["id"].as_str().unwrap()].is_null() && !b["does"][x["parts"][0]["id"].as_str().unwrap()].is_null()));
@@ -113,7 +113,7 @@ fn dawn(level: i32, ranks: [i32; 4]) -> Game { Game { event: true, id: "1".into(
 #[test] fn everything_says_what_it_does() {
     let mut d = data(); let cd = "item_dark_carnival_affix_mars_gods_rebuke_dc_AbilityCooldown_AbilityManaCost";
     assert_eq!(d.does(cd, 1), "Cooldown: -10%\nMana Cost: -7%"); assert_eq!(d.does("item_dark_carnival_affix_mars_arena_of_blood_dc_spear_damage", 0), "Spear damage: +80 / +120 / +160 / +200"); assert!(d.does("item_dark_carnival_affix_item_stat_bonus", 2).ends_with("by 50%."));
-    for l in ["en", "ru", "es", "zh"] { d.lang = l.into(); for a in &d.affixes { assert!(!d.does(&a.id, 4).is_empty(), "{l} {}", a.id); } for i in d.items.keys().chain(d.souvs.keys()).filter(|i| d.cost(i) > 0) { assert!(!d.does(i, 0).is_empty(), "{l} {i}"); } }
+    for l in ["en", "ru", "es", "zh", "pt"] { d.lang = l.into(); for a in &d.affixes { assert!(!d.does(&a.id, 4).is_empty(), "{l} {}", a.id); } for i in d.items.keys().chain(d.souvs.keys()).filter(|i| d.cost(i) > 0) { assert!(!d.does(i, 0).is_empty(), "{l} {i}"); } }
 }
 #[test] fn a_late_item_shows_how_it_is_built_and_the_bag_stays_after_the_run() {
     let mut e = Engine::new(data(), Profile { diff: 5, ..Default::default() }, Run::default(), None); let g = Game { gold: 900, ..dawn(1, [0; 4]) }; e.game(1000, g); let v = e.view(1000);

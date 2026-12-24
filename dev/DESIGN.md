@@ -22,14 +22,15 @@ only reads the screen and draws.
 `cloud/` and `data/` are also used by older versions of the app and keep their format.
 
 ## Languages
-- The core works in English. `tongue.rs` puts every line read from a Russian, Spanish or Chinese Dota into Dota's English words right after the text reading,
+- The core works in English. `tongue.rs` puts every line read from a Russian, Spanish, Portuguese or Chinese Dota into Dota's English words right after the text reading,
   so shop, rewards and achievements have one code path. An English Dota skips it.
 - `src/core/data/words.json` holds Dota's own words. After a Dota update that adds or renames something: `node tools/update-words.mjs "<dota 2 beta folder>"`.
-- `src/core/data/phrases.json` holds the app's own texts. A new text needs all three translations; `tests/words.rs` fails without them.
+- `src/core/data/phrases.json` holds the app's own texts. A new text needs all four translations; `tests/words.rs` fails without them.
+- The data files have English or European words for some Brazilian names. `words.json` holds Dota's own under `pt`, and the screen reader knows both and English.
 - In Russian the items, souvenirs and skills keep English names, so a second reader for Latin letters runs next to the Russian one.
 - Chinese needs more: a picture about 3000 pixels wide, a separate look at each part of the shop (`PARTS` in `ocr.rs`), and the Latin reader for all numbers.
   Windows still leaves out some short words. A missing item name is found from its picture (`BLANK` in `tongue.rs`), a missing rarity from the augment's numbers.
-- `README.*.md` and `docs/USER_GUIDE.*.txt` are translations of the English files: change all four together.
+- `README.*.md` and `docs/USER_GUIDE.*.txt` are translations of the English files: change all five together.
 
 ## State
 - `Run` (one match: hero, difficulty, round, build, souvenirs, augments, team) and `Shop` (the open shop: columns, augments, offer, plan) are the

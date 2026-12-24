@@ -3,8 +3,9 @@
 // Reads the localization files inside Dota's own archive (nothing is changed there) and writes src/core/data/words.json:
 //   ui      what stands on the screen next to the names, needed to read the screen
 //   names   heroes, skills, visitors and bosses, by id
+//   pt      Dota's Brazilian names (by id) and labels ("English|data file") where the data files have an English or European one
 //   latam   where Latin American Spanish calls an item, souvenir, augment or number differently than Spain
-// Items, souvenirs and augments in Russian, Spanish and Chinese come with the daily data files (data/*.json).
+// Items, souvenirs and augments in Russian, Spanish, Portuguese and Chinese come with the daily data files (data/*.json).
 import fs from "node:fs"; import path from "node:path";
 const dota = process.argv[2]; if (!dota) { console.log("usage: node tools/update-words.mjs <folder of dota 2 beta>"); process.exit(1); }
 const here = path.join(import.meta.dirname, ".."), LANG = { en: "english", ru: "russian", es: "spanish", latam: "latam", zh: "schinese", pt: "brazilian" };
@@ -52,6 +53,18 @@ const latam = {}, look = (en, es) => { if (!en || !es) return; const c = (x) => 
 for (const f of ["items", "souvenirs"]) for (const x of js(`data/${f}.json`)) look(x.name_en, x.name_es);
 for (const a of js("data/affixes.json")) { look(a.name_en, a.name_es); look(a.target_name_en, a.target_name_es); for (const s of a.stats || []) look(s.stat_label_en, s.stat_label_es); }
 
+// Brazilian words: the data files fall back to English or European Portuguese. Looked up by Dota's own key, or else by the English and the Spanish text
+// when all keys with that text agree. The event's items ("item_dc_x") have no key of their own there and take the one of the usual item.
+const plain = (x) => (x || "").toLowerCase().replace(/[%+$]/g, "").replace(/:\s*$/, "").trim(), neat = (x) => x.replace(/[%+$]/g, "").replace(/:\s*$/, "").trim(), pt = { names: {}, labels: {} }, tip = "dota_tooltip_ability_";
+const same = new Map(); for (const k in T.en) if (k.startsWith("dota_tooltip_") && T.pt[k] !== undefined) { const q = plain(T.en[k]) + "\n" + plain(T.es[k]); if (!same.has(q)) same.set(q, new Set()); same.get(q).add(k); }
+const word = (keys, en, es, now) => { const k = keys.find((k) => plain(T.en[k]) === plain(en) && T.pt[k] !== undefined); if (k) return neat(T.pt[k]); const v = [...(same.get(plain(en) + "\n" + plain(es)) || [])].map((k) => neat(T.pt[k])); return v.length && !v.some((x) => plain(x) === plain(now)) && new Set(v.map(plain)).size === 1 ? v[0] : undefined; };
+for (const x of js("data/items.json")) { const v = word([tip + x.id, tip + x.id.replace("_dc_", "_")], x.name_en, x.name_es, x.name_pt); if (v && x.name_pt && plain(v) !== plain(x.name_pt)) pt.names[x.id] = v; }
+const unsure = new Set(); for (const a of js("data/affixes.json")) {
+  const t = (id) => [id, id.replace(/_dc$/, "")].map((x) => tip + x); if (a.target_id && a.target_name_pt) { const v = word(t(a.target_id), a.target_name_en, a.target_name_es, a.target_name_pt); if (v && plain(v) !== plain(a.target_name_pt)) pt.names[a.target_id] = v; }
+  for (const s of a.stats || []) { if (!s.stat_label_pt) continue; const q = s.stat_label_en + "|" + s.stat_label_pt, v = word(t(s.target || "").map((x) => `${x}_${s.stat_key}`.toLowerCase()), s.stat_label_en, s.stat_label_es, s.stat_label_pt); if (!v) continue; if (plain(v) === plain(s.stat_label_pt) || (pt.labels[q] && plain(pt.labels[q]) !== plain(v))) unsure.add(q); else pt.labels[q] ??= v; }
+}
+for (const q of unsure) delete pt.labels[q]; // Dota itself uses the word of the data files somewhere
+
 const block = (o) => "{\n" + Object.entries(o).map(([k, v]) => `  ${JSON.stringify(k)}: ${JSON.stringify(v)}`).join(",\n") + "\n }";
-fs.writeFileSync(path.join(here, "src/core/data/words.json"), `{\n "ui": ${block(ui)},\n "names": ${block(names)},\n "latam": ${block(latam)}\n}\n`);
-console.log(`${Object.keys(ui).length} words, ${Object.keys(names).length} names, ${Object.keys(latam).length} Latin American differences`);
+fs.writeFileSync(path.join(here, "src/core/data/words.json"), `{\n "ui": ${block(ui)},\n "names": ${block(names)},\n "latam": ${block(latam)},\n "pt": {\n "names": ${block(pt.names)},\n "labels": ${block(pt.labels)}\n }\n}\n`);
+console.log(`${Object.keys(ui).length} words, ${Object.keys(names).length} names, ${Object.keys(latam).length} Latin American and ${Object.keys(pt.names).length + Object.keys(pt.labels).length} Brazilian differences`);

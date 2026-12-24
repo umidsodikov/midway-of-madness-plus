@@ -89,3 +89,11 @@ fn one(d: &Data, s: &str, x: f64, y: f64) -> String { d.tongue.as_ref().unwrap()
     for (s, id) in [("斧 王 斧 王 斧 王", "axe"), ("贤 習 黑 贤 習", "dark_seer"), ("军 团 指 亩 军 团 亩", "legion_commander"), ("昆 1 昆 卡", "kunkka"), ("凯 0 凯", "kez"), ("神 諭 者", "oracle")] { assert_eq!(t.hero(s), Some(d.en(&format!("npc_dota_hero_{id}")).as_ref()), "{s}"); }
     for s in ["", "0", "《 二 一", "遑 遑"] { assert_eq!(t.hero(s), None, "{s}"); }
 }
+/// The data files have English or European words for some things: Dota's Brazilian word, the one of the data files and English must all be understood.
+#[test] fn brazilian_words_missing_in_the_data() {
+    let d = data("pt", "pt"); for (br, en) in [("BOTAS DE FORÇA", "Force Boots"), ("CHIFRE DE MINOTAURO", "Minotaur Horn"), ("APOGEU", "Apex"), ("ESPADA PENTALAMINADA", "Penta-Edged Sword"), ("GUARDA-COSTAS", "Bodyguard"), ("AVAMBRAÇO", "Vambrace")] { for s in [br, en] { assert_eq!(one(&d, s, 0.3, 0.3).to_uppercase(), en.to_uppercase(), "{s}"); } }
+    assert_eq!(d.name("item_dc_force_boots"), "Botas de Força");
+    for (k, br) in words()["pt"]["labels"].as_object().unwrap() { let (en, old) = k.split_once('|').unwrap(); let want = one(&d, &format!("{}: +20", br.as_str().unwrap().to_uppercase()), 0.3, 0.4); assert!(want.ends_with(": +20"), "{br}: {want}"); for s in [en, old] { assert!(one(&d, &format!("{}: +20", s.to_uppercase()), 0.3, 0.4).ends_with(": +20"), "{s}"); } }
+}
+/// The time left in the shop: the Chinese reader writes a wide colon, so the one of the reader for Latin letters counts.
+#[test] fn the_time_left_is_read_in_chinese() { let l = |s: &str| Line { s: s.into(), x: 0.49, y: 0.03, w: 0.02, h: 0.015, ..Default::default() }; let v = data("zh", "zh").tongue.as_ref().unwrap().both(vec![l("0：31")], vec![l("0:31")]); assert_eq!(v.iter().map(|x| x.s.as_str()).collect::<Vec<_>>(), ["0:31"]); }
