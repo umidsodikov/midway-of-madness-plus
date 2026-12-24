@@ -215,7 +215,7 @@ impl Tongue {
     fn round(&self, s: &str) -> Option<String> {
         let (k, at) = keyed(s); /* nothing else is ever written in front of the round, so worn letters there mean the same */ let up = if inside(&k, self.w("next")).is_some() || inside(&k, self.w("stage")).is_some_and(|x| x.0 >= 4) { "UP NEXT: " } else { "" }; let digits = |t: &str| t.chars().filter_map(|c| match c { '1'..='3' => c.to_digit(10), 'З' | 'з' => Some(3), 'I' | 'l' | '|' | 'І' => Some(1), _ => None }).collect::<Vec<_>>();
         let tail = |e: usize| s[at.get(e).copied().unwrap_or(s.len())..].to_string();
-        let what = if inside(&k, self.w("grand")).is_some() { "GRAND FINALE".to_string() } else if inside(&k, self.w("encore")).is_some() { "ENCORE".into() }
+        let what = if inside(&k, self.w("grand")).is_some() { "GRAND FINALE".to_string() } else if inside(&k, self.w("encore")).is_some_and(|(i, e)| e - i > 3 || cjk(&k[i..e]) || e == k.len() && (i == 0 || !up.is_empty())) { "ENCORE".into() } // "Bis" is also in "Pedra do Abismo"
             else if let Some((_, e)) = inside(&k, self.w("side")) { format!("SIDESHOW {}", digits(&tail(e)).last().unwrap_or(&1)) }
             else { let st = inside(&k, self.w("stage")); let fin = inside(&k, self.w("finale")); // a finale has one number, and a real one counts before an I: "CONTINUACIÓN" has one too
                 let all = match st { Some((_, e)) if fin.is_none() => digits(&tail(e)), _ => { let n: String = s.chars().filter(|c| matches!(c, '1'..='3' | 'З')).collect(); digits(if n.is_empty() { s } else { &n }) } }; match (st, fin, all.as_slice()) { (_, Some(_), [a, ..]) => format!("STAGE {a}: FINALE"), (Some(_), _, [a, b, ..]) => format!("STAGE {a}-{b}"), _ => return None } };
