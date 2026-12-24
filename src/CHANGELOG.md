@@ -8,6 +8,10 @@ Three numbers, such as 2.1.1:
 
 The number is set in `app/Cargo.toml` and nowhere else. Every build that gets installed has its own number and an entry here.
 
+## 2.13.0 (2026-12-24)
+- New: the app speaks Brazilian Portuguese and reads Dota in it. Contributed by lucasbenica on GitHub.
+- Fixed: with Dota in Spanish, "Stage 2: Finale" could be read as "Stage 1: Finale".
+
 ## 2.12.3 (2026-12-23)
 - Fixed: with Dota in Chinese on a small screen (1366x768, 1280x720) the name of your hero was often not read, and then your souvenirs were not tracked.
 - Fixed: "Stage 1: Finale" was sometimes read as the Grand Finale. The suggestions in that shop were then made for the last fight, and "Shop by shop" on the last run page showed "Grand Finale" for every later shop. Runs already saved are shown right too.
