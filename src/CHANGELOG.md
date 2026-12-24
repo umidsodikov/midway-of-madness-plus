@@ -10,6 +10,8 @@ The number is set in `app/Cargo.toml` and nowhere else. Every build that gets in
 
 ## 2.12.3 (2026-12-23)
 - Fixed: with Dota in Chinese on a small screen (1366x768, 1280x720) the name of your hero was often not read, and then your souvenirs were not tracked.
+- Fixed: "Stage 1: Finale" was sometimes read as the Grand Finale. The suggestions in that shop were then made for the last fight, and "Shop by shop" on the last run page showed "Grand Finale" for every later shop. Runs already saved are shown right too.
+- The totals in "Shop by shop" are now the gold you spent, so the last one matches "gold spent in shops".
 
 ## 2.12.2 (2026-12-23)
 - Fixed: souvenirs of teammates, and effects passing over the row, were sometimes counted as yours.
