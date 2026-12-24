@@ -8,6 +8,9 @@ Three numbers, such as 2.1.1:
 
 The number is set in `app/Cargo.toml` and nowhere else. Every build that gets installed has its own number and an entry here.
 
+## 2.13.1 (2026-12-24)
+- Fixed for Dota in Portuguese: "Pedra do Abismo" at the top of the screen is no longer taken for the encore, and an extra life on offer is found.
+
 ## 2.13.0 (2026-12-24)
 - New: the app speaks Brazilian Portuguese and reads Dota in it. Contributed by lucasbenica on GitHub.
 - Fixed: with Dota in Spanish, "Stage 2: Finale" could be read as "Stage 1: Finale".

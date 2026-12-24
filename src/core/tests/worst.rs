@@ -55,7 +55,9 @@ fn reward_on(name: &str) -> mom_core::advise::Reward { let v: serde_json::Value 
 }
 /// Dota in Portuguese has a heart instead of the word LIVES, which no reader reads
 #[test] fn an_extra_life_is_found_without_its_word() {
-    let d = data(); let life = |with: &[Line]| { let mut s = shop(&d, &[DAED], &[], "118"); s.lines.retain(|l| !l.s.contains("LIVES")); s.lines.extend(with.iter().cloned()); let r = read(&d, &s, "npc_dota_hero_sniper", &[], 1.0); (r.life, r.life_max) };
+    let mut d = data(); d.speak("en", "pt"); let life = |with: &[Line]| { let mut s = shop(&d, &[DAED], &[], "118"); s.lines.retain(|l| !l.s.contains("LIVES")); s.lines.extend(with.iter().cloned()); let r = read(&d, &s, "npc_dota_hero_sniper", &[], 1.0); (r.life, r.life_max) };
     assert_eq!(life(&[line("425", 0.79, 0.767)]), (Some(425), false)); assert_eq!(life(&[line("LIVES", 0.79, 0.668), line("425", 0.79, 0.767)]), (Some(425), false));
     assert_eq!(life(&[line("AT MAX LIVES", 0.77, 0.766)]), (None, true)); assert_eq!(life(&[line("1,410", 0.5, 0.767)]), (None, false)); assert_eq!(life(&[]), (None, false));
+    assert_eq!(life(&[line("1500 / 1800 / 2400", 0.76, 0.767)]), (None, false)); // the description of a skill over the card
+    d.speak("en", "en"); let mut s = shop(&d, &[DAED], &[], "118"); s.lines.retain(|l| !l.s.contains("LIVES")); s.lines.push(line("425", 0.79, 0.767)); assert_eq!(read(&d, &s, "npc_dota_hero_sniper", &[], 1.0).life, None);
 }
