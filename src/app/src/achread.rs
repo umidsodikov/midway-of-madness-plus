@@ -225,6 +225,8 @@ pub fn read(s: &Shot, lines: &[Line], r: &crate::ocr::Reader, saved: bool) -> Ve
         let (px, py) = (p.x * w, p.y * h); let u = if saved { p.h * h / TEXT } else { u };
         let mut t: Vec<&Line> = lines.iter().filter(|l| (l.x * w - px).abs() < 8.0 * u && l.y * h < py - 4.0 * u && l.y * h > py - 66.0 * u).collect();
         t.sort_by(|a, b| a.y.total_cmp(&b.y));
+        // the Linux reader can break a line at the badge in it ("Defeat Cogliacci on" and "5 Puppet King Difficulty ..."): what goes on right behind a piece belongs to it
+        #[cfg(not(windows))] let t: Vec<&Line> = t.into_iter().flat_map(|l| { let mut v = vec![l]; while let Some(n) = { let e = v[v.len() - 1]; let end = (e.x + e.w) * w; lines.iter().find(|n| ((n.y + n.h / 2.0 - e.y - e.h / 2.0) * h).abs() < 5.0 * u && n.x * w > end - 4.0 * u && n.x * w < end + 30.0 * u && n.x > e.x) } { v.push(n); } v }).collect();
         let title = t.iter().map(|l| if l.raw.is_empty() { l.s.trim() } else { l.raw.trim() }).collect::<Vec<_>>().join(" "); let title = r.title(&title); let tl = title.to_lowercase();
         if title.is_empty() && !saved { continue; }
         let kind = if tl.contains("every hero") { Some(Kind::Hero) } else if tl.contains("different antique") { Some(Kind::Antique) } else if tl.contains("every souvenir") { Some(Kind::Souvenir) } else { None };
