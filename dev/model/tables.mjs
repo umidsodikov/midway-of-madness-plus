@@ -1,10 +1,10 @@
 // The small learned tables the app ships with: gold per round, reward choices, skill orders. usage: node tables.mjs <lean folder> <out folder>
-import fs from "node:fs"; import path from "node:path";
+import fs from "node:fs"; import path from "node:path"; import {MIN_DIFF} from "./min-diff.mjs";
 const [lean, out] = process.argv.slice(2), T = JSON.parse(fs.readFileSync(path.join(lean, "summary.json")));
 const q = (h, p) => { const k = Object.keys(h).map(Number).sort((a, b) => a - b), n = k.reduce((s, x) => s + h[x], 0); let c = 0; for (const x of k) { c += h[x]; if (c >= p * n) return x; } return 0; };
-// gold: item value players really held at the end of each round [p10, p25, p50, p75] and all gold gained so far (net worth), by difficulty
+// gold: item value players really held at the end of each round [p10, p25, p50, p75] and all gold gained so far (net worth), by difficulty. Difficulties the training leaves out get the numbers of the easiest one it uses
 const eco = {inv: {}, nw: {}, hero: {}};
-for (let d = 1; d <= 8; d++) for (const t of ["inv", "nw"]) eco[t][d] = Array.from({length: 16}, (_, r) => { const h = T.econ[`${t}|${d}|${r}`]; return h ? [.1, .25, .5, .75].map(p => q(h, p)) : null; });
+for (let d = 1; d <= 8; d++) for (const t of ["inv", "nw"]) eco[t][d] = Array.from({length: 16}, (_, r) => { const h = T.econ[`${t}|${Math.max(d, MIN_DIFF)}|${r}`]; return h ? [.1, .25, .5, .75].map(p => q(h, p)) : null; });
 // a hero against all heroes at the last shop: factor on the table above
 const all = {}; for (const k in T.econ) if (k.startsWith("hinv|")) { const [, h, d, r] = k.split("|"); if (r !== "13") continue; const a = all[d] ||= {}; for (const x in T.econ[k]) a[x] = (a[x] || 0) + T.econ[k][x]; }
 for (const k in T.econ) if (k.startsWith("hinv|")) { const [, h, d, r] = k.split("|"); if (r === "13" && d === "5") eco.hero[h] = +(q(T.econ[k], .25) / q(all[d], .25)).toFixed(3); }

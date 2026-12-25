@@ -1,14 +1,14 @@
 // How likely an item still shows up in the shop from each round on (with and without one of its parts in hand), what a life is
 // worth, and what each augment tier is worth. usage: node dcb-shop.mjs <raw folder> <items.json> <out folder> [share of files]
 import fs from "node:fs"; import path from "node:path"; import zlib from "node:zlib"; import os from "node:os";
-import {Worker, isMainThread, parentPort, workerData} from "node:worker_threads"; import {fileURLToPath} from "node:url";
+import {Worker, isMainThread, parentPort, workerData} from "node:worker_threads"; import {fileURLToPath} from "node:url"; import {counts} from "./min-diff.mjs";
 function* lines(b) { for (let i = 0; i < b.length;) { let e = b.indexOf(10, i); if (e < 0) e = b.length; if (e > i) yield b.toString("utf8", i, e); i = e + 1; } }
 const add = (o, k, n, w) => { const e = o[k] || (o[k] = [0, 0]); e[0] += n; e[1] += w; };
 if (!isMainThread) {
   const {files, raw, itemsFile, ids} = workerData, IT = Object.fromEntries(JSON.parse(fs.readFileSync(itemsFile)).map(i => [i.id, i])), S = {offer: {}, life: {}, tier: {}, rolls: {}};
   const parts = Object.fromEntries(Object.values(IT).filter(i => i.recipe).map(i => [i.id, new Set(i.recipe.variants.flat())])), name = {...ids}, all = Object.keys(parts);
   const rows = []; for (const f of files) for (const l of lines(zlib.gunzipSync(fs.readFileSync(path.join(raw, f)), {maxOutputLength: 2 ** 32}))) { let r; try { r = JSON.parse(l); } catch { continue; }
-    if (r.difficulty == null || (r.players || []).length !== 4) continue; for (const [n, id] of r.id_pairs || []) name[n] = id; const d = Math.min(r.difficulty, 8), w = r.winner === 2 ? 1 : 0;
+    if (!counts(r.difficulty) || (r.players || []).length !== 4) continue; for (const [n, id] of r.id_pairs || []) name[n] = id; const d = Math.min(r.difficulty, 8), w = r.winner === 2 ? 1 : 0;
     for (const p of r.players) { for (const k of [3, 6, 9, 12]) if (p.rounds[k]) add(S.life, `${d}|${k}|${p.rounds[k].lives_left}`, 1, w);
       for (const it of (p.final || {}).items || []) for (const s of it.sockets || []) if (s.augment) { const a = s.augment.slice(25), t = /^item_|^support|_level$/.test(a) ? a.replace(/^.*_level$/, "ability_level") : /^relic/.test(a) ? "relic" : /^eldr/.test(a) ? "eldritch" : /^event/.test(a) ? "event" : "ability"; if (r.max_round >= 14) add(S.tier, `${d}|${t}|${s.level}`, 1, w); }
       if (r.max_round >= 13 && Math.random() < .35) rows.push([p.shop, p.rounds]); } }

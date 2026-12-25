@@ -5,14 +5,16 @@
 // usage: node fit.mjs <lean folder> <items.json> <variant v397|v40|v401> [--test | --out file.json] [--base old_fit.json]
 import fs from "node:fs"; import path from "node:path"; import zlib from "node:zlib"; import os from "node:os";
 import {Worker, isMainThread, parentPort, workerData} from "node:worker_threads"; import {fileURLToPath} from "node:url";
+import {MIN_DIFF, counts} from "./min-diff.mjs";
 const REL = "item_dark_carnival_relic_", AUG = "item_dark_carnival_affix_";
 export const fold = id => Number(BigInt(id) * 2654435761n % 1000003n % 4n);   // 4 parts by match id; part 0 is the held-out one
 if (!isMainThread) {
   const {files, lean, itemsFile} = workerData, mid = workerData.variant === "v401", variant = mid ? "v40" : workerData.variant, IT = Object.fromEntries(JSON.parse(fs.readFileSync(itemsFile)).map(i => [i.id, i]));
   const dict = new Map(), names = [], id = k => { let v = dict.get(k); if (v === undefined) { v = names.length; dict.set(k, v); names.push(k); } return v; };
-  const idx = [], ptr = [0], y = [], w = [], fo = [], run = [], kd = [], wl = [];
+  const idx = [], ptr = [0], y = [], w = [], fo = [], run = [], kd = [], wl = [], easy = [];   // easy: runs left out for their difficulty
   for (const f of files) for (const l of zlib.gunzipSync(fs.readFileSync(path.join(lean, f))).toString("utf8").split("\n")) { if (!l) continue; const r = JSON.parse(l), d = r.diff;
     if (r.p.length !== 4 || r.p.some(q => !q.h)) continue; const final = (r.mr || 0) >= (d <= 3 ? 14 : 15);
+    if (!counts(d)) { if (final) easy.push(+r.id); continue; }
     const band = d <= 4 ? 0 : d === 5 ? 1 : 2, fd = fold(r.id);
     if (mid) for (const k of [8, 12]) if (r.mr >= k && r.p.every(q => q.mid[k] && q.nw[k])) for (const q of r.p) { const h = q.h, [lives, bag] = q.mid[k], its = [...new Set(bag)], big = its.filter(i => IT[i] && IT[i].recipe && IT[i].cost >= 2000), wealth = q.nw[k][0], wb = Math.min(14, Math.floor(wealth / 1500)), s = "cS" + k;
       const F = [`${s}h${h}`, `${s}d${Math.min(d, 8)}`, `${s}w${wb}`, `${s}x${band}_${wb}`, `${s}l${lives}`, `${s}n${big.length}`, `cb${h}_${band}`, `cu${Math.min(Math.floor(q.nu / 3), 8)}`];
@@ -37,7 +39,7 @@ if (!isMainThread) {
       }
       for (const k of F) idx.push(id(k)); ptr.push(idx.length); y.push(r.win ? 1 : 0); w.push(0.5 + Math.min(Math.max(d, 1), 10)); fo.push(fd); run.push(+r.id); kd.push(0); wl.push(wealth); }
   }
-  const o = {names, idx: Int32Array.from(idx), ptr: Int32Array.from(ptr), y: Uint8Array.from(y), w: Float32Array.from(w), fo: Uint8Array.from(fo), run: Float64Array.from(run), kd: Uint8Array.from(kd), wl: Float32Array.from(wl)};
+  const o = {names, idx: Int32Array.from(idx), ptr: Int32Array.from(ptr), y: Uint8Array.from(y), w: Float32Array.from(w), fo: Uint8Array.from(fo), run: Float64Array.from(run), kd: Uint8Array.from(kd), wl: Float32Array.from(wl), easy};
   parentPort.postMessage(o, [o.idx.buffer, o.ptr.buffer, o.y.buffer, o.w.buffer, o.fo.buffer, o.run.buffer, o.kd.buffer, o.wl.buffer]);
 } else {
   const [lean, itemsFile, asked, ...rest] = process.argv.slice(2), variant = asked === "v401" ? "v40" : asked, opt = k => { const i = rest.indexOf(k); return i < 0 ? null : rest[i + 1] || true; };
@@ -50,7 +52,7 @@ if (!isMainThread) {
   const seen = new Set(); let nr = 0, nz = 0; const take = parts.map(p => { const t = []; for (let i = 0; i < p.y.length; i += 4) { const key = p.run[i] * 16 + p.kd[i]; if (seen.has(key)) continue; seen.add(key); for (let j = i; j < i + 4; j++) { t.push(j); nz += p.ptr[j + 1] - p.ptr[j]; } } nr += t.length; return t; });
   const I = new Int32Array(nz), P = new Int32Array(nr + 1), Y = new Uint8Array(nr), W = new Float64Array(nr), FO = new Uint8Array(nr), KD = new Uint8Array(nr), WL = new Float32Array(nr); let r = 0, z = 0;
   parts.forEach((p, k) => { const m = maps[k]; for (const j of take[k]) { for (let q = p.ptr[j]; q < p.ptr[j + 1]; q++) I[z++] = m[p.idx[q]]; Y[r] = p.y[j]; W[r] = p.w[j]; FO[r] = p.fo[j]; KD[r] = p.kd[j]; WL[r] = p.wl[j]; P[++r] = z; } });
-  let nf = 0; for (let i = 0; i < nr; i++) if (!KD[i]) nf++; say(`${nf / 4} runs at the final round, ${nr} rows, ${names.length} features`);
+  let nf = 0; for (let i = 0; i < nr; i++) if (!KD[i]) nf++; const easy = new Set(parts.flatMap(p => p.easy)).size; say(`${nf / 4} runs at the final round (${easy} more left out: difficulty under ${MIN_DIFF}), ${nr} rows, ${names.length} features`);
   const pen = Float64Array.from(names, k => k[0] === "c" ? 3 : k[0] === "m" || k[0] === "q" ? 20 : k[0] === "b" || k.startsWith("g2") ? 400 : variant === "v40" && k[0] === "h" ? 220 : 160);
   function solve(use) {   // conjugate gradient on (X'WX + pen) b = X'W(y - mean)
     let sw = 0, sy = 0, n = 0; for (let i = 0; i < nr; i++) if (use(i)) { sw += W[i]; sy += W[i] * Y[i]; n++; } const mu = sy / sw, sc = n / sw, F = names.length;
@@ -91,7 +93,8 @@ if (!isMainThread) {
     if (opt("--base")) { const O = JSON.parse(fs.readFileSync(opt("--base"))), fit = O.fit || O; const v = new Float64Array(names.length); names.forEach((k, j) => { const m = k.match(/^h(item|souv|aug)\|([^|]+)\|(.+)$/); if (!m) return; const f = fit[m[2]]; if (!f) return; const id = m[1] === "souv" ? REL + m[3] : m[1] === "aug" ? AUG + m[3] : m[3]; if (f[id]) v[j] = f[id][0]; }); const s = scoreOf(v); if (l) for (const a of [0.0025, 0.005, 0.01]) report(`${variant} + ${a * 100} x file`, scoreOf(Float64Array.from(val, (x, j) => x + a * v[j])), true); report("file " + opt("--base").split(/[\\/]/).pop(), s); report("file", s, true); }
   }
   if (opt("--out")) { const b = level(solve(() => true)), l = lam(b), cnt = new Int32Array(names.length); let m = 0; for (let i = 0; i < nr; i++) if (!KD[i]) { m += Y[i]; for (let q = P[i]; q < P[i + 1]; q++) cnt[I[q]]++; } m /= nf;   // counts and base rate: final round only
-    const out = {v: 1, kind: "win points in percent, beat the final boss, at equal wealth", runs: nf / 4, base: +(100 * m).toFixed(1), gold: +(100 * l).toFixed(3), g: {}, h: {}, b: {}}, g2 = {}; const R = x => Math.round(x * 1000) / 10;
+    // runs = runs read, the app takes the file with more of them; used = those it learned from
+    const out = {v: 1, kind: "win points in percent, beat the final boss, at equal wealth", runs: nf / 4 + easy, used: nf / 4, min_diff: MIN_DIFF, base: +(100 * m).toFixed(1), gold: +(100 * l).toFixed(3), g: {}, h: {}, b: {}}, g2 = {}; const R = x => Math.round(x * 1000) / 10;
     names.forEach((k, j) => { const a = k.split("|"); if (a[0] === "g2aug") g2[a[1]] = [R(b[j]), cnt[j]]; else if (/^g(item|souv|aug|pair)$/.test(a[0])) (out.g[a[0].slice(1)] ||= {})[a[1]] = [R(b[j]), cnt[j]]; else if (k[0] === "h") { if (cnt[j] >= 30) ((out.h[a[1]] ||= {})[a[0].slice(1)] ||= {})[a[2]] = [R(b[j]), cnt[j]]; } else if (k.startsWith("bitem")) (out.b[a[1]] ||= {})[a[2]] = R(b[j]); });
     out.g.aug2 = g2; out.hero = {}; out.mate = {}; names.forEach((k, j) => { if (/^ch/.test(k)) out.hero[k.slice(2)] = R(b[j]); if (/^m/.test(k)) out.mate[k.slice(1)] = R(b[j]); });
     out.count = {}; names.forEach((k, j) => { if (/^c[sail]\d+$/.test(k)) out.count[k.slice(1)] = R(b[j]); });   // souvenirs held, augments (in fours), items, rarity steps
