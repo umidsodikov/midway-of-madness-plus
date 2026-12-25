@@ -4,7 +4,7 @@ use serde_json::{Value, json};
 use std::{io::{Cursor, Read}, sync::Arc};
 use tiny_http::{Header, Method, Request, Response, Server};
 pub const PORT: u16 = 3040;
-const PAGE: &str = include_str!("../../ui/index.html"); const LOGO: &[u8] = include_bytes!("../res/app.ico");
+const PAGE: &str = include_str!("../../ui/index.html"); const LOGO: &[u8] = include_bytes!("../res/app.ico"); const FONT: &[u8] = include_bytes!("../../ui/marcellus.ttf");
 type R = Response<Cursor<Vec<u8>>>;
 pub fn port() -> u16 { std::env::var("MOM_PORT").ok().and_then(|p| p.parse().ok()).unwrap_or(PORT) }
 fn send(b: impl Into<Vec<u8>>, kind: &str, keep: bool) -> R { Response::from_data(b.into()).with_header(Header::from_bytes("Content-Type", kind).unwrap()).with_header(Header::from_bytes("Cache-Control", if keep { "max-age=86400" } else { "no-store" }).unwrap()) }
@@ -24,8 +24,9 @@ fn answer(r: &mut Request) -> R {
         (true, "/gsi" | "/") => { if v.is_object() { hub::gsi(&v); } send("", "text/plain", false) }
         (true, "/api/act") => { let (w, k) = (v["what"].as_str().unwrap_or(""), v["key"].as_str().unwrap_or("")); let ok = hub::with(|e| e.act(w, k, &v["val"])); if w == "text" || k == "hotkeys" { overlay::keys_changed(); } if k == "compact" { window::compact(v["val"] == true); } js(json!({"ok": ok})) }
         (true, "/api/setup") => js(jobs::install()), (true, "/api/import") => js(crate::import::again()), (true, "/api/open") => { jobs::open(v["what"].as_str().unwrap_or("")); js(json!({"ok": true})) }
+        (true, "/api/update") => js(json!({"ok": crate::update::install(true)})),
         (true, "/api/quit") => { hub::quit(); js(json!({"ok": true})) }
-        (false, "/") => send(PAGE, "text/html; charset=utf-8", false), (false, "/favicon.ico") => send(LOGO, "image/x-icon", true),
+        (false, "/") => send(PAGE, "text/html; charset=utf-8", false), (false, "/favicon.ico") => send(LOGO, "image/x-icon", true), (false, "/marcellus.ttf") => send(FONT, "font/ttf", true),
         (false, "/api/view") => { let (n, t) = hub::view(q.strip_prefix("rev=").and_then(|x| x.parse().ok()).unwrap_or(0)); send(format!("{{\"rev\":{n},\"view\":{t}}}"), "application/json", false) }
         (false, "/api/book") => { let (mut b, lang) = hub::with(|e| (e.book(), e.d.lang.clone())); b["hotkeys"] = crate::keys::HOTKEYS.iter().map(|k| json!({"key": k.0, "def": k.1, "name": mom_core::tongue::tr(&lang, k.2)})).collect::<Vec<_>>().into(); js(b) }
         (false, "/api/words") => js(json!({"lang": hub::with(|e| e.d.lang.clone()), "words": mom_core::tongue::phrases()})),

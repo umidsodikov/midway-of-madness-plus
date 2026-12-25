@@ -203,7 +203,8 @@ muestra qué paso falta. La aplicación solo escucha en tu propio PC (`localhost
 **Windows avisa de un editor desconocido.** El programa no está firmado. Todo el código fuente está aquí si prefieres
 compilarlo.
 
-**¿Dónde están mis datos?** En la carpeta `data`, junto al programa. Para actualizar, reemplaza el programa y conserva esa
+**¿Dónde están mis datos?** En la carpeta `data`, junto al programa. Para actualizar, haz clic en **Actualizar ahora** cuando la ventana avise de una versión nueva, o activa
+**Ajustes > Instalar las actualizaciones automáticamente**. También puedes reemplazar el programa a mano y conservar esa
 carpeta.
 
 ## Para desarrolladores

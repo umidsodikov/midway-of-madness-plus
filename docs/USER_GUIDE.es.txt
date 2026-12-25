@@ -44,7 +44,8 @@ Pon la carpeta "v2" dentro de la carpeta del programa antiguo antes del primer i
 anteriores se copian; los archivos antiguos quedan como están. Cierra antes el programa antiguo o las marcas saldrán dos veces.
 
 ACTUALIZAR MÁS ADELANTE
-Reemplaza el programa por el nuevo y conserva la carpeta "data".
+Haz clic en "Actualizar ahora" cuando la ventana avise de una versión nueva, o activa Ajustes > Instalar las actualizaciones automáticamente.
+A mano: reemplaza el programa por el nuevo y conserva la carpeta "data".
 
 SI ALGO VA MAL
 Ajustes > Abrir la carpeta de registros. app_log.txt dice qué pasó.

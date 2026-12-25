@@ -43,7 +43,8 @@ Coloque a pasta "v2" dentro da pasta do programa antigo antes de abrir pela prim
 são copiadas; os arquivos antigos ficam como estão. Feche o programa antigo primeiro, ou as marcações aparecerão duplicadas.
 
 ATUALIZANDO DEPOIS
-Substitua o programa pelo novo e mantenha a pasta "data".
+Clique em "Atualizar agora" quando a janela avisar que há uma nova versão ou ative Configurações > Instalar atualizações automaticamente.
+Manualmente: substitua o programa pelo novo e mantenha a pasta "data".
 
 SE ALGO DER ERRADO
 Configurações > Abrir pasta de registros. O arquivo app_log.txt informa o que aconteceu.

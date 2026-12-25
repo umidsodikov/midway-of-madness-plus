@@ -16,6 +16,7 @@ mod screen;
 mod server;
 mod shot;
 mod sign;
+mod update;
 // what differs between the systems: the same names, once for Windows and once in linux/
 #[cfg_attr(target_os = "linux", path = "linux/capture.rs")] mod capture;
 #[cfg_attr(target_os = "linux", path = "linux/letters.rs")] mod letters;
@@ -49,14 +50,16 @@ fn main() {
     sys::prepare();
     let a: Vec<String> = std::env::args().skip(1).collect();
     match a.first().map(|s| s.as_str()) { Some("--check") => return check::run(&a[1..]), Some("--crop") => return check::crop(&a[1..]), Some("--marks") => return check::marks(&a[1..]), Some("--souvenirs") => return check::souvenirs(&a[1..]), Some("--achievements") => return check::achievements(&a[1..]), Some("--import") => { import::cli(&a[1], &a[2]); return } Some("--grab") => return check::grab(&a[1]), Some("--show") => return standin::show(&a[1..]), Some("--trial") => { overlay_trial(&a[1]); return } _ => {} }
+    let updated = update::arrived(&a);
     if !sys::first() && std::env::var("MOM_PORT").is_err() { window::show_other(); return; }
     // what went wrong ends up in the log and, as a short note, in the window
     std::panic::set_hook(Box::new(|i| { let m = i.payload().downcast_ref::<&str>().map(|s| s.to_string()).or_else(|| i.payload().downcast_ref::<String>().cloned()).unwrap_or_default(); log(&format!("ERROR in {}: {m} at {}", std::thread::current().name().unwrap_or("?"), i.location().map(|l| format!("{}:{}", l.file(), l.line())).unwrap_or_default())); }));
     log(&format!("{VERSION} starting")); hub::start(); jobs::look_language();
     if !server::start() { say(&hub::with(|e| e.d.say("Port {n} is used by another program, so Dota can't reach the app. Close the other program and start again.", &[("n", &server::port().to_string())]))); return; }
+    update::tidy();
     if hub::with(|e| e.p.setup) { let s = jobs::setup(); if s["file"] != true { jobs::install(); } }
     iconmatch::warm(); iconmatch::warm_heroes(); overlay::start(); screen::start(); jobs::start();
-    if a.iter().any(|x| x == "--no-window") { while !hub::QUIT.load(std::sync::atomic::Ordering::Relaxed) { std::thread::sleep(std::time::Duration::from_millis(200)); } std::thread::sleep(std::time::Duration::from_secs(3)); return; }
-    window::run();
+    if a.iter().any(|x| x == "--no-window") { while !hub::QUIT.load(std::sync::atomic::Ordering::Relaxed) { std::thread::sleep(std::time::Duration::from_millis(200)); } std::thread::sleep(std::time::Duration::from_secs(3)); update::settle(); return; }
+    window::run(updated); update::settle();
 }
 fn overlay_trial(out: &str) { hub::start(); overlay::start(); hub::QUIT.store(true, std::sync::atomic::Ordering::Relaxed); std::thread::sleep(std::time::Duration::from_millis(900)); let r = overlay::trial(); let _ = std::fs::write(out, r); overlay::end(); }
