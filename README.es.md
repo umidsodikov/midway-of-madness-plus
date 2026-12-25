@@ -41,7 +41,7 @@ Haz clic en uno de esos objetos para ver cómo se construye. Señala cualquier o
 
 <img src="docs/screenshots/es/target-build.png" alt="Equipamiento objetivo, objeto en construcción, extras y objetos del final" width="480">
 <img src="docs/screenshots/es/more-options.png" alt="Más opciones: cada objeto con sus componentes" width="480">
-<img src="docs/screenshots/es/late-game-items.png" alt="Un objeto del final: qué hace y cómo se construye" width="640">
+<img src="docs/screenshots/es/late-game-items.png" alt="Un objeto del final: qué hace y cómo se construye" width="480">
 
 ### Elección de héroe
 Los mejores héroes para el equipo que tienes, con el motivo, en la pantalla de elección y en la ventana. Los héroes que aún

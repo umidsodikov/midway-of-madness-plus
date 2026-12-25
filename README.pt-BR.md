@@ -31,7 +31,7 @@ Clique em um item de fim de jogo para ver como ele é montado. Passe o mouse sob
 
 <img src="docs/screenshots/target-build.png" alt="Build alvo, item em montagem, extras e itens de fim de jogo" width="480">
 <img src="docs/screenshots/more-options.png" alt="Mais opções, cada item com seus componentes" width="480">
-<img src="docs/screenshots/late-game-items.png" alt="Um item de fim de jogo com seus efeitos e receita" width="640">
+<img src="docs/screenshots/late-game-items.png" alt="Um item de fim de jogo com seus efeitos e receita" width="480">
 
 ### Escolha de herói
 Os melhores heróis para a equipe que você tem, com o motivo, na tela de escolha e na janela. O aplicativo sabe quais heróis vencem e perdem juntos. Heróis que ainda faltam para a conquista sobem na lista.

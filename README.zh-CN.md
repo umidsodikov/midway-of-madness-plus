@@ -33,7 +33,7 @@ Dota 2 **Midway of Madness** 活动的实时助手。它跟随你的对局，告
 
 <img src="docs/screenshots/zh-CN/target-build.png" alt="目标出装、正在合成的物品、额外选择和后期物品" width="480">
 <img src="docs/screenshots/zh-CN/more-options.png" alt="更多选择：每件物品及其配件" width="480">
-<img src="docs/screenshots/zh-CN/late-game-items.png" alt="后期物品的效果和合成方式" width="640">
+<img src="docs/screenshots/zh-CN/late-game-items.png" alt="后期物品的效果和合成方式" width="480">
 
 ### 选择英雄
 在选人界面和窗口中显示最适合当前队伍的英雄及理由。成就仍需要的英雄会排得更靠前。

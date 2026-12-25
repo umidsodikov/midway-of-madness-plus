@@ -41,7 +41,7 @@
 
 <img src="docs/screenshots/ru/target-build.png" alt="Итоговая сборка, текущий предмет, дополнения и предметы для конца игры" width="480">
 <img src="docs/screenshots/ru/more-options.png" alt="Ещё варианты: каждый предмет и его части" width="480">
-<img src="docs/screenshots/ru/late-game-items.png" alt="Предмет для конца игры: что он делает и из чего собирается" width="640">
+<img src="docs/screenshots/ru/late-game-items.png" alt="Предмет для конца игры: что он делает и из чего собирается" width="480">
 
 ### Выбор героя
 Лучшие герои для вашей команды и причина, на экране выбора и в окне. Герои, которых ещё не хватает для достижения,

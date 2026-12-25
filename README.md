@@ -37,7 +37,7 @@ Click a late-game item to see how it is built. Point at any item, augment or sou
 
 <img src="docs/screenshots/target-build.png" alt="Target build, the item being built, extras and late-game items" width="480">
 <img src="docs/screenshots/more-options.png" alt="More options, each item with its parts" width="480">
-<img src="docs/screenshots/late-game-items.png" alt="A late-game item with what it does and how it is built" width="640">
+<img src="docs/screenshots/late-game-items.png" alt="A late-game item with what it does and how it is built" width="480">
 
 ### Hero pick
 The best heroes for the team you have, with the reason, on the pick screen and in the window. It knows which heroes win
