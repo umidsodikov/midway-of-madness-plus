@@ -196,7 +196,7 @@ which step is missing. The app only listens on your own PC (`localhost:3040`).
 **Windows warns about an unknown publisher.** The program is not signed. The full source code is here if you prefer to
 build it yourself.
 
-**Where is my data?** In the `data` folder next to the program. To update, replace the program and keep that folder.
+**Where is my data?** In the `data` folder next to the program. To update, click **Update now** when the window says that a new version is out, or turn on **Settings > Install updates by itself**. You can also replace the program by hand and keep that folder.
 
 ## For developers
 

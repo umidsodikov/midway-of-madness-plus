@@ -161,7 +161,7 @@ A janela abre no Chrome, Chromium, Brave, Vivaldi ou Edge sem abas, ou no seu na
 
 **O Windows avisa sobre editor desconhecido.** O programa não possui assinatura digital. Todo o código-fonte está disponível aqui se você preferir compilá-lo por conta própria.
 
-**Onde ficam meus dados?** Na pasta `data` ao lado do programa. Para atualizar, substitua o executável e mantenha essa pasta.
+**Onde ficam meus dados?** Na pasta `data` ao lado do programa. Para atualizar, clique em **Atualizar agora** quando a janela avisar que há uma nova versão ou ative **Configurações > Instalar atualizações automaticamente**. Também é possível substituir o executável manualmente e manter essa pasta.
 
 ## Para desenvolvedores
 

@@ -1,19 +1,19 @@
-//! Work in the background: newest event data, update notice, match details, first setup, closing with Dota.
-use crate::{AGENT, VERSION, capture, data_dir, hub::{self, QUIT}, log, now, server::PORT, sys};
+//! Work in the background: newest event data, match details, first setup, closing with Dota.
+use crate::{AGENT, capture, data_dir, hub::{self, QUIT}, log, now, server::PORT, sys};
 use mom_core::data::HERO;
 use serde_json::{Value, json};
 use std::{path::{Path, PathBuf}, sync::atomic::Ordering::Relaxed, time::Duration};
-const WIKI: &str = "https://midway-of-madness-wiki.pages.dev/data/"; const REPO: &str = "umidsodikov/midway-of-madness-plus";
+const WIKI: &str = "https://midway-of-madness-wiki.pages.dev/data/"; pub const REPO: &str = "umidsodikov/midway-of-madness-plus";
 /// (file, smallest number of entries that makes sense)
 const FILES: [(&str, usize); 7] = [("win_model.json", 8), ("items.json", 150), ("souvenirs.json", 50), ("affixes.json", 150), ("winrates.json", 3), ("item_winrates.json", 3), ("icons_manifest.json", 3)];
 pub fn built_in(f: &str) -> Option<String> { Some(match f { "items.json" => include_str!("../../../data/items.json"), "souvenirs.json" => include_str!("../../../data/souvenirs.json"), "affixes.json" => include_str!("../../../data/affixes.json"), "winrates.json" => include_str!("../../../data/winrates.json"), "item_winrates.json" => include_str!("../../../data/item_winrates.json"), "icons_manifest.json" => include_str!("../../../data/icons_manifest.json"), _ => return None }.into()) }
-fn get(url: &str) -> Result<String, String> { ureq::get(url).set("User-Agent", AGENT).timeout(Duration::from_secs(40)).call().map_err(|e| match e { ureq::Error::Status(c, _) => format!("answer {c}"), _ => "no connection".into() })?.into_string().map_err(|e| e.to_string()) }
-fn nap(s: u64) { for _ in 0..s * 4 { if QUIT.load(Relaxed) { return; } std::thread::sleep(Duration::from_millis(250)); } }
+pub fn get(url: &str) -> Result<String, String> { ureq::get(url).set("User-Agent", AGENT).timeout(Duration::from_secs(40)).call().map_err(|e| match e { ureq::Error::Status(c, _) => format!("answer {c}"), _ => "no connection".into() })?.into_string().map_err(|e| e.to_string()) }
+pub fn nap(s: u64) { for _ in 0..s * 4 { if QUIT.load(Relaxed) { return; } std::thread::sleep(Duration::from_millis(250)); } }
 
 pub fn start() {
     let go = |n: &str, f: fn()| { std::thread::Builder::new().name(n.into()).spawn(f).ok(); };
     go("data", || while !QUIT.load(Relaxed) { if hub::with(|e| e.p.on("daily_data")) { refresh(); } nap(3 * 3600); });
-    go("updates", || while !QUIT.load(Relaxed) { if hub::with(|e| e.p.on("update_check")) { update(); } nap(6 * 3600); });
+    go("updates", crate::update::watch);
     go("matches", || { nap(8); while !QUIT.load(Relaxed) { if hub::with(|e| e.p.on("my_stats")) { matches(); } nap(300); } });
     go("programs", programs);
 }
@@ -26,9 +26,6 @@ fn refresh() {
         match r { Ok(t) => { let n = serde_json::from_str::<Value>(t.trim_start_matches('\u{feff}')).ok().and_then(|v| v.as_array().map(|a| a.len()).or(v.as_object().map(|o| o.len()))).unwrap_or(0); if n >= least { hub::save(&p, &t); new += 1; } else { log(&format!("{f}: the new copy looks incomplete ({n} entries), keeping the old one")); } } Err(e) => log(&format!("{f} not updated: {e}")) } }
     if new == 0 { return; } let d = hub::data(); while hub::with(|e| e.g.live() || e.shop.is_some()) { nap(20); if QUIT.load(Relaxed) { return; } } hub::with(|e| e.renew(d)); log(&format!("event data refreshed ({new} files)"));
 }
-/// versions in order. The old numbering ran from v1 to v39.7, then came 2.0.0: three numbers are always newer than one or two.
-fn num(v: &str) -> (bool, u32, u32, u32) { let p: Vec<u32> = v.trim_start_matches(['v', 'V']).split('.').map(|n| n.chars().take_while(|c| c.is_ascii_digit()).collect::<String>().parse().unwrap_or(0)).collect(); let g = |i: usize| p.get(i).copied().unwrap_or(0); (p.len() >= 3, g(0), g(1), g(2)) }
-fn update() { match get(&format!("https://api.github.com/repos/{REPO}/releases/latest")) { Ok(t) => { let v: Value = serde_json::from_str(&t).unwrap_or(Value::Null); let tag = v["tag_name"].as_str().unwrap_or(""); hub::app("update", if num(tag) > num(VERSION) { tag.into() } else { Value::Null }); } Err(e) => log(&format!("could not look for updates: {e}")) } }
 /// length, level and result of past runs from OpenDota's public match pages; only the match number is sent
 fn matches() {
     let todo: Vec<String> = hub::with(|e| e.p.past.iter().rev().filter(|p| p.mins == 0 && now() - p.t > 600_000).map(|p| p.id.clone()).take(20).collect());
@@ -40,7 +37,7 @@ fn programs() {
     while !QUIT.load(Relaxed) { let dota = capture::running(sys::DOTA); hub::app("old", (capture::running(sys::OLD) == Some(true)).into()); hub::app("dota_on", (dota == Some(true)).into());
         #[cfg(target_os = "linux")] hub::app("hidden", if dota == Some(true) && now() - hub::LAST_GSI.load(Relaxed) < 30_000 && capture::hidden() { sys::option().into() } else { Value::Null });
         // two looks in a row, so a hiccup of the system never closes the app in a game
-        match dota { Some(true) => { if !had { look_language(); } had = true; gone = 0; } Some(false) => { gone += 1; if gone == 2 && now() - hub::LAST_GSI.load(Relaxed) > 8_000 { hub::with(|e| e.game(now(), Default::default())); } } None => {} } if had && gone >= 3 && now() - hub::LAST_GSI.load(Relaxed) > 20_000 && hub::with(|e| e.p.on("auto_exit")) { log("Dota was closed"); hub::quit(); return; } nap(5); }
+        match dota { Some(true) => { if !had { look_language(); } had = true; gone = 0; } Some(false) => { gone += 1; if gone == 2 && now() - hub::LAST_GSI.load(Relaxed) > 8_000 { hub::with(|e| e.game(now(), Default::default())); } } None => {} } if had && gone >= 3 && now() - hub::LAST_GSI.load(Relaxed) > 20_000 && hub::with(|e| e.p.on("auto_exit")) && !crate::update::hold() { log("Dota was closed"); hub::quit(); return; } nap(5); }
 }
 
 // ---- first setup ----
@@ -68,5 +65,4 @@ pub fn open(what: &str) { let t = match what { "update" => format!("https://gith
 mod t { use super::*;
     #[test] fn finds_the_launch_option() { let f = |o: &str| format!("\"a\"\n{{\n\"apps\"\n{{\n\"440\"\n{{\n\"LaunchOptions\" \"-x\"\n}}\n\"570\"\n{{\n\"LaunchOptions\"\t\"{o}\"\n}}\n}}\n}}"); assert_eq!(option_in(&f(&format!("-novid {}", sys::option()))), Some(true)); assert_eq!(option_in(&f("-novid")), Some(false)); assert_eq!(option_in("x"), None); }
     #[test] fn finds_the_language() { assert_eq!(language_in("\"boot\"\n{\n\t\"UILanguage\"\t\t\"schinese\"\n\t\"AudioLanguage\"\t\t\"english\"\n}"), Some("zh".into())); assert_eq!(language_in("\"UILanguage\" \"brazilian\""), Some("pt".into())); assert_eq!(language_in("\"UILanguage\" \"klingon\""), None); assert_eq!(language_in(""), None); }
-    #[test] fn versions() { let order = ["", "replay-archive", "v38", "v38.4", "v39.6", "v39.7", "2.0.0", "v2.1.0", "2.1.1", "2.2.0", "2.10.0", "3.0.0"]; for w in order.windows(2) { assert!(num(w[0]) <= num(w[1]), "{w:?}"); } assert!(num("v39.7") < num(VERSION)); assert_eq!(num("v2.1.0"), num("2.1.0")); assert!(num("2.9.0") < num("2.10.0")); assert_eq!(VERSION.split('.').count(), 3); }
 }

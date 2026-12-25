@@ -1,5 +1,6 @@
 //! Small things only Linux can answer or do.
-use std::{io::{Read, Write}, path::PathBuf, process::{Command, Stdio}};
+use crate::update::{Part, plain, read};
+use std::{ffi::OsString, io::{Read, Write}, os::unix::{fs::PermissionsExt, process::CommandExt}, path::{Path, PathBuf}, process::{Command, Stdio}};
 
 /// names of the running programs: Dota, and this app before 2.0.0 (there was none for Linux)
 pub const DOTA: &str = "dota2"; pub const OLD: &str = "";
@@ -31,3 +32,14 @@ pub fn programs() -> Option<Vec<(u32, String)>> { Some(std::fs::read_dir("/proc"
 pub fn name_of(id: u32) -> Option<String> { Some(std::fs::read_to_string(format!("/proc/{id}/comm")).ok()?.trim().to_lowercase()) }
 /// asks the app that is already running to show its window
 pub fn wake(port: u16) -> bool { let ask = || -> std::io::Result<bool> { let mut s = std::net::TcpStream::connect(("127.0.0.1", port))?; s.set_read_timeout(Some(std::time::Duration::from_secs(3)))?; let b = "{\"what\":\"window\"}"; write!(s, "POST /api/open HTTP/1.1\r\nHost: 127.0.0.1:{port}\r\nContent-Type: application/json\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{b}", b.len())?; let mut t = [0u8; 12]; s.read_exact(&mut t)?; Ok(&t[9..] == b"200") }; ask().unwrap_or(false) }
+
+// ---- updates ----
+/// how the name of the package for this system ends, and the program in it
+pub const PACKAGE: &str = "_linux.tar.gz"; pub const PROGRAM: &str = "midway-of-madness-plus";
+pub fn is_program(n: &str) -> bool { n == PROGRAM }
+pub fn unpack(b: &[u8]) -> Result<Vec<Part>, String> { let mut t = tar::Archive::new(flate2::read::GzDecoder::new(b)); let mut v = Vec::new(); for f in t.entries().map_err(|e| e.to_string())? { let f = f.map_err(|e| e.to_string())?; if !f.header().entry_type().is_file() { continue; } let n = plain(&f.path().map_err(|e| e.to_string())?.to_string_lossy()).to_string(); if is_program(&n) || n.starts_with("README") || ["LINUX.txt", "THIRD-PARTY.md", "logo.png", "add-to-menu.sh"].contains(&n.as_str()) { v.push((n, read(f)?)); } } Ok(v) }
+pub fn may_run(f: &Path) -> std::io::Result<()> { std::fs::set_permissions(f, std::fs::Permissions::from_mode(0o755)) }
+/// the new program takes the place of this one, so it stays in its terminal; only comes back when that failed
+pub fn start(exe: &Path, args: &[OsString]) -> std::io::Result<()> { Err(Command::new(exe).args(args).exec()) }
+/// nothing to wait for: the old program is gone when the new one runs
+pub fn wait(_: u32) {}
