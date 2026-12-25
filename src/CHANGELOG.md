@@ -8,6 +8,9 @@ Three numbers, such as 2.1.1:
 
 The number is set in `app/Cargo.toml` and nowhere else. Every build that gets installed has its own number and an entry here.
 
+## 2.17.0 (2026-12-25)
+- What to buy, late-game items, rewards and skills are learned only from runs on Puppet King and harder.
+
 ## 2.16.0 (2026-12-25)
 - The window looks like Dota's own Midway screens. Contributed by lucasbenica. New pictures in the READMEs.
 
