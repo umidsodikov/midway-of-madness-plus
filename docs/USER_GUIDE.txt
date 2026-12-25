@@ -43,7 +43,8 @@ Put the "v2" folder inside the old program's folder before the first start. Your
 copied over; the old files stay as they are. Close the old program first, or the marks show twice.
 
 UPDATING LATER
-Replace the program with the new one and keep the "data" folder.
+Click "Update now" when the window says that a new version is out, or turn on Settings > Install updates by itself.
+By hand: replace the program with the new one and keep the "data" folder.
 
 IF SOMETHING IS WRONG
 Settings > Open the log folder. app_log.txt says what happened.

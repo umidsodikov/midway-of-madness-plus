@@ -16,4 +16,5 @@ pub fn show() {
 pub fn compact(_: bool) {}
 /// a second start only opens the window of the first one
 pub fn show_other() { if !sys::wake(port()) { sys::open(&address()); } }
-pub fn run() { println!("Midway of Madness Plus {}: {}\nQuit from the tray icon, in the settings, or with Ctrl+C here.", crate::VERSION, address()); show(); while !hub::QUIT.load(Relaxed) { std::thread::sleep(std::time::Duration::from_millis(300)); } std::thread::sleep(std::time::Duration::from_secs(3)); }
+/// after an update the page of the old version is still open and loads itself again
+pub fn run(updated: bool) { println!("Midway of Madness Plus {}: {}\nQuit from the tray icon, in the settings, or with Ctrl+C here.", crate::VERSION, address()); if !updated { show(); } while !hub::QUIT.load(Relaxed) { std::thread::sleep(std::time::Duration::from_millis(300)); } std::thread::sleep(std::time::Duration::from_secs(3)); }

@@ -51,7 +51,7 @@ fn publish() {
 }
 /// the view, waiting up to 20 s for one newer than `rev`
 pub fn view(rev: u64) -> (u64, Arc<String>) { let o = OUT.get().unwrap(); let g = lock(&o.0); let (g, _) = o.1.wait_timeout_while(g, Duration::from_secs(20), |x| x.0 == rev && !QUIT.load(Relaxed)).unwrap_or_else(|e| e.into_inner()); (g.0, g.1.clone()) }
-pub fn quit() { if !QUIT.swap(true, Relaxed) { log("closing"); ring(); std::thread::spawn(|| { std::thread::sleep(Duration::from_millis(900)); store(); overlay::end(); std::process::exit(0); }); } }
+pub fn quit() { if !QUIT.swap(true, Relaxed) { log("closing"); ring(); std::thread::spawn(|| { std::thread::sleep(Duration::from_millis(900)); store(); overlay::end(); crate::update::leave(); std::process::exit(0); }); } }
 
 pub fn gsi(v: &Value) {
     let t = now(); LAST_GSI.store(t, Relaxed); let g: Game = mom_core::game::parse(v);
