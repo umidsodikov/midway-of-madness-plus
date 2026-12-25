@@ -37,7 +37,7 @@ Click a late-game item to see how it is built. Point at any item, augment or sou
 
 <img src="docs/screenshots/target-build.png" alt="Target build, the item being built, extras and late-game items" width="480">
 <img src="docs/screenshots/more-options.png" alt="More options, each item with its parts" width="480">
-<img src="docs/screenshots/late-game-items.png" alt="A late-game item with what it does and how it is built" width="480">
+<img src="docs/screenshots/late-game-items.png" alt="A late-game item with what it does and how it is built" width="600">
 
 ### Hero pick
 The best heroes for the team you have, with the reason, on the pick screen and in the window. It knows which heroes win
@@ -111,7 +111,7 @@ Every feature has its own switch.
 <img src="docs/screenshots/settings.png" alt="Settings" width="800">
 
 ### Learns from real runs
-Items, souvenirs, augments, heroes and whole teams are ranked with hundreds of thousands of public event runs, won and lost,
+Items, souvenirs, augments, heroes and whole teams are ranked with well over 100,000 public event runs, won and lost,
 with harder runs counting more. Most of these runs come from
 [DC Build Brain](https://github.com/madonchik123/dc-build-brain), which reads public replays and shares the results. The
 app downloads newer results by itself.
@@ -121,17 +121,18 @@ They were not using this app, and good players may also choose better, so it sho
 
 | Difficulty | All runs won | Won, of players who reached the final boss | Same, with the best-rated choices |
 |---|---|---|---|
-| Joker | 69% | 82% | 93% |
-| Jester | 43% | 62% | 79% |
-| Harlequin | 21% | 43% | 60% |
+| Joker | 69% | 82% | 91% |
+| Jester | 43% | 62% | 77% |
+| Harlequin | 21% | 43% | 58% |
 | Puppet King | 35% | 57% | 74% |
-| Insanity (6) | 21% | 40% | 59% |
-| Level 7 | 20% | 37% | 51% |
+| Insanity (6) | 21% | 40% | 58% |
+| Level 7 | 20% | 37% | 52% |
 | Level 8 and up | 28% | 46% | 65% |
 
 "Best-rated choices" are the 20% of players whose items, souvenirs and augments the model rates highest, compared with
 players of the same hero, difficulty and similar gold. Measured on runs the model had not learned from.
-Runs on the easiest difficulty, Clown, are left out: many players only collect souvenirs there.
+The model learns only from Puppet King and harder. The easier levels in the table show how its ratings did there. Clown is left out: many players
+only collect souvenirs there.
 
 ## What it doesn't do
 

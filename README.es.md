@@ -41,7 +41,7 @@ Haz clic en uno de esos objetos para ver cómo se construye. Señala cualquier o
 
 <img src="docs/screenshots/es/target-build.png" alt="Equipamiento objetivo, objeto en construcción, extras y objetos del final" width="480">
 <img src="docs/screenshots/es/more-options.png" alt="Más opciones: cada objeto con sus componentes" width="480">
-<img src="docs/screenshots/es/late-game-items.png" alt="Un objeto del final: qué hace y cómo se construye" width="480">
+<img src="docs/screenshots/es/late-game-items.png" alt="Un objeto del final: qué hace y cómo se construye" width="600">
 
 ### Elección de héroe
 Los mejores héroes para el equipo que tienes, con el motivo, en la pantalla de elección y en la ventana. Los héroes que aún
@@ -117,7 +117,7 @@ Cada función tiene su propio interruptor.
 <img src="docs/screenshots/es/settings.png" alt="Ajustes" width="800">
 
 ### Aprende de partidas reales
-Los objetos, Souvenirs, aumentos, héroes y equipos enteros se clasifican con cientos de miles de partidas públicas del
+Los objetos, Souvenirs, aumentos, héroes y equipos enteros se clasifican con más de 100 000 partidas públicas del
 evento, ganadas y perdidas, y las más difíciles cuentan más. La mayoría viene de
 [DC Build Brain](https://github.com/madonchik123/dc-build-brain), que lee repeticiones públicas y comparte los resultados. La
 aplicación descarga sola los datos nuevos.
@@ -128,17 +128,18 @@ así que indica qué esperar y no es una promesa.
 
 | Dificultad | Victorias en todas las partidas | Victorias de quienes llegaron al jefe final | Lo mismo, con las elecciones mejor valoradas |
 |---|---|---|---|
-| Bromista | 69 % | 82 % | 93 % |
-| Bufón | 43 % | 62 % | 79 % |
-| Arlequín | 21 % | 43 % | 60 % |
+| Bromista | 69 % | 82 % | 91 % |
+| Bufón | 43 % | 62 % | 77 % |
+| Arlequín | 21 % | 43 % | 58 % |
 | Rey Marioneta | 35 % | 57 % | 74 % |
-| Demencia (6) | 21 % | 40 % | 59 % |
-| Nivel 7 | 20 % | 37 % | 51 % |
+| Demencia (6) | 21 % | 40 % | 58 % |
+| Nivel 7 | 20 % | 37 % | 52 % |
 | Nivel 8 o más | 28 % | 46 % | 65 % |
 
 Las «elecciones mejor valoradas» son el 20 % de jugadores cuyos objetos, Souvenirs y aumentos puntúa más alto el modelo,
 comparados con jugadores del mismo héroe, dificultad y oro parecido. Medido en partidas de las que el modelo no aprendió.
-Las partidas en la dificultad más fácil, Payaso, no se cuentan: muchos jugadores solo reúnen Souvenirs ahí.
+El modelo aprende solo de Rey Marioneta y dificultades superiores. Los niveles más fáciles de la tabla muestran cómo funcionan ahí sus valoraciones.
+Payaso no aparece: muchos jugadores solo reúnen Souvenirs ahí.
 
 ## Lo que no hace
 

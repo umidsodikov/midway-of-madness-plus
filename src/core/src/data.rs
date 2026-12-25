@@ -68,7 +68,7 @@ impl Data {
             rewards: em(include_str!("../data/rewards.json")), skills: em(include_str!("../data/skills.json")), offers: em(include_str!("../data/offers.json")),
             icons: js("icons_manifest.json"), event: js("winrates.json"), ..Default::default() };
         // a newer model, trained on GitHub and downloaded as a finished file; the built-in one stays when that file is missing, broken, older or
-        // learned from easier runs (`min_diff`: difficulty 1 is people farming souvenirs, so the training leaves it out)
+        // learned from easier runs (`min_diff`, see dev/model/min-diff.mjs)
         let m = js("win_model.json"); if m["v"] == d.model["v"] && m["kind"] == d.model["kind"] && m["runs"].as_f64() > d.model["runs"].as_f64() && m["min_diff"].as_i64() >= d.model["min_diff"].as_i64() && (m["team"].is_object() || d.model["team"].is_null()) && ["item", "souv", "aug"].iter().all(|k| m["g"][*k].as_object().is_some_and(|o| o.len() * 10 >= d.model["g"][*k].as_object().map_or(0, |b| b.len() * 9))) && m["h"].as_object().map(|o| o.len()) >= d.model["h"].as_object().map(|o| o.len()) { d.model = m; }
         for i in js("items.json").as_array().into_iter().flatten() {
             d.local.insert(s(&i["id"]), both(&i, "name")); let r = &i["recipe"]; let name = s(&i["name_en"]);
