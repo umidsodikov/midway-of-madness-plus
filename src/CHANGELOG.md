@@ -8,6 +8,9 @@ Three numbers, such as 2.1.1:
 
 The number is set in `app/Cargo.toml` and nowhere else. Every build that gets installed has its own number and an entry here.
 
+## 2.13.3 (2026-12-25)
+- Souvenirs and antiques have the same count on Achievements and in the Collection: after a run, after a tick by hand, and after Dota's list was read.
+
 ## 2.13.2 (2026-12-24)
 - Fixed: "Defeat Cogliacci on Puppet King or higher with every hero" and "Unlock every hero" could stay one short after you finished them.
 - The list of "Unlock every hero" is read too, live and from a screenshot, and a list that is read completely counts at once.

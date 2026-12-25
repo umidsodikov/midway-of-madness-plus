@@ -235,13 +235,18 @@ impl Engine {
     }
     /// A hero unticked by hand stays so only until Dota's own list has it as done.
     fn settle(&mut self) { if let Some(a) = self.p.ach.get("heroes").filter(|a| a.done.len() as i64 <= a.n) { for h in &a.done { if self.p.hand.get(h) == Some(&false) { self.p.hand.remove(h); self.dirty = true; } } } }
-    /// The progress read from Dota. Antiques come last, and until Dota's list was read their number is that of the collection.
+    /// The progress read from Dota. Souvenirs and antiques are the same as in the collection, whichever way something got there; antiques come last.
     fn ach_rows(&self) -> Vec<Value> {
         // a finished one has no progress in Dota's list any more, only "COMPLETE!" behind a title that is crossed out. The wins the app saw tell as well, and who won with every hero has unlocked them all.
         let king = self.king(); let all = self.d.heroes(); let won = all.iter().filter(|h| king.contains(*h)).count() as i64; let n = |a: &ach::Ach| match a.key.as_str() { "heroes" => a.n.max(won.min(a.m)), "unlock" if won == all.len() as i64 => a.m, _ => a.n };
-        let mut v: Vec<Value> = self.p.ach.values().filter(|a| a.key != "antiques").map(|a| json!({"key": a.key, "title": self.d.tr(&a.title), "n": n(a), "m": a.m, "read": known(a)})).collect();
-        let have = self.d.antiques.iter().filter(|a| self.p.coll.contains(*a)).count() as i64; let a = self.p.ach.get("antiques");
-        v.push(json!({"key": "antiques", "title": self.d.tr("Build different antiques"), "n": a.map_or(have, |a| a.n.max(have)), "m": a.map_or(22, |a| a.m), "read": a.map_or(0, known)})); v
+        let mut v: Vec<Value> = self.p.ach.values().filter(|a| !matches!(a.key.as_str(), "antiques" | "souvenirs")).map(|a| json!({"key": a.key, "title": self.d.tr(&a.title), "n": n(a), "m": a.m, "read": known(a)})).collect();
+        let mut row = |key: &str, title: &str, all: Vec<&String>, m: i64| { let have = all.iter().filter(|i| self.p.coll.contains(**i)).count() as i64; let (mut n, mut m, mut read) = (have, m, 0);
+            if let Some(a) = self.p.ach.get(key) { m = a.m; read = known(a);
+                // Dota's number can be newer than its list: then some are missing in the collection and nobody knows which
+                if a.done.len() as i64 != a.n || a.done.len() + a.todo.len() < a.m as usize { n = a.n.max(have); if read > 0 { read = read.min((m - (n - have)).max(0) as usize); } } }
+            v.push(json!({"key": key, "title": self.d.tr(title), "n": n, "m": m, "read": read})); };
+        let souvs: Vec<&String> = self.d.souvs.values().filter(|s| s.pool).map(|s| &s.id).collect(); let m = souvs.len() as i64;
+        row("souvenirs", "Collect every souvenir", souvs, m); row("antiques", "Build different antiques", self.d.antiques.iter().collect(), 22); v
     }
     fn coll_from_ach(&mut self) { for k in ["antiques", "souvenirs"] { if let Some(a) = self.p.ach.get(k) { if a.at == self.t && !a.done.is_empty() && (a.done.len() + a.todo.len()) as i64 * 10 >= a.m * 9 && (a.done.len() as i64 - a.n).abs() <= 3 { for i in &a.done { self.p.coll.insert(i.clone()); } if a.done.len() as i64 >= a.n && a.done.len() + a.todo.len() >= a.m as usize { for i in &a.todo { self.p.coll.remove(i); } } } } } }
     fn read_team(&mut self, x: &Extra, sc: &Screen) {

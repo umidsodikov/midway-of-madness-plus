@@ -162,3 +162,14 @@ fn dawn(level: i32, ranks: [i32; 4]) -> Game { Game { event: true, id: "1".into(
     let mut e = Engine::new(data(), p.clone(), Run::default(), None); look(&mut e, 100, 22, &all[..22]); assert_eq!(ach(&e, "unlock"), (22, 22));
     let mut e = Engine::new(data(), p, Run::default(), None); look(&mut e, 100, 22, &[]); assert_eq!(ach(&e, "unlock"), (21, 22)); look(&mut e, 200, 22, &[]); assert_eq!(ach(&e, "unlock"), (22, 22));
 }
+
+/// the collection and the achievement for souvenirs are one and the same
+#[test] fn souvenirs_count_the_same_in_both_places() {
+    let d = data(); let mut all: Vec<String> = d.souvs.values().filter(|s| s.pool).map(|s| s.id.clone()).collect(); all.sort(); let m = all.len() as i64;
+    let row = |e: &Engine| { let v = e.book(); let a = v["achievements"].as_array().unwrap().iter().find(|a| a["key"] == "souvenirs").unwrap().clone(); let have = v["souvenirs"].as_array().unwrap().iter().filter(|s| s["have"] == true).count() as i64; (a["n"].as_i64().unwrap(), have, a["read"].as_i64().unwrap()) };
+    let mut e = Engine::new(data(), Profile::default(), Run::default(), None); assert_eq!(row(&e), (0, 0, 0)); e.act("coll", &all[0], &true.into()); assert_eq!(row(&e), (1, 1, 0));
+    let mut p = Profile::default(); mom_core::ach::add(&mut p.ach, "Collect every souvenir", 10, m, 5, &all[..10], &all[10..]); p.coll.extend(all[..10].iter().cloned());
+    let mut e = Engine::new(data(), p.clone(), Run::default(), None); assert_eq!(row(&e), (10, 10, m)); e.act("coll", &all[20], &true.into()); assert_eq!(row(&e), (11, 11, m)); e.act("coll", &all[20], &false.into()); e.act("coll", &all[0], &false.into()); assert_eq!(row(&e), (9, 9, m));
+    // only Dota's number was read since: two of them are not known by name
+    mom_core::ach::add(&mut p.ach, "Collect every souvenir", 12, m, 9, &[], &[]); let e = Engine::new(data(), p, Run::default(), None); assert_eq!(row(&e), (12, 10, m - 2));
+}
