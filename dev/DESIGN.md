@@ -57,7 +57,8 @@ only reads the screen and draws.
 - Kept for the run. Swapped only when another choice is better by a named margin, or the item can't be finished any more.
 
 ## Model
-- Points per hero and choice are trained on public runs that reached the final boss (wins and losses, hard runs weighted up); see `src/core/data/win_model.json`.
+- Points per hero and choice are trained on public runs that reached the final boss (wins and losses, hard runs weighted up); see `src/core/data/win_model.json`. Difficulty 1 is left out of everything that is learned
+  (`dev/model/min-diff.mjs`): people farm souvenirs there and don't really play. The model file says so in `min_diff`, and the app refuses one without it.
   `economy.json`, `offers.json`, `rewards.json`, `skills.json` come from the same runs. Hand-set numbers are in `core/src/tune.rs`,
   each with its reason.
 

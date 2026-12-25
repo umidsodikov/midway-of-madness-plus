@@ -1,12 +1,12 @@
 // How often an item stands in the shop of one round, for the make-believe runs (src/core/examples/follow.rs): by hero, round and
 // whether a part of it is in hand. usage: node shop-rate.mjs <raw folder> <items.json> <out file> [every nth file]
-import fs from "node:fs"; import path from "node:path"; import zlib from "node:zlib"; import {Worker, isMainThread, parentPort, workerData} from "node:worker_threads"; import {fileURLToPath} from "node:url";
+import fs from "node:fs"; import path from "node:path"; import zlib from "node:zlib"; import {Worker, isMainThread, parentPort, workerData} from "node:worker_threads"; import {fileURLToPath} from "node:url"; import {counts} from "./min-diff.mjs";
 function* lines(b) { for (let i = 0; i < b.length;) { let e = b.indexOf(10, i); if (e < 0) e = b.length; if (e > i) yield b.toString("utf8", i, e); i = e + 1; } }
 const add = (o, k, n, w) => { const e = o[k] || (o[k] = [0, 0]); e[0] += n; e[1] += w; };
 if (!isMainThread) {
   const {files, raw, itemsFile, ids} = workerData, IT = JSON.parse(fs.readFileSync(itemsFile)), parts = {}; for (const i of IT) if (i.recipe && i.recipe.variants.length && i.recipe.variants[0].length) parts[i.id] = [...new Set(i.recipe.variants.flat())];
   const S = {rate: {}, hero: {}, n: {}, pinned: 0}, name = {...ids}, all = Object.keys(parts);
-  for (const f of files) for (const l of lines(zlib.gunzipSync(fs.readFileSync(path.join(raw, f)), {maxOutputLength: 2 ** 32}))) { let r; try { r = JSON.parse(l); } catch { continue; } for (const [n, id] of r.id_pairs || []) name[n] = id; if ((r.players || []).length !== 4 || Math.random() > .5) continue;
+  for (const f of files) for (const l of lines(zlib.gunzipSync(fs.readFileSync(path.join(raw, f)), {maxOutputLength: 2 ** 32}))) { let r; try { r = JSON.parse(l); } catch { continue; } for (const [n, id] of r.id_pairs || []) name[n] = id; if (!counts(r.difficulty) || (r.players || []).length !== 4 || Math.random() > .5) continue;
     for (const p of r.players) { const seen = {}; for (const s of p.shop) { const o = seen[s.round] ||= {set: new Set(), rolls: 0}; for (const n of s.offered) if (parts[name[n]]) o.set.add(name[n]); o.rolls += s.rerolls || 0; }
       for (const k in seen) { const rd = +k; if (rd < 1 || rd > 13) continue; const q = p.rounds[rd - 1], own = new Set((q ? q.items : []).map(x => x.item)); add(S.n, rd, 1, seen[k].set.size); const g = Math.ceil(rd / 3); for (const id of all) { if (own.has(id)) continue; const h = parts[id].some(x => own.has(x)) ? 1 : 0, w = seen[k].set.has(id) ? 1 : 0; add(S.rate, `${id}|${g}|${h}`, 1, w); add(S.hero, `${p.hero}|${id}`, 1, w); } } } }
   parentPort.postMessage(S);

@@ -128,17 +128,17 @@ así que indica qué esperar y no es una promesa.
 
 | Dificultad | Victorias en todas las partidas | Victorias de quienes llegaron al jefe final | Lo mismo, con las elecciones mejor valoradas |
 |---|---|---|---|
-| Payaso | 76 % | 85 % | 95 % |
 | Bromista | 69 % | 82 % | 93 % |
 | Bufón | 43 % | 62 % | 79 % |
 | Arlequín | 21 % | 43 % | 60 % |
 | Rey Marioneta | 35 % | 57 % | 74 % |
 | Demencia (6) | 21 % | 40 % | 59 % |
-| Nivel 7 | 20 % | 37 % | 52 % |
+| Nivel 7 | 20 % | 37 % | 51 % |
 | Nivel 8 o más | 28 % | 46 % | 65 % |
 
 Las «elecciones mejor valoradas» son el 20 % de jugadores cuyos objetos, Souvenirs y aumentos puntúa más alto el modelo,
 comparados con jugadores del mismo héroe, dificultad y oro parecido. Medido en partidas de las que el modelo no aprendió.
+Las partidas en la dificultad más fácil, Payaso, no se cuentan: muchos jugadores solo reúnen Souvenirs ahí.
 
 ## Lo que no hace
 

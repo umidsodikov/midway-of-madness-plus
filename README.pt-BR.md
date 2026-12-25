@@ -99,16 +99,16 @@ Itens, lembranças, aprimoramentos, heróis e equipes inteiras são avaliados co
 
 | Dificuldade | Todas as partidas vencidas | Vitórias entre quem chegou ao chefe final | Mesmo grupo, com escolhas mais bem avaliadas |
 |---|---|---|---|
-| Palhaço | 76% | 85% | 95% |
 | Coringa | 69% | 82% | 93% |
 | Bobo da Corte | 43% | 62% | 79% |
 | Arlequim | 21% | 43% | 60% |
 | Rei Boneco | 35% | 57% | 74% |
 | Insanidade (6) | 21% | 40% | 59% |
-| Nível 7 | 20% | 37% | 52% |
+| Nível 7 | 20% | 37% | 51% |
 | Nível 8 ou superior | 28% | 46% | 65% |
 
 "Escolhas mais bem avaliadas" são os 20% de jogadores cujos itens, lembranças e aprimoramentos recebem a maior nota do modelo, comparados a jogadores do mesmo herói, dificuldade e ouro semelhante. Medido em partidas que o modelo não usou no treinamento.
+As partidas na dificuldade mais fácil, Palhaço, ficam de fora: muitos jogadores só juntam lembranças nela.
 
 ## O que ele não faz
 
