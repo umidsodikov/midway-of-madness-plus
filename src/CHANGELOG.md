@@ -8,6 +8,9 @@ Three numbers, such as 2.1.1:
 
 The number is set in `app/Cargo.toml` and nowhere else. Every build that gets installed has its own number and an entry here.
 
+## 2.15.0 (2026-12-25)
+- "Update now" downloads a new version, checks it and starts the app again with it. "Install updates by itself" in the settings does that alone while Dota is closed; it is off at first. Contributed by lucasbenica.
+
 ## 2.14.0 (2026-12-25)
 - Runs on Clown (difficulty 1) no longer count in what the app suggests: many players only collect souvenirs there. "Late-game items that win" leaves them out too.
 
