@@ -1682,7 +1682,7 @@ dependencies = [
 
 [[package]]
 name = "mom_plus"
-version = "2.15.0"
+version = "2.16.0"
 dependencies = [
  "ab_glyph",
  "flate2",
