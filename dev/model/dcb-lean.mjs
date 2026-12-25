@@ -1,7 +1,7 @@
 // Raw DC Build Brain files -> small files for the model (one line per run) and one summary (gold per round, rewards, skills).
 // usage: node dcb-lean.mjs <raw folder> <lean folder> <items.json> [item_ids.json: number -> name, to know in which round a souvenir or augment came]
 import fs from "node:fs"; import path from "node:path"; import zlib from "node:zlib"; import os from "node:os";
-import {Worker, isMainThread, parentPort, workerData} from "node:worker_threads"; import {fileURLToPath} from "node:url";
+import {Worker, isMainThread, parentPort, workerData} from "node:worker_threads"; import {fileURLToPath} from "node:url"; import {counts} from "./min-diff.mjs";
 const AUG = "item_dark_carnival_affix_", REL = "item_dark_carnival_relic_", cut = (n, p) => n && n.startsWith(p) ? n.slice(p.length) : n;
 const add = (o, k, v) => { const e = o[k] || (o[k] = [0, 0]); e[0]++; e[1] += v; };
 function* lines(b) { for (let i = 0; i < b.length;) { let e = b.indexOf(10, i); if (e < 0) e = b.length; if (e > i) yield b.toString("utf8", i, e); i = e + 1; } }
@@ -31,6 +31,7 @@ if (!isMainThread) {
         P.push({h: p.hero, sr, sa, i, s: (F.relics || []).filter(x => x.relic).map(x => cut(x.relic, REL)), a, nu: Object.keys(p.upgrades || {}).length, nw, mid, sc: !!F.scepter, lb: F.lives_bought || 0, rr: F.shop_rolls || 0});
       }
       out.push(JSON.stringify({id: r.match_id, diff: r.difficulty, win, mr: r.max_round, dur: r.duration || 0, p: P}));
+      if (!counts(r.difficulty)) continue;   // kept in the small files, but nothing is learned from it
       if (S.ids.length < 0) S.ids.push(r.match_id);
       S.runs++; add(S.base, d + "|" + r.max_round, w);
       r.players.forEach((p, n) => { const q = P[n], F = p.final || {};
