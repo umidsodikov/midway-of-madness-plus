@@ -8,6 +8,9 @@ Three numbers, such as 2.1.1:
 
 The number is set in `app/Cargo.toml` and nowhere else. Every build that gets installed has its own number and an entry here.
 
+## 2.14.0 (2026-12-25)
+- Runs on Clown (difficulty 1) no longer count in what the app suggests: many players only collect souvenirs there. "Late-game items that win" leaves them out too.
+
 ## 2.13.3 (2026-12-25)
 - Souvenirs and antiques have the same count on Achievements and in the Collection: after a run, after a tick by hand, and after Dota's list was read.
 
