@@ -31,7 +31,7 @@ Clique em um item de fim de jogo para ver como ele é montado. Passe o mouse sob
 
 <img src="docs/screenshots/target-build.png" alt="Build alvo, item em montagem, extras e itens de fim de jogo" width="480">
 <img src="docs/screenshots/more-options.png" alt="Mais opções, cada item com seus componentes" width="480">
-<img src="docs/screenshots/late-game-items.png" alt="Um item de fim de jogo com seus efeitos e receita" width="480">
+<img src="docs/screenshots/late-game-items.png" alt="Um item de fim de jogo com seus efeitos e receita" width="600">
 
 ### Escolha de herói
 Os melhores heróis para a equipe que você tem, com o motivo, na tela de escolha e na janela. O aplicativo sabe quais heróis vencem e perdem juntos. Heróis que ainda faltam para a conquista sobem na lista.
@@ -93,22 +93,22 @@ Cada recurso tem o seu próprio botão de ativação.
 <img src="docs/screenshots/settings.png" alt="Configurações" width="800">
 
 ### Aprende com partidas reais
-Itens, lembranças, aprimoramentos, heróis e equipes inteiras são avaliados com centenas de milhares de partidas públicas do evento, vencidas e perdidas, dando mais peso às dificuldades maiores. A maior parte desses dados vem do [DC Build Brain](https://github.com/madonchik123/dc-build-brain), que analisa replays públicos e compartilha os resultados. O aplicativo baixa resultados atualizados automaticamente.
+Itens, lembranças, aprimoramentos, heróis e equipes inteiras são avaliados com mais de 100 mil partidas públicas do evento, vencidas e perdidas, dando mais peso às dificuldades maiores. A maior parte desses dados vem do [DC Build Brain](https://github.com/madonchik123/dc-build-brain), que analisa replays públicos e compartilha os resultados. O aplicativo baixa resultados atualizados automaticamente.
 
 **Nenhum guia vence todas as partidas.** O Midway of Madness Plus segue o que venceu com mais frequência em partidas públicas. Veja a taxa de vitória dos jogadores nessas partidas. Eles não estavam usando este aplicativo, e bons jogadores também fazem melhores escolhas, então isso mostra o que esperar e não é uma garantia.
 
 | Dificuldade | Todas as partidas vencidas | Vitórias entre quem chegou ao chefe final | Mesmo grupo, com escolhas mais bem avaliadas |
 |---|---|---|---|
-| Coringa | 69% | 82% | 93% |
-| Bobo da Corte | 43% | 62% | 79% |
-| Arlequim | 21% | 43% | 60% |
+| Coringa | 69% | 82% | 91% |
+| Bobo da Corte | 43% | 62% | 77% |
+| Arlequim | 21% | 43% | 58% |
 | Rei Boneco | 35% | 57% | 74% |
-| Insanidade (6) | 21% | 40% | 59% |
-| Nível 7 | 20% | 37% | 51% |
+| Insanidade (6) | 21% | 40% | 58% |
+| Nível 7 | 20% | 37% | 52% |
 | Nível 8 ou superior | 28% | 46% | 65% |
 
 "Escolhas mais bem avaliadas" são os 20% de jogadores cujos itens, lembranças e aprimoramentos recebem a maior nota do modelo, comparados a jogadores do mesmo herói, dificuldade e ouro semelhante. Medido em partidas que o modelo não usou no treinamento.
-As partidas na dificuldade mais fácil, Palhaço, ficam de fora: muitos jogadores só juntam lembranças nela.
+O modelo aprende só com Rei Boneco e dificuldades maiores. Os níveis mais fáceis da tabela mostram como as notas dele funcionam ali. Palhaço fica de fora: muitos jogadores só juntam lembranças nela.
 
 ## O que ele não faz
 
