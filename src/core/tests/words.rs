@@ -12,7 +12,7 @@ fn known(en: &str) -> bool { phrases().contains_key(en) || words()["ui"].as_obje
 /// the texts written as "..." behind these words in the code
 #[test] fn every_text_in_the_code_has_a_translation() {
     let mut miss = BTreeSet::new(); let mut n = 0;
-    for dir in ["src", "../app/src", "../app/src/linux", "../ui"] { for f in std::fs::read_dir(format!("{}/{dir}", env!("CARGO_MANIFEST_DIR"))).unwrap().flatten() { if f.path().ends_with("tongue.rs") || f.path().is_dir() { continue; } let t = std::fs::read_to_string(f.path()).unwrap();
+    for dir in ["src", "../app/src", "../app/src/linux", "../ui"] { for f in std::fs::read_dir(format!("{}/{dir}", env!("CARGO_MANIFEST_DIR"))).unwrap().flatten() { if f.path().ends_with("tongue.rs") || f.path().is_dir() || f.path().extension().is_some_and(|x| x == "ttf") { continue; } let t = std::fs::read_to_string(f.path()).unwrap();
         for w in ["tr(\"", "tr(&l, \"", "tr(lang, \"", "trf(lang, \"", "trf(&l, \"", "t_(\"", "&t(\"", "word(\"", "say(\"", " T(\"", "(T(\"", ",T(\"", "{T(\"", ":T(\"", "?T(\""] { for part in t.split(w).skip(1) { let mut s = String::new(); let mut c = part.chars(); while let Some(x) = c.next() { match x { '"' => break, '\\' => s.push(c.next().unwrap()), x => s.push(x) } } if s.is_empty() || s.contains("({") && f.path().ends_with("main.rs") { continue; } n += 1; if !known(&s) { miss.insert(s); } } } } }
     let d = data("en"); let s = |v: &serde_json::Value| v.as_str().unwrap_or("").to_string();
     let mut more: Vec<String> = FEATURES.iter().flat_map(|f| [f.2, f.3, f.4]).chain(BARS).chain([ODDS, ODDS_PLAIN, ODDS_TITLE]).map(String::from).collect();
