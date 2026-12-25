@@ -67,8 +67,9 @@ impl Data {
         let mut d = Data { t: em(include_str!("../data/tables.json")), model: em(include_str!("../data/win_model.json")), eco: em(include_str!("../data/economy.json")),
             rewards: em(include_str!("../data/rewards.json")), skills: em(include_str!("../data/skills.json")), offers: em(include_str!("../data/offers.json")),
             icons: js("icons_manifest.json"), event: js("winrates.json"), ..Default::default() };
-        // a newer model, trained on GitHub and downloaded as a finished file; the built-in one stays when that file is missing, broken or older
-        let m = js("win_model.json"); if m["v"] == d.model["v"] && m["kind"] == d.model["kind"] && m["runs"].as_f64() > d.model["runs"].as_f64() && (m["team"].is_object() || d.model["team"].is_null()) && ["item", "souv", "aug"].iter().all(|k| m["g"][*k].as_object().is_some_and(|o| o.len() * 10 >= d.model["g"][*k].as_object().map_or(0, |b| b.len() * 9))) && m["h"].as_object().map(|o| o.len()) >= d.model["h"].as_object().map(|o| o.len()) { d.model = m; }
+        // a newer model, trained on GitHub and downloaded as a finished file; the built-in one stays when that file is missing, broken, older or
+        // learned from easier runs (`min_diff`: difficulty 1 is people farming souvenirs, so the training leaves it out)
+        let m = js("win_model.json"); if m["v"] == d.model["v"] && m["kind"] == d.model["kind"] && m["runs"].as_f64() > d.model["runs"].as_f64() && m["min_diff"].as_i64() >= d.model["min_diff"].as_i64() && (m["team"].is_object() || d.model["team"].is_null()) && ["item", "souv", "aug"].iter().all(|k| m["g"][*k].as_object().is_some_and(|o| o.len() * 10 >= d.model["g"][*k].as_object().map_or(0, |b| b.len() * 9))) && m["h"].as_object().map(|o| o.len()) >= d.model["h"].as_object().map(|o| o.len()) { d.model = m; }
         for i in js("items.json").as_array().into_iter().flatten() {
             d.local.insert(s(&i["id"]), both(&i, "name")); let r = &i["recipe"]; let name = s(&i["name_en"]);
             let it = Item { id: s(&i["id"]), key: norm(&name), name, cost: n(&i["cost"]) as i32, antique: i["category"] == "antique", recipe: n(&r["recipe_cost"]) as i32,
@@ -80,8 +81,8 @@ impl Data {
             d.items.insert(it.id.clone(), it);
         }
         d.names.sort();
-        for (h, v) in js("item_winrates.json")["heroes"].as_object().into_iter().flatten() {
-            let mut l: Vec<(String, f64, f64)> = v["item_stats"].as_array().into_iter().flatten().map(|i| (s(&i["item_id"]), n(&i["winrate"]), n(&i["pickrate"]))).filter(|i| i.2 >= crate::tune::LATE_SHARE && i.1 > 0.0 && d.target(&i.0) && d.cost(&i.0) >= crate::tune::BIG).collect();
+        for (h, v) in d.model["late"].as_object().cloned().into_iter().flatten() {
+            let mut l: Vec<(String, f64, f64)> = v.as_object().into_iter().flatten().map(|(i, x)| (i.clone(), n(&x[0]), n(&x[1]))).filter(|i| i.2 >= crate::tune::LATE_SHARE && i.1 > 0.0 && d.target(&i.0) && d.cost(&i.0) >= crate::tune::BIG).collect();
             l.sort_by(|a, b| b.1.total_cmp(&a.1)); l.truncate(crate::tune::LATE_SHOWN); d.late.insert(h.clone(), l);
         }
         for a in js("affixes.json").as_array().into_iter().flatten() {
