@@ -230,7 +230,7 @@
     "item_recipe_dagon": "icons/ui/recipe.png",
     "item_affix_gear_eldritch": "icons/items/item_affix_gear_eldritch.png",
     "item_affix_gear_ancient": "icons/items/item_affix_gear_ancient.png",
-    "item_affix_gear_divine": "icons/items/item_affix_gear_divine.png",
+    "item_affix_gear_divine": "icons/items/item_affix_gear_divine.png?v=2",
     "item_affix_gear_immortal": "icons/items/item_affix_gear_immortal.png",
     "item_dark_carnival_socket_tool_cleanse": "icons/items/item_dark_carnival_socket_tool_cleanse.png"
   },
